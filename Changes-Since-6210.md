@@ -1,0 +1,448 @@
+# Changes Since 6.2.10
+
+Every user-visible change from 6.2.11 to 6.2.24 by release and by area, the schema changes, the upgrading notes, what changes on upgrade without a switch, what was removed, and the new INI keys with their defaults. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
+
+
+Built 2026-09-04 from the GitHub release bodies (`gh release view <tag>`) for every release after v6.2.10, `Roadmap.md` (the ✅ rows carrying a 2026 date), and the code at commit `4d5da3f` (branch `server-fixes-wave`, tree identical to v6.2.24 for the files cited). Every setting name, default, port, keyword and command below was grepped in the tree; the `(source: …)` gives the file:line. Anything that could not be located in the code is under **Unconfirmed** at the end, not stated as fact.
+
+Conventions: `IniFileSettings.cpp` = `hmailserver/source/Server/Common/Application/IniFileSettings.cpp`. `IDL` = `hmailserver/source/Server/hMailServer/hMailServer.idl`. `DBScripts` = `hmailserver/source/DBScripts`. "CP" = the WPF Control Panel at `hmailserver/source/Tools/ControlPanel`. "In Ctrl+K index" means the key appears in `hmailserver/source/Tools/ControlPanel/Services/SettingsSearchIndex.g.cs`.
+
+---
+
+## 1. Release timeline (what exists, when, what schema)
+
+| Tag | Published (UTC) | Kind | Schema after install | Regression gate | Headline |
+|---|---|---|---|---|---|
+| v6.2.11 | 2026-08-07 | stable | 6005 | 1026/1026 | Control Panel accessibility fix; suite runs in full for the first time (SpamAssassin + ClamAV installed) |
+| v6.2.12 | 2026-08-10 | stable | 6005 | 1026/1026 | Setup tools to .NET 8 SDK-style; VB6 migration tools replaced by ImportTool; installer hardening |
+| v6.2.13 | 2026-08-11 | stable | 6005 | 1026/1026 | Community bug fixes; SMTP/IMAP/SpamAssassin hardening; Win10 1607 floor |
+| v6.2.14 | 2026-08-11 | stable | 6005 | 1026/1026 | 21 audit defects; Ctrl+K settings search; settings moved to the right pages |
+| v6.2.15 | 2026-08-11 | stable | 6005 | 1040/1040 | IMAP sequence sets per RFC 3501; orphan-file fixes; restore no longer destroys data dir; four new CP pages |
+| v6.2.16 | 2026-08-11 | stable | 6005 | 1040/1040 | One CP fix (#21, Ctrl+K palette error dialog) |
+| v6.2.17 | 2026-08-12 | stable | 6005 | (not stated) | Root cause of #18 (relayed mail stalling after 354): `FinalizationTimeout`, bounded SpamAssassin wait |
+| v6.2.18 | 2026-08-12 | stable | 6005 (notes silent; 6.2.19 says "moves from 6005") | 1049 | DB-unavailable RCPT → 451; every pooled wait bounded; first `/analyze` pass; Roadmap rewritten |
+| v6.2.19 | 2026-08-15 | stable, **fresh installs broken** | 6011 | (not stated) | Custom-DNS regression fix (#25); directory (AD) provisioning; Sieve imap4flags; INI settings into DB |
+| v6.2.20 | 2026-08-15 | stable | 6011 | "1,490-test suite" mentioned | Fresh-install fix for 6.2.19; IMAP THREAD; installer never hangs under /SUPPRESSMSGBOXES |
+| v6.2.21 | 2026-08-15 | stable (last stable before 6.2.24) | 6011 | (not stated) | Postfix `QUIT`-behind-dot hang fixed for real; dot transparency; Sieve `body`; Sieve trees follow renames; SORT hang |
+| v6.2.22-pre1 | 2026-08-16 | pre-release | 6014 | "1,600-test" | ACME http-01 fix (#34); log flush (#33); M365 XOAUTH2 both directions; Sieve wave; eleven IMAP extensions |
+| v6.2.22-pre2 | 2026-08-18 | pre-release (build 27) | 6015 | 1650/1650 | DMARC rua reports; per-account lockout; POP3 AUTH-RESP-CODE/PIPELINING; `AVFailAction`; IMAP BINARY, OBJECTID |
+| v6.2.22-pre3 | 2026-08-19 | pre-release (build 28) | 6019 | 1700/1700 | App passwords; per-account TOTP; password policy/expiry/history; quarantine; POP3 EXPIRE/LOGIN-DELAY; ES256 |
+| v6.2.22-pre4 | (withdrawn) | tag only, no release | 6020 | — | Installer could not create its own DB (SQL CE); tag `v6.2.22-pre4` still exists, do not build from it |
+| v6.2.22-pre5 | (superseded) | tag only, no release | 6022 | — | Same build as pre6 but published without SBOM/signature assets; re-cut as pre6 |
+| v6.2.22-pre6 | 2026-08-20 | pre-release (build 30, "Pre-Alpha") | 6022 | 1721 | DMARCbis tree walk + `np=`; rsa-sha1 refused; SPF void limit; ACME ARI; RCPT-time over-quota; quota warnings; per-domain relay; message trace; archive retention; per-domain metrics |
+| v6.2.23-alpha1 | 2026-08-21 | pre-release (build 32) | 6025 | 1831/1831 | Shared mailboxes; full-text index; RFC 3464 DSNs; BINARYMIME; PROXY/XCLIENT; filter hook; blocked senders; per-account spam; DL moderation; domain OOO; Event Log; OTLP metrics/logs; IPv6 listeners; disk floor; CP overhaul |
+| v6.2.23-alpha2 | 2026-09-04 | pre-release | 6025 | 1838/1838 | Thunderbird `UTF8 (~{n}` APPEND (#53); two anti-spam bypasses ported from upstream; STARTTLS re-EHLO 503; CFG; signed tags |
+| v6.2.24 | 2026-09-04 | **stable** | 6025 | 1838/1838 | Code of alpha2 plus NuGet lock files; first stable since 6.2.21 |
+
+- There is no stable 6.2.22 and no stable 6.2.23; both were pre-release-only lines (source: `gh release list`).
+- Only pre1, pre2, pre3 and pre6 of the 6.2.22 line have releases; pre4 and pre5 exist only as tags (source: `gh release list`; `git tag -l "v6.2.2*"`).
+- Current tree: `HMAILSERVER_VERSION "6.2.24"`, build 34 (source: hmailserver/source/Server/Common/Application/Version.h:5-7).
+- `REQUIRED_DB_VERSION 6025` (source: hmailserver/source/Server/Common/Application/Constants.h:168); fresh installs are stamped 6025 (source: DBScripts/CreateTablesMSSQL.sql:1140).
+- Tag dates (local, +0100) for placing dated Roadmap rows: v6.2.18 2026-08-12 06:24; v6.2.19 2026-08-15 08:46; v6.2.20 2026-08-15 14:10; v6.2.21 2026-08-16 01:27; pre1 2026-08-16 23:33; pre2 2026-08-18 02:48; pre3 2026-08-20 00:43; pre6 2026-08-21 00:02; alpha1 2026-08-21 20:26; alpha2 2026-09-04 18:44 (source: `git for-each-ref refs/tags`).
+
+---
+
+## 2. Database schema changes (6005 → 6025)
+
+Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release notes each say "schema version 6005"). All steps below have MSSQL, MSSQLCE, MySQL and PGSQL variants in `DBScripts/Upgrade<from>to<to><backend>.sql`.
+
+| Step | First shipped in | What it does (MSSQL script content) |
+|---|---|---|
+| 6005→6006 | 6.2.19 | `hm_imapfolders.folderspecialuse` (source: DBScripts/Upgrade6005to6006MSSQL.sql) |
+| 6006→6007 | 6.2.19 | `hm_domains.domaindkimsecondaryselector`, `domaindkimsecondaryprivatekeyfile` (DKIM key rotation) (source: Upgrade6006to6007MSSQL.sql) |
+| 6007→6008 | 6.2.19 | `hm_tcpipports.portclientcertificatepolicy`, `portclientcertificatecafile` (source: Upgrade6007to6008MSSQL.sql) |
+| 6008→6009 | 6.2.19 | `hm_sslcertificates.sslprivatekeypassword` (source: Upgrade6008to6009MSSQL.sql) |
+| 6009→6010 | 6.2.19 | `hm_settings` rows `ASArcFilteringEnabled`, `ASArcTrustedSealers` (source: Upgrade6009to6010MSSQL.sql) |
+| 6010→6011 | 6.2.19 | new table `hm_inisettings` (INI `[Settings]` mirrored into the DB) (source: Upgrade6010to6011MSSQL.sql) |
+| 6011→6012 | 6.2.22-pre1 | `hm_rule_criterias.criteriamatchvalue` widened to nvarchar(2000); `hm_accounts.accountvacationbegindate` (source: Upgrade6011to6012MSSQL.sql) |
+| 6012→6013 | pre1 | `hm_messages.messagesavedate` (IMAP SAVEDATE) (source: Upgrade6012to6013MSSQL.sql) |
+| 6013→6014 | pre1 | new table `hm_imap_metadata` (IMAP METADATA) (source: Upgrade6013to6014MSSQL.sql) |
+| 6014→6015 | pre2 | `hm_messages.messageemailid` (IMAP OBJECTID EMAILID) (source: Upgrade6014to6015MSSQL.sql) |
+| 6015→6016 | pre3 | new table `hm_apppasswords` (source: Upgrade6015to6016MSSQL.sql) |
+| 6016→6017 | pre3 | `hm_accounts.accounttotpsecret` (per-account TOTP) (source: Upgrade6016to6017MSSQL.sql) |
+| 6017→6018 | pre3 | new table `hm_quarantine` (source: Upgrade6017to6018MSSQL.sql) |
+| 6018→6019 | pre3 | `hm_accounts.accountpasswordchanged`; new table `hm_passwordhistory` (source: Upgrade6018to6019MSSQL.sql) |
+| 6019→6020 | pre4 (withdrawn) / pre6 | new table `hm_messagetrace` (source: Upgrade6019to6020MSSQL.sql) |
+| 6020→6021 | pre6 | six `hm_domains.domainrelay*` columns (per-domain outbound relay) (source: Upgrade6020to6021MSSQL.sql) |
+| 6021→6022 | pre6 | `hm_servermessages` rows `QUOTA_WARNING`, `QUOTA_WARNING_SUBJECT` (source: Upgrade6021to6022MSSQL.sql) |
+| 6022→6023 | 6.2.23-alpha1 | new tables `hm_messageindexterms`, `hm_messageindexstate` (full-text index; empty until enabled) (source: Upgrade6022to6023MSSQL.sql) |
+| 6023→6024 | alpha1 | six `hm_domains.domainvacation*` columns; new table `hm_blocked_senders` (source: Upgrade6023to6024MSSQL.sql) |
+| 6024→6025 | alpha1 | **`hm_messages.messageflags` tinyint → smallint** (table rewrite on MSSQL/SQLCE/MySQL; PostgreSQL already smallint); `hm_accounts.accountantispamenabled` (default 1), `accountspammarkthreshold` (-1), `accountspamdeletethreshold` (-1); `hm_distributionlists.distributionlistmoderatoraddress`, `distributionlistbounceaddress` (source: Upgrade6024to6025MSSQL.sql) |
+
+- The 6.2.24 notes: "from 6.2.21 the schema moves from 6011 to 6025 in fourteen steps, one way" (source: v6.2.24 release body, "Upgrading from 6.2.21").
+- Note: the pre1 body says "schema 6012 → 6014"; 6.2.21 was at 6011, so the real move for a pre1 upgrader was 6011 → 6014 (source: pre1 body vs 6.2.24 body).
+
+---
+
+## 3. Upgrading notes, per release (as published)
+
+- 6.2.11: "Drop-in over 6.2.10. No database change (schema version 6005), no configuration change, no server-core change." (source: v6.2.11 body)
+- 6.2.12: "No server-core changes; no database change (schema version 6005)." .NET 8 Desktop Runtime becomes a server-component prerequisite; supported-OS floor Windows 10 1607 (source: v6.2.12 body)
+- 6.2.13 / 6.2.14: "in-place over any earlier hMailServer release; the database upgrades automatically (schema version 6005). Minimum OS is Windows 10 1607 / Server 2016, 64-bit." (source: v6.2.13, v6.2.14 bodies)
+- 6.2.15–6.2.17: no database change (6005) (source: bodies)
+- 6.2.19: "The database schema moves from 6005 to 6011. DBUpdater applies it; take a backup first." Fresh installs of 6.2.19 fail (SQL CE create script batching + silent-install hang) — use 6.2.20 (source: v6.2.19 body warning block)
+- 6.2.20: fixes fresh install; "upgrades from existing installations were never affected" (source: v6.2.20 body)
+- pre1: "Databases upgrade automatically (schema 6012 → 6014) via the bundled DBUpdater. Take a backup before installing a pre-release." (source: pre1 body)
+- pre2: "Upgrading from pre1 requires DBUpdater — schema moves to 6015" (source: pre2 body)
+- pre3: "schema moves from 6015 to 6019 in four steps" (source: pre3 body)
+- pre6: "schema moves from 6019 to 6022 in three steps" (source: pre6 body)
+- alpha1: "6022 to 6025 in three steps; from 6.2.21 (6011) it moves in fourteen"; the upgrade is **one-way** — an older server refuses a newer `hm_dbversion` ("The database is too new for this version of hMailServer. Please upgrade hMailServer.") (source: alpha1 body; hmailserver/docs/Upgrading.md:141-143)
+- alpha1 note 15: coming from 6.2.18 or earlier, the .NET runtime is load-bearing on upgrade — DBUpdater is a .NET app and the server refuses to start on an old schema; if the runtime install fails, install the .NET 10 Desktop Runtime by hand then run `Bin\DBUpdater.exe` (source: alpha1 body)
+- alpha1 note 13: new COM interfaces → the installer runs `hMailServer.exe /RegisterTypeLib`; a hand-copied install must re-register **elevated** (HKLM `Interface` keys), symptom otherwise `REGDB_E_IIDNOTREG` (source: alpha1 body; hmailserver/installation/hMailServerInnoExtension.iss:724-744)
+- 6.2.24 "Behaviour that changes on upgrade, without a switch" (seven items) — reproduced in §5 below (source: v6.2.24 body)
+- 6.2.24: early-bound COM clients compiled against a **6.2.22 pre-release** interop must be recompiled; late-bound scripts and anything built against 6.2.21 are unaffected (source: v6.2.24 body; alpha1 note 4)
+- Installer minimum OS: `MinVersion=10.0.14393` (Windows 10 1607 / Server 2016) (source: hmailserver/installation/section_setup.iss:24-28; section_messages.iss:3)
+- Installer bundles the **.NET 10** Desktop Runtime (`DOTNET_MAJOR "10"`) (source: hmailserver/installation/hMailServer64.iss:16-18); all tool projects target `net10.0-windows` (source: hmailserver/source/Tools/ControlPanel/*.csproj, DBUpdater/*.csproj `<TargetFramework>`)
+- .NET 10 migration commit `5409ae8d5` is dated 2026-08-12 10:27 (after the v6.2.18 tag, before v6.2.19) → first shipped in **6.2.19**, though no 6.2.19 note says so (source: `git log`; Roadmap.md:184 "done, 12 Aug 2026")
+- Silent install: `/VERYSILENT /SUPPRESSMSGBOXES` — every installer dialog now takes its default (6.2.20); a failed DB step exits non-zero (alpha2); pass the admin password with `/adminpassword=` (min 5 chars) (source: v6.2.20, alpha2 bodies; hMailServerInnoExtension.iss:64-67, 649-653)
+
+---
+
+## 4. Changes by area
+
+### 4.1 SMTP (inbound)
+
+- **EHLO keywords now advertised**: `SIZE`, `8BITMIME`, `PIPELINING`, `CHUNKING`, `BINARYMIME`, `SMTPUTF8`, `ENHANCEDSTATUSCODES`, `DSN`, `XCLIENT ADDR NAME PORT PROTO HELO LOGIN` (trusted peers only), `STARTTLS`, `AUTH LOGIN [PLAIN] SCRAM-SHA-256 [SCRAM-SHA-256-PLUS] [XOAUTH2 OAUTHBEARER]`, `HELP` (source: hmailserver/source/Server/SMTP/SMTPConnection.cpp:2447-2556)
+- 6.2.13: PTR lookup for the `Received` header moved off the I/O thread (fix for relayed-mail DATA stall); `TCP_NODELAY` on every connection; rejected `BDAT` drains its payload; `EHLO SIZE` no longer overflows (source: v6.2.13 body)
+- 6.2.15: BDAT exact-length reads take only what arrived (a vanished sender no longer yields a NUL-padded delivered message) (source: v6.2.15 body)
+- 6.2.17: **`FinalizationTimeout`** = 240 s, `0` disables — acceptance after end-of-data is bounded; server answers `451 4.3.1` (source: IniFileSettings.cpp:281; v6.2.17 body). SpamAssassin wait hard ceiling = `SAMaxTimeout` (default 90) + 30 s (source: IniFileSettings.cpp:275; v6.2.17 body)
+- 6.2.17: per-stage acceptance timings logged at APPLICATION level ("SMTPConnection - accept: done spam-protection in N ms") (source: v6.2.17 body)
+- 6.2.18: **a recipient lookup that fails because the database is unavailable answers `451`, not `550`** (thread-local marker); `DBConnectionAcquireTimeout` default 60 (was 0 in 6.2.17) (source: IniFileSettings.cpp:306; v6.2.18 body)
+- 6.2.21: end-of-data `<CRLF>.<CRLF>` is found **anywhere** in the received buffer and what follows is handed to the command parser (Postfix sends `.\r\nQUIT\r\n` in one segment) — the real fix for #18; bare-LF terminators still only matched at buffer end and only with "Allow incorrect line endings" (CVE-2023-51764 rule) (source: v6.2.21 body)
+- 6.2.21: dot-transparency (RFC 5321 4.5.2) carried across buffer boundaries in both directions (source: v6.2.21 body)
+- alpha1: **BINARYMIME (RFC 3030)** advertised; `DATA` under `BODY=BINARYMIME` refused `503 5.5.1`; binary mark persisted as flag bit 256 (why 6025 widened `messageflags`); relay of a binary message refused at RCPT with `554 5.6.3` (source: SMTPConnection.cpp:2475-2481, 3123; alpha1 body)
+- alpha1: **PROXY protocol v1/v2** — `SMTPProxyProtocolEnabled`=0, `SMTPProxyProtocolTrustedIPs`="" ; **XCLIENT** — `SMTPXClientEnabled`=0, `SMTPXClientTrustedIPs`="" ; trust decided against the real TCP peer; a listed proxy **must** send the header; unparseable list entry matches nothing (`HM6281`) (source: IniFileSettings.cpp:620-623; SMTPConnection.cpp:2494-2499, 2962-2974; alpha1 body). Both in CP (`Views/FeatureSettingsView.xaml.cs`) and README.
+- alpha1: **disk-space floor** — `MinimumFreeDiskSpaceMB`=100 → `452 4.3.1` at MAIL FROM, `NO [UNAVAILABLE]` at IMAP APPEND, POP3 fetcher pauses; `DiskSpaceWarningThresholdMB`=1024 logs one line; `0` disables (source: IniFileSettings.cpp:417-420; alpha1 note 5)
+- alpha2: **`RSET` before `EHLO`, or `STARTTLS` without a fresh `EHLO`, no longer opens a transaction** — `MAIL FROM`/`AUTH` after the TLS handshake without EHLO gets `503 Bad sequence of commands` (RFC 3207 §4.2) (source: SMTPConnection.cpp:527, 554; alpha2 body)
+- alpha2: Received-header parsing for relayed/fetched mail takes the **last** observed address before `by`, ignores HELO-supplied values, keeps headers with non-domain host names — verdicts move toward the address that actually connected (source: alpha2 body; parser in hmailserver/source/Server/Common/Util/Utilities.cpp)
+- Rate limit knob (pre-existing, findable since 6.2.14): `MaxSubmissionsPerIPPerMinute`=0 (off) (source: IniFileSettings.cpp:618)
+
+### 4.2 Delivery, routing and the SMTP client
+
+- 6.2.14: multiple smart hosts — `|`-separated hosts in the relayer field fail over ("always worked; nothing said so") (source: v6.2.14 body)
+- 6.2.14: MTA-STS enforcement / MX failover state no longer leaks between recipient batches (source: v6.2.14 body)
+- 6.2.15: an unreadable message file fails the delivery attempt immediately (connection dropped, not `QUIT`); only a genuinely missing file fails permanently (source: v6.2.15 body)
+- 6.2.18: **`ClientSessionCeiling`** = 1800 s absolute ceiling per outbound session, separate from idle timeout; ClamAV on the delivery path bounded; `DNSQueryTimeout`=10, `ScriptTimeout`=60, `ExternalProcessTimeout`=300 (source: IniFileSettings.cpp:293-308; v6.2.18 body)
+- pre1: **EHLO is the opener on every outbound delivery** (previously only on routes needing TLS/auth), HELO fallback kept; **outbound `SIZE`** (RFC 1870) declared on MAIL FROM and an oversize message refused locally before upload (source: hmailserver/source/Server/SMTP/SMTPClientConnection.cpp:588; pre1 body)
+- pre1: **outbound XOAUTH2** for routes whose host is in `OutboundOAuth2Hosts` (default `smtp.office365.com`); client-credentials token from `OutboundOAuth2TokenUrl`/`ClientId`/`ClientSecret`/`Scope` (default `https://outlook.office365.com/.default`), `OutboundOAuth2FixedToken` for a pre-issued token; token cached to 80 % lifetime, dropped on refusal (source: IniFileSettings.cpp:210-216; SMTPClientConnection.cpp:459-472; pre1 body). Settings in CP `Views/ServerSettingsView.xaml.cs`; **not in README**.
+- pre6: **per-domain outbound relay** (schema 6021): `Domain.RelayHost` etc. (IDL id 44); matched by **sending** domain; order is route → sending domain's relay → server-wide relayer; empty host = no opinion (source: IDL:884-885; DBScripts/Upgrade6020to6021MSSQL.sql; pre6 body)
+- pre6: **full mailbox refused at RCPT** with `452 4.2.2` — `RejectFullMailboxAtRcpt`=1 (set 0 for old accept-then-bounce) (source: IniFileSettings.cpp:641; pre6 body)
+- alpha1: **RFC 3464 DSNs** — every bounce is `multipart/report; report-type=delivery-status`; codes: full mailbox `5.2.2`, DB write failure `4.3.0`, disk floor `4.3.1`, Sieve reject `5.7.1`; `Arrival-Date`/`Original-Recipient` omitted (source: alpha1 body)
+- alpha1: local delivery could silently lose a message when the account-level copy failed to write; the sender is now told (source: alpha1 body "Fixes")
+- Known, unchanged: equal-preference MX records are not randomised (source: v6.2.21, pre1 bodies). Outbound PIPELINING/CHUNKING not implemented (source: pre1 body).
+- Pre-existing knob surfaced in 6.2.14: `MaxOutboundPerDestinationPerMinute`=0 (source: IniFileSettings.cpp:673)
+
+### 4.3 IMAP
+
+- **Full CAPABILITY line today**: `IMAP4 IMAP4rev1 IMAP4rev2 CHILDREN` + `IDLE` (if enabled) + `QUOTA QUOTA=RES-STORAGE` (if enabled) + `SORT` (if enabled) + `THREAD=ORDEREDSUBJECT THREAD=REFERENCES` (unconditional) + `ACL` (if enabled) + `STARTTLS` + `LOGINDISABLED` (when auth refused on cleartext) + `AUTH=PLAIN AUTH=SCRAM-SHA-256 [AUTH=SCRAM-SHA-256-PLUS]` (only if `EnableImapSASLPlain`) + `AUTH=XOAUTH2 AUTH=OAUTHBEARER` (if `OAuth2Enabled`) + `SASL-IR` + `NAMESPACE RIGHTS=texk MOVE ID SPECIAL-USE CREATE-SPECIAL-USE UNSELECT UIDPLUS ENABLE STATUS=SIZE ESEARCH CONDSTORE QRESYNC LIST-EXTENDED SEARCHRES WITHIN UTF8=ACCEPT` + `LIST-STATUS PREVIEW MULTIAPPEND REPLACE SAVEDATE METADATA OBJECTID BINARY` + `UNAUTHENTICATE` (authenticated state only) + `LITERAL-` + `APPENDLIMIT` / `APPENDLIMIT=<bytes>` (authenticated) (source: hmailserver/source/Server/IMAP/IMAPCommandCapability.cpp:24-190)
+- **Inert by default**: `EnableImapSASLPlain` ships `0` in the DB and gates the whole `AUTHENTICATE` command, so `AUTH=SCRAM-SHA-256` is unreachable over IMAP on a stock install (source: DBScripts/CreateTablesMSSQL.sql:1037; IMAPCommandCapability.cpp:80-95; alpha1 "Known limitations" 22)
+- 6.2.13: partial-fetch range crash/OOB read fixed; `OnClientLogon` fires from every `AUTHENTICATE` mechanism (source: v6.2.13 body)
+- 6.2.14: APPEND reports failure on disk-full; CLOSE notifies other sessions; RENAME cannot make a folder its own parent; `[UNSEEN]` is a sequence number; `\Recent` set maintained; `BODY.PEEK` no longer cancels `\Seen` from another item; IMAP SASL credentials masked in logs (source: v6.2.14 body)
+- 6.2.15: **sequence sets**: `*` resolves on either side of `:`, descending ranges normalised, in all four parsers (FETCH/STORE/COPY/MOVE, SEARCH, UID EXPUNGE, QRESYNC VANISHED) — `UID STORE *:*` no longer flags every message (source: v6.2.15 body); `STATUS (RECENT)` per folder (source: v6.2.15 body)
+- 6.2.18: pre-authentication command buffering capped at 11 MB (source: v6.2.18 body — not located in code, see Unconfirmed)
+- 6.2.19: `GetUniqueMessageID` duplicate-UID fix (source: v6.2.19 body); `LOGINDISABLED` advertised (Roadmap "shipped 13 August 2026" → 6.2.19) (source: Roadmap.md:500; IMAPCommandCapability.cpp:73-74)
+- 6.2.20: **THREAD (RFC 5256)** both algorithms, `UID THREAD` (source: IMAPCommandCapability.cpp:44-49; v6.2.20 body). (pre6 body's "correction" that THREAD "has been implemented all along" refers to a stale Roadmap row; it shipped in 6.2.20.)
+- 6.2.21: `SORT ()` / bare `SORT (REVERSE)` rejected instead of spinning a core (source: v6.2.21 body); message-list cache eviction fixed (512 MB ceiling now works) (source: v6.2.21 body)
+- pre1: **APPENDLIMIT** (RFC 7889, `TOOBIG`), **LITERAL-** (RFC 7888), **LIST-STATUS** (RFC 5819), **UNAUTHENTICATE** (RFC 8437, failed-login counter survives), **QUOTA=RES-STORAGE/OVERQUOTA/SETQUOTA refused** (RFC 9208), **PREVIEW** (RFC 8970, 256-octet), **MULTIAPPEND** (RFC 3502, atomic), **REPLACE** (RFC 8508, stored before delete), **SAVEDATE** (RFC 8514, schema 6013), **METADATA** (RFC 5464, schema 6014) (source: IMAPCommandCapability.cpp:127-190; IMAPConnection.cpp:178-181, 772-781; pre1 body)
+- pre2: **BINARY** (RFC 3516: `BINARY[]`, `BINARY.PEEK[]`, `BINARY.SIZE[]`, literal8 `~{n}` on APPEND) — composite sections empty in pre2, fixed pre3; **OBJECTID** (RFC 8474: `EMAILID` survives COPY, `MAILBOXID` survives RENAME, `THREADID` NIL; schema 6015) (source: IMAPCommandCapability.cpp:137-146; pre2, pre3 bodies)
+- alpha1: **shared/delegated mailboxes** — Other Users namespace `#Users.owner@domain.folder`, reachable only where the owner's folder carries an RFC 4314 ACL; no separate switch: it is the `enableimapacl` setting (DB default `1`), and turning ACL off makes public folders open to everyone; no CP surface for grants (SETACL from a client); `\Seen` is shared state; every `LIST` runs one extra query (source: DBScripts/CreateTablesMSSQL.sql:914; alpha1 note 9, limitations 8-10)
+- alpha1: **full-text index** — `IndexerFullText`=0 **and** DB setting `MessageIndexing` (default 0, CP checkbox "Enable message indexing", COM `Settings.MessageIndexing` IDL id 89) must both be on; index only narrows the scan, results identical on/off; tuning `IndexerFullTextBatchSize`=250, `IndexerFullTextMinTokenLength`=3, `IndexerFullTextMaxTokensPerMessage`=2048; errors `HM6260` (source: IniFileSettings.cpp:365-390; CreateTablesMSSQL.sql:1013; IDL:671; alpha1 body)
+- alpha1: **QRESYNC tombstone pruning** — `IMAPExpungeRetentionRecords`=5000 per mailbox, `0` keeps all; one bulk delete at first start after upgrade; RFC 7162 §3.2.6 fallback built first; `VANISHED (EARLIER)` now sent before FETCH responses (source: IniFileSettings.cpp:646; alpha1 note 8, "Protocol correctness")
+- alpha2: `APPEND … UTF8 (~{n}` wrapper (RFC 6855) accepted — Thunderbird 128+ Sent copies were refused with `BAD APPEND Command requires at least 2 parameter` (#53) (source: alpha2 body)
+- alpha2: COM `IMAPFolder.Delete` reports a refused deletion instead of S_OK (source: alpha2 body)
+- `IMAPSearchTimeout`=60, `IMAPSearchMaxMegabytes`=2048 bound SEARCH/SORT/THREAD (source: IniFileSettings.cpp:347-349)
+
+### 4.4 POP3
+
+- **CAPA now includes** `AUTH-RESP-CODE` (pre2), `IMPLEMENTATION hMailServer` (pre2, no version), `PIPELINING` (pre2), `EXPIRE NEVER` (pre3), `LOGIN-DELAY <n>` (pre3, only when `Pop3LoginDelaySeconds` > 0) (source: hmailserver/source/Server/POP3/POP3Connection.cpp:493, 499, 508, 520, 532)
+- pre2: credential failures answer `-ERR [AUTH] …`; inbox load failure `-ERR [SYS/TEMP] …` (RFC 3206) (source: POP3Connection.cpp:702-725, 795, 1027-1031)
+- pre3: `Pop3LoginDelaySeconds`=0 (off) enforces a minimum login interval, early login refused `-ERR [LOGIN-DELAY] …` (source: IniFileSettings.cpp:619; POP3Connection.cpp:759). Not in README.
+- 6.2.14: refused-lock session no longer releases the owner's lock; RETR/TOP answer `-ERR` on unreadable file; `+ERR` typo fixed (source: v6.2.14 body)
+- 6.2.19 (Roadmap "13 August 2026"): seven POP3 conformance defects — `LIST n`/`UIDL n` hide deleted messages, `AUTH PLAIN =` empty initial response, SCRAM failure fires `OnClientLogon`, CAPA no longer advertises USER/SASL on a connection that will refuse them (source: Roadmap.md:520 and the audit-defects table; commit ca788709b 2026-08-13)
+- APOP / CRAM-MD5 deliberately not implemented (need cleartext-equivalent stored secret) (source: pre2 body)
+- **External POP3 fetcher**: XOAUTH2 to hosts in `FetchOAuth2Hosts` (default `outlook.office365.com`), password is deliberately not a fallback (source: IniFileSettings.cpp:217; hmailserver/source/Server/ExternalFetcher/POP3ClientConnection.cpp:334; pre1 body). 6.2.15: rejected RETR no longer leaves an empty file; a downloaded message with no local recipients is removed and logged (source: v6.2.15 body)
+
+### 4.5 Sieve and ManageSieve
+
+- **Advertised `SIEVE` capability today**: `fileinto copy relational subaddress vacation vacation-seconds imap4flags body mailbox regex ihave environment date index spamtest spamtestplus duplicate editheader variables reject ereject include enotify` (source: hmailserver/source/Server/Common/Sieve/ManageSieveServer.cpp:332)
+- `envelope` is implemented by the parser/evaluator but is **not** in the advertised line (source: ManageSieveServer.cpp:160-172 comment; Roadmap.md:602 says "both shipped")
+- 6.2.15: ManageSieve disconnects after three failed authentications and registers with auto-ban; 6.2.19-era audit fix: the ban is now enforced in the accept loop (source: v6.2.15 body; Roadmap audit table "ManageSieve brute force was unbounded")
+- 6.2.19: `imap4flags` (`setflag`/`addflag`/`removeflag`/`:flags`) actually applied at delivery (only the five system flags), advertised (source: ManageSieveServer.cpp:198; hmailserver/source/Server/SMTP/LocalDelivery.cpp:416; v6.2.19 body)
+- 6.2.21: `body` test (RFC 5173) with `:text`/`:content`/`:raw`; Sieve trees move/delete with domain/account rename/delete; CP writes the script only after a successful save; unimplemented constructs are **refused at upload** naming the construct (source: v6.2.21 body)
+- pre1: `variables` (5229), `editheader` (5293), `duplicate` (7352), `reject`/`ereject` (5429, real DSNs), `include` (6609), `enotify` (5435 mailto only), `date`/`currentdate` with `:index`/`:zone` (5260), `spamtest`/`spamtestplus` (5235, from the server's own verdict), `ihave`/`environment` (5463/5183), `mailboxexists` + `fileinto :create` (5490), `:regex` with the runaway-pattern circuit breaker; ManageSieve response codes; `RENAMESCRIPT` implemented (source: ManageSieveServer.cpp:332, 940; pre1 body; Roadmap.md:598-618)
+- ManageSieve listener is inert by default: `ManageSieveServerPort`=0, bind `127.0.0.1` (source: IniFileSettings.cpp:453-454)
+- `virustest` deliberately not implemented (source: Roadmap.md:613)
+
+### 4.6 TLS, certificates, DNS and deliverability
+
+- 6.2.13: OpenSSL stays on the 4.0 line; `_WIN32_WINNT 0x0A00` (source: v6.2.13 body). Today: OpenSSL 4.0.x, Boost 1.91, PostgreSQL 18 libpq, MariaDB Connector/C (source: README.md:98-101); alpha2 names OpenSSL 4.0.1, Boost 1.91, PostgreSQL 18.3, MariaDB Connector/C 3.4.9 (source: alpha2 body)
+- 6.2.14: DKIM `t=y` failure → neutral (was pass); all key records at a selector examined; SNI failure reports the SNI error (source: v6.2.14 body)
+- 6.2.15: DKIM header-name case under `simple` canonicalisation fixed (upstream PR #530) (source: v6.2.15 body)
+- 6.2.19: **custom DNS server regression (#25)** fixed — 6.2.16–6.2.18 could not resolve anything through `DNSServer`; a `DNS_ADDR` entry must carry port 0, not 53 (source: v6.2.19 body; IniFileSettings.cpp:401 `DNSServer`="")
+- 6.2.19 (Roadmap 12–13 Aug): **post-quantum key exchange** — `TlsKeyExchangeGroups` default `X25519MLKEM768:SecP256r1MLKEM768:X25519:secp384r1:secp256r1` (source: IniFileSettings.cpp:572; Roadmap.md:424, 1398; commit 619ca858e); **DANE validates the MX RRset** as well as TLSA, `DaneEnforcementEnabled`=1 (source: IniFileSettings.cpp:403; Roadmap.md:319; commit ebc9305c9)
+- 6.2.21: DNS lookups whose answer Windows rejects as malformed retried once over TCP; CP MX tool uses the server resolver via `Utilities.ResolveMXRecords` (IDL id 22) (source: IDL:1196; v6.2.21 body)
+- pre1: **ACME http-01 challenge locator** fixed (#34) — pretty-printed `"type": "http-01"` never matched (source: pre1 body). `AcmeEnabled`=0, `AcmeDirectoryUrl` Let's Encrypt v2, `AcmeHttpPort`=80, `AcmeReuseKey`=1 (source: IniFileSettings.cpp:595-601)
+- pre2: **TLS-RPT sending made verifiable** — `Utilities.SendTlsRptReports(IncludeCurrentDay)` (IDL id 23); refuses when `TlsRptFromAddress` (default "") is unset (source: IDL:1205; IniFileSettings.cpp:483). Audit: reporter now logs at startup that statistics will never be sent while the address is empty (source: Roadmap audit table "TLS-RPT reporting is gated on an unset value")
+- pre2: **DMARC aggregate (rua) reports** — inert until `DmarcRptFromAddress` set (default ""); `DmarcRptOrganizationName`="hMailServer"; RFC 7489 §7.1 external-destination check; no `ruf`; `Utilities.SendDmarcReports` (IDL id 24); data in memory (restart loses the day) (source: IniFileSettings.cpp:490-491; IDL:1209; pre2 body). CP `Views/FeatureSettingsView.xaml.cs`; **not in README**.
+- pre6: **DMARCbis tree walk** (RFC 9989 §4.10) replaces the PSL for organizational domain — `DmarcTreeWalkEnabled`=1, PSL kept as fallback on transient failure; 8 queries/domain, 5-minute cache; **`np=`** tag honoured (NXDOMAIN vs NODATA); reports emit DKIM `<selector>` and SPF `<scope>` (source: IniFileSettings.cpp:639; pre6 body)
+- pre6: **DKIM `rsa-sha1` refused** for signing and verifying (RFC 8301); signing domains re-signed `rsa-sha256`; `DkimAcceptSha1`=0 restores both (source: hmailserver/source/Server/Common/AntiSpam/DKIM/DKIM.cpp:974-976; IniFileSettings.cpp:642); keys under 1024 bits refused (source: pre6 body — see Unconfirmed)
+- pre6: **SPF void-lookup limit** `SpfVoidLookupLimit`=2 (RFC 7208 §4.6.4) (source: IniFileSettings.cpp:640)
+- pre6: **ACME renewal at two thirds of lifetime** (one-day floor) and **ARI (RFC 9773)** `renewalInfo` consulted hourly (source: hmailserver/source/Server/Common/Util/AcmeClient.cpp:456-459, 934)
+- alpha1: `DmarcRptSchemaVersion`=1 (RFC 7489); `2` emits RFC 9990 (`dmarc-2.0` namespace, `version` element stays `1.0`); invalid → `HM6210` and treated as 1 (source: IniFileSettings.cpp:506; README.md:440; alpha1 body)
+- ARC: `ArcSealingEnabled`=0; 6.2.18 correction said relayed mail was never sealed; Roadmap says sealing is now reachable independently of author-domain signing, still gated on that setting (source: IniFileSettings.cpp:455; v6.2.18 body "Correction"; Roadmap.md "ARC sealing — corrected, then fixed"). DB setting `ASArcFilteringEnabled` default 0 (source: CreateTablesMSSQL.sql:995)
+- Inert-by-default pair stated at startup since the audit: `MtaStsHostingEnabled`=1 but `WebServicesHttpPort`/`HttpsPort`=0, so MTA-STS/ACME hosting serve nothing until a port is set (source: IniFileSettings.cpp:602-607; Roadmap audit table "MTA-STS and ACME hosting were silently inert")
+- `SRSEnabled`=0, `BATVEnabled`=0, `AuthenticationResultsEnabled`=0, `ReceivedSpfHeaderEnabled`=0 (all off) (source: IniFileSettings.cpp:480-481, 614, 616)
+- 6.2.15: `BOOST_USE_WINAPI_VERSION` raised to `0x0A00` (source: v6.2.15 body)
+
+### 4.7 Authentication, passwords and identity
+
+- SMTP AUTH: `LOGIN` always; `PLAIN` only if "allow plain text" is on; `SCRAM-SHA-256` always; `-PLUS` on TLS; `XOAUTH2`/`OAUTHBEARER` when `OAuth2Enabled`=1 (default 0, `OAuth2RequireTLS`=1) (source: SMTPConnection.cpp:2530-2552; IniFileSettings.cpp:208-209)
+- 6.2.14: `ES256` OAuth2 tokens rejected with a clear message (source: v6.2.14 body). pre3: **ES256 verifies** (R||S → DER transcode), key type must match algorithm, and the algorithm must be in `OAuth2AllowedAlgorithms` (default `RS256`) (source: IniFileSettings.cpp:220; pre3 body)
+- 6.2.15 CP: **Security ▸ Authentication** page (OAuth2, `PreferredHashAlgorithm`, `MinimumAcceptedHashAlgorithm`, `PasswordPepper`, `DisableAUTHList` = comma-separated local TCP **ports**) and **Security ▸ Administrative access** (admin password, 2FA setup) (source: v6.2.15 body; IniFileSettings.cpp:171, 198, 203, 674)
+- 6.2.19 (Roadmap 13 Aug): **LDAP directory authentication** incl. LDAPS with certificate validation, verified against a live Windows Server 2025 DC (source: Roadmap.md:627, 1117; commits ca788709b, d8976103b)
+- 6.2.19: **directory provisioning** — `Settings.PreviewDirectorySync(DomainName, DisableMissing)` / `ApplyDirectorySync` (source: IDL:785-787); domain opts in by having its AD domain name set; never deletes, at most clears `Active` when asked; CP page + optional schedule (source: v6.2.19 body)
+- pre2: **per-account lockout** — `AccountLockoutThreshold`=0 (off), `AccountLockoutWindowMinutes`=30, `AccountLockoutMinutes`=30; counts by the name guessed; locked-name refusals do not feed per-IP auto-ban (source: IniFileSettings.cpp:558-560; hmailserver/source/Server/Common/Util/AccountLockout.cpp; pre2 body). In CP `Views/ServerSettingsView.xaml.cs`; **not in README**.
+- pre3: **app passwords** (schema 6016) — `Account.AppPasswords` (IDL id 42); 20 symbols from a 30-char alphabet (~98 bits); tried only after the account password fails (source: IDL:1012; DBScripts/Upgrade6015to6016MSSQL.sql; pre3 body)
+- pre3: **per-account TOTP enforced by the server** (schema 6017) — once `accounttotpsecret` is set, the account password stops being a mailbox credential; app passwords remain (source: hmailserver/source/Server/Common/Util/PasswordValidator.cpp:174-189 `requiresSecondFactor = !pAccount->GetTotpSecret().IsEmpty()`; pre3 body). Distinct from the administrator TOTP, which the Control Panel checks client-side (source: Roadmap.md:96-98).
+- pre3: **password policy** — `PasswordPolicyMinimumLength`, `RequireMixedCase`, `RequireDigit`, `RequireNonAlphanumeric`, `RejectCommon` (all 0 = off) plus the always-on "must not contain the account name"; enforced only where a password is **chosen** (source: IniFileSettings.cpp:666-670; hmailserver/source/Server/Common/Util/PasswordPolicy.cpp:170). **Not in README.**
+- pre3: **password expiry and history** (schema 6019) — `PasswordPolicyMaximumAgeDays`=0, `PasswordPolicyHistoryCount`=0; no self-service change exists, so expiry means an admin reset; AD accounts exempt (source: IniFileSettings.cpp:671-672; pre3 body)
+- alpha1: `PreferredHashAlgorithm` below 3 (or above 5) refused at read, PBKDF2 (4) substituted, reported `HM5528`; default stays 4 (source: IniFileSettings.cpp:171; alpha1 note 12)
+- Audit fixes (6.2.19 window): plaintext-stored passwords now upgrade on verify; POP3/IMAP/SMTP credential scrubbing in logs covers SASL initial responses and SCRAM continuations (source: Roadmap audit table)
+- Not offered: SCRAM-SHA-1 (#49, closed not-planned — the stored PBKDF2-SHA256 output *is* the SCRAM-SHA-256 salted password) (source: alpha2 body)
+
+### 4.8 Anti-spam, anti-virus and content control
+
+- 6.2.11: EICAR test rewritten (ClamAV signatures match whole files) (source: v6.2.11 body)
+- 6.2.13: SpamAssassin client parses responses defensively; original message preserved on any SA failure; scan ceiling clamped to the 80 MB MIME limit (source: v6.2.13 body)
+- 6.2.19-era audit: spam pipeline no longer stops after one test when both thresholds are 0; a junk DKIM signature no longer erases a real failure; `b=` located at a tag boundary (source: Roadmap audit table)
+- pre2: **`AVFailAction`** — `0` (default) deliver with an error logged (historical behaviour), `1` hold, retry every `AVFailRetryMinutes`=15 up to `AVFailMaxHolds`=16 then return to sender (source: IniFileSettings.cpp:537-551; pre2 body). CP yes; **not in README**.
+- pre3: **quarantine** (schema 6018) — `QuarantineEnabled`=0, `QuarantineRetentionDays`=30; answers `250` and holds post-DATA verdicts; falls through to refusing if the store fails; release re-enters at the delivery queue; COM `AntiSpam.Quarantine` (IDL id 43); CP review page (source: IniFileSettings.cpp:624-625; IDL:2595; pre3 body). **Not in README.**
+- alpha1: **external HTTP filter hook** — `FilterHookUrl`="" (empty = off), `FilterHookTimeoutSeconds`=10, `FilterHookFailClosed`=0, `FilterHookRejectScore`=100, `FilterHookMaxMessageSizeKB`=10240 (`0` = no ceiling); plain HTTP only; verdict is a score; `HM5540` non-http URL, `HM5541` engine down while fail-closed (source: IniFileSettings.cpp:658-662; alpha1 body). CP `Views/ServerSettingsView.xaml.cs`; **not in README** (see Contradictions).
+- alpha1: **blocked senders** (schema 6024) — `AntiSpam.BlockedSenders` (IDL id 44); `@` = exact address, otherwise domain incl. subdomains at a label boundary; no wildcards; per-entry score default 100; null sender never blocked; matches the **envelope** sender; runs as spam check number one (log positions shift) (source: IDL:2596, 2815-2818; DBScripts/Upgrade6023to6024MSSQL.sql; alpha1 body)
+- alpha1: **per-account spam settings** (schema 6025) — `Account.AntiSpamEnabled` (id 47), `SpamMarkThreshold` (id 48), delete threshold; `-1` = no override; act only on a score this server recorded (needs "add reason to header" on, which is the default); SMTP conversation unaffected (source: IDL:1018-1021; Upgrade6024to6025MSSQL.sql; alpha1 body)
+- alpha1: white-list cache actually caches, and deletes invalidate it (source: alpha1 body)
+- alpha2: two bypasses closed — Received-header address selection (§4.1) and RSET/STARTTLS greeting state (source: alpha2 body)
+- ClamAV timeouts: `ClamMinTimeout`=15, `ClamMaxTimeout`=90 (source: IniFileSettings.cpp:282-283)
+
+### 4.9 Storage, accounts, domains, lists, out-of-office, backup
+
+- 6.2.14: failed message copies no longer crash delivery; string SQL parameters on MSSQL/SQL CE bound from freed memory fixed; failed transaction start no longer leaks a pooled connection; message cache accounting fixed; account cache cleared on stop; domain size column fixed (source: v6.2.14 body)
+- 6.2.15: restore confirms the replacement store exists before deleting; extracted copy kept on later failure; `.eml.tmp` orphans, bounce-file orphans, unbounded account cache fixed; `BackupMessagesDBOnly` (default 0) exposed on **Backup & restore** (source: v6.2.15 body; IniFileSettings.cpp:397)
+- 6.2.18: restore validates the archive before deleting the target (source: v6.2.18 body)
+- 6.2.19: a colon in an account address is refused (local part becomes a directory name) (source: v6.2.19 body)
+- 6.2.19: **`[Settings]` INI values mirrored into the database** (`hm_inisettings`, schema 6011) so they can be administered remotely; **the file still wins** where both carry a value; falls back to the INI if the table cannot be read (source: hmailserver/source/Server/Common/Application/IniSettingStore.cpp:115-198; v6.2.19 body; Roadmap.md:925 "126 values, shipped 14 August 2026")
+- 6.2.19-era audit: deleting a group deletes its membership rows; IMAP folder-UID repair no longer aborts when the queue is non-empty; MIME parser nesting bounded (source: Roadmap.md:817, 827; audit table)
+- pre1 (schema 6012): auto-reply **begin date** `Account.VacationMessageBeginDate` (IDL id 41); rule criteria up to 2,000 chars (source: IDL:1032; Upgrade6011to6012MSSQL.sql)
+- pre6: **quota warning** `QuotaWarningPercent`=90 (`0` disables), one notice per threshold crossing; texts in `hm_servermessages` (schema 6022) (source: IniFileSettings.cpp:643; Upgrade6021to6022MSSQL.sql)
+- pre6: **archive retention** `ArchiveRetentionDays`=0 (never prunes; only `.eml`, no symlink following); `ArchiveDir`="" (source: IniFileSettings.cpp:262, 644)
+- alpha1: **domain-wide out-of-office** (schema 6024) — `Domain.VacationMessageOn/Subject/Message/InternalSubject/InternalMessage/VacationExternalOverride` (IDL ids 51-55); "internal" = envelope sender resolves to a local account/alias (forgeable); RFC 3834 suppressions (Auto-Submitted, Precedence bulk/list/junk, List-*, X-Auto-Response-Suppress, mailer-daemon/postmaster) now apply to **existing per-account replies too**, with no switch (source: IDL:899-908; alpha1 note 10). Known: account vacation + Sieve `vacation` = two replies (source: alpha1 limitation 5)
+- alpha1: **distribution-list moderation** — `DistributionList.ModeratorAddress` (id 11): refused senders forwarded to the moderator with `X-hMailServer-Moderation`; approval = resend from an **authenticated** session; `BounceAddress` (id 12) = envelope sender for list copies (source: IDL:1365-1368; alpha1 body). Self-subscribe not included. Any credential holder can forge an approval (MAIL FROM is not bound to the account) (source: alpha1 limitation 1)
+- alpha1: privacy tooling, COM-only — `Account.ExportMessages(dir)` (id 46, all-or-nothing) and `Utilities.EraseAddressTraces` (id 25; `HM6250`/`HM6251`) (source: IDL:1016, 1210; alpha1 body)
+- alpha1: `DatabaseStatementTimeout`=30 s (`0` = none) — applied at connect on PostgreSQL/MySQL; reaches MSSQL/SQL CE only via maintenance-script connections; **untested on MySQL/PostgreSQL** (source: IniFileSettings.cpp:645; alpha1 note 7; v6.2.24 known limitation 1)
+- alpha1: delegated APPEND/COPY/MOVE filed under the wrong account (never shipped; fixed before alpha1) (source: alpha1 body)
+- Scheduled backup knobs (pre-existing, findable): `ScheduledBackupTime`, `IntervalMinutes`, `KeepCount`, `MaxAgeDays` (source: IniFileSettings.cpp:444-447)
+- `docs/WarmStandby.md` (alpha1): exactly one service per database; DPAPI secrets do not travel; never rehearsed on two machines (source: alpha1 body; Roadmap.md:1437 still 🔄)
+
+### 4.10 Administration: Control Panel, COM API, tools
+
+- 6.2.11: alias list and live log announce content, not `+AliasRow`/`+LogLine`, to screen readers (source: v6.2.11 body)
+- 6.2.12: DBSetup/DBSetupQuick/DBUpdater/DataDirectorySynchronizer/Shared → SDK-style .NET; COM consumed via checked-in tlbimp wrapper `source/Tools/Interop/`; **ImportTool** (accounts from text file; mbox → IMAP folder via `Utilities.ImportMessageFromFileToIMAPFolder`, IDL id 13) replaces the five VB6 wizards in `source/Migration` (folder no longer exists) (source: `ls hmailserver/source/Tools`; IDL:1181; v6.2.12 body)
+- 6.2.13: Diagnostics no longer reports every test FAILED; UI service restart is elevation-aware; DBUpdater labels 6002–6005 (source: v6.2.13 body)
+- 6.2.14: **Ctrl+K command palette searches settings** by label and INI key (227 entries then; the generated index has **347** entries today); settings moved to Logging / scanner tabs / Performance ▸ Indexing / Delivery; "Advanced hardening" → "Advanced INI settings" under Maintenance (source: v6.2.14 body; `grep -c` on Services/SettingsSearchIndex.g.cs; MainWindow.xaml.cs, Services/NavigationMap.cs)
+- 6.2.15: new pages Security ▸ Authentication, Security ▸ Administrative access, Network ▸ DNS resolver, Network ▸ Web services & autoconfiguration, Advanced ▸ Copies of mail (archiving), Backup `BackupMessagesDBOnly`, Diagnostics consistency-scan results; four labels corrected (`UseDNSCache`, `DaemonAddressDomain`, `LogLevel`, `DisableAUTHList`) (source: v6.2.15 body)
+- 6.2.16: Esc/selection in the palette no longer throws (#21) (source: v6.2.16 body)
+- 6.2.19: directory-sync page; "pages show what is *happening*, including where a configuration looks enabled and is inert" (source: v6.2.19 body). Spam filtering overview page (Roadmap 13 Aug → 6.2.19) (source: Roadmap.md:1296; commit 8b5500c89)
+- 6.2.21: restored from the retired Administrator: pause/resume engine, restore default ports, restore default IP ranges, delete domain, rename domain, rename account, inactive markers; MX tool via `Utilities.ResolveMXRecords`; Welcome tiles centred (#30); DNS-cache and mailer-daemon descriptions corrected (`UseDNSCache` controls whether Windows' resolver cache may answer — there is no in-process cache) (source: v6.2.21 body; IniFileSettings.cpp:400)
+- pre1: Relayer page carries M365 OAuth settings; vacation begin date and criteria length editable (source: pre1 body)
+- pre2: nine previously INI-only settings get fields (AV fail policy, lockout, DMARC report, POP3 OAuth host list); both OAuth host fields show the real default (a blank would have stopped M365 fetching) (source: pre2 body)
+- alpha1: CP overhaul — Fluent type ramp, Segoe UI Variable, 168 MessageBox sites themed, 18 dialogs on a Fluent window, ~55 fields given accessible names; new **Blocked senders** page, **Out of office** domain tab, **Windows Event Log** card, **PROXY protocol / XCLIENT** card; sign-in no longer freezes on an unreachable host (narrowed, not closed); AccountDialog tabs reachable; duplicate tab names fixed; dark-theme chart cards; quarantine grid columns; three padded-text tables → DataGrids (source: alpha1 body)
+- alpha1: **COM vtable order repaired** to match v6.2.21 exactly — five properties on `AntiSpam`, `Account`, `Application`, `GlobalObjects` moved to the end of their interfaces (source: alpha1 note 4; Roadmap audit table)
+- New COM surface since 6.2.10 (all confirmed in IDL): `Settings.PreviewDirectorySync`/`ApplyDirectorySync` (:785-787), `Settings.MessageIndexing` (:671), `Domain.RelayHost…` (:884), `Domain.Vacation*` (:899-908), `Account.AppPasswords` (:1012), `Account.ExportMessages` (:1016), `Account.AntiSpamEnabled`/`SpamMarkThreshold`/… (:1018-1021), `Account.VacationMessageBeginDate` (:1032), `Utilities.ResolveMXRecords` (:1196), `SendTlsRptReports` (:1205), `SendDmarcReports` (:1209), `EraseAddressTraces` (:1210), `DistributionList.ModeratorAddress`/`BounceAddress` (:1365-1368), `Application.MessageTrace` (:2362), `AntiSpam.Quarantine` (:2595), `AntiSpam.BlockedSenders` (:2596), coclasses `AppPasswords`, `QuarantinedMessage`, `Quarantine`, `MessageTrace*`, `BlockedSender(s)`
+- Control Panel + tools require the .NET 10 Desktop Runtime; the server is native (source: alpha1 note 15; csproj TFM)
+- Service-account setting (`ServiceAccountName`/`Password`) had never worked on any path; fixed 14 Aug 2026 (6.2.19) (source: Roadmap audit table; IniFileSettings.cpp:246-247)
+
+### 4.11 REST API
+
+- Listener inert by default: `RestApiPort`=0, bind `127.0.0.1`; TLS mandatory unless loopback (source: IniFileSettings.cpp:591-594; alpha1 body)
+- 6.2.14: request-arrival bounded; rejected admin credential logged (source: v6.2.14 body)
+- 6.2.19 (Roadmap 13 Aug): **API keys** — `hmapi_`-prefixed bearer tokens stored as SHA-256 in `hMailServerApiKeys.ini` (source: Roadmap.md:1373 — not grepped in code, see Unconfirmed)
+- Audit fix: queue `retry`/`DELETE` now `404` for unknown ids; old `DELETE` could delete a mailbox message (source: Roadmap audit table; hmailserver/source/Server/Common/Util/RestApiServer.cpp:2944-2945)
+- alpha1 routes: `GET /api/v1/queue`, `POST /api/v1/queue/{id}/retry`, `DELETE /api/v1/queue/{id}`, `GET /api/v1/srv` (RFC 6186/8314 SRV records from the live port table — generates, publishes nothing), `GET /api/v1/quarantine` (newest 1000), `POST /api/v1/quarantine/{id}/release`, `DELETE /api/v1/quarantine/{id}`, `GET /api/v1/domains/{domain}/aliases`, `GET /api/v1/openapi.json` (source: RestApiServer.cpp:1672-1774, 3116-3121)
+- alpha1: REST, metrics and web-services listeners accept IPv6; `::` binds dual-stack; `::1` counts as loopback (source: alpha1 body; Roadmap.md:984)
+- Apple `.mobileconfig` profile served by the web-services listener (`GET /email.mobileconfig`) — Roadmap "shipped 12 Aug 2026" (source: Roadmap.md:983 — not grepped, see Unconfirmed)
+
+### 4.12 Monitoring, logging and observability
+
+- 6.2.14: logging settings consolidated on **Logging** (`LogLevel`=9, `MaxLogLineLen`=500, `SepSvcLogs`=0, `JsonLogging`=0, `LogDeleteDays`=0) (source: IniFileSettings.cpp:251-253, 406-407; v6.2.14 body)
+- 6.2.17/6.2.18: per-stage acceptance timings; work-queue saturation reports name the task, session and peer IP; `AsyncQueueStallThreshold`=120, `AsyncQueueReservedThreads`=2 (source: IniFileSettings.cpp:314-315; v6.2.18 body)
+- 6.2.18: `Logger::WriteLogFile` rotation uninitialised-variable fix (source: v6.2.18 body)
+- pre1: with *Keep log files open*, every line is flushed to the OS as written (#33) (source: pre1 body)
+- pre6: **message trace** (schema 6020) — `MessageTraceEnabled`=0, `MessageTraceRetentionDays`=30; `Application.MessageTrace` COM; CP page (source: IniFileSettings.cpp:626-627; IDL:1901-1909, 2362). Off "because it records who corresponds with whom" (source: pre6 body). **Not in README.**
+- pre6: **per-domain metric labels** — `MetricsPerDomainEnabled`=0 adds `hmailserver_domain_messages_received_total{domain="…"}` and `_sent_total`; only hosted domains are labelled (source: IniFileSettings.cpp:656; hmailserver/source/Server/Common/Util/MetricsServer.cpp:1605-1615). **Not in README.**
+- Prometheus listener inert by default: `MetricsServerPort`=0, bind `127.0.0.1`, optional token/basic auth/TLS (source: IniFileSettings.cpp:426-437)
+- alpha1: **Windows Event Log** — `WindowsEventLogEnabled`=1, `WindowsEventLogLevel`=2 (1 Critical, 2 +High, 3 +Medium, 4 +Low); source name `hMailServer`; throttle per event id; source registration is an HKLM write that succeeds under LocalSystem and fails silently under a lesser account; no message DLL (best-effort `EventLogMessages.dll`) (source: IniFileSettings.cpp:628-629; hmailserver/source/Server/Common/Application/WindowsEventLog.cpp:98, 255-263, 335; alpha1 note 6). Event ids 2010–2015 / 2000–2003: see Unconfirmed.
+- alpha1: **OTLP metrics and logs** — `OtelMetricsEndpoint`="" and `OtelLogsEndpoint`="" (empty = off), `OtelMetricsInterval`=60 (clamped 5–3600); traces via pre-existing `OtelEndpoint`="", `OtelServiceName`="hmailserver"; metrics push carries event counters only — nine gauges only on `/metrics` (source: IniFileSettings.cpp:448-452; alpha1 limitation 13)
+- alpha1: inbound W3C `traceparent` read from HTTP and SMTP message headers; never refuses mail (source: alpha1 body)
+- alpha1: 20 new `HM` error codes (5528, 5540, 5541, 6210, 6230, 6250-6252, 6260, 6280-6281, 6300, 6320, 6340, 6350-6351, 6360-6363) (source: alpha1 "New error codes" table)
+- Fault injection (INI-only, off): `SimulateSpoolWriteFailure`=0, `SimulateDatabaseFailureFor`="" (source: IniFileSettings.cpp:422-423)
+- `MessageStoreConsistencyCheck`=0 (source: IniFileSettings.cpp:425); Diagnostics page shows its results since 6.2.15 (source: v6.2.15 body)
+- `docs/DiagnosingStalledMail.md` (6.2.18) — corrected in alpha1: it had told admins the custom-DNS setting was broken, which stopped being true in 6.2.19 (source: alpha1 body)
+
+### 4.13 Installer, build, CI and supply chain
+
+- 6.2.12: .NET Desktop Runtime is a **server** prerequisite (needed by the DB tools at post-install); .NET Framework 4.5 gate removed; tools ship as `dotnet publish` folders via `build/build-tools.ps1`; CI builds every C# project; NUnit 4 (source: v6.2.12 body)
+- 6.2.13: user-customised `EventHandlers.vbs` kept across uninstall/reinstall; failed DB create/upgrade propagates a real exit code; "Windows version too low" names Win10 1607 / Server 2016 (source: v6.2.13 body)
+- 6.2.17: installer smoke test on a clean throwaway machine (source: v6.2.17 body; `.github/workflows/installer-smoke.yml`)
+- 6.2.19/6.2.20: release-signing workflow fixed; assets signed (source: v6.2.20 body; `sign-release.yml`)
+- 6.2.20: all 28 installer dialogs take their default under `/SUPPRESSMSGBOXES`; create scripts have no multi-statement commands (SQL CE) (source: v6.2.20 body)
+- 6.2.21: Postfix test rig `hmailserver/test/PostfixBench` in the repo (source: `ls hmailserver/test`)
+- pre6: immutable releases — assets (SPDX + CycloneDX SBOMs, cosign bundles) attached while draft; a spent tag cannot be reused; `check-db-scripts` step builds a throwaway DB from the create script (source: pre6 body; `sbom.yml`)
+- alpha1: `prisma.yml` (always-red sample workflow) removed; CodeQL extended to every shipped .NET tool; managed "Code quality" scan switched off; committed `*.tlh`/`*.tli` removed and ignored (source: alpha1 body; workflow list has no prisma.yml)
+- alpha2: **Control Flow Guard** (`/guard:cf`, `<ControlFlowGuard>Guard</ControlFlowGuard>`) in both configurations; Release also `/Brepro` (reproducible) (source: hmailserver/source/Server/hMailServer/hMailServer.vcxproj:87, 96, 164, 173)
+- alpha2: **signed, annotated release tags** (`git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.24`); signing workflow refuses lightweight tags; DCO check on PRs (`dco.yml`); `dotnet format` verify (`style.yml`); `hmailserver/docs/RegressionEnvironment.md` (#48) (source: alpha2 body; workflow list; `ls hmailserver/docs`)
+- alpha2: reproducible server binary — two clean builds byte-identical; v145 toolset (MSVC 14.51), SDK 10.0.26100 (source: alpha2 / v6.2.24 bodies)
+- 6.2.24: NuGet lock files beside all nine .NET tool projects, `--locked-mode` in CI; eight required status checks on master (source: v6.2.24 body)
+- Installer is **not Authenticode-signed**; verification is by cosign bundle (source: v6.2.24 body)
+- Known: weekly C++ CodeQL analysis is not running (self-hosted runner unregistered); C# runs per push (source: alpha2, v6.2.24 bodies)
+
+---
+
+## 5. Behaviour that changes on upgrade without a switch (cumulative 6.2.10 → 6.2.24)
+
+The 6.2.24 seven, verbatim in substance (source: v6.2.24 body "Behaviour that changes on upgrade, without a switch"):
+1. `MAIL FROM`/`AUTH` after STARTTLS without a fresh `EHLO` → `503 Bad sequence of commands` (source: SMTPConnection.cpp:527, 554).
+2. Relayed/fetched mail: anti-spam tests run against the address the relay observed, not the HELO literal (source: alpha2 body).
+3. Mail refused with a temporary error below 100 MB free — `MinimumFreeDiskSpaceMB`=100; set 0 to restore (source: IniFileSettings.cpp:417).
+4. Critical/High errors also go to the Windows Application event log — `WindowsEventLogEnabled`=1 (source: IniFileSettings.cpp:628).
+5. Existing per-account out-of-office replies honour RFC 3834 suppressions (source: alpha1 note 10).
+6. One bulk prune of `hm_imapexpunged` at first start — `IMAPExpungeRetentionRecords`=5000; set 0 first to defer (source: IniFileSettings.cpp:646).
+7. Early-bound COM clients built against a 6.2.22 pre-release interop must be recompiled (source: alpha1 note 4).
+
+Earlier ones an upgrader from 6.2.10 also gets:
+- 6.2.14: DKIM `t=y` failures are neutral; IMAP SASL credentials masked; settings relocated in the CP (source: v6.2.14 body)
+- 6.2.15: IMAP `*` and `n:m` semantics per RFC 3501 (`UID STORE *:*` addresses one message) (source: v6.2.15 body)
+- 6.2.17: acceptance bounded at 240 s → `451 4.3.1` (source: IniFileSettings.cpp:281)
+- 6.2.18: DB-unavailable recipient lookup → `451`; `DBConnectionAcquireTimeout`=60; outbound sessions capped at 30 min; DNS/script/external-process timeouts (source: IniFileSettings.cpp:293-308)
+- 6.2.19: `[Settings]` mirrored to `hm_inisettings` (file wins); TLS key-exchange groups default to hybrid ML-KEM first; Sieve `imap4flags` now takes effect; account addresses with `:` refused (source: IniFileSettings.cpp:572; IniSettingStore.cpp; v6.2.19 body)
+- 6.2.20: `THREAD=…` advertised unconditionally (source: IMAPCommandCapability.cpp:44-49)
+- 6.2.21: Sieve trees move/delete with renames/deletes; unimplemented Sieve constructs refused at upload; SORT with empty criteria rejected (source: v6.2.21 body)
+- pre1: EHLO on every outbound delivery; `SIZE=` declared; oversize refused locally; every literal `{n+}` accepted without continuation; kept-open logs flushed per line (source: SMTPClientConnection.cpp:588; pre1 body)
+- pre2: POP3 `-ERR [AUTH]`/`[SYS/TEMP]` prefixes; `PIPELINING`/`IMPLEMENTATION` in CAPA; faster idle shutdown (source: POP3Connection.cpp:493-508; pre2 body)
+- pre3: `EXPIRE NEVER` in CAPA; ES256 tokens verify once allow-listed; passwords chosen from now on must not contain the account name (source: POP3Connection.cpp:520; PasswordPolicy.cpp:170)
+- pre6: DMARC organizational domain by tree walk (`DmarcTreeWalkEnabled`=1); `np=` honoured; `rsa-sha1` DKIM refused and re-signed as `rsa-sha256`; SPF void lookups capped at 2; ACME renewal at 2/3 lifetime + ARI; full mailbox refused at RCPT with `452 4.2.2`; quota warning at 90 %; DMARC report ids and `<selector>` (source: IniFileSettings.cpp:639-643; DKIM.cpp:974; AcmeClient.cpp:456-459)
+- alpha1: DSNs are `multipart/report`; blocked-sender check is spam test number one (log positions shift); `PreferredHashAlgorithm` < 3 refused; `DatabaseStatementTimeout`=30 on PostgreSQL/MySQL; `#Users` namespace reachable wherever `enableimapacl`=1; every IMAP `LIST` runs one more query (source: alpha1 notes 5-12)
+
+---
+
+## 6. Removed or withdrawn since 6.2.10
+
+- `source/Migration` (five VB6 wizards, three for dead products) — replaced by `source/Tools/ImportTool` (6.2.12) (source: `ls hmailserver/source`; v6.2.12 body)
+- .NET Framework 4.5 installer gate (6.2.12); .NET Framework 4.8.1 targets for the tools (6.2.12); .NET 8 targets (6.2.19, → .NET 10) (source: v6.2.12 body; Roadmap.md:184)
+- Windows 7/8 support: floor is Windows 10 1607 / Server 2016 (6.2.13) (source: section_setup.iss:28)
+- `prisma.yml` workflow (alpha1) (source: alpha1 body; `.github/workflows` listing)
+- Committed `msado28-x64.tlh`/`.tli` (alpha1) (source: Roadmap audit table)
+- GitHub-managed "Code quality" buildless scan (alpha1) (source: alpha1 body)
+- DKIM `rsa-sha1` signing/verification by default (pre6) (source: DKIM.cpp:974)
+- Fixed 30-day ACME renewal window (pre6) (source: AcmeClient.cpp:456-459)
+- Pretty-printed-JSON-incompatible ACME challenge locator (pre1) (source: pre1 body)
+- Per-version change history in README (6.2.17: "now lives on the Releases page") (source: v6.2.17 body)
+- Releases `v6.2.22-pre4` and `pre5` (withdrawn/superseded; tags remain) (source: pre6 body; `git tag -l`)
+- (Before scope, for context) WebAdmin and the Administrator were removed in 6.2.10 (source: v6.2.10 release title)
+
+---
+
+## 7. New `[Settings]` INI keys since 6.2.10 — verified table
+
+All read in `IniFileSettings.cpp` with the default shown; "CP" = a view file other than the generated index references the key; "README" = key present in README.md's annotated `[Settings]` block (checked 2026-09-04). Every key below is in the Ctrl+K index.
+
+| Key | Default | First release | CP view | README | Source line |
+|---|---|---|---|---|---|
+| `FinalizationTimeout` | 240 | 6.2.17 | FeatureSettingsView | no | :281 |
+| `DBConnectionAcquireTimeout` | 60 (0 in 6.2.17) | 6.2.17/18 | FeatureSettingsView | no | :306 |
+| `ClientSessionCeiling` | 1800 | 6.2.18 | FeatureSettingsView | no | :299 |
+| `DNSQueryTimeout` | 10 | 6.2.18 | FeatureSettingsView | no | :293 |
+| `ScriptTimeout` | 60 | 6.2.18 | FeatureSettingsView | no | :307 |
+| `ExternalProcessTimeout` | 300 | 6.2.18 | FeatureSettingsView | no | :308 |
+| `TlsKeyExchangeGroups` | `X25519MLKEM768:SecP256r1MLKEM768:X25519:secp384r1:secp256r1` | 6.2.19 | (not checked) | (not checked) | :572 |
+| `OutboundOAuth2TokenUrl` / `ClientId` / `ClientSecret` / `FixedToken` | "" | pre1 | ServerSettingsView | no | :210-216 |
+| `OutboundOAuth2Scope` | `https://outlook.office365.com/.default` | pre1 | ServerSettingsView | no | :214 |
+| `OutboundOAuth2Hosts` | `smtp.office365.com` | pre1 | ServerSettingsView | no | :215 |
+| `FetchOAuth2Hosts` | `outlook.office365.com` | pre1 | ServerSettingsView | no | :217 |
+| `DmarcRptFromAddress` | "" (inert) | pre2 | FeatureSettingsView | no | :490 |
+| `DmarcRptOrganizationName` | `hMailServer` | pre2 | — | no | :491 |
+| `AccountLockoutThreshold` | 0 (off) | pre2 | ServerSettingsView | no | :558 |
+| `AccountLockoutWindowMinutes` / `AccountLockoutMinutes` | 30 / 30 | pre2 | ServerSettingsView | no | :559-560 |
+| `AVFailAction` | 0 (deliver) | pre2 | ServerSettingsView | no | :537 |
+| `AVFailRetryMinutes` / `AVFailMaxHolds` | 15 / 16 | pre2 | — | no | :544, :551 |
+| `QuarantineEnabled` | 0 | pre3 | ServerSettingsView, QuarantineView | no | :624 |
+| `QuarantineRetentionDays` | 30 | pre3 | — | no | :625 |
+| `Pop3LoginDelaySeconds` | 0 (off) | pre3 | ServerSettingsView | no | :619 |
+| `PasswordPolicyMinimumLength` / `RequireMixedCase` / `RequireDigit` / `RequireNonAlphanumeric` / `RejectCommon` | 0 | pre3 | ServerSettingsView | no | :666-670 |
+| `PasswordPolicyHistoryCount` / `PasswordPolicyMaximumAgeDays` | 0 / 0 | pre3 | ServerSettingsView | no | :671-672 |
+| `MessageTraceEnabled` / `MessageTraceRetentionDays` | 0 / 30 | pre4→pre6 | ServerSettingsView, MessageTraceView | no | :626-627 |
+| `DmarcTreeWalkEnabled` | 1 | pre6 | ServerSettingsView | no | :639 |
+| `SpfVoidLookupLimit` | 2 | pre6 | ServerSettingsView | no | :640 |
+| `RejectFullMailboxAtRcpt` | 1 | pre6 | ServerSettingsView | no | :641 |
+| `DkimAcceptSha1` | 0 | pre6 | ServerSettingsView | no | :642 |
+| `QuotaWarningPercent` | 90 | pre6 | ServerSettingsView | no | :643 |
+| `ArchiveRetentionDays` | 0 (never) | pre6 | ServerSettingsView | no | :644 |
+| `MetricsPerDomainEnabled` | 0 | pre6 | ServerSettingsView | no | :656 |
+| `IndexerFullText` (+ `BatchSize` 250, `MinTokenLength` 3, `MaxTokensPerMessage` 2048) | 0 | alpha1 | ServerSettingsView | yes | :365-390 |
+| `MinimumFreeDiskSpaceMB` | 100 | alpha1 | ServerSettingsView | yes | :417 |
+| `DiskSpaceWarningThresholdMB` | 1024 | alpha1 | ServerSettingsView | yes | :419 |
+| `DatabaseStatementTimeout` | 30 | alpha1 | ServerSettingsView | yes | :645 |
+| `IMAPExpungeRetentionRecords` | 5000 | alpha1 | ServerSettingsView | yes | :646 |
+| `DmarcRptSchemaVersion` | 1 | alpha1 | ServerSettingsView | yes (:440) | :506 |
+| `FilterHookUrl` | "" (off) | alpha1 | ServerSettingsView | **no** | :658 |
+| `FilterHookTimeoutSeconds` / `FailClosed` / `RejectScore` / `MaxMessageSizeKB` | 10 / 0 / 100 / 10240 | alpha1 | ServerSettingsView | **no** | :659-662 |
+| `SMTPProxyProtocolEnabled` / `TrustedIPs` | 0 / "" | alpha1 | FeatureSettingsView | yes | :620-621 |
+| `SMTPXClientEnabled` / `TrustedIPs` | 0 / "" | alpha1 | FeatureSettingsView | yes | :622-623 |
+| `WindowsEventLogEnabled` / `Level` | 1 / 2 | alpha1 | FeatureSettingsView | yes | :628-629 |
+| `OtelMetricsEndpoint` / `OtelLogsEndpoint` | "" / "" | alpha1 | FeatureSettingsView | yes | :450-451 |
+| `OtelMetricsInterval` | 60 | alpha1 | FeatureSettingsView | yes | :452 |
+
+Pre-existing keys that only became *findable* in this range (6.2.14/6.2.15): `LogDeleteDays`, `LogLevel`, `MaxLogLineLen`, `SepSvcLogs`, `JsonLogging`, `QuickRetries`, `QuickRetriesMinutes`, `QueueRandomnessMinutes`, `MaxOutboundPerDestinationPerMinute`, `SAMinTimeout`/`SAMaxTimeout`, `ClamMinTimeout`/`ClamMaxTimeout`, `IndexerFullMinutes`/`IndexerFullLimit`/`IndexerQuickLimit`, `UseDNSCache`, `DNSServer`, `BackupMessagesDBOnly`, `ArchiveDir`, `DisableAUTHList`, `PreferredHashAlgorithm`, `MinimumAcceptedHashAlgorithm`, `PasswordPepper`, OAuth2*, `WebServices*`, `Autoconfig*`, `MtaSts*` (source: v6.2.14, v6.2.15 bodies; all present in IniFileSettings.cpp)
+
+DB-stored (`hm_settings`) defaults relevant to "inert by default": `enableimapacl`=1, `enableimapsort`=1, `EnableImapSASLPlain`=0, `MessageIndexing`=0, `ASArcFilteringEnabled`=0 (source: DBScripts/CreateTablesMSSQL.sql:914, 918, 995, 1013, 1037)
+
+---
+
+## 8. Corrections the project published about its own earlier claims
+
+- 6.2.18 "Correction (12 Aug 2026)": ARC sealing was narrower than described (only author-domain-signed mail); fifteen other audit defects listed in the Roadmap (source: v6.2.18 body)
+- 6.2.21: the bare-LF work described in 6.2.18 was real but was **not** the #18 reporter's defect (Postfix normalises bare LF) (source: v6.2.21 body)
+- 6.2.21: six Roadmap rows had said unimplemented Sieve constructs were silently accepted; they are refused at upload (source: v6.2.21 body)
+- pre6: Roadmap row said THREAD was not implemented; it was (shipped 6.2.20); per-domain-metrics row overclaimed that every counter was global (source: pre6 body)
+- alpha1: `DiagnosingStalledMail.md` told admins the custom-DNS setting was broken; not true since 6.2.19 (source: alpha1 body)
+- alpha1 note 14: fourteen new settings absent from README, nine with no GUI — the nine gained README entries and CP rows on 22 Aug 2026 (source: Roadmap.md:988; grep of README.md and CP views). The five `FilterHook*` keys are still absent from README (source: `grep -c FilterHook README.md` = 0).
+- Roadmap prose paragraphs are hand-counted and had drifted twice; `check-roadmap.ps1` reconciles tables, not prose (source: Roadmap.md:96-116)
+- Release titles: 6.2.24 says "TOTP for the Control Panel" while pre3 and the code say per-account TOTP is enforced by the **server** (source: v6.2.24 body vs PasswordValidator.cpp:189)
+
+---
+
+## 9. Contradictions and gaps found (documents vs code, or document vs document)
+
+1. **README settings coverage**: the 6.2.24 body says "The full list of the 23 new INI settings … is in the Alpha 1 notes and in README.md"; README has 18 of the 23 — the five `FilterHook*` keys are missing (source: grep on README.md). Also absent from README, though in the CP: every 6.2.22-pre-line key (lockout, `AVFailAction`, quarantine, message trace, DMARC report, password policy, `RejectFullMailboxAtRcpt`, `SpfVoidLookupLimit`, `DkimAcceptSha1`, `QuotaWarningPercent`, `ArchiveRetentionDays`, `MetricsPerDomainEnabled`, `Pop3LoginDelaySeconds`, OAuth2 host lists) and the 6.2.17/6.2.18 timeouts.
+2. **pre1 schema range**: pre1 says "6012 → 6014"; the previous stable (6.2.21) was 6011 (source: pre1 vs v6.2.24 bodies; `Upgrade6011to6012*.sql` exists).
+3. **Sieve `envelope`**: Roadmap row 602 says shipped; it is implemented but deliberately not in the advertised `SIEVE` capability line (source: ManageSieveServer.cpp:160-172, 332).
+4. **THREAD provenance**: pre6 says "implemented all along"; the 6.2.20 body says it was added in 6.2.20 (source: both bodies). Both agree it is shipped and unconditional.
+5. **Post-quantum, LDAP auth, .NET 10, API keys, spam overview, DANE-MX fix, LOGINDISABLED, POP3 conformance**: shipped in **6.2.19** by commit/tag date but absent from the 6.2.19 release body (source: `git log` 2026-08-12..15 vs v6.2.19 body).
+6. **6.2.18 schema**: body is silent; 6.2.19 says the move is "from 6005", so 6.2.18 was still 6005.
+7. **Ctrl+K index size**: 6.2.14 says 227 settings indexed; the generated index now has 347 entries (source: SettingsSearchIndex.g.cs).
+8. **IMAP SCRAM**: Roadmap "ahead" list cites SCRAM-SHA-256-PLUS; over IMAP it is unreachable on a stock install because `EnableImapSASLPlain`=0 gates `AUTHENTICATE` (source: alpha1 limitation 22; CreateTablesMSSQL.sql:1037).
+9. **Alpha1's `.NET 10` vs 6.2.12's `.NET 8`**: both true at their dates; the switch happened 12 Aug 2026 in the 6.2.19 window (source: commit 5409ae8d5).
+
+---
+
+## 10. Unconfirmed (stated in release notes or Roadmap; not located in code by this pass)
+
+- Windows Event Log curated ids `2010`–`2015` and catch-all `2000`–`2003`; throttle "five per id per ten minutes" (only the source name, throttle function and bucket were found: WindowsEventLog.cpp:98, 255-263)
+- DKIM keys below 1024 bits refused (pre6) — no matching line found under `Common/AntiSpam/DKIM`
+- IMAP pre-authentication buffer cap of 11 MB (6.2.18)
+- REST API keys (`hmapi_` prefix, `hMailServerApiKeys.ini`) (Roadmap.md:1373)
+- Apple `.mobileconfig` endpoint (Roadmap.md:983) and whether it first shipped in 6.2.18 or 6.2.19
+- ACME http-01 locator fix (#34) location in `AcmeClient.cpp`
+- Exact DBUpdater step counts ("76 for MySQL/MSSQL, 49 for PostgreSQL/SQL CE") (alpha1 body)
+- `OnClientLogon` firing from every IMAP AUTHENTICATE mechanism (6.2.13)
+- `TlsKeyExchangeGroups` CP/README presence (not checked)
+- Regression-gate counts for 6.2.17, 6.2.19, 6.2.21 (bodies say "validated by the full regression suite" without a number)
