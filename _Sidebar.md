@@ -1,4 +1,4 @@
-**[[Home]]**
+**[[Hmail Server]]**
 
 **Getting started**
 - [[What hMailServer Is and Is Not]]

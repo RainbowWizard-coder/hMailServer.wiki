@@ -1,4 +1,4 @@
-# Home
+# Hmail Server
 
 hMailServer is a free, open-source mail server for Windows: SMTP, IMAP and POP3, with the transport security, sender authentication and anti-abuse machinery a mail server needs in 2026. This wiki documents **hMailServer 6.2.24**, the modernised fork maintained by Christopher Holloway / [Progressive Robot Ltd](https://www.progressiverobot.com), licensed AGPL-3.0-or-later.
 

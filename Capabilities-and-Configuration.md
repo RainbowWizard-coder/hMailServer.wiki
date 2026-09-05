@@ -34,7 +34,7 @@ Unconditional, in this order:
 Conditional:
 - `XCLIENT ADDR NAME PORT PROTO HELO LOGIN` only when `XClientPermitted_()` (real TCP peer is in `SMTPXClientTrustedIPs`); untrusted peers never see it and get 550 if they try (2493-2499)
 - `STARTTLS` on a non-TLS connection when the port is STARTTLS-optional or -required (2501-2507)
-- `AUTH LOGIN [PLAIN] SCRAM-SHA-256 [SCRAM-SHA-256-PLUS] [XOAUTH2 OAUTHBEARER]` only when AUTH is enabled and (TLS, or cleartext auth is not refused). PLAIN requires the SMTP "allow plain text" setting; SCRAM-SHA-256 is always offered when AUTH is; `-PLUS` only on TLS; XOAUTH2/OAUTHBEARER only when `OAuth2Enabled=1` and (`OAuth2RequireTLS=0` or TLS) (2525-2553)
+- `AUTH LOGIN [PLAIN] SCRAM-SHA-256 [SCRAM-SHA-256-PLUS] [XOAUTH2 OAUTHBEARER]` only when AUTH is enabled and (TLS, or cleartext auth is not refused). PLAIN requires the SMTP "allow plain text" setting; SCRAM-SHA-256 is always offered when AUTH is; `-PLUS` only on TLS; XOAUTH2/OAUTHBEARER only when `OAuth2Enabled=1` and (`OAuth2RequireTLS=0` or TLS) (2525-2553); `EXTERNAL` only when the connection's client certificate verified against the port's CA and names an address (added 5 September 2026)
 - AUTH is withheld entirely on cleartext when the port is STARTTLS-required OR the IP range has RequireTLSForAuth (2525-2530)
 - MaxSubmissionsPerIPPerMinute exceeded -> `421 Too many messages from your IP address...` (source: SMTPConnection.cpp:736)
 - Acceptance deadline exceeded after end-of-data -> temporary `451` and the message is not accepted (source: SMTPConnection.cpp:2020); `FinalizationTimeout` default 240 s is the deadline (IniFileSettings.cpp:281)
@@ -47,7 +47,7 @@ Always: `IMAP4 IMAP4rev1 IMAP4rev2 CHILDREN` (24), `THREAD=ORDEREDSUBJECT THREAD
 
 Gated by database settings (hm_settings rows, all seeded 1 = on): `IDLE` (`enableimapidle`), `QUOTA QUOTA=RES-STORAGE` (`enableimapquota`), `SORT` (`enableimapsort`), `ACL` (`enableimapacl`) (source: IMAPCommandCapability.cpp:28-46; hmailserver/source/DBScripts/CreateTablesMSSQL.sql:910-918)
 
-Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused on cleartext (76-77); `AUTH=PLAIN`, `AUTH=SCRAM-SHA-256` when `EnableImapSASLPlain` is on and auth is available (79-91); `AUTH=SCRAM-SHA-256-PLUS` only on TLS (96-97); `AUTH=XOAUTH2 AUTH=OAUTHBEARER` when OAuth2 enabled (101-103); `SASL-IR` when `EnableImapSASLInitialResponse` (105-106); `UNAUTHENTICATE` only once authenticated (155-156)
+Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused on cleartext (76-77); `AUTH=PLAIN`, `AUTH=SCRAM-SHA-256` when `EnableImapSASLPlain` is on and auth is available (79-91); `AUTH=SCRAM-SHA-256-PLUS` only on TLS (96-97); `AUTH=XOAUTH2 AUTH=OAUTHBEARER` when OAuth2 enabled (101-103); `AUTH=EXTERNAL` when auth is available and the client certificate verified against the port's CA and names an address (added 5 September 2026); `SASL-IR` when `EnableImapSASLInitialResponse` (105-106); `UNAUTHENTICATE` only once authenticated (155-156)
 
 - `EnableImapSASLPlain` and `EnableImapSASLInitialResponse` are hm_settings rows seeded **0** (source: CreateTablesMSSQL.sql:1037-1039). This is the "one setting whose shipped default is off" in README:66 — CONFIRMED. Note it gates SCRAM on IMAP too, not only PLAIN (IMAPCommandCapability.cpp:79-97).
 - `ENABLE IMAP4rev2` switches the session to rev2 semantics and implies UTF8=ACCEPT; `ENABLE UTF8=ACCEPT` alone is also honoured (source: Server/IMAP/StaticIMAPCommandHandlers.cpp:203-218)
@@ -60,7 +60,7 @@ Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused o
 ### POP3 CAPA (source: Server/POP3/POP3Connection.cpp:438-536 `ProtocolCAPA_`)
 
 - Always: `UIDL`, `TOP` (440), `RESP-CODES` (485), `AUTH-RESP-CODE` (493), `IMPLEMENTATION hMailServer` (499), `PIPELINING` (508), `UTF8` (511), `EXPIRE NEVER` (520)
-- Conditional: `SASL PLAIN SCRAM-SHA-256 SCRAM-SHA-256-PLUS` on TLS, `SASL PLAIN SCRAM-SHA-256` on cleartext when permitted (461-463); `STLS` when applicable (480); `LOGIN-DELAY <n>` when `Pop3LoginDelaySeconds` > 0 (532)
+- Conditional: `SASL PLAIN SCRAM-SHA-256 SCRAM-SHA-256-PLUS` on TLS, `SASL PLAIN SCRAM-SHA-256` on cleartext when permitted (461-463), plus `EXTERNAL` when the client certificate verified against the port's CA and names an address (added 5 September 2026); `STLS` when applicable (480); `LOGIN-DELAY <n>` when `Pop3LoginDelaySeconds` > 0 (532)
 - `Pop3LoginDelaySeconds=0` default (source: IniFileSettings.cpp:619) — not in README (GAP)
 - External POP3 account fetching exists (`FetchAccount` COM interface; `MaxNumberOfExternalFetchThreads=15`) (source: Server/COM/InterfaceAccount.cpp; IniFileSettings.cpp:156) — README:36 "retrieval from external POP3 accounts on a schedule" CONFIRMED in outline.
 
@@ -102,6 +102,7 @@ Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused o
 - SpamAssassin, DNSBL, SURBL, greylisting, HELO host check, PTR check, MX check all present (source: Server/COM/InterfaceAntiSpam.cpp; Server/COM/InterfaceDNSBlackLists.cpp; Server/Common/AntiSpam/SpamTestHeloHost.cpp) — README:59 CONFIRMED in outline.
 - Anti-virus: ClamAV (`ClamAVEnabled/Host/Port` DB settings), clamscan and custom scanner via `InterfaceAntiVirus` (source: Constants.h:141-143; Server/COM/InterfaceAntiVirus.cpp); scanner-failure policy `AVFailAction=0` (deliver), `AVFailRetryMinutes=15`, `AVFailMaxHolds=16` (IniFileSettings.cpp:537-551) — the AVFail keys are NOT in README (GAP).
 - Attachment blocking (`BlockedAttachment`), auto-ban (`AutoBanOnLogonFailureEnabled` seeded 1) (source: Server/COM/InterfaceAntiVirus.cpp; CreateTablesMSSQL.sql:1001)
+- Login tarpit `LogonTarpitSeconds` (SMTP/POP3/IMAP) and recipient tarpit `SmtpTarpitCount`/`SmtpTarpitDelaySeconds` (COM `AntiSpam.TarpitCount`/`TarpitDelay`), both off by default, added 5 Sep 2026; a pause on the connection's own timer (`TCPConnection::EnqueueDelay`, `BCTDelay`), never a worker thread (source: AccountLogon::TarpitDelaySeconds; SMTPConnection::TarpitRecipient_)
 - Rate limits: `MaxSubmissionsPerIPPerMinute=0`, `MaxOutboundPerDestinationPerMinute=0` (source: IniFileSettings.cpp:618,673)
 - Trace headers off by default: `AuthenticationResultsEnabled=0`, `ReceivedSpfHeaderEnabled=0`, `AuthenticationResultsIdentity=""` (IniFileSettings.cpp:480-482) — not in README (GAP).
 - External filter hook: `FilterHookUrl=""`, `FilterHookTimeoutSeconds=10`, `FilterHookFailClosed=0`, `FilterHookRejectScore=100`, `FilterHookMaxMessageSizeKB=10240` (IniFileSettings.cpp:658-662) — not in README (GAP).
@@ -119,6 +120,7 @@ Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused o
 - Outbound XOAUTH2 to smart hosts: `OutboundOAuth2TokenUrl`, `OutboundOAuth2ClientId`, `OutboundOAuth2ClientSecret`, `OutboundOAuth2Scope=https://outlook.office365.com/.default`, `OutboundOAuth2Hosts=smtp.office365.com`, `OutboundOAuth2FixedToken`, `FetchOAuth2Hosts=outlook.office365.com` (IniFileSettings.cpp:210-217) — not in README at all (GAP).
 - `DisableAUTHList=""` (IniFileSettings.cpp:674) — not in README.
 - TOTP for administrative logon: Server/COM/COMAuthentication.cpp; Control Panel Tools/ControlPanel/Views/ConnectView (source: grep hits) — README:72,115 CONFIRMED in outline.
+- SERVER-enforced administrator second factor (added 5 Sep 2026): `[Security] AdministratorTotpSecret` (DPAPI-protected). COMAuthentication refuses password-only once enrolled, `AuthenticateWithCode` is the way in; REST API needs `X-hMailServer-OTP` header and 401s with `X-hMailServer-OTP: required`. Enrol/remove via `Settings.EnrolAdministratorTOTP`/`DisableAdministratorTOTP`; state via `Application.AdministratorTOTPEnabled`. CP connect flow prompts and retries; `AdministratorTwoFactorDialog` enrols. Distinct from and stronger than the older HKLM Control-Panel-only TOTP (source: COMAuthentication.cpp; RestApiServer.cpp AuthenticateBasic_/BuildUnauthorizedResponse_; InterfaceSettings.cpp; ServerSession.cs).
 - Control Panel AD pickers: Tools/ControlPanel/Services/ActiveDirectoryService.cs (System.DirectoryServices) — README:114 CONFIRMED in outline.
 
 ### `[LDAP]` section (source: Server/Common/LDAP/LdapSettings.cpp)
