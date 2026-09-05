@@ -164,7 +164,7 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 
 ### 4.5 Sieve and ManageSieve
 
-- **Advertised `SIEVE` capability today**: `fileinto copy relational subaddress vacation vacation-seconds imap4flags body mailbox regex ihave environment date index spamtest spamtestplus duplicate editheader variables reject ereject include enotify` (source: hmailserver/source/Server/Common/Sieve/ManageSieveServer.cpp:332)
+- **Advertised `SIEVE` capability today**: `fileinto copy relational subaddress vacation vacation-seconds imap4flags body mailbox regex ihave environment date index spamtest spamtestplus duplicate editheader variables reject ereject include enotify envelope` (source: hmailserver/source/Server/Common/Sieve/ManageSieveServer.cpp:332)
 - `envelope` is implemented by the parser/evaluator but is **not** in the advertised line (source: ManageSieveServer.cpp:160-172 comment; Roadmap.md:602 says "both shipped")
 - 6.2.15: ManageSieve disconnects after three failed authentications and registers with auto-ban; 6.2.19-era audit fix: the ban is now enforced in the accept loop (source: v6.2.15 body; Roadmap audit table "ManageSieve brute force was unbounded")
 - 6.2.19: `imap4flags` (`setflag`/`addflag`/`removeflag`/`:flags`) actually applied at delivery (only the five system flags), advertised (source: ManageSieveServer.cpp:198; hmailserver/source/Server/SMTP/LocalDelivery.cpp:416; v6.2.19 body)
@@ -446,3 +446,4 @@ DB-stored (`hm_settings`) defaults relevant to "inert by default": `enableimapac
 - `OnClientLogon` firing from every IMAP AUTHENTICATE mechanism (6.2.13)
 - `TlsKeyExchangeGroups` CP/README presence (not checked)
 - Regression-gate counts for 6.2.17, 6.2.19, 6.2.21 (bodies say "validated by the full regression suite" without a number)
+- 5 Sep 2026: `envelope` is advertised by ManageSieve, with `SieveEnvelopeDelivery.cs` (5 tests) proving the test command end to end; the advertised line now ends `... include enotify envelope`.
