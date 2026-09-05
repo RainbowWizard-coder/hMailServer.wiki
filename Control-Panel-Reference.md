@@ -134,6 +134,8 @@ Group "Access & abuse protection" (ShieldKeyhole24):
 - `adminaccess` "Administrative access" (ServerSettingsView Section.AdminAccess)
 - `stalledmail` "Diagnosing stalled mail" (Views/StalledMailView.cs, added 5 Sep 2026): the DiagnosingStalledMail.md guide as a page under Monitoring & troubleshooting - which half stalled (accepting vs delivering), "Turn on debug logging now" / "Turn it off again" (sets Settings.Logging.Enabled + LogDebug over COM), the what-the-log-shows table, the saturation report, the delivery-half causes, the nine bounding settings with buttons to the owning pages (hardening/antispam/antivirus), and "Open the full guide" (GitHub URL). Palette phrases: "mail is stalled", "sender times out after sending a message", "accepted but never delivered", "diagnose slow mail"; related link from the Delivery queue page.
 - Welcome page (Views/WelcomeView.cs, 5 Sep 2026): opens with "What do you want to do?" - twelve intent-led starting points from Services/WelcomeIntents.cs (first: "Mail is stuck or slow" -> stalledmail), then "Or browse by area" with the six area tiles. WelcomeIntentsTests hold every entry to a page that exists.
+- Backup page (Views/BackupView.xaml, 5 Sep 2026): checkbox "Verify each backup by extracting its message store and reconciling it against the rows" = ini BackupVerifyRestore (default on), read/written with BackupMessagesDBOnly; disabled with an explanation when hMailServer.ini is not on the machine.
+- Settings page, Message archiving card (5 Sep 2026): IniText ArchiveDomains "Only archive mail for these domains (comma-separated; empty = every message)".
 - `autoban` "Auto-ban" (ServerSettingsView Section.AutoBan)
 - `ipranges` "IP ranges" (IPRangesView)
 
