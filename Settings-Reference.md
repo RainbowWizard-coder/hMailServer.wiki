@@ -79,6 +79,7 @@ Timing legend used in the tables:
 | `NumberOfConnections` | int | 5 | Pool size; **forced to 1 for MSSQLCE** (IFS.cpp:144, 148-154) | DatabaseConnectionManager.cpp:91 | S! |
 | `ConnectionAttempts` | int | 6 | Connect retries at startup (IFS.cpp:145) | DatabaseConnectionManager.cpp:54-59 | S! |
 | `ConnectionAttemptsDelay` | int seconds | 5 | Delay between attempts (multiplied by 1000 ms) (IFS.cpp:146; DatabaseConnectionManager.cpp:55) | DatabaseConnectionManager | S! |
+| `AllowUnencryptedConnection` | int (0/1) | 0 | none | MySQL/MariaDB only. The bundled MariaDB Connector/C requires TLS from the server and refuses one that has none ("SSL is required, but the server does not support it"); 1 sets `MYSQL_OPT_SSL_ENFORCE` off so it prefers TLS and falls back to plaintext. 0 keeps TLS required, and the connect error names this key. Certificate verification is the client's default either way (IFS.cpp `LoadSettings`; MySQLConnection.cpp `Connect`). Added 5 September 2026 | MySQLConnection | S! |
 
 Setters that write this section: `SetDatabaseServer/Name/Username/Password/Type/Port/IsInternalDatabase` (IFS.cpp:1060-1173), reached from COM `Database.*` (`COM/InterfaceDatabase.cpp`).
 
@@ -120,6 +121,9 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 | `PreferredHashAlgorithm` | int | 4 (PBKDF2) | must be 3, 4 or 5 else HM5528 and reset to 4 (IFS.cpp:171-193) | Scheme for storing NEW account/app passwords: 3 SHA256, 4 PBKDF2, 5 Argon2id | InterfaceAccount, AppPassword, PersistentAccount, PasswordValidator, RestApiServer | S |
 | `MinimumAcceptedHashAlgorithm` | int | 0 | none | Accounts whose stored hash is weaker than this EncryptionType are refused; 0 disables (IFS.cpp:195-198) | AppPassword, PasswordValidator, IMAPCommandAuthenticate, POP3Connection, SMTPConnection | S |
 | `PasswordPepper` | string | "" | none | Server-wide secret HMAC-mixed into Argon2id hashes only; empty = off (IFS.cpp:200-203) | Crypt.cpp | S |
+| `PasswordHashIterations` | int | 0 | 0, or 10000-10000000, else HM5561 and read as 0 | PBKDF2 iterations for NEW password hashes; 0 = the built-in 210,000. A stored hash carries its own count, so raising this never breaks a logon: a hash cheaper than the configured value is re-derived on the next successful logon (`PasswordValidator::UpgradeStoredPasswordHash_` via `HashCreator::NeedsRehash`), a costlier one is left alone - lowering it affects new hashes only (IFS.cpp `ReadPasswordHashWorkFactor_`). Added 5 September 2026 | HashCreator, PasswordValidator | S |
+| `PasswordHashMemoryKB` | int | 0 | 0, or 4096-1048576, else HM5561 and read as 0 | Argon2id memory for new hashes, in KiB; 0 = the built-in 19,456. Same re-derive rule as `PasswordHashIterations`. Every logon verification allocates this much on a connection thread. Added 5 September 2026 | HashCreator, PasswordValidator | S |
+| `PasswordHashTimeCost` | int | 0 | 0, or 1-20, else HM5561 and read as 0 | Argon2id passes for new hashes; 0 = the built-in 2. Same re-derive rule as `PasswordHashIterations`. Added 5 September 2026 | HashCreator, PasswordValidator | S |
 | `ProtectStoredSecretsWithDPAPI` | bool | 1 | | Store the ini DB password and DB-held route/fetch/relayer secrets as machine-bound DPAPI (`DPAPI:` prefix) instead of Blowfish; legacy values stay readable (IFS.cpp:230-236; Crypt.cpp:188-220) | Crypt.cpp, IFS.cpp:1105-1117 | S |
 | `ServiceAccountName` | string | "" | | Windows account the service logs on as; empty = LocalSystem. Applied only by `hMailServer.exe /Register` (CreateService/ChangeServiceConfig) (IFS.cpp:238-247; `Common/Util/ServiceManager.cpp:57-62,123-127`; hMailServer.cpp:216-249) | ServiceManager.cpp | S (applied at /Register) |
 | `ServiceAccountPassword` | string | "" | | Password for the above; empty for virtual/managed accounts (IFS.cpp:247) | ServiceManager.cpp | S (at /Register) |
@@ -439,6 +443,7 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 
 - HM5005 ini check failed (Server/Database missing) — Application.cpp:197-203.
 - HM5528 PreferredHashAlgorithm out of range — IFS.cpp:190.
+- HM5561 PasswordHashIterations, PasswordHashMemoryKB or PasswordHashTimeCost out of range — IFS.cpp `ReadPasswordHashWorkFactor_` (read as the default).
 - HM6210 DmarcRptSchemaVersion out of range — IFS.cpp:522.
 - HM6119 SimulateDatabaseFailureFor set (High) — Application.cpp:221.
 - HM4401 invalid DNSServer — DNSResolverWinApi.cpp:261.
