@@ -136,6 +136,8 @@ Group "Access & abuse protection" (ShieldKeyhole24):
 - Welcome page (Views/WelcomeView.cs, 5 Sep 2026): opens with "What do you want to do?" - twelve intent-led starting points from Services/WelcomeIntents.cs (first: "Mail is stuck or slow" -> stalledmail), then "Or browse by area" with the six area tiles. WelcomeIntentsTests hold every entry to a page that exists.
 - Backup page (Views/BackupView.xaml, 5 Sep 2026): checkbox "Verify each backup by extracting its message store and reconciling it against the rows" = ini BackupVerifyRestore (default on), read/written with BackupMessagesDBOnly; disabled with an explanation when hMailServer.ini is not on the machine.
 - Settings page, Message archiving card (5 Sep 2026): IniText ArchiveDomains "Only archive mail for these domains (comma-separated; empty = every message)".
+- Settings page, SMTP card (5 Sep 2026): IniBool SmtpAuthenticatedSenderCheck "An authenticated session may only send as an address its account owns or has been granted" (default off; blurb explains the post (p) right on an INBOX as the Send-As grant and the 550 5.7.1 refusal).
+- Folder permissions dialog (Views/FolderPermissionsDialog.cs, 5 Sep 2026): the post right is labelled "Post - and send as this mailbox's address over SMTP (Send-As, when SmtpAuthenticatedSenderCheck is on)".
 - `autoban` "Auto-ban" (ServerSettingsView Section.AutoBan)
 - `ipranges` "IP ranges" (IPRangesView)
 
