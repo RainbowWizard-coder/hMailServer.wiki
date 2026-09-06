@@ -447,3 +447,4 @@ DB-stored (`hm_settings`) defaults relevant to "inert by default": `enableimapac
 - `TlsKeyExchangeGroups` CP/README presence (not checked)
 - Regression-gate counts for 6.2.17, 6.2.19, 6.2.21 (bodies say "validated by the full regression suite" without a number)
 - 5 Sep 2026: `envelope` is advertised by ManageSieve, with `SieveEnvelopeDelivery.cs` (5 tests) proving the test command end to end; the advertised line now ends `... include enotify envelope`.
+- 5 Sep 2026: IMAP SEARCH BODY and TEXT read the text-bearing attachments (`MessageData::GetAttachmentText`: parts that are attachments by the MIME layer's rule and whose media type is text, decoded, bounded at 1 MB) and the full-text index tokenises the same text, so an attached .txt/.csv/.html is searchable and the index never hides it (IMAP/AttachmentTextSearch.cs).
