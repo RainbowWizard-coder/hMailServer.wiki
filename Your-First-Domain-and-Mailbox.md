@@ -38,9 +38,10 @@ Select your domain, open **Accounts**, and click **Add**.
 | **Active** | Ticked |
 | **Administration level** | **User** for a normal mailbox. Only give **Server administrator** to yourself |
 
-The account dialog also has tabs for **Auto-reply** (out-of-office), **Forwarding**,
-**External accounts** (fetch mail from elsewhere by POP3), **Rules**, **Sieve** and
-**Active Directory** linking.
+The account dialog also has tabs for **Forwarding**, **Auto-reply** (out-of-office),
+**Spam** (per-account threshold overrides), **Signature**, **Sieve**, **External** (fetch
+mail from a POP3 or IMAP account elsewhere), **App passwords**, **Two-factor**, **Rules**,
+**Folders** (the mailbox's IMAP folders) and **Directory** (Active Directory linking).
 
 Create at least these two:
 

@@ -45,7 +45,7 @@ ports under **Connections & protocols → TCP/IP ports**.
 
 ### 9.3 TLS settings
 
-**Access & abuse protection → Auto-ban (TLS settings: TLS & certificates → SSL/TLS)** controls protocol versions and cipher
+**TLS & certificates → SSL/TLS** controls protocol versions and cipher
 suites. The defaults — TLS 1.2 and 1.3 only — are correct. Do not re-enable TLS 1.0 or
 1.1 unless a specific ancient client forces you to, and then plan to replace that client.
 

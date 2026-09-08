@@ -19,6 +19,12 @@ you like.
 
 ![Backup and restore](images/cp-backup-restore.png)
 
+The page's options are **Back up domains (accounts, aliases, lists)**, **Back up messages**
+— or **Message metadata only — do not copy the message files** for a lighter run — **Back
+up settings**, **Compress destination files (zip)**, and **Verify each backup by extracting
+its message store and reconciling it against the rows**. A schedule is saved on the same
+page.
+
 > **The built-in backup does not copy your messages by default.** Tick the option to
 > include them, or back up the data directory separately. Many people discover this at
 > the worst possible moment.

@@ -5,7 +5,7 @@
 
 ### 4.1 Download
 
-Get `hMailServer-6.2.24-x64.exe` from the
+Get `hMailServer-6.2.27-x64.exe` from the
 [releases page](https://github.com/Progressiverobot/hmailserver/releases/latest).
 
 Each release also carries **SBOM files** (`hmailserver.spdx.json`,
@@ -82,5 +82,25 @@ New-NetFirewallRule -DisplayName "hMailServer POP3S"       -Direction Inbound -P
 ```
 
 Your router or cloud firewall needs the same ports forwarded to this machine.
+
+### 4.5 Unattended install
+
+The installer is Inno Setup, so the standard switches apply: `/SILENT` or `/VERYSILENT`,
+`/SUPPRESSMSGBOXES`, `/LOG="<path>"`, `/DIR="<path>"` and
+`/COMPONENTS="server,admintools,controlpanel"`. Two switches are this installer's own:
+`/useinternaldbms=true|false` (`true`, the default, uses the bundled SQL Server Compact
+database; `false` when pointing at an existing MySQL, MariaDB, PostgreSQL or MS SQL server)
+and `/adminpassword=<password>`, which sets the administrator password the wizard page
+would have asked for (at least five characters). Without it the password is left unset,
+and the REST API refuses to start until one is set.
+
+```bat
+hMailServer-6.2.27-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /LOG="C:\Temp\hmail-install.log" ^
+   /COMPONENTS="server,controlpanel" /useinternaldbms=true /adminpassword=<password>
+```
+
+The installer checks that the database tool ran *and* its exit code, so a failed database
+create or upgrade cannot report a successful install. Use `/LOG`; it is the only record of
+what happened.
 
 ---

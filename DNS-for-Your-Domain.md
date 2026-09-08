@@ -55,8 +55,9 @@ If you also send through another service (a newsletter platform, say), include i
 DKIM adds a cryptographic signature proving the message came from you unaltered.
 
 hMailServer generates the key for you. In the Control Panel, open your domain's **DKIM**
-tab and click **Generate key**. It creates an RSA-2048 key, saves the private key, fills
-in the path, and shows you the exact DNS record to publish — with a **Copy** button.
+tab and click **Generate key pair…**. It creates an RSA-2048 key, saves the private key,
+fills in the path, and shows you the exact DNS record to publish — with a **Copy DNS
+value** button.
 
 You will get something like:
 
@@ -110,6 +111,11 @@ Give DNS an hour to propagate, then verify. hMailServer has an **MX query** tool
 in (**Monitoring & troubleshooting → MX query**):
 
 ![The MX query tool](images/cp-mx-query.png)
+
+The Control Panel also builds the records for you: **Monitoring & troubleshooting → DNS
+records** lists, per domain, the exact SPF, DKIM, DMARC, MTA-STS and TLS-RPT records to
+publish — type, host and value in separate boxes with their own copy buttons — and a
+**Check** button per record that says whether what is actually published matches.
 
 Also use these external checkers — they will tell you what the rest of the internet sees:
 

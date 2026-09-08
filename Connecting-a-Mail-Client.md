@@ -29,7 +29,8 @@
 hMailServer can configure clients for your users automatically, so they type only their
 address and password.
 
-Enable it in **Monitoring & troubleshooting → API & monitoring**, or in `hMailServer.INI`:
+Enable it in **Connections & protocols → Web services & autoconfiguration**, or in `hMailServer.INI`
+(`AutoconfigEnabled` is already `1` by default; giving the web services listener a port is what turns it on):
 
 ```ini
 WebServicesHttpPort=80

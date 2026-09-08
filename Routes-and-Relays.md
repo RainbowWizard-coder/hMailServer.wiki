@@ -51,4 +51,10 @@ IP from the `Received` headers instead of blaming your own filter for everything
 
 ![Incoming relays](images/cp-incoming-relays.png)
 
+If the front end can pass the real client address itself, hMailServer also accepts the
+**PROXY protocol** (`SMTPProxyProtocolEnabled=1`, senders listed in
+`SMTPProxyProtocolTrustedIPs`) and Postfix-style **XCLIENT** (`SMTPXClientEnabled=1`,
+`SMTPXClientTrustedIPs`). Both are off by default and honoured only from the addresses
+you list.
+
 ---

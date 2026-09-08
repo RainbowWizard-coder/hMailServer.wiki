@@ -28,6 +28,14 @@ deletion entirely while you are learning what your mail looks like.
 > got tagged. Only then turn on deletion, and set the threshold well above anything
 > legitimate has scored.
 
+Each account can override the thresholds for its own copy: the account dialog's **Spam**
+tab has a mark-threshold and a delete-threshold override (`-1` = use the global setting)
+and an option to deliver spam unmarked, for an address that must never lose a mail. These
+apply at delivery to that account's copy only, and read the score the server recorded in
+the message (so **Add reason to header** must be on); a message the global settings
+refuse, quarantine or greylist is stopped for every recipient before any per-account
+setting can run.
+
 ### 10.2 The layers
 
 | Test | What it does | Cost |
@@ -56,9 +64,11 @@ TCP.
 Set the host and port in the anti-spam settings (`localhost`, port `783`), and set the
 score SpamAssassin contributes.
 
-Installing SpamAssassin on Windows is covered in the repository's README — briefly, it
-is Strawberry Perl plus `Mail::SpamAssassin` from CPAN, with `spamd` run as a Windows
-service.
+hMailServer speaks the spamd protocol to any SpamAssassin daemon, on this machine or on a
+Linux host, so install it wherever is easiest and point the host and port at it. Three
+settings shape the conversation (`SpamAssassinUser`, `SpamAssassinUserFromRecipient`,
+`SpamAssassinLearnOnMove` — the last teaches spamd from messages a user moves into Junk);
+the [[Settings Reference]] has them.
 
 ### 10.4 White lists
 

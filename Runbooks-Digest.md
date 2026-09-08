@@ -3,16 +3,16 @@
 What each runbook in the repository covers, its procedures and prerequisites, and where its claims were checked against the code. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
 
 
-Scope: every file in `hmailserver/docs/`. Checked against the working tree at branch `server-fixes-wave` (HEAD 4d5da3f) on 2026-09-04. Paths below are relative to the repository root `c:/Users/chris/Documents/projects/hmailserver/`. Where a doc claim disagrees with the code, the code wins and the disagreement is listed under "Stale or wrong in the doc" for that document and again in the summary at the end.
+Scope: every file in `hmailserver/docs/`. Checked against the working tree at branch `server-fixes-wave` (HEAD 4d5da3f) on 2026-09-04; sections 1, 2, 6, 6a, 7, 8, 10, 12a and 13 re-checked against master 40ae9491d (6.2.27 plus unreleased work) on 2026-09-08. Paths below are relative to the repository root `c:/Users/chris/Documents/projects/hmailserver/`. Where a doc claim disagrees with the code, the code wins and the disagreement is listed under "Stale or wrong in the doc" for that document and again in the summary at the end.
 
 ---
 
 ## 1. The docs directory itself
 
-- `hmailserver/docs/` holds 11 files + a `Licenses/` folder: README.md, Upgrading.md, DiagnosingStalledMail.md, HighAvailabilityRunbook.md, WarmStandby.md, MigratingDatabaseBackend.md, RegressionEnvironment.md, Fuzzing.md, RegulatoryScope.md, ThirdPartyBinaries.md, grafana-dashboard.json, third-party-binaries.json (source: `ls hmailserver/docs/`)
+- `hmailserver/docs/` holds 13 files + a `Licenses/` folder: README.md, Upgrading.md, DiagnosingStalledMail.md, HighAvailabilityRunbook.md, WarmStandby.md, MigratingDatabaseBackend.md, Migration.md (6.2.27), RegressionEnvironment.md, Fuzzing.md, RegulatoryScope.md, ThirdPartyBinaries.md, grafana-dashboard.json, third-party-binaries.json (source: `ls hmailserver/docs/`)
 - README.md is the index; it says everything is "operator-facing" and points code readers to `.github/CONTRIBUTING.md` and `RELEASE.md` (source: docs/README.md:4-7)
-- README.md's table does NOT list WarmStandby.md or Fuzzing.md at all (source: `grep -c "WarmStandby\|Fuzzing" hmailserver/docs/README.md` = 0) — GAP
-- README.md's closing paragraph says "the two documents above both exist because a specific problem took far longer to diagnose" — written when there were two docs; there are now ten (source: docs/README.md:35-38)
+- README.md's table lists Migration.md (:14) and RegressionEnvironment.md (:16) but still NOT WarmStandby.md or Fuzzing.md (source: `grep -c "WarmStandby\|Fuzzing" hmailserver/docs/README.md` = 0) — GAP
+- README.md's closing paragraph still says "the two documents above both exist because a specific problem took far longer to diagnose" — written when there were two docs; there are now eleven (source: docs/README.md:36-39)
 - README "Elsewhere" table links: `README.md`, `build/hmconfig.ps1`, `ARCHITECTURE.md`, `Roadmap.md`, `.github/SUPPORT.md`, `.github/SECURITY.md`, `RELEASE.md` — all exist (source: `ls` of each)
 - `build/hmconfig.ps1 apply` is a dry run unless `-Force`; deletions additionally need `-AllowDelete` (source: build/hmconfig.ps1:42-57,85-87)
 - `Licenses/` contains 10 RTF licence texts (7Zip, Boost, Fat Cow Icons, MIME Message encoder analyzer, Microsoft SQL Server Compact Edition, OpenSSL, PostgreSQL interface, RMSPF, String library, ZLib) plus `License list.ods`; there is NO LGPL text for MariaDB Connector/C (source: `ls hmailserver/docs/Licenses/`)
@@ -33,10 +33,10 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 5. Send a message to yourself end-to-end and read it back over IMAP/POP3 (source: Upgrading.md:98-99)
 
 ### Facts verified against code
-- `REQUIRED_DB_VERSION` is **6025** (source: hmailserver/source/Server/Common/Application/Constants.h:168)
-- Upgrade chain: scripts `Upgrade0to1100…` through `Upgrade6024to6025…` exist (source: `ls hmailserver/source/DBScripts/`)
+- `REQUIRED_DB_VERSION` is **6031** (source: hmailserver/source/Server/Common/Application/Constants.h:173)
+- Upgrade chain: scripts `Upgrade0to1100…` through `Upgrade6030to6031…` exist (source: `ls hmailserver/source/DBScripts/`); 6025→6030 shipped in 6.2.25, 6030→6031 in 6.2.27
 - Per-dialect coverage: MSSQL and MySQL scripts exist from `Upgrade0to1100`; MSSQLCE and PGSQL scripts start at `Upgrade5001to5002` (source: `ls hmailserver/source/DBScripts/` — first CE/PGSQL files are `Upgrade5001to5002MSSQLCE.sql`, `Upgrade5001to5002PGSQL.sql`)
-- DBUpdater registers steps in `formMain.LoadScripts()`; last registered step is `new UpgradeScript(6024, 6025)` (source: hmailserver/source/Tools/DBUpdater/formMain.cs:159,236)
+- DBUpdater registers steps in `formMain.LoadScripts()`; last registered step is `new UpgradeScript(6030, 6031)` (source: hmailserver/source/Tools/DBUpdater/formMain.cs:159,242). After each step it runs a probe statement; since 6.2.26 the four foreign-key probes for 6030 read `update hm_dbversion set value = value / (value - value) where not exists (select 1 from information_schema.table_constraints ...)` because the earlier `case when exists` form crashed the SQL Server Compact provider and the crash oracle then stopped the service (#114); `build/check-db-scripts.ps1` now executes every probe against a freshly created database through the provider the server uses, with a negative control that must fail (source: v6.2.26 body; build/check-db-scripts.ps1:126-156)
 - `build/check-schema-versions.ps1` exists and reads `REQUIRED_DB_VERSION` from Constants.h and the step list (source: build/check-schema-versions.ps1:12,82-90)
 - The two refusal messages are verbatim in code: "The database is too new for this version of hMailServer. Please upgrade hMailServer." and "The database is too old for this version of hMailServer. Please run hMailServer Database updater (DBUpdater.exe) to upgrade it." — error 5011; refusal is in BOTH directions (`<` or `>` required version); a version that cannot be detected is error 5010 (source: hmailserver/source/Server/Common/Application/Application.cpp:251-275)
 - The server reads the version with `select * from hm_dbversion` (doc gives `select value from hm_dbversion` for the operator; column is `value`) (source: hmailserver/source/Server/Common/SQL/DatabaseConnectionManager.cpp:416)
@@ -205,6 +205,7 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - `DBSetup.exe` (interactive wizard) exists (source: `ls hmailserver/source/Tools/DBSetup`)
 - `Stop-Service hMailServer` / `Start-Service hMailServer` — service name `hMailServer` (source: build/preflight-tests.ps1 uses `hMailServer`; hMailServerInnoExtension.iss:709 `IsServiceRunning('hMailServer')`)
 - SQL log device writes to table `hm_log`, created at runtime by `SqlLogDevice` (not by CreateTables scripts) — so it is indeed outside the backup (source: Common/Application/SqlLogDevice.cpp:296,731,750; `grep hm_log CreateTablesMSSQL.sql` = none)
+- `[Database]` also accepts (6.2.25): `AllowUnencryptedConnection` (0; MySQL fallback from TLS), `PostgreSQLSslMode` and `PostgreSQLSslRootCert` (""; libpq sslmode/sslrootcert — an unknown mode refuses the connection with the reason rather than falling back to prefer), `ConnectionStringOptions` (""; appended verbatim to the MS SQL OLE DB connection string) — the doc's backend table now shows the recommended values (`ConnectionStringOptions=Encrypt=yes;TrustServerCertificate=no`, `PostgreSQLSslMode=verify-full` + `PostgreSQLSslRootCert`, `AllowUnencryptedConnection=1` for a MySQL with no TLS) (source: IniFileSettings.cpp:162-165; MigratingDatabaseBackend.md:61-63). Verified by reading only; the bench runs SQL Server Compact (v6.2.25 known limitation 1).
 
 ### Procedure (doc's steps)
 1. `Stop-Service hMailServer`; restart for the backup itself; hold inbound traffic (source: :104-117)
@@ -223,6 +224,23 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 
 ---
 
+## 6a. Migration.md (6.2.27)
+
+### What it covers
+- Bringing existing mailboxes into this server: from another IMAP server, from mbox files, from a Maildir, from Outlook, and from the upstream hMailServer in place; what each route keeps and what it does not; why PST is not parsed (source: Migration.md:1-8, 129). Points to Upgrading.md for release-to-release moves and MigratingDatabaseBackend.md for a change of database (:9-12)
+
+### Routes (verified)
+- Another IMAP server: an external account with **Mirror every folder** on — `FetchAccount.ServerType` 1 (IMAP) plus `FetchAccount.MirrorFolders` (schema 6031, `hm_fetchaccounts.famirrorfolders`); `LIST "" "*"`, then per selectable mailbox `SELECT`, `UID SEARCH ALL`, `UID FETCH (FLAGS INTERNALDATE BODY.PEEK[])` for every UID not on record; keeps folders and hierarchy (delimiter mapped), every message byte for byte, `\Seen \Flagged \Answered \Draft \Deleted`, the internal date; does not keep subscriptions, custom keywords, ACLs; nothing is delivered, so no rule, anti-spam or anti-virus touches a copy and `OnExternalAccountDownload` does not fire; *days to keep messages* 0 makes it a move; use a new external account for the mirror (source: Migration.md:26-87; hMailServer.idl:1854,1889; DBScripts/Upgrade6030to6031MSSQL.sql; v6.2.27 body)
+- mbox: the Import Tool, one IMAP folder per file, via `Utilities.ImportMessageFromFileToIMAPFolder` (IDL id 13); no flags (source: Migration.md:18-20, 88-100; hMailServer.idl:1209)
+- Maildir: the Import Tool's **Select Maildir** button reads `cur`/`new`/`tmp` and every Maildir++ folder beside it, flags from `:2,` / `;2,` / `!2,` file names, line endings made CRLF (source: Migration.md:101-127; Tools/ImportTool/formChooser.Designer.cs:65; v6.2.27 body)
+- Outlook: through IMAP (add this server as an IMAP account, drag folders) — PST is deliberately not parsed (source: Migration.md:129-139)
+- Upstream hMailServer: in place, per Upgrading.md; accounts in bulk: the Import Tool's account import from a comma-separated text file (address, password, optional quota) (source: Migration.md:141-157)
+
+### Stale or wrong in the doc
+- None found; the doc is newer than every other runbook.
+
+---
+
 ## 7. RegressionEnvironment.md
 
 ### What it covers
@@ -230,7 +248,7 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - Warning: never run against production — authenticates as Administrator, binds live ports, wipes data (source: :17-18)
 
 ### Pieces and steps (verified)
-- Suite size: 1838 `[Test]` attributes today ("roughly 1,800" in the doc) (source: `grep -rn "^\s*\[Test\]" hmailserver/test/RegressionTests --include=*.cs | wc -l`)
+- Suite size: 2124 `[Test]` attributes today ("roughly 1,800" in the doc; the 6.2.27 release run reported 2024 tests, 2017 passed, 7 explicit skips) (source: `grep -rn "^\s*\[Test\]" hmailserver/test/RegressionTests --include=*.cs | wc -l` at 40ae9491d; v6.2.27 body)
 - Step 1: `build/build.ps1 -Configuration Release`, then `build/post-build.ps1 -Configuration Release` (self-elevates via `Start-Process powershell -Verb runAs`); service must point at `hmailserver\source\Server\hMailServer\x64\Release\hMailServer.exe` (source: build/post-build.ps1:8-9,17; preflight-tests.ps1:36-44)
 - Preflight check 1 reads the service `PathName`; recovery text: "post-build.ps1, re-apply the sc sdset AU grant, then delete HKLM\SOFTWARE\hMailServer in BOTH /reg:32 and /reg:64" (source: preflight-tests.ps1:42-44)
 - Preflight check 2: `reg query "HKLM\SOFTWARE\hMailServer" /v InstallLocation` in both views must FAIL (source: preflight-tests.ps1:54-59)
@@ -245,7 +263,7 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - Step 6: service name `SpamAssassinJAM` checked by preflight; used by `AntiSpam/SpamAssassin.cs` and `Infrastructure/CustomAsserts.cs` (source: preflight-tests.ps1:133-134; grep)
 - Step 8: `build/build-tests.ps1` restores via MSBuild `/t:Restore /p:RestorePackagesConfig=true` into `hmailserver\test\packages` and builds `/p:Platform=x64` (source: build/build-tests.ps1:33-47)
 - Step 9: runner is `hmailserver\test\packages\NUnit.ConsoleRunner.3.22.0\tools\nunit3-console.exe`; assembly `hmailserver\test\RegressionTests\bin\x64\Debug\RegressionTests.dll`; `-Where` maps to `--where`; `-StopOnError` maps to `/stoponerror` (source: build/run-tests.ps1:6,16-17,25,28)
-- "Never abort a run" and "the run is void if anything changes" are RELEASE.md steps (source: RELEASE.md:24-25,81-82)
+- "Never abort a run" and "the run is void if anything changes" are RELEASE.md steps (source: RELEASE.md:103-105, step 9 — they moved down when steps 8b and 8c were added in 6.2.25)
 - `preflight-tests.ps1 -Clean` removes a stale ERROR log, leftover test-only INI keys, and empty orphan directories; the INI it inspects is `hmailserver\source\Server\hMailServer\x64\Release\hMailServer.ini` (source: preflight-tests.ps1:14-16,113,190-242,307)
 - Leftover keys the preflight scans for (exact list): `DNSServer, Pop3LoginDelaySeconds, PasswordPolicyMinimumLength, PasswordPolicyRequireMixedCase, PasswordPolicyRequireDigit, PasswordPolicyRequireNonAlphanumeric, PasswordPolicyRejectCommon, QuarantineEnabled, PasswordPolicyHistoryCount, PasswordPolicyMaximumAgeDays, DmarcTreeWalkEnabled, AuthenticationResultsEnabled, DNSQueryTimeout, SpfVoidLookupLimit, RejectFullMailboxAtRcpt, DkimAcceptSha1, QuotaWarningPercent, ArchiveDir, ArchiveRetentionDays, MetricsPerDomainEnabled, PreferredHashAlgorithm, FilterHookUrl, FilterHookFailClosed, FilterHookTimeoutSeconds, FilterHookRejectScore, SMTPProxyProtocolEnabled, SMTPProxyProtocolTrustedIPs, SMTPXClientEnabled, SMTPXClientTrustedIPs, OtelEndpoint, OtelMetricsEndpoint, OtelLogsEndpoint`; a key with an EMPTY value is not a leftover (source: preflight-tests.ps1:206-236)
 - Success line: `Pre-flight passed - safe to run the suite.` (source: preflight-tests.ps1:323)
@@ -275,7 +293,9 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - Prerequisite: clang-cl with libFuzzer + ASan runtimes; portable LLVM to `%LOCALAPPDATA%\Programs\LLVM-22.1.8` (doc example, external) or VS component `Microsoft.VisualStudio.Component.VC.Llvm.Clang` (source: Fuzzing.md:88-121)
 - `.\fuzz\build-fuzz.ps1` [`-Target <name>`] [`-BoostInclude <dir>`] [`-RuntimeLibrary MT|MD`, default `MT`] (source: fuzz/build-fuzz.ps1:43-78)
 - Defines `/D_DISABLE_STRING_ANNOTATION=1 /D_DISABLE_VECTOR_ANNOTATION=1`; library objects `-fsanitize=fuzzer-no-link,address` (source: build-fuzz.ps1:284,304)
-- Boost from `%hMailServerLibs%\boost_1_91_0`, else `$env:BOOST_INCLUDE_PATH`, else `-BoostInclude` (source: build-fuzz.ps1:193-199)
+- Boost from `%hMailServerLibs%\boost_1_92_0`, else `$env:BOOST_INCLUDE_PATH`, else `-BoostInclude` (source: build-fuzz.ps1:193-199; 1.92.0 since 6.2.25)
+- The server's `HM_ASSERT` (the lowercase `assert` sites were renamed to it on 5 September 2026) maps onto `ASSERT` in the shim, so `-Asserts` governs both; the suite counterpart is `build\build.ps1 -Configuration Release -Asserts`, where a violated assertion is HM6364 (source: Fuzzing.md:312,358-361, updated 5 Sep 2026)
+- A timed fuzz run is a release step: RELEASE.md step 8c runs each harness for 30 minutes on the release source and records the execution counts in the notes; step 8b runs the whole suite on the assertion build first (source: RELEASE.md:84-101; v6.2.25 verification line: 265,770 / 274,986 / 4,793,507 executions, no finding)
 - Seed corpus regenerated by `make-corpus.ps1` (source: build-fuzz.ps1:456)
 - Three targets: `mime_message_fuzzer`, `mime_header_fuzzer`, `mime_decode_fuzzer` (source: build-fuzz.ps1:125-127; fuzz/harness/)
 - Shim header `fuzz/harness/shim/stdafx.h` (source: `ls`)
@@ -294,7 +314,7 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - Exclude `fuzz\` from AV real-time scanning; do not run on the mail server; a stack-overflow in `hm_fuzz::ExerciseBody` is a harness limit, not a finding (source: Fuzzing.md:249-259,290-295)
 
 ### Stale or wrong in the doc
-- Doc's suite count "1,257 tests as of 13 August 2026" is now 1838 — the doc itself says treat it as a floor (source: Fuzzing.md:57-58).
+- Doc's suite count "1,257 tests as of 13 August 2026" is now 2,024 run in the 6.2.27 gate (2124 `[Test]` attributes in the tree) — the doc itself says treat it as a floor (source: Fuzzing.md:57-58; v6.2.27 body).
 - Doc does not mention `fuzz/README.md`, `fuzz/dict/`, `fuzz/findings/` or `make-corpus.ps1` by name (only "regenerates the seed corpus").
 
 ---
@@ -337,7 +357,8 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - `installation/section_files_common.iss:11-12` says atl70.dll "looks vestigial on a v145 build" and installs it to `{sys}`; `:33,37` ship `Extras\libmysql.dll` and `Extras\plugin\*.dll` (source: section_files_common.iss)
 - `hMailServerInnoExtension.iss`: `CheckPorts` external from `ISC.DLL` at :107-108, called at :709; the eight `isxdl_*` externals at :111-133; x86 branch comment at :852 (doc says 94/695, 97–119, 839 — line-number drift only)
 - `RMSPF.cpp` calls `LoadLibrary(_T("DNSAPI.DLL"))` at `hmailserver/source/Server/SMTP/SPF/RMSPF.cpp:421` (doc says 415; and it sits under `#ifdef DNSAPI_SUPP`, which is commented out at :51)
-- `libraries/build-dependencies.ps1` exists and contains no download call (source: `grep download|Invoke-WebRequest|curl` = none)
+- `libraries/build-openssl.ps1`, `build-boost.ps1` and `build-pgsql.ps1` (with `build-common.ps1`) replaced `build-dependencies.ps1` in 6.2.25; each downloads one source archive from the project's own release server, verifies it against a SHA-256 pinned in the script and builds outside the tree; nothing fetched is committed and no script fetches any of the 40 listed binaries (source: `ls libraries/`; ThirdPartyBinaries.md:49-52, updated 5 Sep 2026)
+- The one manifest change since 6.2.24: `hmailserver/source/Tools/Interop/Interop.hMailServer.dll` regenerated by the 6.2.25 release build (sha256 `f74c3e95…`, 195,072 bytes) (source: third-party-binaries.json:412-414; commit f7418b81d)
 - `hmailserver/source/Server/hMailServer/post-build.bat` and `hmailserver/source/Tools/Interop/README.md` ("Regenerating" section, tlbimp) exist (source: `ls`; Interop/README.md:3-11)
 - No `scorecard.yml` / `.github/scorecard.yml` annotation file exists — consistent with the doc's "deliberately not been added yet" (source: `ls`)
 - Still no LGPL-2.1 text for Connector/C in `docs/Licenses/` — consistent with "Not yet done" (source: `ls hmailserver/docs/Licenses/`)
@@ -383,13 +404,16 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - Line-number citations in ThirdPartyBinaries.md have drifted (stdafx.h 47/51→48/52; Compression.cpp 81→80; RMSPF.cpp 415→421; iss 94/97–119/695/839→107/111–133/709/852)
 - Upgrading.md's `DBUpdater.exe` "from the installation's Bin folder": consistent — DBSetupQuick resolves DBUpdater beside itself and the installer runs `{app}\Bin\DBSetupQuick.exe` (Program.cs:39; iss:959)
 
+## 12a. Since 6.2.24 (shipped in 6.2.25; all confirmed in the tree)
+
+- `build/analyze.ps1` (5 Sep 2026): the static-analysis build - the server Release x64 rebuilt with MSVC `/analyze` (`/p:EnablePREfast=true /p:RunCodeAnalysis=true`), full log to `logs/analyze-Release.log`, one line per distinct finding to `logs/analyze-warnings.txt`, the project's own defect-class findings (C6xxx, C28182, C33xxx) printed apart from those under libraries/, Boost, SQL CE and the Windows SDK. It replaces the Release binaries with the analysis build's output, so `build/build.ps1 -Configuration Release` is run again before a regression gate. First full triage 5 Sep 2026: 632 distinct findings, 28 defect-class in own code, 20 fixed in 7 files, 8 left with the reason in Roadmap.md (Static-analysis backlog) (source: `ls build/`; v6.2.25 body).
+- Schema 6030 (5 Sep 2026): seventeen `FOREIGN KEY ... ON DELETE CASCADE` constraints (accounts/aliases/domain aliases/lists -> domain, list recipients -> list, route addresses -> route, fetch accounts/app passwords/password history/index state -> account, fetch UIDs -> fetch account, rule criteria/actions -> rule, group members -> group, message recipients/metadata/index terms -> message, expunged marks -> folder). The upgrade deletes the orphans each constraint would reject first (children before parents); MySQL gets `ENGINE=InnoDB` on every table involved. Columns where 0 is a value and two type-mismatched columns are deliberately without a key (roadmap row 'Referential integrity in the schema'). `Infrastructure/ReferentialIntegrity` proves refusal and cascade against the SQL CE file (source: DBScripts/Upgrade6029to6030MSSQL.sql, 17 `FOREIGN KEY` lines; v6.2.25 body — an earlier draft of this page said nineteen).
+- Authorisation choke point (5 Sep 2026): every folder-access decision is `ACLManager::CheckPermission` (enforcement off = everything allowed, the historical meaning) or `ACLManager::CheckDelegatedRight` (a right one account grants another - `l` under #Users, `p` for Send-As; enforcement off = nothing granted). `GetPermissionForFolder` only reports rights (MYRIGHTS, SELECT). `build/check-authz-choke-point.py` in style.yml fails any other caller. Behaviour change: with IMAP ACL off, rules and deliveries may file into public folders, as IMAP always allowed (source: Server/Common/Application/ACLManager.h:49,57; .github/workflows/style.yml:100).
+- Control Panel High Contrast (shipped in 6.2.25): `MainWindow.ApplySavedTheme` applies `ApplicationTheme.HighContrast` (Wpf.Ui's SystemColors dictionary) whenever `SystemParameters.HighContrast` is set, follows the switch at runtime (`SystemParameters.StaticPropertyChanged`) and ignores the light/dark toggle while it is on; `ThemeTokens.IsHighContrast` is the one answer and honours `HMAILCP_HIGH_CONTRAST=1` so `build/capture-cp.ps1 -Launch -HighContrast` can capture the result on an ordinary desktop (source: Tools/ControlPanel/MainWindow.xaml.cs:60,873; build/capture-cp.ps1:11-13).
+
 ## 13. Unconfirmed (not found in code by grep; record as claims, not facts)
 - "hMailServer fails open when the scanner gives no verdict" (RegressionEnvironment.md:123) — no explicit branch located
 - "Authenticode signing of the installer is still outstanding" (RegulatoryScope.md:160) — Roadmap not checked for this row
 - The legal determinations in RegulatoryScope.md (CRA/PLD dates, Commission guidance C(2026) 5252) — not code-checkable
 - Grafana colour-blind validation claims in the dashboard `__comment` — not checkable here
 - The doc-level statement that the ADO `.tlb` files are "PE images despite the .tlb extension" — not re-checked
-- `build/analyze.ps1` (5 Sep 2026): the static-analysis build - the server Release x64 rebuilt with MSVC `/analyze` (`/p:EnablePREfast=true /p:RunCodeAnalysis=true`), full log to `logs/analyze-Release.log`, one line per distinct finding to `logs/analyze-warnings.txt`, the project's own defect-class findings (C6xxx, C28182, C33xxx) printed apart from those under libraries/, Boost, SQL CE and the Windows SDK. It replaces the Release binaries with the analysis build's output, so `build/build.ps1 -Configuration Release` is run again before a regression gate. First full triage 5 Sep 2026: 632 distinct findings, 28 defect-class in own code, 20 fixed in 7 files, 8 left with the reason in Roadmap.md (Static-analysis backlog).
-- Schema 6030 (5 Sep 2026): nineteen `FOREIGN KEY ... ON DELETE CASCADE` constraints (accounts/aliases/domain aliases/lists -> domain, list recipients -> list, route addresses -> route, fetch accounts/app passwords/password history/index state and terms -> account, fetch UIDs -> fetch account, rule criteria/actions -> rule, group members -> group, message recipients/metadata/index terms -> message, expunged marks -> folder). The upgrade deletes the orphans each constraint would reject first (children before parents); MySQL gets `ENGINE=InnoDB` on every table involved. Columns where 0 is a value and two type-mismatched columns are deliberately without a key (roadmap row 'Referential integrity in the schema'). `Infrastructure/ReferentialIntegrity` proves refusal and cascade against the SQL CE file.
-- Authorisation choke point (5 Sep 2026): every folder-access decision is `ACLManager::CheckPermission` (enforcement off = everything allowed, the historical meaning) or `ACLManager::CheckDelegatedRight` (a right one account grants another - `l` under #Users, `p` for Send-As; enforcement off = nothing granted). `GetPermissionForFolder` only reports rights (MYRIGHTS, SELECT). `build/check-authz-choke-point.py` in style.yml fails any other caller. Behaviour change: with IMAP ACL off, rules and deliveries may file into public folders, as IMAP always allowed.
-- Control Panel High Contrast (6 Sep 2026): `MainWindow.ApplySavedTheme` applies `ApplicationTheme.HighContrast` (Wpf.Ui's SystemColors dictionary) whenever `SystemParameters.HighContrast` is set, follows the switch at runtime (`SystemParameters.StaticPropertyChanged`) and ignores the light/dark toggle while it is on; `ThemeTokens.IsHighContrast` is the one answer and honours `HMAILCP_HIGH_CONTRAST=1` so `build/capture-cp.ps1 -Launch -HighContrast` can capture the result on an ordinary desktop.

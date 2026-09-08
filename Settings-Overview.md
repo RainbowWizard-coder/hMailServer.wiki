@@ -50,8 +50,8 @@ at this server, and include them in `AcmeDomains` for HTTPS.
 ### Administration and monitoring
 
 ```ini
-RestApiPort=0                 ; REST admin API (HTTP Basic auth, administrator password)
-RestApiBindAddress=127.0.0.1  ; TLS is required unless bound to 127.0.0.1
+RestApiPort=0                 ; REST admin API (administrator password over HTTP Basic, or an API key as Bearer); after 6.2.27 also the self-service portal at /portal
+RestApiBindAddress=127.0.0.1  ; TLS is required unless bound to 127.0.0.1, localhost or ::1
 RestApiCertificateFile=       ; PEM; falls back to the ACME certificate
 RestApiPrivateKeyFile=
 MetricsServerPort=0           ; Prometheus metrics endpoint (/metrics) + health probes
@@ -64,6 +64,24 @@ ManageSieveServerPort=0       ; ManageSieve (RFC 5804); standard port 4190
 ManageSieveServerBindAddress=127.0.0.1
 JsonLogging=0                 ; write logs as JSON lines
 ```
+
+### Automatic updates (in the tree after 6.2.27, not yet in a published release)
+
+```ini
+UpdateCheckEnabled=0          ; read the project's release feed every UpdateCheckHours
+UpdateCheckHours=24
+UpdateChannel=stable          ; or prerelease
+UpdateFeedUrl=                ; empty = this project's GitHub releases; set for a mirror
+UpdateAutoDownload=0          ; fetch and Sigstore-verify the installer as soon as one is found
+UpdateWindow=                 ; when a verified update may be applied unattended, e.g. Sun 03:00 (empty = never)
+UpdateBackupBeforeApply=1     ; back up to the configured destination before an unattended apply
+UpdateRequireAuthenticode=0   ; also require an Authenticode signature on the installer
+UpdateServiceWaitSeconds=180  ; how long the helper waits for the service before rolling back
+```
+
+The trust settings (`UpdateTrustRootsFile`, `UpdateLogPublicKeyFile`, `UpdateSigningIdentity`,
+`UpdateSigningIssuer`, `UpdateSourceRepository`) default to the public Sigstore instance and
+this repository's release workflow; see the [[Settings Reference]].
 
 ### Secret protection and least privilege
 

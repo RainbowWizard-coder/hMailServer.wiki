@@ -16,8 +16,8 @@ In hMailServer, enable ClamAV and point it at `localhost:3310`.
 
 **Action on virus found:**
 
-- **Delete e-mail** — the message is destroyed. Recommended.
-- **Strip attachments** — the message is delivered with the infected part removed.
+- **Delete entire e-mail** — the message is destroyed. Recommended.
+- **Delete infected attachments only** — the message is delivered with the infected part removed.
 
 > Do not configure a bounce for virus mail. The sender address on a virus is virtually
 > always forged, so a bounce just sends junk to an innocent third party — "backscatter",
@@ -25,7 +25,7 @@ In hMailServer, enable ClamAV and point it at `localhost:3310`.
 
 ### 11.2 Blocked attachments
 
-Separate from virus scanning, and worth using regardless: **Spam & virus filtering → Anti-virus settings →
+Separate from virus scanning, and worth using regardless: **Spam & virus filtering →
 Blocked attachments** refuses files by extension.
 
 ![Blocked attachments](images/cp-blocked-attachments.png)

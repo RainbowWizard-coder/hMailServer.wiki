@@ -29,10 +29,15 @@ $account.Save()
 # Report on every mailbox
 foreach ($d in $app.Domains) {
    foreach ($a in $d.Accounts) {
-      '{0,-40} {1,8} MB used' -f $a.Address, [math]::Round($a.Size / 1MB, 1)
+      '{0,-40} {1,8} MB used' -f $a.Address, [math]::Round($a.Size, 1)   # Size is already in MB
    }
 }
 ```
+
+> If a second factor is enrolled on the administrator credential
+> (`Settings.EnrolAdministratorTOTP`, 6.2.27), `Authenticate` refuses the administrator;
+> call `$app.AuthenticateWithCode('Administrator', $password, $code)` instead, and read
+> `$app.AdministratorTOTPEnabled` before authenticating to know whether a code is needed.
 
 > **Authorization note.** In 6.2.10 a real defect was fixed here: fifteen COM methods
 > returned `S_OK` when they had actually *refused* the call, because they returned
@@ -49,11 +54,17 @@ the mail flow:
 | Event | Fires when |
 |---|---|
 | `OnClientConnect` | A client connects |
+| `OnHELO` | The SMTP client has sent HELO/EHLO |
+| `OnClientLogon` / `OnClientValidatePassword` | A client authenticates / a password is validated |
+| `OnSMTPData` | The SMTP DATA phase begins |
+| `OnRecipientUnknown` | A recipient is not known |
 | `OnAcceptMessage` | A message is accepted |
 | `OnDeliverMessage` | A message is about to be delivered |
 | `OnDeliveryFailed` / `OnDeliveryStart` | Delivery outcome |
 | `OnError` | An error is logged |
 | `OnExternalAccountDownload` | Mail is fetched from an external account |
+| `OnBackupCompleted` / `OnBackupFailed` | A backup finished / failed |
+| `OnTooManyInvalidCommands` | A client has sent too many invalid commands |
 
 ![Event scripts](images/cp-event-scripts.png)
 

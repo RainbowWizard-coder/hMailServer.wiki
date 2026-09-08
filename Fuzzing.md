@@ -1,3 +1,8 @@
+# Fuzzing
+
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here.
+
+
 Fuzzing the parsers
 ===================
 
@@ -12,7 +17,7 @@ are the same shape of problem and are **not** done; see [What is not covered
 yet](#what-is-not-covered-yet) so nobody mistakes a clean MIME run for a clean
 parser story.
 
-The harness lives in [[`fuzz\`|Release Process]] at the repository root.
+The harness lives in [`fuzz\`](https://github.com/Progressiverobot/hmailserver/tree/master/fuzz) at the repository root.
 
 Why this waited on the crash oracle
 -----------------------------------
@@ -89,10 +94,7 @@ to work end to end.
 against:
 
 ```powershell
-# Fuzzing
-
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here.
-
+# ~820 MB download, ~2.5 GB extracted. Windows' own tar handles .xz and .zst.
 $rel = Invoke-RestMethod 'https://api.github.com/repos/llvm/llvm-project/releases/tags/llvmorg-22.1.8' `
    -Headers @{ 'User-Agent' = 'hmailserver-build' }
 $asset = $rel.assets | Where-Object name -eq 'clang+llvm-22.1.8-x86_64-pc-windows-msvc.tar.xz'

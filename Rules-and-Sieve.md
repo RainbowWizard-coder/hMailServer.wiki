@@ -11,9 +11,13 @@ Two independent systems, both running during delivery.
 
 ![Rules](images/cp-rules.png)
 
-A rule is **criteria** plus **actions**. Criteria test headers, sender, recipient,
-subject, body or message size. Actions move to a folder, forward, reply, delete, run a
-script, or set a flag.
+A rule is **criteria** plus **actions**. Criteria test **From**, **To**, **CC**, **Subject**,
+**Body**, **Message size**, **Recipient list**, **Delivery attempts** or any custom header,
+with equals / contains / does not contain / does not equal / less than / greater than /
+regex / wildcard matching. Actions: **Delete e-mail**, **Forward e-mail**, **Reply**, **Move
+to IMAP folder**, **Run script function**, **Stop rule processing**, **Set header value**,
+**Create copy**, and — in server-wide rules only — **Send using route** and **Bind to
+address**.
 
 Useful examples:
 
@@ -40,9 +44,13 @@ if header :contains "subject" "[SPAM]" {
 }
 ```
 
-Supported: `keep`, `fileinto`, `discard`, `redirect`, and implicit keep; tests `header`,
-`address`, `exists`, `size`, `allof`/`anyof`/`not`; match types `:is`, `:contains`,
-`:matches`.
+Supported: the RFC 5228 base — `keep`, `fileinto`, `discard`, `redirect` and implicit keep;
+tests `header`, `address`, `exists`, `size`, `allof`/`anyof`/`not`; match types `:is`,
+`:contains`, `:matches` — plus the extensions the server advertises to ManageSieve clients
+because each works end to end: `fileinto`, `copy`, `relational`, `subaddress`, `vacation`,
+`vacation-seconds`, `imap4flags`, `body`, `mailbox`, `regex`, `ihave`, `environment`,
+`date`, `index`, `spamtest`, `spamtestplus`, `duplicate`, `editheader`, `variables`,
+`reject`, `ereject`, `include`, `enotify` and `envelope`.
 
 To let users manage their own scripts from their mail client, enable **ManageSieve**
 (RFC 5804):
@@ -52,7 +60,8 @@ ManageSieveServerPort=4190
 ManageSieveServerBindAddress=127.0.0.1
 ```
 
-> ManageSieve uses SASL PLAIN over plaintext. Bind it to `127.0.0.1` unless you have put
-> TLS in front of it.
+> ManageSieve authenticates with SASL PLAIN. The listener offers **STARTTLS** whenever the
+> server has a TLS certificate to use — the startup log line says `STARTTLS offered` or
+> `plain text only` — so keep it bound to `127.0.0.1` unless it does.
 
 ---

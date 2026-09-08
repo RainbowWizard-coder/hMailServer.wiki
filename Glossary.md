@@ -35,6 +35,6 @@
 
 ---
 
-*hMailServer 6.2.24 — maintained by Christopher Holloway / Progressive Robot Ltd.
+*hMailServer 6.2.27 — maintained by Christopher Holloway / Progressive Robot Ltd.
 Licensed under AGPL-3.0. Source and issue tracker:
 <https://github.com/Progressiverobot/hmailserver>*

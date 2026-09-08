@@ -1,7 +1,7 @@
 Setting up the regression environment
 ======================================
 
-The regression suite (`hmailserver/test/RegressionTests`, roughly 1,800 tests)
+The regression suite (`hmailserver/test/RegressionTests`, roughly 2,000 tests)
 does not mock the server. It runs against a real hMailServer service on the
 same machine, over SMTP, IMAP and POP3, and through the COM API, and it
 creates and deletes domains, accounts and mail as it goes. That makes it worth

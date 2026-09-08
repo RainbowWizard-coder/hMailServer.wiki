@@ -1,6 +1,6 @@
 # Hmail Server
 
-hMailServer is a free, open-source mail server for Windows: SMTP, IMAP and POP3, with the transport security, sender authentication and anti-abuse machinery a mail server needs in 2026. This wiki documents **hMailServer 6.2.24**, the modernised fork maintained by Christopher Holloway / [Progressive Robot Ltd](https://www.progressiverobot.com), licensed AGPL-3.0-or-later.
+hMailServer is a free, open-source mail server for Windows: SMTP, IMAP and POP3, with the transport security, sender authentication and anti-abuse machinery a mail server needs in 2026. This wiki documents **hMailServer 6.2.27**, the modernised fork maintained by Christopher Holloway / [Progressive Robot Ltd](https://www.progressiverobot.com), licensed AGPL-3.0-or-later.
 
 **Download:** the [latest release](https://github.com/Progressiverobot/hmailserver/releases/latest) is a single x64 installer that upgrades any earlier hMailServer in place. **Source and issues:** the [repository](https://github.com/Progressiverobot/hmailserver). **What is planned:** [Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md).
 
@@ -49,7 +49,7 @@ Running a server already? [[Upgrading hMailServer]] and [[Changes Since 6.2.10]]
 - [[Capabilities and Configuration]] - what the server advertises today, checked against the code
 - [[Control Panel Reference]] - every page and dialog and the setting behind it
 - [[APIs Reference]] - REST, web services, metrics, COM
-- [[Changes Since 6.2.10]] - every change from 6.2.11 to 6.2.24
+- [[Changes Since 6.2.10]] - every change from 6.2.11 to 6.2.27
 - [[Control Panel Pages]] - every Control Panel page as the manual described it
 - [[Settings Overview]] - the INI settings the manual explains, with examples
 - [[Ports Reference]] - every listener and port
@@ -67,7 +67,7 @@ Running a server already? [[Upgrading hMailServer]] and [[Changes Since 6.2.10]]
 - [[Security Policy]] - reporting vulnerabilities, supported versions
 - [[Governance]] - who decides what
 - [[Assurance Case]] - what is claimed and what backs it
-- [[Regression Test Environment]] - what the 1,838-test suite needs
+- [[Regression Test Environment]] - what the 2,024-test suite needs
 - [[Fuzzing]] - the fuzzing harness
 - [[Regulatory Scope]] - which regulations touch a mail server
 - [[Third-Party Binaries]] - the committed binaries and their provenance

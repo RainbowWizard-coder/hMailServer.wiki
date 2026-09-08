@@ -13,7 +13,7 @@ Two things change during an upgrade:
 
 1. **Program files** in `C:\Program Files\hMailServer\Bin` are replaced.
 2. **The database schema** is upgraded by `DBUpdater`, which the installer runs
-   automatically. Current schema version: **6025**.
+   automatically. Current schema version: **6031**.
 
 Your **data directory** (the messages) and **`hMailServer.INI`** are left alone.
 
@@ -26,7 +26,7 @@ versions:
 ```
   5.3.x ┐
   5.4.x ┤
-  5.5.x ┼──▶  6.2.24   (DBUpdater walks every intermediate schema step for you)
+  5.5.x ┼──▶  6.2.27   (DBUpdater walks every intermediate schema step for you)
   5.6.x ┤
   5.7.x ┤
   6.0.x ┤
@@ -36,11 +36,11 @@ versions:
 
 | Coming from | Path | Notes |
 |---|---|---|
-| **6.2.x** | Run the current installer | Drop-in; the installer upgrades the database schema as needed (6025 today, see [[Changes Since 6.2.10]]) |
-| **6.0 / 6.1** | Run the 6.2.10 installer | Schema upgraded automatically |
-| **5.6 / 5.7** | Run the 6.2.10 installer | Schema upgraded automatically. Read §18.5 — the GUI has changed |
-| **5.3 – 5.5** | Run the 6.2.10 installer | As above. Very old installs: back up first and test the restore |
-| **Original hMailServer (unmaintained)** | Run the 6.2.10 installer | This fork is a drop-in successor |
+| **6.2.x** | Run the current installer | Drop-in; the installer upgrades the database schema as needed (6031 today, see [[Changes Since 6.2.10]]) |
+| **6.0 / 6.1** | Run the current installer | Schema upgraded automatically |
+| **5.6 / 5.7** | Run the current installer | Schema upgraded automatically. Read §18.5 — the GUI has changed |
+| **5.3 – 5.5** | Run the current installer | As above. Very old installs: back up first and test the restore |
+| **Original hMailServer (unmaintained)** | Run the current installer | This fork is a drop-in successor |
 
 ### 18.3 Before you upgrade
 
@@ -51,12 +51,12 @@ versions:
 
 ### 18.4 Doing it
 
-1. Download `hMailServer-6.2.24-x64.exe`.
+1. Download `hMailServer-6.2.27-x64.exe`.
 2. Run it **as administrator**.
 3. The installer detects the existing installation and offers to upgrade. Accept.
 4. Keep your existing database settings when asked.
 5. Let it finish, then confirm the service is running.
-6. Open the Control Panel and check **About** shows **6.2.10**.
+6. Open the Control Panel and check **About** shows the version you just installed (**6.2.27** today).
 7. Send a test message in and out.
 
 ### 18.5 Things that changed, and what to do about them
@@ -89,7 +89,7 @@ machine can administer this server. If you do not script remotely, you do not ne
 
 If an upgrade goes wrong:
 
-1. Uninstall 6.2.10.
+1. Uninstall the version you just installed.
 2. Install your previous version.
 3. Restore the database from your backup — **this is the essential step**, because the
    schema was upgraded and an older server will refuse a newer schema.
@@ -103,5 +103,13 @@ If an upgrade goes wrong:
 - **Watch the repository** on GitHub to be notified of releases.
 - Every release lists exactly what changed and why, and carries SBOMs.
 - Security fixes are called out explicitly in the release notes.
+- **Let the server check for you** *(in the tree after 6.2.27, not yet in a published
+  release)*. With `UpdateCheckEnabled=1` in `hMailServer.INI` the server reads the
+  project's release feed at startup and then every `UpdateCheckHours` (default 24),
+  compares the newest release on `UpdateChannel` (`stable`, the default, or `prerelease`)
+  with its own version, and reports a newer one in the application log, on the Control
+  Panel's **Server status** page, in `Status.UpdateState` / `Status.AvailableVersion` over
+  COM and in `GET /api/v1/update`. The check is off by default; `Status.CheckForUpdate`
+  and `POST /api/v1/update/check` run one on demand whether or not it is on.
 
 ---

@@ -15,7 +15,11 @@ to the accounts of `yourcompany.com`.
 
 A **distribution list** delivers one message to many recipients — `everyone@yourcompany.com`.
 
-You control who may post: anyone, only members, or only specific addresses. **Set this
+You control who may post: **Public — anyone can send**, **Membership — only list members
+can send**, **Announcements only** (a required sender address), or **Anyone in the domain
+can send** (tick **Require SMTP authentication** with that one, or an outsider can claim a
+local address). A **moderator** address, when set, receives any message the mode refuses
+and approves it by resending it to the list from an authenticated session. **Set this
 deliberately.** A publicly postable list is a spam relay in waiting.
 
 ### 13.3 Public folders

@@ -33,16 +33,28 @@ MetricsServerBindAddress=127.0.0.1
 ```
 
 - `/metrics` — Prometheus format: messages processed, spam and virus counts, TLS
-  handshake success/failure, authentication success/failure, sessions per protocol,
-  uptime, database pool state, delivery-queue depth, delivery outcomes
-  (`hmailserver_messages_delivered_total`, `_deferred_total`, `_bounced_total`) and
-  per-command latency.
+  handshake success/failure, authentication success/failure, sessions per protocol, the
+  start time (`hmailserver_start_time_seconds`, from which uptime is derived), database
+  pool state and probe age, delivery-queue depth and oldest-message age, delivery outcomes
+  (`hmailserver_messages_delivered_total`, `_deferred_total`, `_bounced_total`),
+  certificate expiry, work-queue depth and per-command and per-query latency histograms.
 - `/livez` — is the process alive?
-- `/readyz` — 200 when running with a connected database; 503 while starting or draining.
-- `/healthz` — JSON summary of status, server state and database.
+- `/readyz` — 200 `ready` when the server state is Running, the database pool is populated
+  and a real round-trip probe (`select * from hm_dbversion`, run every 5 s) has succeeded
+  within the last 20 s; otherwise 503 `not ready: <reason>` — while starting or stopping,
+  and whenever the database stops answering, so a load balancer sheds the node.
+- `/healthz` — JSON `{"status","state","database","uptime_seconds"}`; 200 when running
+  with the database answering, else 503.
 
 The `/readyz` and `/livez` shapes are deliberately Kubernetes-compatible, so a load
 balancer or orchestrator can use them directly.
+
+Bound to `127.0.0.1` as above, `/metrics` needs no credential. On any other bind address
+it answers 503 until you set `MetricsServerAuthToken` (sent as `Authorization: Bearer`) or
+both `MetricsServerAuthUsername` and `MetricsServerAuthPassword` (HTTP Basic); `/livez`,
+`/readyz` and `/healthz` always answer without authentication. Set
+`MetricsServerCertificateFile` and `MetricsServerPrivateKeyFile` to serve the whole port
+over HTTPS.
 
 Configure this under **Monitoring & troubleshooting → API & monitoring**.
 

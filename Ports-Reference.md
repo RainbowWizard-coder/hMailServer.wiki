@@ -14,9 +14,9 @@
 | **995** | POP3S | Implicit TLS | Your users reading mail | Optional |
 | **80** | HTTP | None | ACME challenges, autoconfig | Only if using ACME/web services |
 | **443** | HTTPS | TLS | MTA-STS policy, autoconfig | Only if using MTA-STS hosting |
-| **4190** | ManageSieve | None by default | Users managing Sieve scripts | **No** — localhost only |
-| *(your choice)* | REST API | TLS | Administration scripts | **No** — localhost, or TLS + firewall |
-| *(your choice)* | Metrics | None | Prometheus | **No** — localhost only |
+| **4190** | ManageSieve | STARTTLS when the server has a certificate to offer | Users managing Sieve scripts | **No** — off by default (`ManageSieveServerPort=0`), localhost only when on |
+| *(your choice)* | REST API, and the self-service portal at `/portal` *(in the tree after 6.2.27, not yet in a published release)* | TLS (required unless bound to 127.0.0.1/::1) | Administration scripts; users signing in to the portal | **No** for administration alone — localhost, or TLS + firewall. If users are to reach the portal, a certificate and a reachable bind address |
+| *(your choice)* | Metrics | None by default; TLS with `MetricsServerCertificateFile` + `MetricsServerPrivateKeyFile` | Prometheus, health probes | **No** — localhost only |
 
 Ports are configured under **Connections & protocols → TCP/IP ports**.
 
