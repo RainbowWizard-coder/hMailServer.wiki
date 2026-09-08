@@ -4,7 +4,11 @@ Warm standby
 How to run a second hMailServer machine that can take over when the first one
 fails, what actually has to be replicated, and the three constraints that decide
 the shape of the whole thing. Everything here was verified against the code on
-21 August 2026; the *Verified against the code* section at the end says where.
+21 August 2026 and re-checked against 6.2.28 on 8 September 2026; the *Verified
+against the code* section at the end says where. This wiki copy of
+[hmailserver/docs/WarmStandby.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/WarmStandby.md)
+adds the diagrams, the worked commands and the recovery-window table; everything
+else is the repository document verbatim.
 
 The one-sentence version: **share the database, replicate the data directory,
 keep the standby's service stopped, and know that DPAPI-protected passwords do
@@ -42,6 +46,33 @@ duplicate-delivery scenario above gets built by accident.
 Set the service to Manual on the standby rather than Disabled: a disabled
 service cannot be started by the failover runbook without an extra step that
 will be forgotten at 3 a.m.
+
+The race, drawn, because it is the reason for every rule on this page:
+
+```mermaid
+sequenceDiagram
+    participant P as Primary
+    participant DB as Shared database
+    participant S as Standby, started by mistake
+    participant R as Recipient
+    P->>DB: select the messages that are unlocked and due
+    DB-->>P: message 4711
+    P->>DB: lock 4711
+    P->>R: deliver 4711
+    Note over S: service starts
+    S->>DB: update hm_messages set messagelocked = 0  (every row)
+    Note over DB: 4711 is unlocked while the primary is still delivering it
+    S->>DB: select the messages that are unlocked and due
+    DB-->>S: message 4711
+    S->>DB: lock 4711
+    S->>R: deliver 4711 again
+    Note over R: the recipient has two copies, and nothing anywhere looks wrong
+```
+
+There is no error, no warning and no log line that says this happened. That is
+what makes it worth a page of its own: the failure is silent, it is caused by an
+action that looks safe ("start the service on the other machine and see"), and the
+only defence is the operational rule above.
 
 What is where
 -------------
@@ -195,6 +226,65 @@ Building the standby
 5. Rehearse the failover below at least once before it is real. A standby that
    has never been started is a hope, not a topology.
 
+The commands for steps 2 to 4, so the build is repeatable:
+
+```powershell
+# 2. On the standby, once you have confirmed the Control Panel connects:
+Set-Service hMailServer -StartupType Manual
+Stop-Service hMailServer
+
+# 3. On the PRIMARY, a scheduled one-way mirror of the data directory.
+#    /MIR mirrors (deletes on the standby what has gone on the primary),
+#    /R:1 /W:5 keeps a locked message file from stalling the pass,
+#    /FFT tolerates file-time granularity differences across the wire,
+#    /XO skips files the standby already has a newer copy of.
+$src = "C:\Program Files\hMailServer\Data"
+$dst = "\\standby\hmailserver-data"
+robocopy $src $dst /MIR /R:1 /W:5 /FFT /XO /NP /LOG+:C:\Logs\hm-replicate.log
+
+# Register it to run every five minutes.
+$action  = New-ScheduledTaskAction -Execute "robocopy.exe" `
+    -Argument "`"$src`" `"$dst`" /MIR /R:1 /W:5 /FFT /XO /NP /LOG+:C:\Logs\hm-replicate.log"
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) `
+    -RepetitionInterval (New-TimeSpan -Minutes 5)
+Register-ScheduledTask -TaskName "hMailServer data replication" `
+    -Action $action -Trigger $trigger -User "SYSTEM" -RunLevel Highest
+
+# 4. The DPAPI credential list, produced from the primary rather than remembered.
+$app = New-Object -ComObject hMailServer.Application
+$app.Authenticate("Administrator", "<password>") | Out-Null
+$routes = $app.Settings.Routes
+for ($i = 0; $i -lt $routes.Count; $i++) {
+    $r = $routes.Item($i)
+    if ($r.RelayerRequiresAuth) {
+        "ROUTE  $($r.DomainName) -> $($r.TargetSMTPHost):$($r.TargetSMTPPort) as $($r.RelayerAuthUsername)"
+    }
+}
+$domains = $app.Domains
+for ($d = 0; $d -lt $domains.Count; $d++) {
+    $dom = $domains.Item($d)
+    if ($dom.RelayHost -and $dom.RelayRequiresAuthentication) {
+        "RELAY  $($dom.Name) -> $($dom.RelayHost):$($dom.RelayPort) as $($dom.RelayUsername)"
+    }
+    for ($a = 0; $a -lt $dom.Accounts.Count; $a++) {
+        $acc = $dom.Accounts.Item($a)
+        for ($f = 0; $f -lt $acc.FetchAccounts.Count; $f++) {
+            $fa = $acc.FetchAccounts.Item($f)
+            "FETCH  $($acc.Address) <- $($fa.ServerAddress):$($fa.Port) as $($fa.Username)"
+        }
+    }
+}
+```
+
+None of those getters returns a password — `RelayPassword` is write-only in effect,
+and the stored value is machine-protected. That is the point: the list tells you
+*which* credentials you will have to retype, and your password manager holds the
+values.
+
+Keep that list, and the passwords themselves, in your password manager. It is
+between zero and five entries on a typical installation, and walking it is the last
+step of every failover.
+
 Failover
 --------
 
@@ -217,6 +307,52 @@ Failover
 5. Walk the DPAPI credential list: re-enter route, fetch and relay passwords
    in the Control Panel on the standby.
 6. Verify (below).
+
+The same six steps as a timeline. The elapsed times are the shape of a rehearsed
+failover, not a promise; the fencing step is the one that varies most:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant OP as Operator
+    participant P as Primary
+    participant REP as Replication job
+    participant S as Standby
+    participant DB as Shared database
+    participant DNS as DNS, VIP or port forward
+    Note over P: T+0 - the primary is down, or is being taken down
+    OP->>P: confirm stopped: powered off, service stopped, or isolated
+    Note over OP,P: T+0 to T+? - fencing. If you cannot prove it is dead, isolate it
+    OP->>REP: stop the replication job, in whichever direction it runs
+    Note over REP: T+1 min - a stale mirror pass from a half-dead primary must not run now
+    OP->>S: Start-Service hMailServer
+    S->>DB: connect, check schema version
+    S->>DB: unlock every queued message - now this works FOR you
+    S->>S: state Running, listeners up, /readyz answers 200
+    Note over S: T+2 min - the standby is serving
+    OP->>DNS: move the public endpoint to the standby
+    Note over DNS: T+2 min plus the TTL - senders start arriving. Queued mail elsewhere is delayed, not lost
+    OP->>S: re-enter the route, fetch and relay passwords
+    Note over S: T+5 min - the DPAPI walk. Everything else was already working
+    OP->>S: verify - readyz, a message in, a message out, the certificate, the error log
+```
+
+What each phase costs, and what it costs you if you skip it:
+
+| Phase | Typical | If you get it wrong |
+|---|---|---|
+| Confirm the primary is stopped | Seconds, if it is off | Two servers against one database: silent duplicate deliveries, and fetch accounts collected twice — the sequence diagram under *Warm, not hot* above |
+| Stop replication | Seconds | A mirror pass from the half-dead primary deletes the mail the standby has just accepted |
+| Start the standby | Under a minute | A schema mismatch or an unmounted data directory refuses at start-up, loudly — read `ERROR_hmailserver_<date>.log` |
+| Move the endpoint | Seconds, plus the MX TTL | Nothing is lost: sending servers retry for days. Keep MX TTLs at 300–3600 s as a standing decision |
+| The DPAPI walk | A minute or two | Authenticated routes, external fetch and per-domain relays fail authentication until it is done. Local delivery, IMAP and POP3 are unaffected |
+
+**Recovery window.** Two numbers, and they come from different places:
+
+| | Bounded by | With a 5-minute replication interval |
+|---|---|---|
+| **Data loss (RPO)** | The replication lag, for **message bodies only**. Metadata, folders and flags are in the shared database and lose nothing | Up to 5 minutes of message *files*. Their rows exist on the standby; the server reports a missing file as an error on access rather than crashing, so those specific messages are unreadable until the primary's disk is recovered and everything else serves normally |
+| **Downtime (RTO)** | Fencing plus a service start plus the endpoint move | Minutes. Warm standby does not give you seconds, and building for seconds is how the duplicate-delivery scenario gets created by accident |
 
 Failback
 --------
@@ -242,6 +378,44 @@ After either direction:
 * Confirm TLS on 25/143/110/587/993/995 presents the right certificate —
   this is the file-path row of the table above proving itself.
 
+The whole verification as commands, run on the machine that has just become
+active:
+
+```powershell
+# 1. Is it serving, and does the database really answer?
+Invoke-RestMethod http://127.0.0.1:9100/readyz
+Invoke-RestMethod http://127.0.0.1:9100/healthz
+
+# 2. Is this the build and schema you expect? A mismatched pair refuses to start,
+#    so this is a confirmation rather than a check - but it costs nothing.
+(Invoke-RestMethod http://127.0.0.1:9100/metrics) -split "`n" | Select-String '^hmailserver_build_info'
+
+# 3. Any errors since the failover?
+$since = (Get-Date).AddHours(-1)
+Get-ChildItem "C:\Program Files\hMailServer\Logs\ERROR_*.log" |
+  Where-Object LastWriteTime -gt $since | ForEach-Object { Get-Content $_.FullName -Tail 50 }
+
+# 4. Does every configured certificate still resolve to a file on THIS machine?
+#    An empty result here is the failure this step exists to catch.
+(Invoke-RestMethod http://127.0.0.1:9100/metrics) -split "`n" |
+  Select-String '^hmailserver_tls_certificate_expiry_seconds'
+
+# 5. Is the certificate actually served on each port?
+foreach ($p in 25,110,143,465,587,993,995) {
+    $r = Test-NetConnection 127.0.0.1 -Port $p -WarningAction SilentlyContinue
+    "{0,-5} {1}" -f $p, $(if ($r.TcpTestSucceeded) { "listening" } else { "not configured" })
+}
+
+# 6. Is the message store there, and do the rows agree with it? Set
+#    MessageStoreConsistencyCheck=1 and restart to have this answered hourly.
+(Invoke-RestMethod http://127.0.0.1:9100/metrics) -split "`n" |
+  Select-String '^hmailserver_messagestore_missing_files'
+```
+
+Then send a message in from outside and read it back, and send one out through each
+credentialed route. Those two are the only checks that exercise the whole path, and
+they are the ones people skip.
+
 Verified against the code
 -------------------------
 
@@ -265,3 +439,17 @@ operational judgement built on those code facts, not itself a code fact — the
 durability anchor, the per-recipient copy and the read-rewrite loop are in the
 code; the handle-expiry and CSV redirected-I/O behaviour are Windows storage
 semantics.
+
+*Wiki additions, checked 8 September 2026 against 6.2.28.* The sequence diagram of
+the duplicate-delivery race is `PersistentMessage::UnlockAll` against
+`SMTPDeliveryManager::LoadPendingMessageList_` and `LockObject`, in the order the
+delivery loop runs them. The COM properties in the credential-list script are
+`IInterfaceRoute` (`DomainName`, `TargetSMTPHost`, `TargetSMTPPort`,
+`RelayerRequiresAuth`, `RelayerAuthUsername`), `IInterfaceDomain`'s `RelayHost`,
+`RelayPort`, `RelayRequiresAuthentication` and `RelayUsername`, and
+`IInterfaceFetchAccount`'s `ServerAddress`, `Port` and `Username` — none of which
+has a readable password getter, which is why the script lists names rather than
+values. The verification commands use the probes and metric families documented in
+[[Monitoring and Health]]; `hmailserver_messagestore_missing_files` is `0` unless
+`MessageStoreConsistencyCheck=1`. The recovery-window table restates the
+missing-message-file behaviour already cited above and adds no new claim about it.

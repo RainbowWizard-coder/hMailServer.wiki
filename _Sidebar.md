@@ -1,8 +1,10 @@
-**[[Hmail Server]]**
+**[[Hmail Server]]** — full index
 
-**Getting started**
+**Start here**
 - [[What hMailServer Is and Is Not]]
 - [[How Email Works]]
+
+**1. Install and run**
 - [[Before You Install]]
 - [[Installing hMailServer]]
 - [[The Control Panel]]
@@ -10,50 +12,52 @@
 - [[Connecting a Mail Client]]
 - [[DNS for Your Domain]]
 
-**Running it properly**
+**2. Secure it**
 - [[Encryption and Certificates]]
 - [[Stopping Spam]]
 - [[Stopping Viruses]]
+- [[Security Hardening]]
+- [[Security Policy]]
+
+**3. Operate it**
+- [[Monitoring and Health]]
+- [[Backup and Restore]]
+- [[Troubleshooting]]
+- [[Diagnosing Stalled Mail]]
+- [[Upgrading hMailServer]]
+- [[Upgrading Guide]]
+- [[Migrating the Database Backend]]
+- [[High Availability Runbook]]
+- [[Warm Standby]]
+- [[Runbooks Digest]]
+
+**4. Extend it**
 - [[Rules and Sieve]]
 - [[Aliases Lists and Public Folders]]
 - [[Routes and Relays]]
-- [[Backup and Restore]]
-- [[Monitoring and Health]]
-- [[Security Hardening]]
-
-**Maintenance**
-- [[Upgrading hMailServer]]
-- [[Troubleshooting]]
-- [[Upgrading Guide]]
-- [[Diagnosing Stalled Mail]]
-- [[High Availability Runbook]]
-- [[Warm Standby]]
-- [[Migrating the Database Backend]]
-
-**Reference**
-- [[Settings Reference]]
-- [[Capabilities and Configuration]]
-- [[Control Panel Reference]]
-- [[APIs Reference]]
-- [[Changes Since 6.2.10]]
-- [[Control Panel Pages]]
-- [[Settings Overview]]
-- [[Ports Reference]]
 - [[The COM API and Scripting]]
 - [[The REST API]]
-- [[Version History to 6.2.10]]
-- [[Glossary]]
+- [[APIs Reference]]
 
-**Project**
+**5. Contribute to it**
 - [[Project Handbook]]
 - [[Architecture]]
 - [[Contributing]]
 - [[Release Process]]
-- [[Security Policy]]
 - [[Governance]]
 - [[Assurance Case]]
 - [[Regression Test Environment]]
 - [[Fuzzing]]
 - [[Regulatory Scope]]
 - [[Third-Party Binaries]]
-- [[Runbooks Digest]]
+
+**Look it up** — from any journey
+- [[Settings Reference]]
+- [[Settings Overview]]
+- [[Capabilities and Configuration]]
+- [[Control Panel Reference]]
+- [[Control Panel Pages]]
+- [[Ports Reference]]
+- [[Changes-Since-6210|Changes-Since-6210]]
+- [[Version-History-to-6210|Version-History-to-6210]]
+- [[Glossary]]

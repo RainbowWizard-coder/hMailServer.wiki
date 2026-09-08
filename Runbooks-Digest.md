@@ -3,7 +3,81 @@
 What each runbook in the repository covers, its procedures and prerequisites, and where its claims were checked against the code. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
 
 
-Scope: every file in `hmailserver/docs/`. Checked against the working tree at branch `server-fixes-wave` (HEAD 4d5da3f) on 2026-09-04; sections 1, 2, 6, 6a, 7, 8, 10, 12a and 13 re-checked against master 40ae9491d (6.2.27 plus unreleased work) on 2026-09-08. Paths below are relative to the repository root `c:/Users/chris/Documents/projects/hmailserver/`. Where a doc claim disagrees with the code, the code wins and the disagreement is listed under "Stale or wrong in the doc" for that document and again in the summary at the end.
+Scope: every file in `hmailserver/docs/`. Checked against the working tree at branch `server-fixes-wave` (HEAD 4d5da3f) on 2026-09-04; sections 1, 2, 6, 6a, 7, 8, 10, 12a and 13 re-checked against master 40ae9491d (the tree 6.2.28 was cut from later that day) on 2026-09-08. Paths below are relative to the repository root `c:/Users/chris/Documents/projects/hmailserver/`. Where a doc claim disagrees with the code, the code wins and the disagreement is listed under "Stale or wrong in the doc" for that document and again in the summary at the end.
+
+---
+
+## 0. Which runbook do I need?
+
+This page is the *digest* — what each runbook covers and where its claims were
+checked. If you have a job to do rather than an audit to perform, start here.
+
+```mermaid
+flowchart TD
+    Q["What are you doing?"]
+    Q --> A["Moving to a newer release"]
+    Q --> B["Mail is stuck"]
+    Q --> C["Planning for the machine dying"]
+    Q --> D["Changing database engine"]
+    Q --> E["Bringing mailboxes in from<br/>another mail system"]
+    Q --> F["Setting up a machine to run<br/>the regression suite"]
+    Q --> G["Hunting parser bugs"]
+    Q --> H["Answering a compliance or<br/>supply-chain question"]
+    Q --> I["Building a monitoring dashboard"]
+
+    A --> A1["docs/Upgrading.md<br/>wiki: Upgrading Guide"]
+    B --> B1["docs/DiagnosingStalledMail.md<br/>wiki: Diagnosing Stalled Mail"]
+    C --> C1{"How much downtime<br/>can you accept?"}
+    C1 -- "minutes, and you have<br/>a second machine" --> C2["docs/HighAvailabilityRunbook.md<br/>wiki: High Availability Runbook"]
+    C1 -- "hours, and you want<br/>something simpler" --> C3["docs/WarmStandby.md<br/>wiki: Warm Standby"]
+    D --> D1["docs/MigratingDatabaseBackend.md<br/>wiki: Migrating the Database Backend"]
+    E --> E1["docs/Migration.md - new in 6.2.27.<br/>IMAP mirror, mbox, Maildir,<br/>Outlook, upstream hMailServer"]
+    F --> F1["docs/RegressionEnvironment.md<br/>wiki: Regression Test Environment"]
+    G --> G1["docs/Fuzzing.md<br/>wiki: Fuzzing"]
+    H --> H1["docs/RegulatoryScope.md and<br/>docs/ThirdPartyBinaries.md<br/>wiki: Regulatory Scope,<br/>Third-Party Binaries"]
+    I --> I1["docs/grafana-dashboard.json<br/>wiki: Monitoring and Health"]
+```
+
+### The docs directory, and where each one is mirrored here
+
+Thirteen files plus a `Licenses/` folder. Every runbook has a wiki page except
+`Migration.md`, which is the newest and has none yet.
+
+| `hmailserver/docs/` | Covers | Wiki page | "Verified against the code" stamp in the doc |
+|---|---|---|---|
+| `README.md` | The index for the other twelve | — | undated |
+| `Upgrading.md` | Release-to-release moves, what the schema upgrade touches, backup, failure, rollback, silent upgrade | [[Upgrading Guide]] | 21 Aug 2026 |
+| `DiagnosingStalledMail.md` | Which half stalled — accepting or delivering — and the settings that bound a session | [[Diagnosing Stalled Mail]] | 13 Aug 2026 |
+| `HighAvailabilityRunbook.md` | Two machines, shared storage, failover | [[High Availability Runbook]] | 13 Aug 2026 |
+| `WarmStandby.md` | One spare machine, restored periodically | [[Warm Standby]] | 21 Aug 2026 |
+| `MigratingDatabaseBackend.md` | Moving between MySQL, MS SQL, PostgreSQL and SQL CE | [[Migrating the Database Backend]] | undated |
+| `Migration.md` (6.2.27) | Bringing existing mailboxes in: IMAP mirror, mbox, Maildir, Outlook, upstream hMailServer | **none yet** | newest of the set |
+| `RegressionEnvironment.md` | Building the bench the suite needs | [[Regression Test Environment]] | undated |
+| `Fuzzing.md` | The MIME harnesses, the two oracles, what to do with a finding | [[Fuzzing]] | 13 Aug 2026 |
+| `RegulatoryScope.md` | CRA and PLD determination, dated and reviewable | [[Regulatory Scope]] | determination 12 Aug, list 13 Aug 2026 |
+| `ThirdPartyBinaries.md` | The 40 committed binaries, one by one | [[Third-Party Binaries]] | undated |
+| `grafana-dashboard.json` | 19 panel entries over the Prometheus metrics | [[Monitoring and Health]] | n/a |
+| `third-party-binaries.json` | The machine-readable manifest CI verifies | — | n/a |
+
+### The five migration routes, and what each keeps
+
+From `Migration.md`, which is the newest runbook and the one with no wiki page of
+its own. What a route *does not* keep is the part worth reading before starting.
+
+| Route | Mechanism | Keeps | Does **not** keep |
+|---|---|---|---|
+| From another IMAP server | An external account with **Mirror every folder** on — `FetchAccount.ServerType` 1 plus `FetchAccount.MirrorFolders`, schema 6031 | Folders and hierarchy (delimiter mapped), every message byte for byte, `\Seen \Flagged \Answered \Draft \Deleted`, the internal date | Subscriptions, custom keywords, ACLs |
+| From mbox files | The Import Tool, one IMAP folder per file, via `Utilities.ImportMessageFromFileToIMAPFolder` | The messages | Flags |
+| From a Maildir | The Import Tool's **Select Maildir** button — reads `cur`/`new`/`tmp` and every Maildir++ folder beside it | Flags from the `:2,` / `;2,` / `!2,` file-name suffixes; line endings made CRLF | — |
+| From Outlook | Through IMAP: add this server as an IMAP account and drag folders across | Whatever the client copies | PST is deliberately not parsed |
+| From upstream hMailServer | In place, per `Upgrading.md`; accounts in bulk through the Import Tool's comma-separated account import | Everything, including the data directory | — |
+
+Two things about the mirror route that surprise people, both deliberate:
+**nothing is delivered**, so no rule, anti-spam or anti-virus check touches a copy and
+`OnExternalAccountDownload` does not fire; and setting *days to keep messages* to 0
+turns the mirror into a **move**. Use a new external account for a mirror rather than
+converting an existing fetch account.
+
 
 ---
 
@@ -248,7 +322,7 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - Warning: never run against production — authenticates as Administrator, binds live ports, wipes data (source: :17-18)
 
 ### Pieces and steps (verified)
-- Suite size: 2124 `[Test]` attributes today ("roughly 1,800" in the doc; the 6.2.27 release run reported 2024 tests, 2017 passed, 7 explicit skips) (source: `grep -rn "^\s*\[Test\]" hmailserver/test/RegressionTests --include=*.cs | wc -l` at 40ae9491d; v6.2.27 body)
+- Suite size: 2127 `[Test]` attributes today ("roughly 2,000" in the doc since 6.2.28; the 6.2.28 release run reported 2,127 tests, 2,119 passed, 8 skipped) (source: `grep -rn "^\s*\[Test\]" hmailserver/test/RegressionTests --include=*.cs | wc -l` at f088336c2; v6.2.28 body)
 - Step 1: `build/build.ps1 -Configuration Release`, then `build/post-build.ps1 -Configuration Release` (self-elevates via `Start-Process powershell -Verb runAs`); service must point at `hmailserver\source\Server\hMailServer\x64\Release\hMailServer.exe` (source: build/post-build.ps1:8-9,17; preflight-tests.ps1:36-44)
 - Preflight check 1 reads the service `PathName`; recovery text: "post-build.ps1, re-apply the sc sdset AU grant, then delete HKLM\SOFTWARE\hMailServer in BOTH /reg:32 and /reg:64" (source: preflight-tests.ps1:42-44)
 - Preflight check 2: `reg query "HKLM\SOFTWARE\hMailServer" /v InstallLocation` in both views must FAIL (source: preflight-tests.ps1:54-59)
@@ -314,7 +388,7 @@ Scope: every file in `hmailserver/docs/`. Checked against the working tree at br
 - Exclude `fuzz\` from AV real-time scanning; do not run on the mail server; a stack-overflow in `hm_fuzz::ExerciseBody` is a harness limit, not a finding (source: Fuzzing.md:249-259,290-295)
 
 ### Stale or wrong in the doc
-- Doc's suite count "1,257 tests as of 13 August 2026" is now 2,024 run in the 6.2.27 gate (2124 `[Test]` attributes in the tree) — the doc itself says treat it as a floor (source: Fuzzing.md:57-58; v6.2.27 body).
+- Doc's suite count was corrected in 6.2.28 and is no longer stale: "over 2,000 tests as of September 2026", against 2,127 run in the 6.2.28 gate (2127 `[Test]` attributes in the tree) — and the doc itself says treat it as a floor (source: Fuzzing.md:57-58; v6.2.28 body).
 - Doc does not mention `fuzz/README.md`, `fuzz/dict/`, `fuzz/findings/` or `make-corpus.ps1` by name (only "regenerates the seed corpus").
 
 ---

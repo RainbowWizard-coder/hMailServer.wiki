@@ -1,10 +1,63 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://github.com/Progressiverobot/hmailserver/blob/master/RELEASE.md), kept in the repository and copied here.
+> Source of truth: [RELEASE.md](https://github.com/Progressiverobot/hmailserver/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [[Changes-Since-6210|Changes-Since-6210]].
 
 
 The order below is not advisory. Each rule exists because violating it has
 already cost a release cycle or nearly shipped a defect.
+
+## The release at a glance
+
+Every box with a thick border is a gate: something that has stopped a release, or
+should have. A failure anywhere after step 7 sends you back to step 1, because the
+version is already stamped and the run that proves the binary is only valid for
+*that* binary.
+
+```mermaid
+flowchart TB
+    F["1. Freeze the code"] --> REV["2. Adversarial review of the<br/>complete diff - BEFORE stamping"]
+    REV --> FIX["3. Fix what survives.<br/>Every fix gets a negative-control test<br/>that FAILS on the pre-fix binary"]
+    FIX --> PF["4. build/preflight-tests.ps1<br/>-Clean after an aborted run"]
+    PF --> RM["5. build/check-roadmap.ps1<br/>tick boxes vs section counts vs contents"]
+    RM --> DB["6. build/check-db-scripts.ps1<br/>+ build/check-schema-versions.ps1 (pwsh 7)"]
+    DB --> STAMP["7. Version stamp:<br/>Version.h x3, section_setup_64.iss,<br/>seven .csproj - then git grep the old version"]
+    STAMP --> BUILD["8. Build everything at the stamped version"]
+    BUILD --> IDL{"hMailServer.idl<br/>changed?"}
+    IDL -- yes --> REGEN["build/regenerate-interop.ps1<br/>AFTER the server build,<br/>AFTER any vtable-ordering fix,<br/>BEFORE the tools build"]
+    IDL -- no --> REPRO
+    REGEN --> REPRO["Second clean Release build.<br/>SHA-256 must match the first"]
+    REPRO --> ASSERT["8b. Full suite on the<br/>-Asserts build. Expect no HM6364.<br/>Then rebuild plain Release"]
+    ASSERT --> FUZZ["8c. Timed fuzz run on the release source<br/>30 minutes per harness"]
+    FUZZ --> GATE["9. Full regression suite on the<br/>STAMPED binary. Nothing skipped.<br/>Any later change voids it"]
+    GATE --> NOTES["10. Release notes - every claim<br/>checked against the diff"]
+    NOTES --> INST["11. ISCC on hMailServer64.iss.<br/>Never run the installer here"]
+    INST --> SHIP["12. Commit, PR, rebase-merge,<br/>signed annotated tag, draft release,<br/>SBOM, sign, publish"]
+    SHIP --> LOOP["13. Close the loop on every issue"]
+
+    style F stroke-width:3px
+    style REV stroke-width:3px
+    style PF stroke-width:3px
+    style RM stroke-width:3px
+    style DB stroke-width:3px
+    style REPRO stroke-width:3px
+    style ASSERT stroke-width:3px
+    style FUZZ stroke-width:3px
+    style GATE stroke-width:3px
+```
+
+| Gate | Script or action | What it caught, at least once |
+|---|---|---|
+| 2 | Human review, per dimension, findings verified by skeptics | The 6.2.15 review found a BDAT truncation defect and a fix that turned transient file locks into permanent mail loss — after the installer was built |
+| 3 | Negative-control test | One of the 6.2.15 abort tests passed on both builds until it was strengthened with session-count assertions |
+| 4 | `preflight-tests.ps1` | A stale ERROR log from an aborted run fails 100% of the next run's tests in fixture setup |
+| 5 | `check-roadmap.ps1` | Nine sections of `Roadmap.md` had drifted between three hand-edited restatements of the same 750 numbers |
+| 6 | `check-db-scripts.ps1` | 6.2.22-pre4 shipped an installer whose database could not be created at all; the only symptom was a service that started and did not listen |
+| 6 | `check-schema-versions.ps1` | Missing until 6.2.23 — proves the upgrade chain is contiguous, forward-only and present for all four backends |
+| 8 | Two clean builds, same SHA-256 | A mismatch means something started embedding a timestamp or a path again despite `/Brepro`, `/d1trimfile`, `/pdbaltpath` and `OPENSSL_NO_FILENAMES` |
+| 8b | `-Asserts` build, HM6364 | An assertion violation fails the test that provoked it and names the expression, file and line |
+| 8c | `fuzz\run-fuzz.ps1` | A crash, hang or violated assertion is a release blocker: minimise, fix, add the input to `fuzz\regression`, restart at step 1 |
+| 9 | The full suite on the stamped binary | The whole point: the verdict is about *this* binary, and any change after it voids the run |
+
 
 ## Order of operations
 
@@ -187,6 +240,102 @@ already cost a release cycle or nearly shipped a defect.
     release under the same version - it needs the next number.
 13. **Close the loop**: answer every issue the release resolves (and close
     them), update the ones it does not resolve saying so plainly.
+
+## Publishing: draft, attach, sign, publish
+
+Step 12 is the part of the process with the least room to recover, because two
+GitHub behaviours combine: **a published release refuses further asset uploads**, and
+**a tag that has backed an immutable release can never back another**, even after that
+release is deleted. Get the order wrong and the fix is the next version number.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant M as Maintainer
+    participant G as GitHub
+    participant S as SBOM workflow
+    participant C as Sign-release workflow
+
+    M->>G: git push origin server-fixes-wave
+    M->>G: gh pr create --base master --fill
+    M->>G: gh pr merge --rebase
+    Note over M,G: self-merge allowed, no reviewer required -<br/>rebase keeps history linear
+    M->>M: git pull --ff-only origin master
+    M->>M: git tag -s vX.Y.Z -m "hMailServer X.Y.Z"
+    M->>M: git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag
+    M->>G: git push origin vX.Y.Z
+    Note over G: tags matching v* are protected:<br/>no deletion, no rewrite - a tag is spent once
+    M->>G: gh release create vX.Y.Z, the installer, --draft
+    Note over G: a DRAFT delivers no release event.<br/>Nothing starts on its own
+    M->>S: gh workflow run "SBOM" -f release_tag=vX.Y.Z
+    S->>G: attach hmailserver.spdx.json + hmailserver.cyclonedx.json
+    M->>C: gh workflow run "Sign release artefacts" -f tag=vX.Y.Z
+    C->>G: verify-tag against .github/allowed_signers
+    C->>C: refuse unless an asset is named exactly<br/>hMailServer-X.Y.Z-x64.exe
+    C->>G: cosign sign-blob --bundle for every asset
+    M->>G: gh release view vX.Y.Z --json assets
+    Note over M: expect installer + 2 SBOMs + 3 .cosign.bundle
+    M->>G: gh release edit vX.Y.Z --draft=false
+    Note over G: published - and now immutable
+```
+
+The order is forced twice over: **the SBOMs have to be attached before signing**,
+because cosign signs whatever is present when it runs; and **everything has to be
+attached before publication**, because nothing can be added afterwards. 6.2.22-pre4
+was published straight away and ended up with an installer and no SBOM at all.
+
+### What each of the three "you cannot undo this" rules costs
+
+| Rule | Where it comes from | What it costs to get wrong |
+|---|---|---|
+| A published release refuses asset uploads (HTTP 422) | Immutable releases enabled on this repository | The release ships incomplete — an installer with no SBOM, or no signature |
+| A tag is spent once | The same setting, plus the `refs/tags/v*` ruleset (deletion and non-fast-forward blocked) | There is no re-cutting a broken release under the same version. It needs the next number |
+| A draft delivers no `release` event | Measured, not assumed — creating the pre5 draft produced no run at all | The two `gh workflow run` lines are required, not belt-and-braces |
+
+### The installer's file name is load-bearing
+
+The asset must be named exactly `hMailServer-<tag without the leading v>-x64.exe`,
+with its `.cosign.bundle` beside it. `UpdateChecker` in every running server builds
+that name from the tag and matches an asset on **exact equality**, so a release named
+anything else reports "a new version is available" and then "there is nothing to
+download" to every installation in the field. That happened at `v6.2.22-pre3`, whose
+installer was `hMailServer-6.2.22-x64.exe` under a `-pre3` tag. The signing workflow
+now refuses a release that does not carry the expected name, so the check happens
+before publication rather than after somebody notices.
+
+### Verifying what was published
+
+Anyone can check both halves without trusting this project's word for either:
+
+```
+# the tag was signed by the key in .github/allowed_signers
+git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.28
+
+# the installer is the blob the workflow signed, from this repository's OIDC identity
+cosign verify-blob \
+  --bundle hMailServer-6.2.28-x64.exe.cosign.bundle \
+  --certificate-identity-regexp '^https://github\.com/Progressiverobot/hmailserver/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  hMailServer-6.2.28-x64.exe
+```
+
+Signing is keyless Sigstore through GitHub OIDC and is recorded in Rekor; there is no
+long-lived private key to steal. What it does **not** give you is a SmartScreen-quiet
+download: the installer is not Authenticode-signed, and Windows does not read Sigstore
+bundles. Azure Trusted Signing is the named route to fixing that and has not been
+taken yet.
+
+Two more things a reader can check for themselves:
+
+- **The reproducible build.** With the same toolchain (v145, Windows SDK 10.0.26100)
+  and the README library layout, a clean Release build of the tagged source produces a
+  `hMailServer.exe` with the SHA-256 printed in that release's verification section —
+  `9E89C1E3ABF4DD36560B0B5F3515BDA3DAB8B96F00EF35DA5376A9B60176BD15` for 6.2.28.
+- **The SBOMs.** SPDX 2.3 JSON and CycloneDX JSON are attached to every release; the
+  native dependencies (OpenSSL, Boost, libpq) are merged in by
+  `build/merge-native-dependencies-into-sbom.ps1`, which then fails if any of their
+  PURLs is missing.
+
 
 ## Standing rules
 

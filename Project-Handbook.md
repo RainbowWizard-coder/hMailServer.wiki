@@ -1,6 +1,6 @@
 # Project Handbook
 
-Building each component, running the tests, the contribution rules and required checks, the release process, verifying a release, the security policy, governance, the assurance case, the licence and the third-party components. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
+Building each component, running the tests, the contribution rules and required checks, the release process, verifying a release, the security policy, governance, the assurance case, the licence and the third-party components. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose. The build graph, the pre-flight table and the CI diagrams were added on 8 September 2026 and drawn from `build/`, `build/preflight-tests.ps1` and `.github/workflows/` as they stand in 6.2.28.
 
 
 Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-wave, v6.2.24-5-gf13ac06fc) and the GitHub repository Progressiverobot/hmailserver via `gh api`. Paths are relative to the repository root unless stated. "(doc)" means the fact is what a document says and was not independently checkable from code; "(code)" means it was grepped/parsed; "(gh)" means it came from the GitHub API.
@@ -9,13 +9,13 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 
 - Product: hMailServer, a fork of the original Windows mail server (SMTP/IMAP/POP3), maintained by Christopher Holloway / Progressive Robot Ltd (source: README.md:7-9)
 - Repository: https://github.com/Progressiverobot/hmailserver (source: GOVERNANCE.md:5)
-- Current version 6.2.27, build 37: `HMAILSERVER_VERSION "6.2.27"`, `HMAILSERVER_VERSION_NUMERIC 6,2,27,37`, `HMAILSERVER_BUILD 37` (source: hmailserver/source/Server/Common/Application/Version.h:5-7, code)
+- Current version 6.2.28, build 38: `HMAILSERVER_VERSION "6.2.28"`, `HMAILSERVER_VERSION_NUMERIC 6,2,28,38`, `HMAILSERVER_BUILD 38` (source: hmailserver/source/Server/Common/Application/Version.h:5-7, code)
 - The same version is stamped in exactly seven .csproj `<Version>` values: ControlPanel, DataDirectorySynchronizer, DBSetup, DBSetupQuick, DBUpdater, ImportTool, Shared (source: `grep -n "<Version>" hmailserver/source/Tools/*/*.csproj`, code; RELEASE.md:48-49 says "all seven")
-- Installer stamp: `AppVersion=6.2.27`, `OutputBaseFilename=hMailServer-6.2.27-x64`, `VersionInfoVersion=6.2.27.0` (the fourth component stays 0 on purpose) (source: hmailserver/installation/section_setup_64.iss:2,6,10, code)
+- Installer stamp: `AppVersion=6.2.28`, `OutputBaseFilename=hMailServer-6.2.28-x64`, `VersionInfoVersion=6.2.28.0` (the fourth component stays 0 on purpose) (source: hmailserver/installation/section_setup_64.iss:2,6,10, code)
 - Schema: `REQUIRED_DB_VERSION 6031` (source: hmailserver/source/Server/Common/Application/Constants.h:173, code). README.md:110 still says "Database version 6027" - stale, see section 17.
-- Latest published release: v6.2.27, published 2026-09-07T01:12:26Z, not draft, not prerelease, six assets: `hMailServer-6.2.27-x64.exe`, `hmailserver.spdx.json`, `hmailserver.cyclonedx.json`, each with a `.cosign.bundle` (source: `gh release view v6.2.27 --json assets`, gh). v6.2.25 and v6.2.26 were published on 2026-09-06.
-- Tags present: v6.2.19 ... v6.2.22-pre1..pre6, v6.2.23-alpha1, v6.2.23-alpha2, v6.2.24, v6.2.25, v6.2.26, v6.2.27 (source: `git tag -l 'v*'`, code)
-- v6.2.23-alpha1 is a lightweight tag (`git cat-file -t` = commit); v6.2.23-alpha2 and every tag since (v6.2.24 to v6.2.27) are annotated tag objects (source: `git cat-file -t refs/tags/<tag>`, code; matches SECURITY.md "from v6.2.23-alpha2 on")
+- Latest published release: v6.2.28, published 2026-09-08T07:31:17Z, not draft, not prerelease, six assets: `hMailServer-6.2.28-x64.exe`, `hmailserver.spdx.json`, `hmailserver.cyclonedx.json`, each with a `.cosign.bundle` (source: `gh release view v6.2.28 --json assets`, gh). v6.2.27 was published on 2026-09-07, v6.2.25 and v6.2.26 on 2026-09-06.
+- Tags present: v6.2.19 ... v6.2.22-pre1..pre6, v6.2.23-alpha1, v6.2.23-alpha2, v6.2.24, v6.2.25, v6.2.26, v6.2.27, v6.2.28 (source: `git tag -l 'v*'`, code)
+- v6.2.23-alpha1 is a lightweight tag (`git cat-file -t` = commit); v6.2.23-alpha2 and every tag since (v6.2.24 to v6.2.28) are annotated tag objects (source: `git cat-file -t refs/tags/<tag>`, code; matches SECURITY.md "from v6.2.23-alpha2 on")
 - Badges: OpenSSF Best Practices project 14187 and OpenSSF Scorecard (source: README.md:4-5). Best Practices level is "Passing" at 100% (Basics 13/13, Change Control 9/9, Reporting 8/8, Quality 13/13, Security 16/16, Analysis 8/8) (source: https://www.bestpractices.dev/projects/14187, fetched 2026-09-04)
 - Supported platforms: 64-bit Windows only, Windows 10 1607 / Server 2016 (build 14393) upward, enforced by the installer (source: README.md:127-129, doc)
 
@@ -57,6 +57,72 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 - COM re-registration for a NEW interface (elevated): `build\register-com.ps1` (`/RegisterTypeLib`, or `/Register` with `-IncludeService`) (source: build/register-com.ps1:39-93, code)
 - Fuzzing (separate, clang-cl): `.\fuzz\build-fuzz.ps1` then `.\fuzz\run-fuzz.ps1 -Target mime_message_fuzzer -Minutes 5`; needs "C++ Clang tools for Windows"; never touches hMailServer.sln or the service (source: fuzz/README.md:16-26, doc). Harnesses: mime_message_fuzzer, mime_header_fuzzer, mime_decode_fuzzer; dict `fuzz/dict/mime.dict`; `fuzz/regression/` committed; `corpus/`, `build/`, `bin/`, `artifacts/` are generated not committed (source: fuzz/README.md:32-45; `ls fuzz/harness fuzz/dict fuzz/regression`, code)
 
+### The build graph
+
+Nothing here builds everything. Five separate commands produce five separate outputs,
+and two of them have an ordering constraint that is easy to miss — the interop wrapper
+is generated *from* the server build and consumed *by* the tools build, so a release
+that regenerates it must do so between them.
+
+```mermaid
+flowchart TB
+    subgraph outside["Outside the tree - %hMailServerLibs%"]
+        OSSL["OpenSSL 4.0.2<br/>libraries/build-openssl.ps1"]
+        BOOST["Boost 1.92.0<br/>libraries/build-boost.ps1"]
+        PGL["PostgreSQL 18.3 libpq<br/>libraries/build-pgsql.ps1"]
+    end
+
+    SLN["hMailServer.sln<br/>C++, v145, x64"]
+    EXE["hMailServer.exe<br/>+ hMailServer.tlb"]
+    POSTB["build/post-build.ps1 - elevated<br/>stops the service, copies OpenSSL,<br/>libpq and MariaDB Connector/C DLLs,<br/>hMailServer.exe /Register"]
+    TLBIMP["build/regenerate-interop.ps1<br/>TlbImp + rewrites the SHA-256<br/>in docs/third-party-binaries.json"]
+    INTEROP["Interop.hMailServer.dll<br/>committed under source/Tools/Interop"]
+    TOOLS["hMailServer Tools.sln<br/>DBSetup, DBSetupQuick, DBUpdater,<br/>DataDirectorySynchronizer, ImportTool"]
+    CP["ControlPanel.sln<br/>hMailCP - published separately"]
+    TESTS["RegressionTests.sln<br/>net481, x64 only"]
+    DOTNET["build/get-dotnet-runtime.ps1<br/>windowsdesktop-runtime-10.0-win-x64.exe"]
+    ISS["ISCC hMailServer64.iss"]
+    SETUP["hMailServer-6.2.28-x64.exe"]
+
+    OSSL --> SLN
+    BOOST --> SLN
+    PGL --> SLN
+    SLN --> EXE
+    EXE --> POSTB
+    EXE -->|"only when hMailServer.idl changed"| TLBIMP
+    TLBIMP --> INTEROP
+    INTEROP --> TOOLS
+    INTEROP --> CP
+    INTEROP --> TESTS
+    EXE --> ISS
+    TOOLS --> ISS
+    CP --> ISS
+    DOTNET --> ISS
+    ISS --> SETUP
+```
+
+| Output | Command | Configuration default | Lands in |
+|---|---|---|---|
+| `hMailServer.exe` | `build\build.ps1` | Debug (pass `-Configuration Release`) | `hmailserver\source\Server\hMailServer\x64\<cfg>\` |
+| Registered service + runtime DLLs | `build\post-build.ps1` | Release when told | beside the exe; **elevates via UAC** |
+| `Interop.hMailServer.dll` | `build\regenerate-interop.ps1` | — | `hmailserver\source\Tools\Interop\` (committed) |
+| The five admin tools | `build\build-tools.ps1` | Release | each project's own `publish\` |
+| `hMailCP` (Control Panel) | `dotnet publish ControlPanel.csproj -c Release -o publish` | — | `ControlPanel\publish\` — **not covered by build-tools.ps1** |
+| `RegressionTests.dll` | `build\build-tests.ps1` | Debug | `hmailserver\test\RegressionTests\bin\x64\Debug\` |
+| The installer | ISCC on `hMailServer64.iss` | — | `installation\Output\` |
+
+Three traps this graph encodes:
+
+- **A stale interop wrapper still compiles.** The tools use a small, stable subset of
+  the COM API, so nothing fails — the members added this release are simply invisible
+  to them. That is why regenerating is a release step rather than something a build
+  error reminds you about.
+- **Regenerate the wrapper *after* any interface-ordering fix, never before**, or the
+  old vtable layout is baked into the shipped wrapper permanently.
+- **The tests are always built x64.** An AnyCPU build of the same project also runs,
+  against stale assemblies, and passes tests it never executed.
+
+
 ## 4. Build hardening and reproducibility flags (server)
 
 - Warnings as errors: `<TreatWarningAsError>true</TreatWarningAsError>` (/WX), `<WarningLevel>Level3</WarningLevel>`, Debug and Release (source: hMailServer.vcxproj:83-84,153-154, code)
@@ -65,7 +131,7 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 - `OPENSSL_NO_FILENAMES` defined in every configuration (source: hMailServer.vcxproj:64,77,137,149,168, code)
 - `<ExceptionHandling>Async</ExceptionHandling>` (/EHa) in Debug and Release (source: hMailServer.vcxproj:79,150, code)
 - /GS, /NXCOMPAT, /DYNAMICBASE are NOT set explicitly in the vcxproj (no BufferSecurityCheck/DataExecutionPrevention/RandomizedBaseAddress elements) - they are MSVC x64 defaults. Verified on the built binary instead: `x64\Release\hMailServer.exe` PE DllCharacteristics 0xC160 = HIGH_ENTROPY_VA, DYNAMIC_BASE, NX_COMPAT, GUARD_CF, TERMINAL_SERVER_AWARE on; LOAD_CONFIG directory present (320 bytes) (source: PE header parse of the local Release exe, code)
-- The PE-flag check above was made on the 6.2.24 binary (SHA-256 `64406163b1a3a8a865e34d74883b5e2a05a5a1c476b500b26745cde67d8a989b`, size 10,171,904, identical to the hash in the v6.2.24 release notes); the project flags have not changed since. The shipped 6.2.27 binary is hMailServer.exe 6.2.27.37, SHA-256 `8CD745C49657A2E02989A8A86E9290C0AA49D317466B860C3749C757C129410F`, byte-identical across three clean Release builds; the installer `hMailServer-6.2.27-x64.exe` is 77,237,885 bytes, SHA-256 `F60D3C30F27AF9EDC18BEE295DA231C666E826C1436E2214593B33499227C1A6` (source: v6.2.27 release notes, verification section, gh)
+- The PE-flag check above was made on the 6.2.24 binary (SHA-256 `64406163b1a3a8a865e34d74883b5e2a05a5a1c476b500b26745cde67d8a989b`, size 10,171,904, identical to the hash in the v6.2.24 release notes); the project flags have not changed since. The shipped 6.2.28 binary is hMailServer.exe 6.2.28.38, SHA-256 `9E89C1E3ABF4DD36560B0B5F3515BDA3DAB8B96F00EF35DA5376A9B60176BD15`; the installer `hMailServer-6.2.28-x64.exe` is 79,324,526 bytes, SHA-256 `FCC791855E9C1C4F3B2D3B8592B4D9CCBAC000DA866BBF8617561415078D5054` (source: v6.2.28 release notes, verification section, and `gh release view v6.2.28 --json assets`, gh)
 - Reproducibility claim: two clean Release builds give a byte-identical exe; first shown 22 August 2026; verified per release at RELEASE.md step 8 (source: ASSURANCE-CASE.md "Residual risk"; RELEASE.md:69-78, doc)
 - CFG cost measured: full 1,838-test gate 31 minutes vs about 55 before; exe grew about 97 KB (source: ASSURANCE-CASE.md "Residual risk", doc)
 
@@ -75,7 +141,7 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 - Test assembly is the Debug x64 build even for release gates (source: build/run-tests.ps1:28, code)
 - Pre-flight first: `build\preflight-tests.ps1` (`-Clean` removes a stale ERROR log) (source: RELEASE.md:23-27; .github/PULL_REQUEST_TEMPLATE.md:16-18)
 - Pre-flight checks (in order): service exists and its PathName is the repo Release exe; service running; no stray `HKLM\SOFTWARE\hMailServer\InstallLocation` in either registry view; COM auth as Administrator/testar; `Domains.Count -eq 1`; `Settings.TCPIPPorts.Count -eq 4`; `Database.CurrentVersion -eq RequiredVersion`; no stale ERROR log; clamd listening on 3310; service `SpamAssassinJAM` exists; listeners on 25, 110, 143; VPN adapter warning (Proton|WireGuard); NUnit runner and RegressionTests.dll present; no orphan .cs files missing from RegressionTests.csproj (source: build/preflight-tests.ps1:19-159, code)
-- Test count: 2,124 `[Test]` attributes across the suite at HEAD (2,024 at v6.2.27); RegressionTests.csproj lists 347 `<Compile Include>` entries explicitly (no glob) (source: `grep -c "^\s*\[Test\]"` over hmailserver/test/RegressionTests; csproj, code). The v6.2.27 gate was 2024 tests, 2017 passed, 0 failed, the 7 explicit skips, on the assertion build and again on the shipping binary; the Control Panel's tests passed (no count published) (source: v6.2.27 release notes, gh)
+- Test count: 2,127 `[Test]` attributes across the suite at v6.2.28 (2,024 at v6.2.27); RegressionTests.csproj lists 348 `<Compile Include>` entries explicitly (no glob) (source: `grep -c "^\s*\[Test\]"` over hmailserver/test/RegressionTests; csproj, code). The v6.2.28 gate was 2,127 tests, 2,119 passed, 0 failed, 8 skipped - the 7 explicit stress skips and one ignored where STARTTLS is not offered on the plain IMAP port of this bench - on the stamped binary. The notes also record 65 schema probes passing against a 6031 database built from the create script; unlike v6.2.27's they say nothing about the Control Panel's own tests (source: v6.2.28 release notes, gh)
 - Every source file must be listed in RegressionTests.csproj or it is never compiled; pre-flight fails on orphans (source: ARCHITECTURE.md "Tests"; preflight-tests.ps1:133-159)
 - Tests that provoke a reported error must clear it with `CustomAsserts.AssertReportedError(...)`; `PerformBasicSetup` calls `AssertNoReportedError` (source: ARCHITECTURE.md "Tests", doc)
 - Run elevated: the suite starts/stops the hMailServer and SpamAssassin services; unelevated those tests report inconclusive (source: README.md:519-520, doc)
@@ -83,6 +149,34 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 - Control Panel unit tests: `dotnet test hmailserver/source/Tools/ControlPanel.Tests/ControlPanel.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"` (cobertura) in CI; the coverage upload to GitHub is `fail-on-error: false` because the Code Quality repository setting is deliberately off (source: ci.yml:77-148, code)
 - Import Tool unit tests: `dotnet test hmailserver/source/Tools/ImportTool.Tests/ImportTool.Tests.csproj -c Release --no-build` runs in the "Build .NET tools" job after the solution build (the Maildir reader: folders, messages, file-name flags, line endings) (source: ci.yml:118-126, code)
 - Other test projects under hmailserver/test (PerformanceTests, MemoryTests, StressTest, TestBedUI, TestInvalidConnections, VMTestRunner.Console, PerformanceTest, hMailServer.PerformanceTests, hMailServer.PerformanceTests.Console, hMailServer.Test.Infrastructure) exist but are built by nothing (source: `find hmailserver/test -name *.csproj`; no reference in build/ or .github/workflows, code)
+
+### The pre-flight, check by check
+
+`build/preflight-tests.ps1` runs these in order and stops at the first that fails.
+Every one of them corresponds to a run that was actually lost. The right-hand column
+is what the failure looks like if you skip the pre-flight and run the suite anyway —
+which is the reason the script exists, because none of those symptoms names its cause.
+
+| # | Check | What it is really catching | Symptom without the pre-flight |
+|---|---|---|---|
+| 1 | Service exists, `PathName` is the repo Release exe | Somebody ran the installer on this machine and it re-pointed the service at `C:\Program Files\...` | Every run is green — against the installed binary, not the one you just built |
+| 2 | Service running | A failed link left the service stopped | 100% of tests fail in fixture setup |
+| 3 | No stray `HKLM\SOFTWARE\hMailServer\InstallLocation` in **either** registry view | The same installer, second half of its damage: the INI lookup is redirected | The server reports "Running" with empty configuration |
+| 4 | COM auth as `Administrator` / `testar` | The bench credential was changed or cleared | Setup throws on the first COM call |
+| 5 | `Domains.Count -eq 1` | A killed fixture left a domain behind, or removed the test domain | Fixtures that assume a clean domain list fail in unrelated places |
+| 6 | `Settings.TCPIPPorts.Count -eq 4` | A TLS fixture was interrupted: it registers twelve extra ports and removes them in teardown | Port-count sixteen; TLS fixtures fail on "already exists" |
+| 7 | `Database.CurrentVersion -eq RequiredVersion` | The bench database was never moved forward past a schema bump | The service refuses the connection and **nothing in the failure says "database"** |
+| 8 | No stale ERROR log | An aborted run left the deliberate scanner error behind | 100% of tests fail before doing anything |
+| 9 | `clamd` listening on 3310 | ClamAV not started, or still loading signatures | Anti-virus fixtures fail open — the server has no verdict, so nothing is detected |
+| 10 | Service `SpamAssassinJAM` exists | Wrapped under a different name | The fixture that stops and restarts it cannot find it |
+| 11 | Listeners on 25, 110, 143 | Another mail server, or a port left bound | Connection-refused failures that look like protocol bugs |
+| 12 | VPN adapter warning (`Proton`, `WireGuard`) | Loopback rewriting | Fixtures that bind a specific local address pick the wrong one |
+| 13 | NUnit runner and `RegressionTests.dll` present | The tests were never built, or built AnyCPU | The runner exits having run nothing |
+| 14 | No orphan `.cs` files missing from `RegressionTests.csproj` | A new test file nobody added to the explicit file list | The test is invisible: it is not run and a green suite says nothing about it |
+
+`Pre-flight passed - safe to run the suite` is the state [[Regression Test Environment]]
+builds a machine towards.
+
 
 ## 6. Regression environment (what the suite needs)
 
@@ -105,8 +199,8 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 - The DCO job is NOT among the nine required status checks on master (source: `gh api repos/Progressiverobot/hmailserver/rulesets/21165267`, gh) - see section 8
 - Branch from `master`; version branches are bug-fix only; one logical change per PR; add/update regression tests; parameterised SQL exclusively; new server-wide optional features follow the INI-settings pattern (`IniFileSettings` getter + Server features dialog control) (source: CONTRIBUTING.md:50-57)
 - Coding style: `.editorconfig` sets `indent_style = space`, `indent_size = 3` for `*.{h,cpp,cs}` (source: .editorconfig:4-6, code). Enforced by editorconfig-checker v3.11.3 (installed by the action, then run explicitly - the action alone checks nothing) and `dotnet format --verify-no-changes` on the Tools solution and ControlPanel.csproj; exclusions live in `.editorconfig-checker.json` at the repository root (source: .github/workflows/style.yml:9,40-52,102-127; .editorconfig-checker.json, code).
-- Every source file carries a copyright line and `SPDX-License-Identifier: AGPL-3.0-or-later`; enforced by `python3 build/add-license-headers.py --check`; MIDL output (`dlldata.c`, `hMailServer_i.c`, `hMailServer_p.c`) and the directories `libraries/`, `zlib` (vendored zlib source under its own licence; in the tree after 6.2.27, not yet in a published release), `obj`, `bin`, `publish`, `packages`, `Output` are skipped (source: build/add-license-headers.py:53-59; style.yml:55-66, code)
-- The "SPDX identifier on every source file" job also runs, in order: `python3 build/check-mnemonics.py` (every static Control Panel caption has an Alt-key mnemonic, no two on one view/method share one), `python3 build/check-localisation.py` (the generated English catalogue `Resources/Strings.resx` matches the `L(...)`/`F(...)`/`N(...)`/`{loc:L}` marks in the source - run it with `--write` after adding a caption; every language keeps its English's `{n}` placeholders and Alt keys; each of the 17 languages in `COMPLETE` must translate every key; a file in `LOCALISED` may carry no unmarked caption), `python3 build/check-catalogues.py` (translations keep the server's literal names, page titles and numbers), `python3 build/check-ini-coverage.py` (every `[Settings]` key `IniFileSettings` reads is named somewhere in the Control Panel and is read through `IniFileSettings`), `python3 build/check-authz-choke-point.py` (only `ACLManager` decides folder access). All five gate a PR through that required check; they landed after v6.2.27 (source: .github/workflows/style.yml:65-100; build/check-localisation.py:52-55, code)
+- Every source file carries a copyright line and `SPDX-License-Identifier: AGPL-3.0-or-later`; enforced by `python3 build/add-license-headers.py --check`; MIDL output (`dlldata.c`, `hMailServer_i.c`, `hMailServer_p.c`) and the directories `libraries/`, `zlib` (vendored zlib source under its own licence; new in 6.2.28), `obj`, `bin`, `publish`, `packages`, `Output` are skipped (source: build/add-license-headers.py:53-59; style.yml:55-66, code)
+- The "SPDX identifier on every source file" job also runs, in order: `python3 build/check-mnemonics.py` (every static Control Panel caption has an Alt-key mnemonic, no two on one view/method share one), `python3 build/check-localisation.py` (the generated English catalogue `Resources/Strings.resx` matches the `L(...)`/`F(...)`/`N(...)`/`{loc:L}` marks in the source - run it with `--write` after adding a caption; every language keeps its English's `{n}` placeholders and Alt keys; each of the 17 languages in `COMPLETE` must translate every key; a file in `LOCALISED` may carry no unmarked caption), `python3 build/check-catalogues.py` (translations keep the server's literal names, page titles and numbers), `python3 build/check-ini-coverage.py` (every `[Settings]` key `IniFileSettings` reads is named somewhere in the Control Panel and is read through `IniFileSettings`), `python3 build/check-authz-choke-point.py` (only `ACLManager` decides folder access). All five gate a PR through that required check; the mnemonic and ACLManager checks landed for 6.2.25, the three localisation and INI-coverage checks for 6.2.28 (source: .github/workflows/style.yml:65-100; build/check-localisation.py:52-55, code)
 - Compiler runs with /WX; code must build warning-free; C# builds with `-warnaserror` in CI (source: CONTRIBUTING.md:19; ci.yml:68,116)
 - PR template checklist: builds warning-free with build/build.ps1; regression suite passes after preflight; new behaviour covered by tests; parameterised SQL; schema changes include MySQL, MS SQL and PostgreSQL scripts in `source/DBScripts/`; new settings via COM API or hMailServer.INI pattern (source: .github/PULL_REQUEST_TEMPLATE.md:14-22)
 - `good first issue` label marks bounded tasks tied to Roadmap.md gaps (source: CONTRIBUTING.md:33-38)
@@ -128,7 +222,7 @@ Twelve workflow files under `.github/workflows/` (names as declared, code):
 - `sbom.yml` "SBOM" - push to master, `release: created`, dispatch with `release_tag`; job "Generate SBOM (SPDX + CycloneDX)" with anchore/sbom-action (Syft), then `build/merge-native-dependencies-into-sbom.ps1` adds OpenSSL/Boost/libpq (versions parsed from hMailServer.vcxproj by `build/native-dependencies.ps1`), verifies every native PURL is present, uploads artifact (90 days) and attaches to the release (source: sbom.yml:24-133)
 - `scorecard.yml` "OpenSSF Scorecard" - Sunday 04:17 UTC, push to master, dispatch; `publish_results: true` since 5 September 2026 (the README badge and the scorecard.dev viewer read the public OpenSSF API); SARIF to code scanning (source: scorecard.yml:18-95, code)
 - `server-build.yml` "Server build" - push/PR to master, dispatch (Release/Debug); job "Build server" on GitHub-hosted `windows-2025-vs2026` (so the status-check name is "Build server (windows-2025-vs2026)"); the native libraries are restored from cache or built from source by `.github/actions/native-dependencies` (`libraries/build-*.ps1`, 30-45 minutes cold), then `build\build.ps1 -Configuration Release`; uploads hMailServer.exe, .pdb, hMailServer.tlb and the OpenSSL/libpq DLLs as a 14-day artifact; 120-minute timeout; the regression suite is NOT run here - it still needs the maintainer's bench (source: server-build.yml:1-150, code)
-- `sign-release.yml` "Sign release artefacts" - `release: created`, dispatch with `tag`; job "Sign and attach signatures": refuses a lightweight tag or one that fails `verify-tag` against `.github/allowed_signers`; `cosign sign-blob --yes --bundle <file>.cosign.bundle`; verifies with `--certificate-identity-regexp "^https://github\.com/<repo>/"` and `--certificate-oidc-issuer https://token.actions.githubusercontent.com`; uploads bundles; before signing it refuses a release with no asset named exactly `hMailServer-<tag without the leading v>-x64.exe`, because the server's update checker (UpdateChecker.cpp:428-429, in the tree after 6.2.27) builds that name from the tag and matches it on equality (source: sign-release.yml:38-189, name check at 139-160)
+- `sign-release.yml` "Sign release artefacts" - `release: created`, dispatch with `tag`; job "Sign and attach signatures": refuses a lightweight tag or one that fails `verify-tag` against `.github/allowed_signers`; `cosign sign-blob --yes --bundle <file>.cosign.bundle`; verifies with `--certificate-identity-regexp "^https://github\.com/<repo>/"` and `--certificate-oidc-issuer https://token.actions.githubusercontent.com`; uploads bundles; before signing it refuses a release with no asset named exactly `hMailServer-<tag without the leading v>-x64.exe`, because the server's update checker (UpdateChecker.cpp:428-429, new in 6.2.28) builds that name from the tag and matches it on equality (source: sign-release.yml:38-189, name check at 139-160)
 - `style.yml` "Coding style" - jobs "editorconfig-checker", "SPDX identifier on every source file", "dotnet format leaves the C# tree unchanged" (source: style.yml:22-82)
 - `upstream-watch.yml` "Upstream watch" - monthly (`0 6 1 * *`) and dispatch; compares against `hmailserver/hmailserver` after the SHA in `.github/upstream-sync`; `issues: write` (source: upstream-watch.yml:14-35)
 - `verify-binary-provenance.yml` "Binary provenance" - push/PR/dispatch; job "Verify committed binaries against the manifest": hash every `artifacts[]` entry in `hmailserver/docs/third-party-binaries.json`, fail on changed/missing/unlisted binaries (Scorecard extension set + MZ/ELF/OLE sniff), warn on `remove-*` dispositions (source: verify-binary-provenance.yml:35-166)
@@ -141,6 +235,120 @@ Branch and tag protection (gh, ruleset API, 2026-09-04):
 - Not required: "Signed-off-by on every commit" (DCO), Scorecard, CodeQL c-cpp, SBOM, upstream watch
 - Ruleset "Protect release tags" (id 20539388, active) on `refs/tags/v*`: `deletion` and `non_fast_forward` blocked
 - Classic branch protection is not used (`/branches/master/protection` returns 404 "Branch not protected"); protection is entirely via rulesets
+
+### What a pull request has to pass
+
+Nine status checks are required on `master`. They come from six workflows; the other
+six workflows either do not run on pull requests at all, or run and are advisory. The
+diagram is the PR path only — the schedule and release paths are in the table below.
+
+```mermaid
+flowchart LR
+    PR["Pull request<br/>to master"]
+
+    subgraph runs["Workflows that run on a PR"]
+        direction TB
+        CI["CI - ci.yml<br/>windows-latest"]
+        SBW["Server build - server-build.yml<br/>windows-2025-vs2026, 120 min"]
+        CQ["CodeQL - codeql.yml<br/>csharp only on a PR"]
+        STY["Coding style - style.yml"]
+        BP["Binary provenance<br/>verify-binary-provenance.yml"]
+        DRV["Dependency review<br/>dependency-review.yml"]
+        DCO["DCO - dco.yml"]
+    end
+
+    subgraph req["The nine required checks"]
+        direction TB
+        R1["Build Control Panel (.NET 10)"]
+        R2["Build .NET tools"]
+        R3["Build server (windows-2025-vs2026)"]
+        R4["Analyze (csharp)"]
+        R5["editorconfig-checker"]
+        R6["SPDX identifier on every source file"]
+        R7["dotnet format leaves the C# tree unchanged"]
+        R8["Verify committed binaries against the manifest"]
+        R9["Dependency review"]
+    end
+
+    ADV["Signed-off-by on every commit<br/>runs, but NOT required -<br/>and skipped for OWNER, MEMBER<br/>and dependabot"]
+    MERGE["Merge - strict policy:<br/>the branch must be up to date<br/>with master first"]
+
+    PR --> CI
+    PR --> SBW
+    PR --> CQ
+    PR --> STY
+    PR --> BP
+    PR --> DRV
+    PR --> DCO
+
+    CI --> R1
+    CI --> R2
+    SBW --> R3
+    CQ --> R4
+    STY --> R5
+    STY --> R6
+    STY --> R7
+    BP --> R8
+    DRV --> R9
+    DCO --> ADV
+
+    R1 --> MERGE
+    R2 --> MERGE
+    R3 --> MERGE
+    R4 --> MERGE
+    R5 --> MERGE
+    R6 --> MERGE
+    R7 --> MERGE
+    R8 --> MERGE
+    R9 --> MERGE
+```
+
+The "SPDX identifier on every source file" job is doing far more than its name says.
+It runs six scripts in order, and any of them fails the required check:
+
+```mermaid
+flowchart TB
+    J["Job: SPDX identifier on every source file<br/>style.yml, ubuntu-latest"]
+    J --> A1["build/add-license-headers.py --check<br/>copyright line + SPDX on every source file"]
+    A1 --> A2["build/check-mnemonics.py<br/>every static Control Panel caption has an Alt key;<br/>no two on one view share one"]
+    A2 --> A3["build/check-localisation.py<br/>the English catalogue matches the source marks;<br/>all 17 COMPLETE languages translate every key"]
+    A3 --> A4["build/check-catalogues.py<br/>translations keep literal names, page titles, numbers"]
+    A4 --> A5["build/check-ini-coverage.py<br/>every Settings key the server reads<br/>has a Control Panel editor"]
+    A5 --> A6["build/check-authz-choke-point.py<br/>only ACLManager decides folder access"]
+```
+
+That is why adding one Control Panel caption is not a one-line change: a new caption
+fails CI in every language until it is marked, the English catalogue is regenerated
+with `python3 build/check-localisation.py --write`, and all 17 complete languages carry
+a translation.
+
+### Every workflow, and what each would catch
+
+| Workflow | File | Runs on | Runner | Required | What a failure means |
+|---|---|---|---|---|---|
+| CI | `ci.yml` | push/PR to master, dispatch | windows-latest | **yes** (2 checks) | The Control Panel or the .NET tools no longer build warning-free, a locked NuGet restore drifted, `SettingsSearchIndex.g.cs` is stale, or a Control Panel / Import Tool unit test failed |
+| Server build | `server-build.yml` | push/PR to master, dispatch | windows-2025-vs2026, 120 min | **yes** | The C++ server does not compile on a clean hosted machine with libraries built from source. The regression suite is *not* run here — that still needs the maintainer's bench |
+| CodeQL | `codeql.yml` | push/PR/weekly Mon 04:32 UTC/dispatch | windows-latest (csharp), windows-2025-vs2026 (c-cpp), 240 min | **csharp only** | A `security-and-quality` finding in C#. The C++ job uses `security-extended` and deliberately does **not** run on pull requests |
+| Coding style | `style.yml` | push/PR to master, dispatch | ubuntu-latest ×2, windows-latest ×1 | **yes** (3 checks) | Indentation drift, a missing SPDX header, an unformatted C# file, or any of the five Control Panel / INI / authorisation checks above |
+| Binary provenance | `verify-binary-provenance.yml` | push/PR to master, dispatch | ubuntu-latest | **yes** | A committed binary changed, went missing, or appeared without a `docs/third-party-binaries.json` entry. Regenerating the interop wrapper by hand without updating the manifest broke this twice in one day |
+| Dependency review | `dependency-review.yml` | PR only | ubuntu-latest | **yes** | A dependency change introduces a `high`-or-worse advisory |
+| DCO | `dco.yml` | PR only | ubuntu-latest | no | A commit lacks `Signed-off-by:` matching its author. Skipped entirely for `dependabot[bot]` and for authors with `OWNER` or `MEMBER` association |
+| SBOM | `sbom.yml` | push to master, `release: created`, dispatch with `release_tag` | ubuntu-latest | no | Syft could not build the SPDX/CycloneDX documents, or a native PURL (OpenSSL, Boost, libpq) is missing after the merge step |
+| Sign release artefacts | `sign-release.yml` | `release: created`, dispatch with `tag` | ubuntu-latest | no | A lightweight or unverifiable tag, or a release with no asset named exactly `hMailServer-<tag without the v>-x64.exe` |
+| OpenSSF Scorecard | `scorecard.yml` | Sunday 04:17 UTC, push to master, dispatch | ubuntu-latest | no | Score regression. Published to the OpenSSF API since 5 September 2026; Branch-Protection and Code-Review are expected to fail on a single-maintainer repository |
+| Upstream watch | `upstream-watch.yml` | monthly `0 6 1 * *`, dispatch | ubuntu-latest | no | Nothing — it opens an issue listing upstream commits after the SHA in `.github/upstream-sync` |
+| Installer smoke test | `installer-smoke.yml` | dispatch only | windows-latest | no | The installer does not install silently, or the installed service does not run, listen on 25/110/143 and answer a `hMailServer.Application` COM call |
+
+Two structural facts about that table:
+
+- **Nothing in CI runs the regression suite.** The 2,127-test gate is a bench-only
+  step (RELEASE.md 8b and 9), which is why "green CI" and "green gate" are different
+  claims and the release notes report them separately.
+- **The two release workflows are dispatched by hand.** GitHub delivers no `release`
+  event for a *draft* release — measured here, not assumed — so the `release: created`
+  trigger only covers a release published without a draft, which is the path that can
+  no longer attach anything. See [[Release Process]].
+
 
 ## 9. Release process (outline)
 
@@ -175,7 +383,7 @@ Mechanics that are facts rather than advice:
 - Tag signature: `git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.24` (source: SECURITY.md:86-92; .github/allowed_signers:5)
 - Asset signature: `cosign verify-blob --bundle hMailServer-x.y.z-x64.exe.cosign.bundle --certificate-identity-regexp '^https://github\.com/Progressiverobot/hmailserver/' --certificate-oidc-issuer https://token.actions.githubusercontent.com hMailServer-x.y.z-x64.exe` (source: SECURITY.md:94-104; sign-release.yml:30-36)
 - Signing is keyless Sigstore via GitHub OIDC, recorded in Rekor; no long-lived key exists (source: sign-release.yml:18-22; GOVERNANCE.md:111,123-125)
-- Reproducible binary hash for v6.2.27: `8CD745C49657A2E02989A8A86E9290C0AA49D317466B860C3749C757C129410F` (hMailServer.exe 6.2.27.37, identical across three clean Release builds) with the v145 toolset and the README library layout; the v6.2.24 hash was `64406163b1a3a8a865e34d74883b5e2a05a5a1c476b500b26745cde67d8a989b` (source: release notes' verification sections, gh)
+- Reproducible binary hash for v6.2.28: `9E89C1E3ABF4DD36560B0B5F3515BDA3DAB8B96F00EF35DA5376A9B60176BD15` (hMailServer.exe 6.2.28.38) with the v145 toolset and the README library layout; the v6.2.27 hash was `8CD745C49657A2E02989A8A86E9290C0AA49D317466B860C3749C757C129410F` (6.2.27.37, identical across three clean Release builds) and the v6.2.24 hash `64406163b1a3a8a865e34d74883b5e2a05a5a1c476b500b26745cde67d8a989b` (source: release notes' verification sections, gh)
 - The installer is NOT Authenticode-signed; SmartScreen/UAC do not read Sigstore signatures; Azure Trusted Signing is named as the realistic route (source: SECURITY.md:106-107; sign-release.yml:24-28)
 - SBOMs: SPDX 2.3 JSON and CycloneDX JSON, produced by Syft plus the native-dependency merge (source: sbom.yml:55-85; build/merge-native-dependencies-into-sbom.ps1:4-9)
 
@@ -251,7 +459,7 @@ Backing, as claimed and as checked in code:
 ## 15. Third-party components and committed binaries
 
 - Out-of-tree (built by the developer or by CI's native-dependencies action, referenced via hMailServerLibs): OpenSSL 4.0.2, Boost 1.92.0, PostgreSQL 18.3 libpq (source: hMailServer.vcxproj:76; README.md:287-336; build/Get-LibraryVersions.ps1)
-- In-tree vendored source (not a committed binary, so outside the manifest): zlib 1.3.1 under `hmailserver/source/Server/zlib` with its LICENSE, compiled into hMailServer.exe for IMAP COMPRESS=DEFLATE (in the tree after 6.2.27, not yet in a published release); `build/native-dependencies.ps1` lists only openssl/boost/postgresql, so zlib is not yet named in the SBOM (source: hmailserver/source/Server/zlib/zlib.h:40; hMailServer.vcxproj; build/native-dependencies.ps1, code)
+- In-tree vendored source (not a committed binary, so outside the manifest): zlib 1.3.1 under `hmailserver/source/Server/zlib` with its LICENSE, compiled into hMailServer.exe for IMAP COMPRESS=DEFLATE (new in 6.2.28); `build/native-dependencies.ps1` lists only openssl/boost/postgresql, so zlib is not yet named in the SBOM (source: hmailserver/source/Server/zlib/zlib.h:40; hMailServer.vcxproj; build/native-dependencies.ps1, code)
 - Manifest `hmailserver/docs/third-party-binaries.json`: schema `hmailserver-third-party-binaries/1`, 40 artifacts, fields path/sha256/size/component/version/publisher/license/upstream/authenticode/authenticode_signer/disposition/used_by/why (source: JSON parse, code)
 - Dispositions: retain 13, retain-review 13, remove-duplicate 10, remove-unused 3, retain-generated 1 (source: JSON parse, code; matches ThirdPartyBinaries.md "short version" table)
 - Authenticode: 12 Valid (10 MSVC runtime signed by "Microsoft Windows Software Compatibility Publisher", 2 SQL CE MSIs by "Microsoft Corporation"), 28 NotSigned (source: JSON parse; ThirdPartyBinaries.md "Authenticode")
@@ -305,7 +513,7 @@ Backing, as claimed and as checked in code:
 
 - RELEASE.md line 59 and hmailserver/source/Tools/Interop/README.md line 15 contain a raw carriage-return byte where a backslash should be: the bytes are `build<CR>egenerate-interop.ps1`, and RELEASE.md line 60 has `hmailserver\docs<TAB>hird-party-binaries.json` with a raw TAB. `grep -rF 'build\regenerate-interop' --include=*.md` finds nothing. The intended text is `build\regenerate-interop.ps1` and `hmailserver\docs\third-party-binaries.json` (source: byte inspection of both files, code)
 - README.md:110 says "Schema | Database version 6027"; the code requires 6031 (Constants.h:173)
-- Stale test-count comment: run-tests.ps1:9 "1361"; actual `[Test]` count 2,124 at HEAD and the v6.2.27 gate was 2024 tests, 2017 passed, 7 explicit skips (the old ci.yml and server-build.yml comments have been removed)
+- Dated test-count comment: run-tests.ps1:9 names "1361" and adds "(the count then; over 2,000 now)"; the actual `[Test]` count is 2,127 at v6.2.28 and the v6.2.28 gate was 2,127 tests, 2,119 passed, 8 skipped (the old ci.yml and server-build.yml comments have been removed)
 - GOVERNANCE.md:112 lists "Code-signing material - Signing the Windows installer" as a critical asset; SECURITY.md:106-107 and sign-release.yml:24-28 say the installer is not Authenticode-signed and the project has no certificate
 - ASSURANCE-CASE.md section 6 says "CodeQL runs on every push and pull request"; codeql.yml skips the C++ job on pull requests (it runs on push to master, weekly and on dispatch, and completes on the hosted image since 5 September 2026)
 - ASSURANCE-CASE.md section 6 says `/GS`, `/NXCOMPAT`, `/DYNAMICBASE` are "active"; the vcxproj does not set them (MSVC defaults). The shipped binary does have DEP/ASLR/HEVA/CFG on and a load-config directory, so the claim is true in effect but not project-enforced

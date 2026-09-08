@@ -7,8 +7,10 @@ Every fact below was checked against the code on disk today. Paths are relative 
 `hmailserver/source/Server/` unless stated. `IFS.cpp` = `Common/Application/IniFileSettings.cpp`,
 `IFS.h` = `Common/Application/IniFileSettings.h`, `ISS.cpp` = `Common/Application/IniSettingStore.cpp`.
 Line numbers are from the working tree at commit 4d5da3f; passages corrected on 2026-09-08 cite the
-tree at 40ae9491d (after v6.2.27). Anything marked "after 6.2.27" is in the tree but not yet in a
-published release.
+tree at 40ae9491d, from which 6.2.28 was cut later the same day. Anything marked "new in 6.2.28"
+ships for the first time in that release. `HttpProxy` (section 9.16) landed after 40ae9491d and is
+cited from the release commit f088336c2, where it is IFS.cpp:492 and pushes every later `[Settings]`
+read in that file down one line.
 
 `settings.md` at the repo root (dated 2026-06-15, server 6.2.5) was used only as a hint; where it
 disagrees with the code the code is recorded and the disagreement is listed under "Contradictions".
@@ -21,6 +23,34 @@ Timing legend used in the tables:
   re-run on its own does not apply it; a service restart or `Application.Reinitialize` does.
 - **L** — read live from the file by its consumer, not through LoadSettings (own cache rules noted).
 
+The legend drawn, so that "S", "S!" and "L" have a picture behind them:
+
+```mermaid
+flowchart LR
+    subgraph SOURCES["Sources of truth"]
+        FILE["hMailServer.ini in the Bin directory"]
+        MIRROR[("hm_inisettings, mirroring the Settings section only")]
+        APIKEYS["hMailServerApiKeys.ini"]
+        LIMITS["SendingLimits and SendingLimitsOverrides sections"]
+        LDAPS["LDAP section"]
+    end
+
+    FILE --> LOAD["IniFileSettings::LoadSettings"]
+    MIRROR --> LOAD
+    LOAD --> MEMBERS["About 200 typed members on the IniFileSettings singleton"]
+
+    MEMBERS --> S["S - the consumer calls the getter at the moment of use, so a later LoadSettings changes the answer"]
+    MEMBERS --> SB["S! - consumed once, when a listener or task is constructed at server start"]
+
+    APIKEYS --> L1["L - RestApiServer::LoadKeys_ reads the file bytes on every request"]
+    LIMITS --> L2["L - RateLimiter re-reads on a file-timestamp change, checked at most every 2 s"]
+    LDAPS --> L3["L - LdapSettings does the same"]
+    FILE --> L4["L - UseLanguage on every get, LogFolder once then cached"]
+```
+
+- `[Database]`, `[Directories]`, `[Security]` and `[GUILanguages]` are read from the file only; the mirror overlays `[Settings]` and nothing else (source: IFS.cpp:803-820, 836-856; IFS.h:760-766).
+- Nothing in `SetIniSetting` re-runs `LoadSettings`, which is the whole of the "persist now, apply on the next start" contract (source: IFS.h:59-65).
+
 ---
 
 ## 1. Where the file is and how it is found
@@ -32,6 +62,30 @@ Timing legend used in the tables:
 - COM `Application.InitializationFile` exposes the path: `hMailServer/hMailServer.idl:1702`; `InterfaceApplication.cpp:455` returns `GetInitializationFile()`.
 - A second, separate ini file lives beside it: `hMailServerApiKeys.ini` (REST API keys; section 12).
 - Test harness candidate locations: `hmailserver/test/RegressionTests/Shared/IniFileSetting.cs:34 CandidateDirectories` (not read in detail).
+
+There is no search path and no fallback file. The name is fixed, the directory is
+decided once, and everything else in this reference is read from whatever that
+resolves to:
+
+```mermaid
+flowchart TD
+    NEED["Anything that reads or writes a key:<br/>LoadSettings, UseLanguage, LogFolder,<br/>a Control Panel save"] --> CACHE{"Path already<br/>worked out this process?"}
+    CACHE -- yes --> USE["that directory + hMailServer.ini"]
+    CACHE -- no --> REG{"HKLM\SOFTWARE\hMailServer,<br/>value InstallLocation -<br/>does it exist?"}
+    REG -- yes --> BIN["InstallLocation + \Bin"]
+    REG -- no --> EXE["the directory the running<br/>hMailServer.exe sits in"]
+    BIN --> USE
+    EXE --> USE
+    USE --> ONCE["Kept for the life of the process.<br/>Moving the file, or changing the registry value,<br/>does nothing until the service restarts"]
+```
+
+Two consequences worth knowing. The installer writes `InstallLocation`, so on an
+installed machine the registry branch always wins and running a *copy* of
+`hMailServer.exe` from somewhere else still reads the installed file - which is why the
+upgrade path moves a pre-existing `{win}\hMailServer.ini` into `{app}\Bin` rather than
+leaving two files that look equally plausible. And because the path is resolved once, a service
+that was started before the registry value changed keeps reading and writing the old
+file for as long as it runs.
 
 ## 2. Read mechanics (apply to every key)
 
@@ -50,9 +104,42 @@ Timing legend used in the tables:
   4. On every COM `Settings.Directories` get (source: `COM/InterfaceSettings.cpp:1129`) and on `Database.CreateInternalDatabase` (source: `COM/InterfaceDatabase.cpp:488`) — these re-latch all ~200 members from the file (+overlay) on a COM thread.
   5. On `hMailServer.exe /Register` (no database) so `ServiceAccountName/Password` reach the SCM (source: `hMailServer/hMailServer.cpp:216-249`).
 - The house contract for [Settings] changes made through COM/Control Panel: **persist now, apply on the next start** (source: IFS.h:59-65). Nothing in `SetIniSetting` calls LoadSettings.
-- Keys that are NOT latched but read live: `UseLanguage` (every call, IFS.cpp:1110-1117), `LogFolder` (lazily once, then cached until `SetLogDirectory`, IFS.cpp:1056-1066), the whole `[SendingLimits]`/`[SendingLimitsOverrides]` and `[LDAP]` sections (file-timestamp check at most every 2 s; section 10, 11), and `hMailServerApiKeys.ini` (every request; section 12). `CalDavRedirectUrl`/`CardDavRedirectUrl` are latched like every other key since the HTTP foundation (after 6.2.27); WebServicesServer keeps a 60-second cache of the latched value (`Common/Util/WebServicesServer.cpp:67, 1062-1090`).
+- Keys that are NOT latched but read live: `UseLanguage` (every call, IFS.cpp:1110-1117), `LogFolder` (lazily once, then cached until `SetLogDirectory`, IFS.cpp:1056-1066), the whole `[SendingLimits]`/`[SendingLimitsOverrides]` and `[LDAP]` sections (file-timestamp check at most every 2 s; section 10, 11), and `hMailServerApiKeys.ini` (every request; section 12). `CalDavRedirectUrl`/`CardDavRedirectUrl` are latched like every other key since the HTTP foundation (new in 6.2.28); WebServicesServer keeps a 60-second cache of the latched value (`Common/Util/WebServicesServer.cpp:67, 1062-1090`).
 - `LoadSettings` ends by calling `DiskSpace::InvalidateCache()` because DataFolder may have changed (source: IFS.cpp:676-678).
 - Constructor defaults differ from LoadSettings defaults for a few members and only matter for an error reported before LoadSettings has run: `preferred_hash_algorithm_` 3 vs 4, `log_level_` 0 vs 9, `no_of_dbconnections_` 0 vs 5, `dnsbl_checks_after_mail_from_` false vs 1, `quick_retries_Minutes` 0 vs 6, `add_xauth_user_ip_` false vs 1 (source: IFS.cpp:23-82 vs 144-398). `WindowsEventLogEnabled/Level` are deliberately identical in both (IFS.cpp:74-78).
+
+The five triggers, in the order a running server meets them:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant SCM as Windows service control
+    participant APP as Application::InitInstance
+    participant IFS as IniFileSettings
+    participant DB as Database
+    participant ISS as IniSettingStore
+    participant COM as COM clients
+
+    SCM->>APP: start
+    APP->>IFS: LoadSettings - file only
+    Note over IFS: the database settings are in the file, so this pass is what makes opening it possible
+    APP->>DB: connect, check the schema version
+    DB-->>APP: open
+    APP->>IFS: LoadSettings again, now with the mirror
+    IFS->>ISS: Synchronize the Settings section with hm_inisettings
+    ISS-->>IFS: the resolved values
+    APP->>APP: StartServers - listeners and tasks read the S! values here
+    COM->>IFS: Settings.Directories get
+    IFS->>IFS: LoadSettings - all members re-latched on a COM thread
+    COM->>IFS: Database.CreateInternalDatabase
+    IFS->>IFS: LoadSettings
+    COM->>APP: Application.Reinitialize
+    APP->>IFS: ForgetDatabaseSettings, then InitInstance again
+    Note over SCM,COM: hMailServer.exe /Register also calls LoadSettings, with no database, so ServiceAccountName and ServiceAccountPassword reach the SCM
+```
+
+- The two-pass start is not an accident: the `[Database]` keys live in the file, so the first pass has to happen before the database can be opened, and the mirror can only be applied after (source: Application.cpp:163-178 comment).
+- `Application.Reinitialize` is therefore the supported way to apply a `[Settings]` change without stopping the service, and it is what the regression suite uses after writing a key (source: `hmailserver/test/RegressionTests/API/RestApiSelfService.cs` `_application.Reinitialize()`).
 
 ## 4. The hm_inisettings mirror (schema 6011+) and the COM surface
 
@@ -63,6 +150,44 @@ Timing legend used in the tables:
 - Backups include `<IniSettings><Setting Name= Value=/>` from the table (ISS.cpp:481-505); restore writes both row and file and is authoritative (ISS.cpp:509-580, HM5805 on file-write failure).
 - COM: `Settings.GetIniSetting(Name)`, `Settings.SetIniSetting(Name, Value)`, `Settings.DeleteIniSetting(Name)`, `Settings.IniSettingNames` (CRLF-joined) (source: `hMailServer/hMailServer.idl:735-741`; `COM/InterfaceSettings.cpp:2660-2760`). Name must pass `IsStorableName` (non-empty, ≤100, no `= [ ]` or line break, no surrounding whitespace); value must pass `IsStorableValue` (≤4000, no line break) (ISS.cpp:392-426). `SetIniSetting` writes the FILE first and fails without changing anything if that fails (ISS.cpp:428-460, HM5806 if the mirror cannot be read afterwards). `DeleteIniSetting` removes the line (not `Key=`) and the row (ISS.cpp:456-479).
 - The Control Panel reads the file directly when it is on the same machine and falls back to `GetIniSetting` over COM otherwise (source: `Tools/ControlPanel/Services/IniFeatureStore.cs:120-140`; `Services/ServerSession.cs:88-101`).
+
+Table shape (schema 6011, `DBScripts/Upgrade6010to6011*.sql`):
+
+```
+hm_inisettings
+├─ inisettingid         int identity(1,1), primary key
+├─ inisettingname       nvarchar(100), UNIQUE  ← a name over 100 chars is skipped with HM5800
+├─ inisettingvalue      ntext                  ← the value in force; over 4000 chars, HM5801
+└─ inisettingfilevalue  ntext                  ← what the file said the last time the two agreed
+```
+
+`inisettingfilevalue` is the whole trick: it is what lets the reconciliation tell "the file
+changed" from "the row changed", and "the operator deleted a key" from "a restore added one".
+
+```mermaid
+flowchart TD
+    START["Synchronize, at every LoadSettings that has a database"] --> READ{"Could hm_inisettings be read?"}
+    READ -- no --> E802["HM5802 Medium. Run on the file alone. Settings stop being included in backups."]
+    READ -- yes --> P1["Pass 1: every key present in the file"]
+    P1 --> Q1{"Is there a row for this key?"}
+    Q1 -- no --> INS["Insert a row with value = filevalue = the file's value"]
+    Q1 -- yes --> Q2{"file value differs from inisettingfilevalue?"}
+    Q2 -- yes --> Q3{"inisettingvalue also differs from inisettingfilevalue?"}
+    Q3 -- yes --> E804["HM5804 conflict. The file wins. Row updated to the file's value."]
+    Q3 -- no --> W1["The file wins. Row updated."]
+    Q2 -- no --> Q4{"inisettingvalue differs from inisettingfilevalue?"}
+    Q4 -- yes --> W2{"Write that value into the file"}
+    W2 -- succeeded --> OKR["Row now agrees. The database-side change is applied."]
+    W2 -- failed --> E803["HM5803 Medium. The change is NOT applied. The file value is used for this run."]
+    Q4 -- no --> SAME["They agree. Use the stored value."]
+
+    P2["Pass 2: every row whose key is gone from the file"] --> Q5{"Does inisettingvalue still equal inisettingfilevalue?"}
+    Q5 -- yes --> DEL["The deletion is the newer fact. Delete the row."]
+    Q5 -- no --> PUSH["A database-side edit or a restore. Write it back into the file."]
+```
+
+- Pass 2 used to resurrect every missing row unconditionally, and the regression suite proved that wrong in the loudest available way: a test that switched ACME on, restarted, then cleaned up by deleting its keys from the file had them written straight back, so `AcmeEnabled=1` survived into every following test and 394 of them failed. Removing a key is a normal way to return a setting to its default (source: ISS.cpp comment above pass 2).
+- The name comparison in pass 1 is case-sensitive while the Windows ini API is case-insensitive. The one thing that makes visible is renaming a key's case — `AcmeEnabled` to `acmeenabled` — which looks like a new key in pass 1 and a removed one in pass 2; on a case-insensitive collation the insert collides with the not-yet-deleted row, is logged, and the next start inserts cleanly. It is left alone deliberately: matching case-insensitively would mean `UPDATE`/`DELETE` clauses that behave differently on PostgreSQL from the other three backends (source: ISS.cpp comment in pass 1).
 
 ## 5. `[Database]` section
 
@@ -93,9 +218,9 @@ Setters that write this section: `SetDatabaseServer/Name/Username/Password/Type/
 | Key | Type | Default | Normalisation | Used for | Consumer(s) | Timing |
 |---|---|---|---|---|---|---|
 | `ProgramFolder` | path | "" | trailing `\` appended (IFS.cpp:125-127) | Bin dir (`ProgramFolder\Bin`, IFS.cpp:1187-1191), `ProgramFolder\DBScripts` (IFS.cpp:139-142), `ProgramFolder\Languages` (IFS.cpp:893-897), `ProgramFolder\WebAdmin\index.html` (RestApiServer.cpp:2611-2614) | Compression.cpp, DatabaseSettings.cpp, MySQLConnection.cpp, Language(s).cpp, RestApiServer.cpp | S |
-| `DataFolder` | path | "" | trailing `\` stripped (IFS.cpp:129-131) | Message store root; ACME dir default `DataFolder\ACME` (AcmeClient.cpp:250-255); sending-limits state file `DataFolder\hmailserver_sendinglimits.dat` (RateLimiter.cpp:34,268-270); quarantine, sieve storage, backups, disk-space checks; live-update download directory `DataFolder\Updates` (UpdateDownloader.cpp:39-46; after 6.2.27, not yet in a published release) | 16 files (PersistentMessage, PersistentAccount/Domain, QuarantineStore, SieveStorage, BackupExecuter, BackupScheduleTask, DiskSpace, RateLimiter, ServerStatus, MailImporter, AcmeClient, NameChanger, Message, TestDataDirectory, VirusScannerTester), UpdateDownloader, UpdateCheckTask | S |
+| `DataFolder` | path | "" | trailing `\` stripped (IFS.cpp:129-131) | Message store root; ACME dir default `DataFolder\ACME` (AcmeClient.cpp:250-255); sending-limits state file `DataFolder\hmailserver_sendinglimits.dat` (RateLimiter.cpp:34,268-270); quarantine, sieve storage, backups, disk-space checks; live-update download directory `DataFolder\Updates` (UpdateDownloader.cpp:39-46; new in 6.2.28) | 16 files (PersistentMessage, PersistentAccount/Domain, QuarantineStore, SieveStorage, BackupExecuter, BackupScheduleTask, DiskSpace, RateLimiter, ServerStatus, MailImporter, AcmeClient, NameChanger, Message, TestDataDirectory, VirusScannerTester), UpdateDownloader, UpdateCheckTask | S |
 | `TempFolder` | path | "" | trailing `\` stripped (IFS.cpp:133-135) | Temp files for scanners/compression/process launcher | ClamWinVirusScanner, VirusScanner, Compression, FileUtilities, ProcessLauncher, Utilities | S |
-| `EventFolder` | path | "" | none (IFS.cpp:137) | `EventFolder\EventHandlers.<vbs|js>` script (ScriptServer.cpp:166-170, 291-295) | ScriptServer.cpp; COM InterfaceScripting | S |
+| `EventFolder` | path | "" | none (IFS.cpp:137) | `EventFolder\EventHandlers.<vbs\|js>` script (ScriptServer.cpp:166-170, 291-295) | ScriptServer.cpp; COM InterfaceScripting | S |
 | `DatabaseFolder` | path | "" | trailing `\` stripped (IFS.cpp:164-166) | Location of the internal SQL CE database (InterfaceDatabase.cpp:488-495) | DatabaseConnectionManager, InterfaceDatabase | S |
 | `LogFolder` | path | "" | none | Log file directory; **read lazily on first `GetLogDirectory()` with a 255-char buffer and cached** (IFS.cpp:880-891) | Logger.cpp:36, LogRetentionTask, MessageStoreConsistencyTask, CrashOracle, ExceptionLogger, Mime.cpp, MessageData.cpp, TestErrorLogs; COM InterfaceLogging/BackupSettings | L (once) |
 
@@ -118,7 +243,64 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 
 ## 9. `[Settings]` section — every key read by `IniFileSettings::LoadSettings`
 
-236 keys are read in `LoadSettings` (IFS.cpp:175-795; 233 through `ReadIniSettingString_`/`ReadIniSettingInteger_` and three — `PasswordHashIterations`, `PasswordHashMemoryKB`, `PasswordHashTimeCost` — through `ReadPasswordHashWorkFactor_`), plus `UseLanguage` read per call (IFS.cpp:1115) = **237 `[Settings]` keys in total**, all owned by IniFileSettings. Since the HTTP foundation (in the tree after 6.2.27) `CalDavRedirectUrl`/`CardDavRedirectUrl` are latched by LoadSettings like every other key (IFS.cpp:492-493); nothing in `[Settings]` is read outside IniFileSettings any more. Booleans are `1`/anything-else unless stated. "Consumer" is the file that calls the getter.
+237 keys are read in `LoadSettings` (IFS.cpp:175-796; 234 through `ReadIniSettingString_`/`ReadIniSettingInteger_` and three — `PasswordHashIterations`, `PasswordHashMemoryKB`, `PasswordHashTimeCost` — through `ReadPasswordHashWorkFactor_`), plus `UseLanguage` read per call (IFS.cpp:1116) = **238 `[Settings]` keys in total**, all owned by IniFileSettings. Since the HTTP foundation (new in 6.2.28) `CalDavRedirectUrl`/`CardDavRedirectUrl` are latched by LoadSettings like every other key (IFS.cpp:493-494); nothing in `[Settings]` is read outside IniFileSettings any more. Booleans are `1`/anything-else unless stated. "Consumer" is the file that calls the getter.
+
+### 9.0 The file at a glance, and the keys that create a listener
+
+```
+Bin\
+├─ hMailServer.ini              ← everything in sections 5 to 11 below
+│   ├─ [Database]               file only, never mirrored
+│   ├─ [Directories]            file only, never mirrored
+│   ├─ [GUILanguages]           file only, never mirrored
+│   ├─ [Security]               file only, never mirrored
+│   ├─ [Settings]               238 keys, mirrored into hm_inisettings
+│   ├─ [SendingLimits]          read live by RateLimiter, not mirrored
+│   ├─ [SendingLimitsOverrides] one line per account, same reader
+│   └─ [LDAP]                   read live by LdapSettings, not mirrored
+└─ hMailServerApiKeys.ini       ← section 12; one [Key.<id>] section per REST API key
+```
+
+Five keys turn a listener on, and every one of them is 0 by default, so a stock server
+listens on nothing but the mail protocols it was configured with. A sixth, `AcmeHttpPort`,
+defaults to 80 but only opens a socket of its own while an issuance is running:
+
+| Key | Default | Listener | Extra condition before it starts | Message when it refuses |
+|---|---|---|---|---|
+| `MetricsServerPort` | 0 | Prometheus + `/livez` `/readyz` `/healthz` | the bind address must be an IP literal (`localhost` is not accepted here) | `MetricsServer: Invalid bind address: ...` |
+| `RestApiPort` | 0 | REST API, WebAdmin page, self-service portal | `[Security] AdministratorPassword` must be set; TLS unless bound to `127.0.0.1`, `localhost` or `::1` | `RestApi: Refusing to start - the administrator password is not set.` / `... TLS certificate is required unless bound to 127.0.0.1 or ::1.` |
+| `WebServicesHttpPort` | 0 | MTA-STS policy, autoconfig, ACME http-01, DAV redirects | — | — |
+| `WebServicesHttpsPort` | 0 | the same over HTTPS | a certificate of its own, or an ACME one on disk | `No TLS certificate available yet. The HTTPS listener is disabled until a certificate exists (enable ACME or set WebServicesCertificateFile).` |
+| `ManageSieveServerPort` | 0 | ManageSieve, RFC 5804 | — | — |
+| `AcmeHttpPort` | 80 | (not a listener of its own unless issuance is running) | `AcmeEnabled=1` **and** a non-empty `AcmeDomains` | `ACME: No domains configured` |
+
+And these are the settings whose stated value suggests a working feature while nothing is
+actually happening — either because they are on by default with no listener behind them,
+or because a companion value is missing. This shape has produced more "it is enabled but
+it does not work" reports than any other:
+
+```mermaid
+flowchart TD
+    A["A feature is enabled but inert"] --> B{"Which one?"}
+    B --> C["MtaStsHostingEnabled=1"]
+    C --> C1["Needs WebServicesHttpsPort. Reported at every start by ReportUnreachableFeatures."]
+    B --> D["AutoconfigEnabled=1"]
+    D --> D1["Needs WebServicesHttpPort or WebServicesHttpsPort. Same report."]
+    B --> E["IndexerFullText=1"]
+    E --> E1["Also needs COM Settings.MessageIndexing to be on."]
+    B --> F["WindowsEventLogEnabled=1"]
+    F --> F1["Writes nothing on a healthy server at the default level 2."]
+    B --> G["OutboundOAuth2Hosts and FetchOAuth2Hosts have non-empty defaults"]
+    G --> G1["Need OutboundOAuth2TokenUrl or OutboundOAuth2FixedToken. With both empty, delivery quietly falls back to LOGIN and logs nothing."]
+    B --> H["SRSEnabled=1"]
+    H --> H1["Needs SRSSecret. SRS::Forward returns an empty address for an empty secret and the forwarder then leaves the envelope alone, silently."]
+    B --> I["TlsRptFromAddress empty"]
+    I --> I1["Statistics are collected and discarded. Nothing is sent and nothing is logged."]
+    B --> J["The SendingLimits and LDAP sections"]
+    J --> J1["Entirely inert until Enabled, or a non-zero limit, is set."]
+```
+
+- Sources for the rows above, in order: Application.cpp:542-557 and WebServicesServer.cpp:454-491; IFS.cpp:358-365 with MessageIndexer.cpp:87,109,169; IFS.cpp:628-638; ExternalDelivery.cpp:681-700; `Common/Util/SRS.cpp` `Forward` returns "" when the secret is empty and `SMTP/SMTPForwarding.cpp` only assigns a non-empty result; IFS.cpp:483-489; RateLimiter.h:15 and LdapSettings.cpp:229.
 
 ### 9.1 Passwords, hashing, secrets, service account
 
@@ -139,7 +321,7 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 | `PasswordPolicyRequireNonAlphanumeric` | bool | 0 | | (IFS.cpp:669) | PasswordPolicy.cpp | S |
 | `PasswordPolicyRejectCommon` | bool | 0 | | Rejects passwords in a compiled-in list (PasswordPolicy.cpp:29,153-159) (IFS.cpp:670) | PasswordPolicy.cpp | S |
 | `PasswordPolicyHistoryCount` | int | 0 | | Refuse reuse of the last N passwords; 0 = off (IFS.cpp:671; IFS.h:425-432) | PasswordHistory.cpp | S |
-| `PasswordPolicyMaximumAgeDays` | int | 0 | | Password expiry in days; 0 = off. Until the self-service portal ships (in the tree after 6.2.27, `POST /api/v1/me/password`) there is no self-service change, so an admin must reset (IFS.cpp:672; IFS.h:427-430) | PasswordHistory.cpp | S |
+| `PasswordPolicyMaximumAgeDays` | int | 0 | | Password expiry in days; 0 = off. IMAP, POP3 and SMTP cannot change a password and the self-service portal (new in 6.2.28) refuses an expired one at sign-in, so an expired password is renewed by an administrator — or by the person themselves only if they hold an app password, which still signs them in to `/portal`, where `POST /api/v1/me/password` takes the expired password as the current one. Active Directory accounts are exempt (IFS.cpp:794; IFS.h:556) | PasswordHistory.cpp | S |
 | `AccountLockoutThreshold` | int | 0 | | Failed logons per canonical username before lockout; 0 = mechanism off (IFS.cpp:558; `Common/Util/AccountLockout.cpp:136,175`) | AccountLockout.cpp | S |
 | `AccountLockoutWindowMinutes` | int | 30 | <1 → 30 | Window in which failures are counted (IFS.cpp:559-562) | AccountLockout.cpp | S |
 | `AccountLockoutMinutes` | int | 30 | <1 → 30 | Lock duration (IFS.cpp:560-564) | AccountLockout.cpp | S |
@@ -148,6 +330,8 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 | `SmtpTarpitDelaySeconds` | int | 0 | clamped 0–30 | Recipient tarpit: seconds each RCPT TO past `SmtpTarpitCount` waits for its reply; 0 = off. Authenticated sessions and ranges with spam protection off are exempt. Also settable via COM `AntiSpam.TarpitDelay`. | SMTPConnection::TarpitRecipient_ | S |
 
 ### 9.2 OAuth2 inbound (bearer tokens) and outbound/fetch XOAUTH2
+
+The JWK Set and introspection fetches are the server acting as a web client, so `HttpProxy` (section 9.16) carries them when one is set. The outbound/fetch XOAUTH2 token request does not: `OutboundOAuth2TokenClient.cpp` opens its own connection and never sees that key.
 
 | Key | Type | Default | What it does | Consumer | Timing |
 |---|---|---|---|---|---|
@@ -209,7 +393,7 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 
 | Key | Type | Default | What it does | Consumer | Timing |
 |---|---|---|---|---|---|
-| `RestApiPort` | int | 0 | REST admin API + Web Admin page listener, and (after 6.2.27, not yet in a published release) the self-service portal: `/portal`, `/api/v1/me...` and `/api/v1/session` answer to an account's own credentials, with browser sessions bounded at 30 minutes idle / 12 hours (RestApiServer.cpp:327-331, 1281, 1581-1640, 7593). Hosted on `HttpServer` (Boost.Asio; 64 KB request cap, 16 MB on the two attachment routes, 64 connections, 4 workers — constants in HttpServer.h:72-101 and RestApiServer.cpp:128-137, no ini keys). **0 = not started**; also refuses to start when `[Security] AdministratorPassword` is empty (RestApiServer.cpp:559-561) (IFS.cpp:706; Application.cpp:515-536) | Application.cpp, RestApiServer.cpp | S! |
+| `RestApiPort` | int | 0 | REST admin API + Web Admin page listener, and (new in 6.2.28) the self-service portal: `/portal`, `/api/v1/me...` and `/api/v1/session` answer to an account's own credentials, with browser sessions bounded at 30 minutes idle / 12 hours (RestApiServer.cpp:327-331, 1281, 1581-1640, 7593). Hosted on `HttpServer` (Boost.Asio; 64 KB request cap, 16 MB on the two attachment routes, 64 connections, 4 workers — constants in HttpServer.h:72-101 and RestApiServer.cpp:128-137, no ini keys). **0 = not started**; also refuses to start when `[Security] AdministratorPassword` is empty (RestApiServer.cpp:559-561) (IFS.cpp:706; Application.cpp:515-536) | Application.cpp, RestApiServer.cpp | S! |
 | `RestApiBindAddress` | IP | `127.0.0.1` | Bind address. Without a certificate the listener starts only on `127.0.0.1`, `localhost` or `::1`; any other address refuses to start until `RestApiCertificateFile`/`RestApiPrivateKeyFile` (or the ACME fallback) provide TLS (IFS.cpp:707; RestApiServer.cpp:569-578) | Application.cpp, RestApiServer.cpp | S! |
 | `RestApiCertificateFile` | path | "" | HTTPS cert; if empty and ACME `fullchain.pem`+`privkey.pem` exist in the ACME dir they are used (IFS.cpp:593; Application.cpp:515-528) | Application.cpp | S! |
 | `RestApiPrivateKeyFile` | path | "" | (IFS.cpp:594) | Application.cpp | S! |
@@ -224,7 +408,7 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 | `MtaStsPolicyMx` | comma list | "" | MX hosts in the policy; empty → derived from MX lookup (mx_cache) (IFS.cpp:610; WebServicesServer.cpp:1030-1040, 95-97) | WebServicesServer.cpp | S |
 | `AutoconfigEnabled` | bool | 1 | Thunderbird/Outlook autoconfig endpoints — also inert without a WebServices port (IFS.cpp:611) | WebServicesServer.cpp, RestApiServer.cpp | S |
 | `AutoconfigClientHost` | host | "" | Host advertised to clients; empty → COM `Settings.HostName` (IFS.cpp:612; WebServicesServer.cpp:1352-1358) | WebServicesServer.cpp, RestApiServer.cpp | S |
-| `CalDavRedirectUrl` | http(s) URL, absolute, no spaces/control chars | "" | 3xx redirect target for `/.well-known/caldav` (RFC 6764); this server implements neither CalDAV nor CardDAV, the setting names the server that does. Empty = 404 silently; a non-empty unusable value = 404 and HM5780 once per service start (IFS.cpp:492; WebServicesServer.cpp:1062-1140). Latched by LoadSettings since the HTTP foundation (after 6.2.27) and read through the getter with a 60 s cache in WebServicesServer (WebServicesServer.cpp:67) | WebServicesServer.cpp | S (60 s cache) |
+| `CalDavRedirectUrl` | http(s) URL, absolute, no spaces/control chars | "" | 3xx redirect target for `/.well-known/caldav` (RFC 6764); this server implements neither CalDAV nor CardDAV, the setting names the server that does. Empty = 404 silently; a non-empty unusable value = 404 and HM5780 once per service start (IFS.cpp:493; WebServicesServer.cpp:1062-1140). Latched by LoadSettings since the HTTP foundation (new in 6.2.28) and read through the getter with a 60 s cache in WebServicesServer (WebServicesServer.cpp:67) | WebServicesServer.cpp | S (60 s cache) |
 | `CardDavRedirectUrl` | same | "" | `/.well-known/carddav` (IFS.cpp:493) | WebServicesServer.cpp | S (60 s cache) |
 | `AcmeEnabled` | bool | 0 | Let's Encrypt issuance/renewal (IFS.cpp:595; Application.cpp:791) | Application.cpp, AcmeClient.cpp, WebServicesServer.cpp | S! |
 | `AcmeDirectoryUrl` | URL | `https://acme-v02.api.letsencrypt.org/directory` | (IFS.cpp:596) | AcmeClient.cpp | S |
@@ -365,7 +549,7 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 | `IMAPExpungeRetentionRecords` | int | 5000 | <0 → 0 | QRESYNC tombstones kept per mailbox; 0 = keep all (IFS.cpp:646-654; IFS.h:365-381) | IMAPExpungeRetentionTask.cpp | S |
 | `LoadHeaderReadSize` | int bytes | 4000 | | Initial read size when loading a message header (IFS.cpp:393) | PersistentMessage.cpp | S |
 | `LoadBodyReadSize` | int bytes | 4000 | | (IFS.cpp:394) | PersistentMessage.cpp | S |
-| `IMAPCompressionEnabled` | bool | 1 | | RFC 4978 `COMPRESS=DEFLATE`: advertised in CAPABILITY until the session is compressed, and honoured by `COMPRESS DEFLATE`; 0 = not advertised and the command answers BAD like an unknown command (IFS.cpp:497; IMAPCommandCapability.cpp:60; IMAPCommandCompress.cpp:30). Getter is `GetImapCompressionEnabled` (note the case). Added after 6.2.27, not yet in a published release | IMAPCommandCapability.cpp, IMAPCommandCompress.cpp | S |
+| `IMAPCompressionEnabled` | bool | 1 | | RFC 4978 `COMPRESS=DEFLATE`: advertised in CAPABILITY until the session is compressed, and honoured by `COMPRESS DEFLATE`; 0 = not advertised and the command answers BAD like an unknown command (IFS.cpp:498; IMAPCommandCapability.cpp:60; IMAPCommandCompress.cpp:30). Getter is `GetImapCompressionEnabled` (note the case). New in 6.2.28 | IMAPCommandCapability.cpp, IMAPCommandCompress.cpp | S |
 
 ### 9.13 Storage, archive, backup, quarantine, trace, disk space, filter hook, AV policy, fault injection
 
@@ -403,7 +587,7 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 
 ### 9.14 `[Settings]` keys read outside `LoadSettings`
 
-`UseLanguage` is the only one; `CalDavRedirectUrl`/`CardDavRedirectUrl` are latched by LoadSettings since the HTTP foundation (after 6.2.27) and are in section 9.5.
+`UseLanguage` is the only one; `CalDavRedirectUrl`/`CardDavRedirectUrl` are latched by LoadSettings since the HTTP foundation (new in 6.2.28) and are in section 9.5.
 
 | Key | Type | Default | What it does | Where read | Timing |
 |---|---|---|---|---|---|
@@ -411,24 +595,32 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 
 ### 9.15 Live update (check, verify, apply)
 
-Every key here is in the tree after 6.2.27, not yet in a published release. The scheduled task `UpdateCheckTask` (`Common/Application/UpdateCheckTask.cpp`) is created at start regardless of these keys (runs once at start, then every 15 minutes: Application.cpp:709-716) and calls the getters in `DoWork`, so every key is S. `UpdateChecker.cpp`, `UpdateDownloader.cpp`, `UpdateInstaller.cpp`, `UpdateWindow.cpp` and `SigstoreVerifier.cpp` are under `Common/Util/`.
+Every key here is new in 6.2.28. The scheduled task `UpdateCheckTask` (`Common/Application/UpdateCheckTask.cpp`) is created at start regardless of these keys (runs once at start, then every 15 minutes: Application.cpp:709-716) and calls the getters in `DoWork`, so every key is S. `UpdateChecker.cpp`, `UpdateDownloader.cpp`, `UpdateInstaller.cpp`, `UpdateWindow.cpp` and `SigstoreVerifier.cpp` are under `Common/Util/`.
 
 | Key | Type | Default | What it does | Consumer | Timing |
 |---|---|---|---|---|---|
 | `UpdateCheckEnabled` | bool | 0 | Turns on the scheduled release check: when 1, `UpdateCheckTask` reads the release feed every `UpdateCheckHours` and logs/records when a newer release exists (UpdateCheckTask.cpp:139-151; IFS.cpp:489). An on-demand check over COM or REST calls `UpdateChecker::CheckNow` directly and ignores this key (InterfaceStatus.cpp:275; RestApiServer.cpp:8232). A helper-applied update is reported on the next start whether or not this is on (UpdateCheckTask.cpp:134) | UpdateCheckTask.cpp, UpdateChecker.cpp | S |
 | `UpdateChannel` | string | `stable` | `prerelease` (or `pre-release`, case-insensitive) makes pre-releases eligible and switches the default feed; anything else is the stable channel (UpdateChecker.cpp:95-99, 488-492; IFS.cpp:490) | UpdateChecker.cpp | S |
-| `UpdateFeedUrl` | URL | "" | Release feed in GitHub's releases JSON shape (one release or a list). Empty = `https://api.github.com/repos/Progressiverobot/hmailserver/releases/latest` on the stable channel or `.../releases?per_page=10` on the pre-release channel (UpdateChecker.cpp:26-27, 85-92); set it for a mirror. The per-tag lookup keeps everything up to `/releases` of the configured URL (UpdateChecker.cpp:274-283; IFS.cpp:491) | UpdateChecker.cpp | S |
-| `UpdateCheckHours` | int hours | 24 | Interval between feed reads once the check is on; <1 → 1 (IFS.cpp:494-496; UpdateChecker.cpp:326-333). No ceiling is applied by the server although the Control Panel's label says "1 to 168" (FeatureSettingsView.xaml.cs:1933) | UpdateChecker.cpp | S |
-| `UpdateAutoDownload` | bool | 0 | When a check finds a newer release, download its installer and Sigstore bundle at once into `DataFolder\Updates` and verify them (UpdateCheckTask.cpp:157-162; UpdateDownloader.cpp:39-46; IFS.cpp:508). With 0 the download is a person's click | UpdateCheckTask.cpp, UpdateChecker.cpp | S |
-| `UpdateWindow` | string | "" | When a verified installer may be applied unattended. `03:00` = every day from 03:00 for an hour; `Sun 03:00` = Sundays; `Sat,Sun 02:00-05:00` = those days between the two times. Days are English three-letter names in any case/order, times are local 24-hour; a range crossing midnight belongs to the day it starts on (UpdateWindow.h:11-22). Empty = never apply on its own. An unparsable value is logged once per process and nothing is applied (UpdateCheckTask.cpp:171-183; IFS.cpp:507) | UpdateCheckTask.cpp, UpdateChecker.cpp, UpdateWindow.cpp | S |
-| `UpdateBackupBeforeApply` | bool | 1 | Before an unattended apply, take a backup to the configured backup destination; no destination or a failed backup cancels that apply (UpdateCheckTask.cpp:82-118, 186; IFS.cpp:509). Applies to the unattended path only | UpdateCheckTask.cpp | S |
-| `UpdateRequireAuthenticode` | bool | 0 | After the Sigstore bundle verifies, also require a trusted Authenticode signature on the downloaded installer; otherwise the download is refused (UpdateDownloader.cpp:143-146; IFS.cpp:503) | UpdateDownloader.cpp | S |
-| `UpdateServiceWaitSeconds` | int seconds | 180 | Passed as `--wait` to `hMailServer.Updater.exe`: how long the helper gives the service to come back after the installer ran before it reinstalls the previous version; <5 → 5 (IFS.cpp:504-506; UpdateInstaller.cpp:26, 234) | UpdateInstaller.cpp | S |
-| `UpdateTrustRootsFile` | path | "" | PEM file whose CA certificate(s) replace the public Sigstore trust roots the bundle's certificate chain is checked against. Must exist and contain a PEM certificate, else verification fails with that reason (SigstoreVerifier.cpp:415-434; IFS.cpp:498) | SigstoreVerifier.cpp | S |
-| `UpdateLogPublicKeyFile` | path | "" | PEM public key of the transparency log whose inclusion proof the bundle carries; replaces the public instance's key. Must exist and parse as a PEM public key (SigstoreVerifier.cpp:436-451; IFS.cpp:499) | SigstoreVerifier.cpp | S |
-| `UpdateSigningIdentity` | string | "" | Prefix the signing certificate's identity must carry; empty = `https://github.com/Progressiverobot/hmailserver/.github/workflows/sign-release.yml@` (SigstoreVerifier.cpp:76, 453-455; IFS.cpp:500) | SigstoreVerifier.cpp | S |
-| `UpdateSigningIssuer` | string | "" | OIDC issuer the certificate must name; empty = `https://token.actions.githubusercontent.com` (SigstoreVerifier.cpp:77, 457-459; IFS.cpp:501) | SigstoreVerifier.cpp | S |
-| `UpdateSourceRepository` | string | "" | Repository the certificate must name; empty = `https://github.com/Progressiverobot/hmailserver`; the single character `-` switches the repository check off (SigstoreVerifier.cpp:78, 461-467; IFS.cpp:502) | SigstoreVerifier.cpp | S |
+| `UpdateFeedUrl` | URL | "" | Release feed in GitHub's releases JSON shape (one release or a list). Empty = `https://api.github.com/repos/Progressiverobot/hmailserver/releases/latest` on the stable channel or `.../releases?per_page=10` on the pre-release channel (UpdateChecker.cpp:26-27, 85-92); set it for a mirror - which must be https unless it is on this machine, since `HttpsClient` refuses plain http to anything but a loopback address (HttpsClient.cpp:315-319). The per-tag lookup keeps everything up to `/releases` of the configured URL (UpdateChecker.cpp:274-283; IFS.cpp:491) | UpdateChecker.cpp | S |
+| `UpdateCheckHours` | int hours | 24 | Interval between feed reads once the check is on; <1 → 1 (IFS.cpp:495-497; UpdateChecker.cpp:326-333). No ceiling is applied by the server although the Control Panel's label says "1 to 168" (FeatureSettingsView.xaml.cs:1933) | UpdateChecker.cpp | S |
+| `UpdateAutoDownload` | bool | 0 | When a check finds a newer release, download its installer and Sigstore bundle at once into `DataFolder\Updates` and verify them (UpdateCheckTask.cpp:157-162; UpdateDownloader.cpp:39-46; IFS.cpp:509). With 0 the download is a person's click | UpdateCheckTask.cpp, UpdateChecker.cpp | S |
+| `UpdateWindow` | string | "" | When a verified installer may be applied unattended. `03:00` = every day from 03:00 for an hour; `Sun 03:00` = Sundays; `Sat,Sun 02:00-05:00` = those days between the two times. Days are English three-letter names in any case/order, times are local 24-hour; a range crossing midnight belongs to the day it starts on (UpdateWindow.h:11-22). Empty = never apply on its own. An unparsable value is logged once per process and nothing is applied (UpdateCheckTask.cpp:171-183; IFS.cpp:508) | UpdateCheckTask.cpp, UpdateChecker.cpp, UpdateWindow.cpp | S |
+| `UpdateBackupBeforeApply` | bool | 1 | Before an unattended apply, take a backup to the configured backup destination; no destination or a failed backup cancels that apply (UpdateCheckTask.cpp:82-118, 186; IFS.cpp:510). Applies to the unattended path only | UpdateCheckTask.cpp | S |
+| `UpdateRequireAuthenticode` | bool | 0 | After the Sigstore bundle verifies, also require a trusted Authenticode signature on the downloaded installer; otherwise the download is refused (UpdateDownloader.cpp:143-146; IFS.cpp:504) | UpdateDownloader.cpp | S |
+| `UpdateServiceWaitSeconds` | int seconds | 180 | Passed as `--wait` to `hMailServer.Updater.exe`: how long the helper gives the service to come back after the installer ran before it reinstalls the previous version; <5 → 5 (IFS.cpp:505-507; UpdateInstaller.cpp:26, 234) | UpdateInstaller.cpp | S |
+| `UpdateTrustRootsFile` | path | "" | PEM file whose CA certificate(s) replace the public Sigstore trust roots the bundle's certificate chain is checked against. Must exist and contain a PEM certificate, else verification fails with that reason (SigstoreVerifier.cpp:415-434; IFS.cpp:499) | SigstoreVerifier.cpp | S |
+| `UpdateLogPublicKeyFile` | path | "" | PEM public key of the transparency log whose inclusion proof the bundle carries; replaces the public instance's key. Must exist and parse as a PEM public key (SigstoreVerifier.cpp:436-451; IFS.cpp:500) | SigstoreVerifier.cpp | S |
+| `UpdateSigningIdentity` | string | "" | Prefix the signing certificate's identity must carry; empty = `https://github.com/Progressiverobot/hmailserver/.github/workflows/sign-release.yml@` (SigstoreVerifier.cpp:76, 453-455; IFS.cpp:501) | SigstoreVerifier.cpp | S |
+| `UpdateSigningIssuer` | string | "" | OIDC issuer the certificate must name; empty = `https://token.actions.githubusercontent.com` (SigstoreVerifier.cpp:77, 457-459; IFS.cpp:502) | SigstoreVerifier.cpp | S |
+| `UpdateSourceRepository` | string | "" | Repository the certificate must name; empty = `https://github.com/Progressiverobot/hmailserver`; the single character `-` switches the repository check off (SigstoreVerifier.cpp:78, 461-467; IFS.cpp:503) | SigstoreVerifier.cpp | S |
+
+### 9.16 Forward proxy for the requests the server itself makes
+
+One key, new in 6.2.28. It is read by `Common/Util/HttpsClient.cpp`, which is the web client behind four fetches: the release feed and the installer/bundle downloads (`UpdateChecker.cpp`, `UpdateDownloader.cpp`, section 9.15) and the OAuth2 JWK Set and token introspection (`JwksKeySet.cpp`, `TokenIntrospection.cpp`, section 9.2). `AcmeClient.cpp` and `OutboundOAuth2TokenClient.cpp` build their own TLS connections and do **not** honour it, so ACME issuance and the outbound-relay token request still go direct.
+
+| Key | Type | Default | What it does | Consumer | Timing |
+|---|---|---|---|---|---|
+| `HttpProxy` | `host:port` or `[ipv6]:port` | "" | Empty = connect direct. Set, every request through `HttpsClient` goes to the proxy. For an https target the proxy is asked to `CONNECT host:port` and the TLS handshake then runs inside the tunnel, with `verify_peer`, the same `CertificateVerifier` and the same SNI name as a direct connection, so the proxy sees the host name and nothing after it (HttpsClient.cpp:138-187, 370-378). For plain http the request line carries the absolute URL instead of the path (HttpsClient.cpp:191-198) - although `HttpsClient` refuses plain http to anything but a loopback address whether or not a proxy is set, so the absolute-URL form only ever carries a feed hosted on this machine (HttpsClient.cpp:315-319, 517-521). A proxy answering CONNECT with anything outside 2xx fails the request with `The proxy <host:port> refused CONNECT to <host:port>: <its status line>` (HttpsClient.cpp:179-183). A value with no port, or a bracketless IPv6 literal, fails it with `HttpProxy must be host:port (or [ipv6]:port).` — a mis-set proxy is never quietly a direct connection; surrounding whitespace is trimmed (HttpsClient.cpp:89-131; IFS.cpp:492). No proxy credentials are sent. Editor: beside the feed URL on the Control Panel's *Updates* card (FeatureSettingsView.xaml.cs:1936) | HttpsClient.cpp, for UpdateChecker, UpdateDownloader, JwksKeySet, TokenIntrospection | S |
 
 ## 10. `[SendingLimits]` and `[SendingLimitsOverrides]` sections (per-account sending quotas)
 
@@ -444,6 +636,41 @@ Every key here is in the tree after 6.2.27, not yet in a published release. The 
 | `[SendingLimitsOverrides]` | `<address>=<messages>:<recipients>[:<hours>]` | per-line | — | hours 1..168 | Per-account override; address lower-cased/trimmed; malformed lines counted and logged (982-1020, 1093-1146) |
 
 - Enforced in SMTPConnection.cpp:999-1065 (`TryConsumeAccountMessage/Recipients`).
+
+One authenticated submission, drawn, because the shape of the refusal is the part an
+administrator gets asked about:
+
+```mermaid
+flowchart TD
+    MF["MAIL FROM"] --> AUTH{"Is the session<br/>authenticated?"}
+    AUTH -- no --> PASS["Not subject to this ceiling. It is a control on<br/>what OUR accounts send, not on what we accept"]
+    AUTH -- yes --> KEY["Key on the authenticated user name, with the<br/>default domain applied - never on MAIL FROM,<br/>which a compromised account can set to anything"]
+    KEY --> OV{"An entry for that address in<br/>[SendingLimitsOverrides]?"}
+    OV -- yes --> LIM["that line's messages:recipients[:hours]"]
+    OV -- no --> GLOB["[SendingLimits], the global pair"]
+    LIM --> ON{"Either limit non-zero?"}
+    GLOB --> ON
+    ON -- no --> PASS
+    ON -- yes --> PRUNE["Sum the account's buckets inside the rolling<br/>period, discarding the ones that have aged out.<br/>It is a rolling window, not a clock that resets"]
+    PRUNE --> MSG{"Would this message<br/>exceed the message limit?"}
+    MSG -- yes --> R470["452 4.7.0 Sending limit for this account has<br/>been reached. Please try again later."]
+    MSG -- no --> COUNT["One message counted"]
+    COUNT --> RCPT["Each RCPT TO, using the limits<br/>resolved at MAIL FROM"]
+    RCPT --> RQ{"Would this recipient<br/>exceed the recipient limit?"}
+    RQ -- yes --> R453["452 4.5.3 Recipient sending limit for this<br/>account has been reached. Please try again later."]
+    RQ -- no --> OK["Counted, and the transaction continues"]
+    R470 --> LOG["Application log, NOT the ERROR log:<br/>SendingLimit refused submission, with the account,<br/>the IP, the reason, usage this period and the limits.<br/>The refusal consumes no budget and 452<br/>leaves the session open"]
+    R453 --> LOG
+```
+
+A limit that cannot be worked out - an unreadable ini file, an exception anywhere in the
+limiter, or the internal table of tracked accounts being full (reported once as error
+5813) - **allows** the message. Failing open is deliberate: refusing mail because a
+counter is unavailable would be a worse fault than not counting one message. Counters
+survive a restart through `DataFolder\hmailserver_sendinglimits.dat`, written at most
+every `StateSaveIntervalSeconds` (source: `Common/Util/RateLimiter.cpp`
+`GetAccountLimits`, `CheckAndConsume_`; `Server/SMTP/SMTPConnection.cpp`
+`CheckAccountSendingQuotaAtMailFrom_`, `RefuseForAccountSendingQuota_`).
 
 ## 11. `[LDAP]` section (directory authentication and directory sync)
 
@@ -489,19 +716,34 @@ Every key here is in the tree after 6.2.27, not yet in a published release. The 
 - `hmailserver/tools/PasswordDisplayer/Form1.cs:39-42` reads `[Database] password`.
 - Regression tests: `test/RegressionTests/Shared/IniFileSetting.cs`, `ServerIniFile.cs`; 50 distinct keys are written by tests and all 50 exist in the code (checked by diff).
 - Windows service registration (`/Register`) — section 3 item 5.
-- `build/check-ini-coverage.py` (after 6.2.27, not yet in a published release): CI fails when a `[Settings]` key read by IniFileSettings.cpp is not named anywhere in the Control Panel source (only `SimulateDatabaseFailureFor` and `SimulateSpoolWriteFailure` are exempt) or when a new ini section is read outside IniFileSettings (only `[LDAP]`, `[SendingLimits]`, `[SendingLimitsOverrides]` are allowed). It matches literal `ReadIniSetting..._("Settings", "Key"` calls, so it does not see the three `PasswordHash*` keys read through `ReadPasswordHashWorkFactor_` and reports 233 keys where LoadSettings reads 236.
+- `build/check-ini-coverage.py` (new in 6.2.28): CI fails when a `[Settings]` key read by IniFileSettings.cpp is not named anywhere in the Control Panel source (only `SimulateDatabaseFailureFor` and `SimulateSpoolWriteFailure` are exempt) or when a new ini section is read outside IniFileSettings (only `[LDAP]`, `[SendingLimits]`, `[SendingLimitsOverrides]` are allowed). It matches literal `ReadIniSetting..._("Settings", "Key"` calls, so it does not see the three `PasswordHash*` keys read through `ReadPasswordHashWorkFactor_` and reports 234 keys where LoadSettings reads 237.
 
 ## 14. Error / log codes emitted by the ini layer
 
-- HM5005 ini check failed (Server/Database missing) — Application.cpp:197-203.
-- HM5528 PreferredHashAlgorithm out of range — IFS.cpp:190.
-- HM5561 PasswordHashIterations, PasswordHashMemoryKB or PasswordHashTimeCost out of range — IFS.cpp `ReadPasswordHashWorkFactor_` (read as the default).
-- HM5562 SpamAssassinUser contains a control character; ignored, no User: header sent — IFS.cpp:347.
-- HM5780 CalDavRedirectUrl / CardDavRedirectUrl not a usable absolute URL; 404 served, reported once per service start — WebServicesServer.cpp:1126-1136.
-- HM6210 DmarcRptSchemaVersion out of range — IFS.cpp:522.
-- HM6119 SimulateDatabaseFailureFor set (High) — Application.cpp:221.
-- HM4401 invalid DNSServer — DNSResolverWinApi.cpp:261.
-- HM5800/5801 name/value too long for mirror; HM5802 table unreadable; HM5803 DB-side change could not be written to file; HM5804 both-sides conflict; HM5805 restore could not write file; HM5806 written to file but mirror unreadable — ISS.cpp:89, 96, 200, 264, 320, 445, 563.
+Every one of these is written to the application log, and to the Windows event log when
+`WindowsEventLogEnabled=1` and `WindowsEventLogLevel` is at or above the severity. Only
+HM5005 stops the server; the rest change what a setting means and let it run.
+
+| Code | Severity | Raised when | What the server does then | Source |
+|---|---|---|---|---|
+| HM5005 | Medium | `[Database] Server` or `Database` is missing for the configured `Type` | `Application::OpenDatabase` returns false, so the database is never opened and the server does not start | Application.cpp:197-203, `OpenDatabase` |
+| HM5528 | Medium | `PreferredHashAlgorithm` is not 3, 4, 5 or 7 | Read as 4 (PBKDF2). New passwords are hashed with PBKDF2, not with whatever was meant | IFS.cpp:190 |
+| HM5561 | Medium | `PasswordHashIterations`, `PasswordHashMemoryKB` or `PasswordHashTimeCost` is outside its allowed range | Read as 0, which means the built-in work factor. Existing hashes are unaffected | IFS.cpp `ReadPasswordHashWorkFactor_` |
+| HM5562 | Medium | `SpamAssassinUser` contains a control character | Read as empty. No `User:` header is sent to spamd, so its global configuration applies | IFS.cpp:347 |
+| HM5780 | Medium | `CalDavRedirectUrl` or `CardDavRedirectUrl` is not a usable absolute URL | `/.well-known/caldav` and `/.well-known/carddav` answer 404. Reported once per service start | WebServicesServer.cpp:1126-1136 |
+| HM6119 | **High** | `SimulateDatabaseFailureFor` is set | Every SQL statement containing that substring fails, on purpose. Reported on every start and reinitialise, because a server running with it is deliberately broken | Application.cpp:221, `OpenDatabase` |
+| HM6210 | Medium | `DmarcRptSchemaVersion` is not 1 or 2 | Read as 1 (RFC 7489 Appendix C). Reports go out in the older schema | IFS.cpp:522 |
+| HM4401 | Low | `DNSServer` is not a parseable IPv4 literal | The custom resolver is not used: every lookup goes to the system DNS instead. A `host:port` value or an IPv6 literal lands here | DNSResolverWinApi.cpp:261 |
+| HM5800 | Medium | A `[Settings]` key name is longer than 100 characters | That key is skipped for the mirror. It still works from the file | ISS.cpp `ReadIniSection_` |
+| HM5801 | Medium | A `[Settings]` value is longer than 4000 characters | Same: skipped for the mirror, works from the file | ISS.cpp `ReadIniSection_` |
+| HM5802 | Medium | `hm_inisettings` cannot be read at all | The server runs on the file alone, **and `[Settings]` stops being included in backups** until it is fixed | ISS.cpp `Synchronize`, before pass 1 |
+| HM5803 | Medium | A database-side change could not be written back into the file | The change is **not** applied. The file's value is used for this run. The service account needs write access to hMailServer.ini | ISS.cpp `Synchronize`, pass 1 |
+| HM5804 | Medium | The file and the row both changed since they last agreed | The file wins and the row is overwritten. The database-side change is lost | ISS.cpp `Synchronize`, pass 1 |
+| HM5805 | Medium | A restore could not write a setting into the file | The row is restored; the file is not | ISS.cpp `XMLLoad`, the restore path |
+| HM5806 | Medium | `SetIniSetting` wrote the file but could not read the mirror afterwards | The file holds the new value; the row may not | ISS.cpp `WriteSetting` |
+
+- HM5113, although not from the ini layer, is the one an administrator meets next: it names an unreadable certificate file or a private key that does not match, and it is what precedes "RestApi: Refusing to start - the shared TLS configuration could not be applied" and the equivalent metrics-listener line (source: `SslContextInitializer::InitServer`).
+- Nothing in this table is raised by a value that is merely *unused*. A misspelled key name produces no error at all — it is simply absent, and the default applies. That is the first thing to suspect when a setting appears to do nothing.
 
 ## 15. Unconfirmed (not verified in this pass — record as such, do not publish as fact)
 
@@ -515,7 +757,7 @@ Every key here is in the tree after 6.2.27, not yet in a published release. The 
 
 ## 16. Contradictions and gaps found (docs vs. code)
 
-1. `settings.md` §B says "All 104 INI keys read by IniFileSettings.cpp". Today IniFileSettings reads **237** `[Settings]` keys (236 in LoadSettings + UseLanguage); with the [SendingLimits]/[LDAP] sections there are 237 + 4 + 20 keys outside [Database]/[Directories]/[Security]/[GUILanguages]. settings.md is a 6.2.5 snapshot.
+1. `settings.md` §B says "All 104 INI keys read by IniFileSettings.cpp". Today IniFileSettings reads **238** `[Settings]` keys (237 in LoadSettings + UseLanguage); with the [SendingLimits]/[LDAP] sections there are 238 + 4 + 20 keys outside [Database]/[Directories]/[Security]/[GUILanguages]. settings.md is a 6.2.5 snapshot.
 2. `settings.md` lists `Settings.ServiceAccountName/Password` under "Intentionally excluded" from the GUI; `FeatureSettingsView.xaml.cs` now contains `ServiceAccountName`, `ServiceAccountPassword`, `ServiceAccountGrants`, `ServiceAccountStatus`. The exclusion note is stale.
 3. `settings.md` names OpenTelemetry as `OtelEndpoint`, `OtelServiceName` only; code also has `OtelMetricsEndpoint`, `OtelLogsEndpoint`, `OtelMetricsInterval` (and the GUI exposes them).
 4. Name traps (key ≠ getter/member name — a doc writer copying from headers gets the wrong key): `DaneEnforcementEnabled` (getter `GetDaneEnabled`), `IndexerFullText` (`GetIndexerFullTextEnabled`), `OAuth2PublicKeyFile` (`GetOAuth2RsaPublicKeyFile`), `ArchiveHardLinks` (`GetArchiveHardlinks`), `AddXOriginalRcptTo` (`GetAddXOriginalRcptToHeader`), `GreylistingRecordExpirationInterval` (`GetGreylistingExpirationInterval`), `Passwordencryption` read vs `PasswordEncryption` written, `Pop3LoginDelaySeconds` (lower-case p3 unlike `POP3DMinTimeout`).

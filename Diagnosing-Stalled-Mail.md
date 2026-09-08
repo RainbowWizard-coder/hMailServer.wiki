@@ -27,6 +27,37 @@ the delivery queue, and never leaves.
 
 Everything below is split along that line.
 
+The whole of a message's journey, with the two halves marked, so you can see
+where the answer will be:
+
+```mermaid
+flowchart TD
+    subgraph ACC["ACCEPTING - between 354 and 250"]
+        A1["DATA received"] --> A2["Spam protection"]
+        A2 --> A3["Message modifications"]
+        A3 --> A4["OnAcceptMessage script and database save"]
+        A4 --> A5["250 OK, and a row in hm_messages"]
+    end
+    subgraph DEL["DELIVERING - the queue"]
+        A5 --> D1["Row waits: messagetype 1, unlocked, next-try time reached"]
+        D1 --> D2["Delivery manager locks it and queues a delivery task"]
+        D2 --> D3["Virus scan, global rules, mirroring"]
+        D3 --> D4["Local delivery"]
+        D4 --> D5["External delivery"]
+        D5 --> D6{"Outcome"}
+        D6 -->|"all recipients done"| D7["Row deleted"]
+        D6 -->|"temporary failure"| D8["Rescheduled and unlocked, try count up"]
+        D6 -->|"out of retries"| D9["Bounce queued to the sender, row deleted"]
+        D8 --> D1
+    end
+```
+
+If your message never reaches `A5`, you are in the accepting half. If it reaches
+`D1` and stays there, you are in the delivering half. **Monitoring &
+troubleshooting → Delivery queue** answers that question in one look, and so does
+`hmailserver_delivery_queue_messages` on the metrics endpoint (see
+[[Monitoring and Health]]).
+
 Turn on debug logging first
 ---------------------------
 
@@ -45,7 +76,35 @@ message modifications, archiving, the `OnAcceptMessage` script, and the database
 save. All of it happens on a bounded pool of threads, and the reply is only sent
 when it finishes.
 
-The log now times each stage:
+Drawn as the conversation the sender sees, with the three stages the log names
+and the dependencies each one can hang on:
+
+```mermaid
+sequenceDiagram
+    participant P as Sending server
+    participant S as SMTP session
+    participant Q as Asynchronous task queue
+    participant X as Scanners, scripts, database
+    P->>S: DATA
+    S-->>P: 354 start mail input
+    P->>S: the message, then a lone dot
+    S->>Q: hand the message to a worker
+    Note over Q: the line about waiting N seconds for a thread appears here if none is free
+    Q->>X: spam-protection - DNSBL, SURBL, SPF, SpamAssassin
+    X-->>Q: scores, each with its own Time value in ms
+    Q->>X: message-modifications - headers, signature, rewrite on disk
+    X-->>Q: done
+    Q->>X: script/save - OnAcceptMessage, then the insert
+    X-->>Q: done
+    Q-->>S: finished
+    S-->>P: 250 OK
+```
+
+The sender is waiting for that last arrow for the whole of the pipeline. If the
+pipeline exceeds `FinalizationTimeout` the server answers `451` instead, so the
+sender retries rather than sitting on a socket for ever.
+
+The log times each stage:
 
 ```
 SMTPConnection - accept: start spam-protection.
@@ -133,7 +192,107 @@ you which sessions are stuck; the stage timings tell you what they are stuck on.
 Delivering: the message is accepted but never leaves
 ----------------------------------------------------
 
-Delivery runs on a separate, smaller pool. The usual causes:
+### How the queue actually works
+
+There is no in-memory queue to inspect. The delivery queue **is** the set of rows
+in `hm_messages` whose type is *delivering*, and the delivery manager is a loop
+that polls for them:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Queued: accepted, or created by a rule or a forward
+    Queued --> Locked: manager selects it and locks it
+    Locked --> Delivering: a delivery thread picks up the task
+    Delivering --> Deleted: every recipient succeeded
+    Delivering --> Queued: temporary failure - unlocked, try count up, next-try time set
+    Delivering --> Bounced: retry budget spent - an NDR is queued to the sender
+    Delivering --> Held: the only route matched is an ETRN route
+    Held --> Queued: ETRN received, or Deliver now in the Control Panel
+    Bounced --> Deleted
+    Deleted --> [*]
+    Queued --> Queued: startup unlocks everything
+```
+
+Three properties of that loop explain most of what a stuck queue looks like:
+
+* **The selection is `where messagetype = 1 and messagelocked = 0 and
+  messagenexttrytime <= now`, ordered by size, then try count, then id.** Small
+  and new goes first, deliberately: large messages tie up a delivery thread, and a
+  message with many failed tries is unlikely to go anywhere, so neither is allowed
+  to stand in front of the mail that will move.
+* **The pool is separate and smaller than the accept pool** — `maxdelivertythreads`,
+  10 by default, on the work queue named `SMTP delivery queue`. It is not the
+  `Asynchronous task queue` that finalises inbound mail, so a saturated delivery
+  pool does not stop mail being *accepted*; it just stops it leaving.
+* **The manager wakes on demand, or once a minute otherwise.** A message whose
+  next-try time has just passed is picked up within a minute, not instantly.
+
+**At startup every message in the queue is unlocked** — `update hm_messages set
+messagelocked = 0` — because locks held by a server that crashed would otherwise
+strand those messages for ever. That is also the reason exactly one hMailServer
+service may run against one database; see [[Warm Standby]].
+
+### The retry schedule, and when a message gives up
+
+| Setting | Where | Default | Effect |
+|---|---|---|---|
+| Number of retries | **Mail flow & delivery → Delivery of e-mail** (`smtpnoofretries`) | `4` | How many *further* attempts after the first |
+| Minutes between every retry | same page (`smtpminutesbetweenretries`) | `60` | The gap between them |
+| `QuickRetries` | `hMailServer.INI` | `0` (off) | The first N retries use the short gap below instead — for greylisting |
+| `QuickRetriesMinutes` | `hMailServer.INI` | `6` | That short gap |
+| `QueueRandomnessMinutes` | `hMailServer.INI` | `0` (off) | Adds a random 1..N minutes to every gap, so a burst does not retry in lockstep |
+| Route *number of tries* / *minutes between tries* | **Mail flow & delivery → Routes** | — | Overrides both, per matching route. Where several routes match, the **largest** of each wins |
+
+With the shipped defaults that is five attempts an hour apart: a destination that
+is refusing temporarily holds a message for roughly **four hours** and then bounces
+it. The try count in the Control Panel's queue is the same
+`messagecurnooftries` the arithmetic uses, so a message showing `3` has one attempt
+left.
+
+Two things do **not** advance that counter, and both are deliberate: *Deliver now*
+in the Control Panel resets the next-try time without touching the count, and a
+message held because the virus scanner could not examine it is held on its own
+budget (below).
+
+### Reading a stuck queue
+
+Work down this list; each row is a different failure and looks different in the
+queue.
+
+| What the queue looks like | What it means | Where to look next |
+|---|---|---|
+| Depth climbing, oldest message seconds old | A busy server draining normally. Not a fault | — |
+| Depth flat, **oldest message hours old**, try counts climbing | The far end is deferring you | SMTP log for that destination; check your IP's reputation and PTR |
+| Every stuck message shares one recipient domain | That destination, not your server | Route settings for it, and its MX |
+| Try counts stuck at **0**, next-try times in the past, nothing moving | Delivery threads are not running the tasks | `hmailserver_workqueue_depth{queue="SMTP delivery queue"}`, and the saturation report above |
+| Messages appear and vanish without arriving | They are being delivered — to the wrong place, or discarded by a rule | **Mail flow & delivery → Rules**; enable `MessageTraceEnabled` and read the trace |
+| Try count `1` and a next-try time of `1901-01-01` | An **ETRN hold**: the one route these recipients match is an ETRN route, so the mail waits for the far end to ask for it | **Mail flow & delivery → Routes**; the log line is `SMTPDeliverer - Route Message: HOLD for later delivery..` |
+| Queue empty, but the sender got a `250` and nobody received it | Delivered locally into a folder you are not looking at, or the row was removed | The account's folders; the message trace |
+| `Message N could not be delivered since the data file does not exist` | The row and the store disagree — a restore that missed files, or a store on a share that vanished | Turn on `MessageStoreConsistencyCheck` and read the report ([[Monitoring and Health]] §16.2) |
+
+### When the virus scanner cannot examine a message
+
+With `AVFailAction=1` a message the scanner could not examine is **not** delivered.
+It is held on its own schedule rather than on the SMTP retry budget:
+`AVFailRetryMinutes` apart (15 by default), at most `AVFailMaxHolds` times (16), and
+then returned to the sender. The log says exactly where in that budget each hold is:
+
+```
+SMTPDeliverer - Message 4711: The virus scanner could not examine this message, and
+AVFailAction is 1, so it has NOT been delivered. Holding it for another attempt in
+15 minute(s); this was hold 3 of 16 before it is returned to the sender.
+```
+
+Each hold counts as a deferral in `hmailserver_messages_deferred_total`, so a
+scanner that has stopped answering shows up as a deferral rate with no matching
+delivery rate. The hold count is kept in memory, not on the message, because
+advancing the message's own try counter would make the pass that finally scanned it
+skip DKIM signing.
+
+### The usual causes of a genuinely stuck delivery
+
+When the queue is not simply waiting out a retry, these are what hold a delivery
+thread:
 
 * **A virus scanner that stops responding.** ClamAV is contacted after the
   message is accepted, so a wedged clamd shows up as "accepted but never
@@ -154,6 +313,92 @@ Delivery runs on a separate, smaller pool. The usual causes:
 
 Check the delivery queue in the Control Panel, and the SMTP log for the
 destination in question.
+
+Commands
+--------
+
+**Is it accepting, or is it delivering?** Ask the metrics endpoint, which needs no
+credential on a loopback bind (see [[Monitoring and Health]]):
+
+```powershell
+(Invoke-RestMethod http://127.0.0.1:9100/metrics) -split "`n" |
+  Select-String '^hmailserver_delivery_queue_(messages|oldest_message_age_seconds) |^hmailserver_workqueue_depth|^hmailserver_messages_(delivered|deferred|bounced)_total '
+```
+
+A rising `oldest_message_age_seconds` with a flat `delivered_total` is the
+delivering half. A rising `hmailserver_workqueue_depth{queue="Asynchronous task
+queue"}` is the accepting half.
+
+**Read the queue itself**, which is what the Control Panel's page shows:
+
+```powershell
+$app = New-Object -ComObject hMailServer.Application
+$app.Authenticate("Administrator", "<password>") | Out-Null
+
+# One line per message, tab-separated:
+# id, created, from, recipients, next try, file, locked, tries
+$app.Status.UndeliveredMessages -split "`r`n" | Where-Object { $_ } | ForEach-Object {
+    $f = $_ -split "`t"
+    [pscustomobject]@{
+        Id = $f[0]; Created = $f[1]; From = $f[2]; To = $f[3]
+        NextTry = $f[4]; Locked = $f[6]; Tries = $f[7]
+    }
+} | Sort-Object Created | Format-Table -AutoSize
+```
+
+That listing includes ETRN holds as well as ordinary queued mail — they are the rows
+whose next-try time is `1901-01-01`.
+
+**Push one message to the front of the queue** (resets its next-try time, leaves the
+try count alone, and releases an ETRN hold):
+
+```powershell
+$q = $app.GlobalObjects.DeliveryQueue
+$q.ResetDeliveryTime(4711)
+$q.StartDelivery()
+```
+
+**Wake the delivery manager without touching any message:**
+
+```powershell
+$app.GlobalObjects.DeliveryQueue.StartDelivery()
+```
+
+**Remove one message from the queue** — it is locked first, so a message a thread
+already has is not pulled from under it:
+
+```powershell
+$app.GlobalObjects.DeliveryQueue.Remove(4711)
+```
+
+**Follow the log while you reproduce it.** The stage lines are debug lines; the
+ten-second escalations are not:
+
+```powershell
+$log = "C:\Program Files\hMailServer\Logs\hmailserver_" + (Get-Date -Format "yyyy-MM-dd") + ".log"
+Get-Content $log -Tail 0 -Wait |
+  Select-String "accept: |Spam test:|waited .* for a thread|have been busy|SMTPDeliverer"
+```
+
+**Test the far end yourself**, from the mail server, with the same TLS the server
+would use:
+
+```powershell
+Test-NetConnection mx.example.net -Port 25
+```
+
+**Turn the message trace on** (`MessageTraceEnabled=1`, then restart the service) and
+read one message's whole story, which is the fastest way to answer "did we ever have
+it, and what did we do with it":
+
+```powershell
+$t = $app.GlobalObjects.MessageTrace
+$t.Search("user@example.com")
+for ($i = 0; $i -lt $t.Count; $i++) {
+    $e = $t.Item($i)
+    "{0}  {1,-12} {2} -> {3}  {4} {5}" -f $e.OccurredTime, $e.EventName, $e.Sender, $e.Recipient, $e.StatusCode, $e.Detail
+}
+```
 
 Settings that bound each stage
 ------------------------------
@@ -218,3 +463,24 @@ and its own ten-second escalation); `WorkQueue::ExecuteTask` and
 `DNSResolverWinApi::Query` (the `DNSServer` regression and the cache bypass); and
 `Logger`'s `ERROR_hmailserver_%s.log`. If you change one of those, this page is
 the second place to look.
+
+The queue mechanics, the diagrams and the commands were added to this wiki copy on
+8 September 2026 against 6.2.28, and come from: `SMTPDeliveryManager::DoWork`,
+`LoadPendingMessageList_` and `GetNextMessage_` (the poll, the selection and its
+ordering, the one-minute wake, the startup `PersistentMessage::UnlockAll`);
+`SMTPDeliverer::DeliverMessage` (the outcome branches, and the two errors 5006 and
+5007 for a missing data file and no remaining recipients);
+`ExternalDelivery::RescheduleDelivery_` and `GetRetryOptions_` (the retry
+arithmetic, the quick-retry and randomness settings, the per-route override taking
+the largest of each, and the ETRN hold that writes `messagetype = 3`,
+`messagecurnooftries = 1` and `messagenexttrytime = '1901-01-01 00:00:01'`);
+`PersistentMessage::SetNextTryTime` (the counter increment, and the reset back to
+`messagetype = 1` that releases a hold); `DeliveryQueue::ResetDeliveryTime`,
+`StartDelivery` and `Remove`; `SMTPDeliverer::HandleUnscannableMessage_` (the AV
+hold budget and its log line); `Configuration::GetMaxNoOfDeliveryThreads` with the
+`maxdelivertythreads` default of 10 and `MaxNumberOfAsynchronousTasks` of 15 in the
+create scripts; the `smtpnoofretries` (4) and `smtpminutesbetweenretries` (60)
+defaults from the same scripts; and `ServerStatus::GetUnsortedMessageStatus` for the
+field order of `Status.UndeliveredMessages`. The wiki copy of this page differs from
+[hmailserver/docs/DiagnosingStalledMail.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/DiagnosingStalledMail.md)
+only in these additions and in the link above to SUPPORT.md.

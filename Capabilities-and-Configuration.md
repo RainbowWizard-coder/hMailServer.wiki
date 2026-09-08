@@ -1,16 +1,35 @@
 # Capabilities and Configuration
 
-The capability inventory as the server advertises it today (every SMTP, IMAP, POP3 and ManageSieve keyword), transport security, sender authentication, operations, and the configuration reference checked key by key against the code. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026); the passages marked 6.2.25, 6.2.27 or "in the tree after 6.2.27" were re-checked against master 40ae9491d on 8 September 2026, and their line numbers are from that tree. Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
+The capability inventory as the server advertises it today (every SMTP, IMAP, POP3 and ManageSieve keyword), transport security, sender authentication, operations, and the configuration reference checked key by key against the code. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026); the passages marked 6.2.25, 6.2.27 or "new in 6.2.28" were re-checked against master 40ae9491d on 8 September 2026 and their line numbers are from that tree; the only change after it is the `HttpProxy` line at `IniFileSettings.cpp:492` in the tree 6.2.28 was cut from, which moves what follows it down by one. Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
 
 
 Scope: `README.md` (581 lines) at repo root, checked line by line against the server source under `hmailserver/source/Server`, the installer under `hmailserver/installation`, the DB scripts, the Tools solutions and `.github/workflows`. All paths below are relative to `c:/Users/chris/Documents/projects/hmailserver/`; `Server/` means `hmailserver/source/Server/`. "README:N" is a README line number.
 
 Method note for page writers: `[Settings]` keys are read through `IniFileSettings::ReadIniSettingString_/Integer_`, which first consults a database-reconciled overlay and only then `hMailServer.INI`; every OTHER section (`[Database]`, `[Directories]`, `[Security]`, `[LDAP]`, `[GUILanguages]`) is read from the file only (source: Server/Common/Application/IniFileSettings.cpp:803-833). The `[LDAP]` section has its own reader (Server/Common/LDAP/LdapSettings.cpp:17,357,368).
 
+### Reading this page: what "GAP", "CONFIRMED" and "UNCONFIRMED" mean
+
+The annotations throughout are not editorial noise; they are the finding of a
+line-by-line comparison between the README's claims and the code, and each one tells
+you which document to trust.
+
+| Marker | Meaning | What to do with it |
+|---|---|---|
+| **CONFIRMED** | The README says it and the code does it | Nothing. Cite either |
+| **GAP** | The code does it and the README does not say so, or a setting exists with no README entry | Trust the code and the [[Settings Reference]]. This is the largest category, and most of it is settings added faster than the README was updated |
+| **UNCONFIRMED** | A claim that cannot be checked from the source tree — usually a statement about testing against external infrastructure | Treat as a claim, not a fact |
+| **Contradiction** | Two documents disagree, or a document disagrees with the code | The code wins. Section 13 lists them |
+
+The reason this page exists in this shape is a specific failure recorded in the
+project's own history: the August 2026 audit found fifteen overclaims, two of which
+had already shipped in release notes. **The failure shape was always the same — a
+capability that exists in the code but is inert by default.** So this page records
+what is *advertised* and *enabled*, not what is compiled in.
+
 ## 1. Identity, version, schema
 
 - Product: hMailServer, SMTP/IMAP/POP3 server for Windows, maintained fork by Christopher Holloway / Progressive Robot Ltd (source: README:7-9)
-- Version stamp is 6.2.27, build 37 (source: Server/Common/Application/Version.h:5-7 `HMAILSERVER_VERSION "6.2.27"`, `HMAILSERVER_BUILD 37`; hmailserver/installation/section_setup_64.iss:6,10 `AppVersion=6.2.27`, `VersionInfoVersion=6.2.27.0`). Published releases since this page was first written: v6.2.25 (6 Sep 2026), v6.2.26 (6 Sep 2026), v6.2.27 (7 Sep 2026, latest). Everything in the tree after v6.2.27 is marked "in the tree after 6.2.27, not yet in a published release" where it appears below.
+- Version stamp is 6.2.28, build 38 (source: Server/Common/Application/Version.h:5-7 `HMAILSERVER_VERSION "6.2.28"`, `HMAILSERVER_BUILD 38`; hmailserver/installation/section_setup_64.iss:6,10 `AppVersion=6.2.28`, `VersionInfoVersion=6.2.28.0`; the installer is `hMailServer-6.2.28-x64.exe`). Published releases since this page was first written: v6.2.25 (6 Sep 2026), v6.2.26 (6 Sep 2026), v6.2.27 (7 Sep 2026), v6.2.28 (8 Sep 2026, latest). Work that reached a published release for the first time in v6.2.28 is marked "new in 6.2.28" where it appears below.
 - Required database schema version is **6031** (source: Server/Common/Application/Constants.h:173 `#define REQUIRED_DB_VERSION 6031`; DBScripts/CreateTablesMSSQL.sql:1213 `insert into hm_dbversion values (6031)`; last DBUpdater step `new UpgradeScript(6030, 6031)`, Tools/DBUpdater/formMain.cs:242). README:110 says "Database version 6027" — STALE (6.2.25 took the schema to 6030, 6.2.27 to 6031).
 - Schema history 6006-6010 documented in the same header: 6006 folderspecialuse; 6007 secondary DKIM selector/key; 6008 per-port client-certificate policy; 6009 encrypted private-key passphrase column; 6010 seeds `ASArcFilteringEnabled` (0) and `ASArcTrustedSealers` ('') (source: Constants.h:157-175). Later bumps (6013 SAVEDATE column, 6014 hm_imap_metadata) are referenced from IMAPCommandCapability.cpp:142-149.
 - Later bumps still: 6026 seeds `hm_settings` row `CreateDefaultSpecialUseFolders` (0); 6027 adds `hm_domains.domainmessageretentiondays` and `hm_accounts.accountmessageretentiondays` (0 = no policy); 6028 creates `hm_metricsamples`; 6029 creates `hm_archiveindex`; 6030 adds seventeen `FOREIGN KEY ... ON DELETE CASCADE` constraints after deleting the orphan rows they would refuse (all five shipped in 6.2.25); 6031 adds `hm_fetchaccounts.famirrorfolders` (6.2.27) (source: DBScripts/Upgrade6025to6026MSSQL.sql through Upgrade6030to6031MSSQL.sql, with MSSQLCE, MySQL and PGSQL variants).
@@ -49,7 +68,7 @@ Always: `IMAP4 IMAP4rev1 IMAP4rev2 CHILDREN` (24), `THREAD=ORDEREDSUBJECT THREAD
 
 Gated by database settings (hm_settings rows, all seeded 1 = on): `IDLE` (`enableimapidle`), `QUOTA QUOTA=RES-STORAGE` (`enableimapquota`), `SORT` (`enableimapsort`), `ACL` (`enableimapacl`) (source: IMAPCommandCapability.cpp:28-46; hmailserver/source/DBScripts/CreateTablesMSSQL.sql:910-918)
 
-Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused on cleartext (76-77); `AUTH=PLAIN`, `AUTH=SCRAM-SHA-256` when `EnableImapSASLPlain` is on and auth is available (79-91); `AUTH=SCRAM-SHA-256-PLUS` only on TLS (96-97); `AUTH=XOAUTH2 AUTH=OAUTHBEARER` when OAuth2 enabled (101-103); `AUTH=EXTERNAL` when auth is available and the client certificate verified against the port's CA and names an address (shipped in 6.2.25); `SASL-IR` when `EnableImapSASLInitialResponse` (105-106); `UNAUTHENTICATE` only once authenticated (155-156); `COMPRESS=DEFLATE` (RFC 4978) when `IMAPCompressionEnabled=1` (the default) and the session is not yet compressed, withdrawn once COMPRESS is active — both directions of the session compressed on request (source: IMAPCommandCapability.cpp:61-62; IniFileSettings.cpp:497; Server/IMAP/IMAPCommandCompress.cpp; zlib 1.3.1 vendored under Server/zlib). In the tree after 6.2.27, not yet in a published release.
+Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused on cleartext (76-77); `AUTH=PLAIN`, `AUTH=SCRAM-SHA-256` when `EnableImapSASLPlain` is on and auth is available (79-91); `AUTH=SCRAM-SHA-256-PLUS` only on TLS (96-97); `AUTH=XOAUTH2 AUTH=OAUTHBEARER` when OAuth2 enabled (101-103); `AUTH=EXTERNAL` when auth is available and the client certificate verified against the port's CA and names an address (shipped in 6.2.25); `SASL-IR` when `EnableImapSASLInitialResponse` (105-106); `UNAUTHENTICATE` only once authenticated (155-156); `COMPRESS=DEFLATE` (RFC 4978) when `IMAPCompressionEnabled=1` (the default) and the session is not yet compressed, withdrawn once COMPRESS is active — both directions of the session compressed on request (source: IMAPCommandCapability.cpp:61-62; IniFileSettings.cpp:497; Server/IMAP/IMAPCommandCompress.cpp; zlib 1.3.1 vendored under Server/zlib). New in 6.2.28.
 
 - `EnableImapSASLPlain` and `EnableImapSASLInitialResponse` are hm_settings rows seeded **0** (source: CreateTablesMSSQL.sql:1037-1039). This is the "one setting whose shipped default is off" in README:66 — CONFIRMED. Note it gates SCRAM on IMAP too, not only PLAIN (IMAPCommandCapability.cpp:79-97).
 - `ENABLE IMAP4rev2` switches the session to rev2 semantics and implies UTF8=ACCEPT; `ENABLE UTF8=ACCEPT` alone is also honoured (source: Server/IMAP/StaticIMAPCommandHandlers.cpp:203-218)
@@ -73,6 +92,51 @@ Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused o
 - Only SASL mechanism on ManageSieve is PLAIN (934) — no SCRAM there.
 - README:468 lists the commands but omits RENAMESCRIPT, UNAUTHENTICATE, NOOP, LOGOUT — GAP.
 - Listener off by default: `ManageSieveServerPort=0`, `ManageSieveServerBindAddress=127.0.0.1` (source: IniFileSettings.cpp:453-454); standard port 4190 is README's statement (README:461), not enforced by code.
+
+### What decides each conditional EHLO keyword
+
+The unconditional keywords are the same on every connection. The conditional ones are
+the interesting part, because a keyword that is *absent* is the visible symptom of a
+configuration decision made somewhere else entirely — and "my client will not
+authenticate" is nearly always this diagram rather than a bug.
+
+```mermaid
+flowchart TD
+    CONN["A connection reaches EHLO"] --> UNCOND["Always advertised:<br/>SIZE, 8BITMIME, PIPELINING, CHUNKING,<br/>BINARYMIME, SMTPUTF8, ENHANCEDSTATUSCODES, DSN<br/>- and HELP as the terminating line"]
+    UNCOND --> X{"Is the real TCP peer in<br/>SMTPXClientTrustedIPs?"}
+    X -- yes --> XADV["XCLIENT ADDR NAME PORT PROTO HELO LOGIN"]
+    X -- no --> XNO["No XCLIENT line at all.<br/>An untrusted peer that tries it gets 550"]
+    XADV --> T
+    XNO --> T{"Already on TLS?"}
+    T -- yes --> TNO["No STARTTLS - it would be meaningless"]
+    T -- no --> T2{"Is the port STARTTLS-optional<br/>or STARTTLS-required?"}
+    T2 -- yes --> TADV["STARTTLS"]
+    T2 -- "no, plain port" --> TNO
+    TADV --> A
+    TNO --> A{"Is SMTP AUTH enabled?"}
+    A -- no --> ANONE["No AUTH line"]
+    A -- yes --> A2{"On cleartext, is the port<br/>STARTTLS-required, or does the<br/>IP range set RequireTLSForAuth?"}
+    A2 -- yes --> ANONE2["AUTH withheld ENTIRELY on cleartext.<br/>This is the one that looks like a bug<br/>and is not"]
+    A2 -- no --> LIST["AUTH LOGIN<br/>+ PLAIN if the SMTP 'allow plain text'<br/>setting is on<br/>+ SCRAM-SHA-256, always when AUTH is<br/>+ SCRAM-SHA-256-PLUS only on TLS<br/>+ XOAUTH2 OAUTHBEARER when OAuth2Enabled=1<br/>and (OAuth2RequireTLS=0 or TLS)<br/>+ EXTERNAL when the client certificate verified<br/>against the port's CA and names an address"]
+```
+
+Two line-length facts that belong beside that diagram, because they are the cause of
+a failure that looks like a truncation bug: **`AUTH` and the SASL continuation lines
+that follow it accept up to 12,288 octets** (RFC 5034); every other SMTP command line
+keeps 510, and POP3 keeps 500. A long base64 token is therefore fine on the AUTH line
+and refused anywhere else.
+
+### The same question for the other three protocols
+
+| Listener | Advertised unconditionally | The conditional part, and what gates it |
+|---|---|---|
+| **IMAP** | `IMAP4 IMAP4rev1 IMAP4rev2 CHILDREN`, both `THREAD=` variants, `NAMESPACE RIGHTS=texk MOVE ID SPECIAL-USE CREATE-SPECIAL-USE UNSELECT UIDPLUS ENABLE STATUS=SIZE ESEARCH CONDSTORE QRESYNC LIST-EXTENDED SEARCHRES WITHIN UTF8=ACCEPT LIST-STATUS PREVIEW MULTIAPPEND REPLACE SAVEDATE METADATA OBJECTID BINARY LITERAL- APPENDLIMIT` | `IDLE`, `QUOTA`, `SORT` and `ACL` are **database** settings (`enableimapidle`, `enableimapquota`, `enableimapsort`, `enableimapacl`), all seeded on. `AUTH=PLAIN` and `AUTH=SCRAM-SHA-256` need `EnableImapSASLPlain`, which is seeded **off** — and note it gates SCRAM too, not only PLAIN. `SASL-IR` needs `EnableImapSASLInitialResponse`, also seeded off. `COMPRESS=DEFLATE` appears while `IMAPCompressionEnabled=1` and the session is not yet compressed, and is withdrawn once it is |
+| **POP3** | `UIDL TOP RESP-CODES AUTH-RESP-CODE IMPLEMENTATION PIPELINING UTF8`, `EXPIRE NEVER` | `SASL` mechanisms depend on TLS; `STLS` on the port's security; `LOGIN-DELAY <n>` only when `Pop3LoginDelaySeconds` > 0 |
+| **ManageSieve** | `IMPLEMENTATION`, `SIEVE`, `VERSION "1.0"`, `UNAUTHENTICATE` | `STARTTLS` only pre-handshake and only with a certificate; `SASL "PLAIN"` — **PLAIN is the only mechanism here**, there is no SCRAM on ManageSieve. The whole listener is off until `ManageSieveServerPort` is non-zero |
+
+`EnableImapSASLPlain` seeded **0** is the one shipped default that is off where a
+reader might expect on. It is deliberate, and it is why an IMAP client configured for
+"encrypted password" can fail against a stock install until you turn it on.
 
 ## 3. Transport security
 
@@ -125,13 +189,64 @@ Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused o
 - Account lockout: `AccountLockoutThreshold=0` (off), `AccountLockoutWindowMinutes=30`, `AccountLockoutMinutes=30` (IniFileSettings.cpp:558-564) — not in README (GAP).
 - SCRAM-SHA-256 with deterministic anti-enumeration salts (source: Server/Common/Util/Hashing/ScramSha256.cpp, symbol hit "deterministic"); SASLprep in Server/Common/Util/Parsing/StringParser.cpp — README:66,71 CONFIRMED in outline.
 - OAuth2 bearer: `OAuth2Enabled=0`, `OAuth2RequireTLS=1`, `OAuth2AllowedAlgorithms=RS256`, `OAuth2HmacSecret=""`, `OAuth2PublicKeyFile=""`, `OAuth2Issuer=""`, `OAuth2Audience=""`, `OAuth2UsernameClaim=email` (source: IniFileSettings.cpp:208-229) — README:67 names the feature; none of the keys appear in the README config section (GAP).
-- OAuth2 key sources (6.2.25): `OAuth2JwksUrl=""` fetches the provider's JWK Set as the signing-key source (rotation handled, cached `OAuth2JwksCacheSeconds=3600`); `OAuth2IntrospectionUrl=""` with `OAuth2IntrospectionClientId`/`OAuth2IntrospectionClientSecret=""`, `OAuth2IntrospectionCacheSeconds=300`, `OAuth2IntrospectionFailOpen=0` adds token introspection for revocation. Both off until configured (source: IniFileSettings.cpp:265-275).
+- OAuth2 key sources (6.2.25): `OAuth2JwksUrl=""` fetches the provider's JWK Set as the signing-key source (rotation handled, cached `OAuth2JwksCacheSeconds=3600`); `OAuth2IntrospectionUrl=""` with `OAuth2IntrospectionClientId`/`OAuth2IntrospectionClientSecret=""`, `OAuth2IntrospectionCacheSeconds=300`, `OAuth2IntrospectionFailOpen=0` adds token introspection for revocation. Both off until configured (source: IniFileSettings.cpp:265-275); both fetches share `HttpsClient` with the update check, so from 6.2.28 they go through `[Settings] HttpProxy` when one is set.
 - `SmtpAuthenticatedSenderCheck=0` (6.2.25): when 1, an authenticated session may only send as an address its account owns or has been granted; the post right on a mailbox's INBOX is the Send-As grant (source: IniFileSettings.cpp:734).
 - Outbound XOAUTH2 to smart hosts: `OutboundOAuth2TokenUrl`, `OutboundOAuth2ClientId`, `OutboundOAuth2ClientSecret`, `OutboundOAuth2Scope=https://outlook.office365.com/.default`, `OutboundOAuth2Hosts=smtp.office365.com`, `OutboundOAuth2FixedToken`, `FetchOAuth2Hosts=outlook.office365.com` (IniFileSettings.cpp:210-217) — not in README at all (GAP).
 - `DisableAUTHList=""` (IniFileSettings.cpp:674) — not in README.
 - TOTP for administrative logon: Server/COM/COMAuthentication.cpp; Control Panel Tools/ControlPanel/Views/ConnectView (source: grep hits) — README:72,115 CONFIRMED in outline.
 - SERVER-enforced administrator second factor (shipped in 6.2.25): `[Security] AdministratorTotpSecret` (DPAPI-protected). COMAuthentication refuses password-only once enrolled, `AuthenticateWithCode` is the way in; REST API needs `X-hMailServer-OTP` header and 401s with `X-hMailServer-OTP: required`. Enrol/remove via `Settings.EnrolAdministratorTOTP`/`DisableAdministratorTOTP`; state via `Application.AdministratorTOTPEnabled`. CP connect flow prompts and retries; `AdministratorTwoFactorDialog` enrols. Distinct from and stronger than the older HKLM Control-Panel-only TOTP (source: COMAuthentication.cpp; RestApiServer.cpp AuthenticateBasic_/BuildUnauthorizedResponse_; InterfaceSettings.cpp; ServerSession.cs).
 - Control Panel AD pickers: Tools/ControlPanel/Services/ActiveDirectoryService.cs (System.DirectoryServices) — README:114 CONFIRMED in outline.
+
+### Password hashing: what happens at each moment
+
+Three settings interact, and they do different jobs at different times. Getting them
+confused is the usual cause of "I set Argon2id and the hashes are still PBKDF2".
+
+```mermaid
+flowchart TD
+    subgraph write["When a password is SET"]
+        W1["PreferredHashAlgorithm<br/>default 4 = PBKDF2"] --> W2{"Is it 3, 4, 5 or 7?<br/>SHA256, PBKDF2, Argon2id, scrypt"}
+        W2 -- no --> W3["Error 5528 and reset to 4.<br/>None, Blowfish and MD5 are<br/>never used for a NEW secret"]
+        W2 -- yes --> W4["Derive with the work factor:<br/>PasswordHashIterations,<br/>PasswordHashMemoryKB,<br/>PasswordHashTimeCost"]
+        W4 --> W5["PasswordPepper is mixed in -<br/>Argon2id only"]
+    end
+    subgraph read["When a password is CHECKED at logon"]
+        R0["Compare against whatever scheme<br/>the stored hash uses"] --> R1{"Comparison<br/>succeeded?"}
+        R1 -- no --> RFAIL["Refused"]
+        R1 -- yes --> R2{"MinimumAcceptedHashAlgorithm > 0<br/>and the stored scheme ranks<br/>weaker than it?"}
+        R2 -- yes --> R3["Refused, AFTER a correct comparison -<br/>deliberately, so a policy refusal cannot<br/>be reached by a wrong password.<br/>Application log: 'the password must be reset'"]
+        R2 -- no --> R4{"Was the row still clear text,<br/>pending an upgrade?"}
+        R4 -- yes --> RUP["Re-derive under the preferred scheme"]
+        R4 -- no --> R5{"Is the preferred scheme STRONGER<br/>by StrengthRank than the stored one?"}
+        R5 -- yes --> RUP
+        R5 -- no --> R6{"Same scheme, but derived under<br/>a CHEAPER work factor than<br/>the ini asks for now?"}
+        R6 -- yes --> RUP
+        R6 -- no --> R7["Left exactly as it is"]
+        RUP --> R8{"Could the new hash<br/>be persisted?"}
+        R8 -- no --> R9["The login still succeeds on the old hash.<br/>Logged to the APPLICATION log, not ErrorManager -<br/>an unwritable database would otherwise report<br/>this on every login by every affected account"]
+        R8 -- yes --> R10["Stored"]
+    end
+```
+
+Read the right-hand column as one rule: **upgrades happen at a successful logon, and
+only upward.** Raising `PreferredHashAlgorithm` migrates each account the next time
+its owner signs in; *lowering* it, or lowering a work factor, leaves stored hashes
+alone and applies only to new ones — so an administrator who backs out of an
+expensive setting is not rewarded with a rewrite of every password to something
+weaker.
+
+Two consequences worth planning for:
+
+- **`MinimumAcceptedHashAlgorithm` is a lockout with extra steps if you set it too
+  high.** The refusal happens after a correct comparison, and the upgrade that would
+  satisfy the policy can only happen on a *successful* login — so an account whose
+  stored hash is below the minimum can never climb out on its own. Its password has
+  to be reset.
+- The scheme ids are 0 None, 1 Blowfish, 2 MD5, 3 SHA256, 4 PBKDF2, 5 Argon2id,
+  6 DPAPI, 7 scrypt, and they are compared **by `StrengthRank`, not by number** —
+  which is why Argon2id (5) and scrypt (7) are peers rather than one outranking the
+  other, and why scrypt could be numbered 7 after DPAPI took 6 without changing any
+  comparison.
 
 ### `[LDAP]` section (source: Server/Common/LDAP/LdapSettings.cpp)
 
@@ -205,12 +320,13 @@ Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused o
 - Archive index (6.2.25, schema 6029): every archive copy is a row in `hm_archiveindex`; searched over COM `Utilities.SearchArchive` and `GET /api/v1/archive`; `POST`/`DELETE /api/v1/archive/{id}/hold` and `Utilities.SetArchiveHold` place a legal hold that survives the retention sweep and `EraseAddressTraces`; `ArchiveDomains=""` (comma list) scopes the archive to named domains (source: IniFileSettings.cpp:317; RestApiServer.cpp:2031; hMailServer.idl:1242-1243; DBScripts/Upgrade6028to6029MSSQL.sql).
 - `BackupVerifyRestore=1` (6.2.25): every backup extracts its message store to a scratch directory through the restore code before it is called complete (source: IniFileSettings.cpp:480).
 
-### Live update (in the tree after 6.2.27, not yet in a published release)
+### Live update (new in 6.2.28)
 
 - The server reads the project's release feed once a day when `UpdateCheckEnabled=1` (default 0) and on demand always (`Status.CheckForUpdate`, `POST /api/v1/update/check`); the `UpdateCheckTask` runs at start and every 15 minutes so an `UpdateWindow` an hour long is not missed; the feed is read every `UpdateCheckHours=24` (source: IniFileSettings.cpp:489-494; Application.cpp:709-715).
 - Verify: the newer release's installer and its Sigstore bundle are downloaded to `<DataFolder>\Updates` and the installer kept only when the bundle proves it is the one the release workflow signed (digest, Fulcio chain at log time, identity, signature, log signature) — no cosign, no network beyond the download (`Status.DownloadUpdate`; Common/Util/SigstoreVerifier.cpp, UpdateDownloader.cpp). Trust roots can be overridden: `UpdateTrustRootsFile`, `UpdateLogPublicKeyFile`, `UpdateSigningIdentity`, `UpdateSigningIssuer`, `UpdateSourceRepository`, `UpdateRequireAuthenticode=0` (IniFileSettings.cpp:498-503).
 - Apply: `Status.InstallUpdate` / `POST /api/v1/update/install` hands the verified installer to `hMailServer.Updater.exe`, which runs it, waits `UpdateServiceWaitSeconds=180` for the service to come back, reinstalls the previous version if it does not, and reports the outcome at the next start (`Status.UpdateApplyOutcome`); the database upgrade authenticates with a single-use token instead of the administrator password (`Common/Util/UpdateApplyToken`); `UpdateBackupBeforeApply=1`, `UpdateAutoDownload=0`, `UpdateWindow=""`, `UpdateChannel=stable`, `UpdateFeedUrl=""` (source: IniFileSettings.cpp:489-509; hMailServer.idl:540-551; installation/section_files_64.iss:6; Server/hMailServer.Updater/).
 - Surfaces: COM `Status.UpdateState` (0 unchecked, 1 latest, 2 newer available, 3 downloaded and verified, 4 installing, 5 failed), `AvailableVersion`, `AvailableVersionPublished`, `AvailableVersionUrl`, `UpdateLastChecked`, `UpdateLastError`, `UpdateInstallerPath`, `UpdateSignerIdentity`; REST `GET /api/v1/update`; the Control Panel's Updates card (`FeatureSettingsView`) and the three status-page buttons (source: hMailServer.idl:540-551; RestApiServer.cpp:1853-1871; Tools/ControlPanel/Views/StatusView.xaml.cs:42-44; FeatureSettingsView.xaml.cs:1932-1934).
+- Through a proxy: `HttpProxy=""` (`[Settings]`) is a forward proxy for the web requests the server makes as a client through `HttpsClient` - the feed, the installer and its bundle - as `host:port` or `[ipv6]:port`; empty is a direct connection, a value without a port is an error rather than a silent direct connection, and there are no proxy credentials. An https target is reached with CONNECT and the TLS handshake runs inside the tunnel under the same certificate verification as a direct connection; plain http gets the absolute URL in the request line; a proxy that says no is reported as "The proxy <proxy> refused CONNECT to <host:port>: <its status line>". The setting belongs to `HttpsClient`, so the OAuth2 JWKS fetch and token introspection take the same route - and those are all of it: ACME, the outbound XOAUTH2 token request and the MTA-STS policy fetch build their own connections and go direct whatever this is set to. The editor is on the Control Panel's Updates card beside the feed URL (source: Common/Util/HttpsClient.cpp:86-198; IniFileSettings.cpp:492; FeatureSettingsView.xaml.cs:1936).
 
 ## 8. Technology
 
@@ -224,16 +340,16 @@ Connection-dependent: `STARTTLS` (49-51); `LOGINDISABLED` when auth is refused o
 ## 9. Administration surfaces
 
 - Control Panel `hMailCP` is WPF, talks over COM; Ctrl+K search button exists ("Search pages, settings and tasks (Ctrl+K)") (source: hmailserver/source/Tools/ControlPanel/MainWindow.xaml:80) — README:111-113 CONFIRMED in outline.
-- Control Panel localisation (in the tree after 6.2.27, not yet in a published release): resx catalogues with the English text as the key and complete translations in Czech, Danish, German, Spanish, Finnish, French, Italian, Japanese, Norwegian bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish, Ukrainian and Simplified Chinese; a language picker; CI checkers that fail on an unmarked or untranslated caption (source: hmailserver/source/Tools/ControlPanel/Resources/Strings.*.resx, 17 catalogues beside Strings.resx; Services/LanguageChoice.cs; .github/workflows/style.yml:72-87 `check-mnemonics.py`, `check-localisation.py`, `check-catalogues.py`).
-- Every `[Settings]` key the server reads has a Control Panel editor, checked by `build/check-ini-coverage.py` in `style.yml` (source: .github/workflows/style.yml:95) — in the tree after 6.2.27.
+- Control Panel localisation (new in 6.2.28): resx catalogues with the English text as the key and complete translations in Czech, Danish, German, Spanish, Finnish, French, Italian, Japanese, Norwegian bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish, Ukrainian and Simplified Chinese; a language picker; CI checkers that fail on an unmarked or untranslated caption (source: hmailserver/source/Tools/ControlPanel/Resources/Strings.*.resx, 17 catalogues beside Strings.resx; Services/LanguageChoice.cs; .github/workflows/style.yml:72-87 `check-mnemonics.py`, `check-localisation.py`, `check-catalogues.py`).
+- Every `[Settings]` key the server reads has a Control Panel editor, checked by `build/check-ini-coverage.py` in `style.yml` (source: .github/workflows/style.yml:95) — new in 6.2.28.
 - REST API settings: `RestApiPort=0`, `RestApiBindAddress=127.0.0.1`, `RestApiCertificateFile=""`, `RestApiPrivateKeyFile=""`; falls back to the ACME certificate (IniFileSettings.cpp:591-594; Application.cpp:516-526)
-- REST routes actually served (source: Server/Common/Util/RestApiServer.cpp:1281-2045): `/api/v1/apikeys` (GET, POST), `/api/v1/apikeys/<id>` (DELETE), `/api/v1/status`, `/api/v1/domains`, `/api/v1/domains/<name>/accounts`, `/api/v1/domains/<name>/aliases`, `/api/v1/accounts/<address>`, `/api/v1/queue`, `/api/v1/queue/<id>` and `/retry`, `/api/v1/tlsa`, `/api/v1/srv`, `/api/v1/quarantine`, `/api/v1/quarantine/<id>` and `/release`, `/api/v1/openapi.json`; since 6.2.25: `/api/v1/ipranges` (GET, POST), `/api/v1/ipranges/<id>` (DELETE), `/api/v1/domains/<name>/lists` (GET, POST), `/api/v1/lists/<id>` (DELETE), `/api/v1/domains/<name>/dkim` (GET), `/api/v1/certificates` (GET, never the private-key password), `/api/v1/rules` (GET), `/api/v1/logs` and `/api/v1/logs/<name>` (GET), `/api/v1/backup` (POST, GET), `/api/v1/settings` (GET snapshot), `/api/v1/archive` (GET) and `/api/v1/archive/<id>/hold` (POST, DELETE), `/api/v1/metrics/history` (GET) (:1847, 1930-2045). Writing settings, rules, certificates and DKIM stays COM-only on purpose. In the tree after 6.2.27, not yet in a published release: `/api/v1/update` (GET) and `/api/v1/update/check`, `/download`, `/install` (POST) (:1853-1871); the self-service surface `/api/v1/session` (POST, DELETE), `/api/v1/me` and `/api/v1/me/password`, `/vacation`, `/quarantine`, `/folders`, `/folders/<id>/messages`, `/messages`, `/messages/<id>` (flags, move, delete, attachments), `/drafts`, `/settings`, `/filters`, `/search` (:1581-1738), and the pages `/portal`, `/portal.js` (:1281-1284).
+- REST routes actually served (source: Server/Common/Util/RestApiServer.cpp:1281-2045): `/api/v1/apikeys` (GET, POST), `/api/v1/apikeys/<id>` (DELETE), `/api/v1/status`, `/api/v1/domains`, `/api/v1/domains/<name>/accounts`, `/api/v1/domains/<name>/aliases`, `/api/v1/accounts/<address>`, `/api/v1/queue`, `/api/v1/queue/<id>` and `/retry`, `/api/v1/tlsa`, `/api/v1/srv`, `/api/v1/quarantine`, `/api/v1/quarantine/<id>` and `/release`, `/api/v1/openapi.json`; since 6.2.25: `/api/v1/ipranges` (GET, POST), `/api/v1/ipranges/<id>` (DELETE), `/api/v1/domains/<name>/lists` (GET, POST), `/api/v1/lists/<id>` (DELETE), `/api/v1/domains/<name>/dkim` (GET), `/api/v1/certificates` (GET, never the private-key password), `/api/v1/rules` (GET), `/api/v1/logs` and `/api/v1/logs/<name>` (GET), `/api/v1/backup` (POST, GET), `/api/v1/settings` (GET snapshot), `/api/v1/archive` (GET) and `/api/v1/archive/<id>/hold` (POST, DELETE), `/api/v1/metrics/history` (GET) (:1847, 1930-2045). Writing settings, rules, certificates and DKIM stays COM-only on purpose. New in 6.2.28: `/api/v1/update` (GET) and `/api/v1/update/check`, `/download`, `/install` (POST) (:1853-1871); the self-service surface `/api/v1/session` (POST, DELETE), `/api/v1/me` and `/api/v1/me/password`, `/vacation`, `/quarantine`, `/folders`, `/folders/<id>/messages`, `/messages`, `/messages/<id>` (flags, move, delete, attachments), `/drafts`, `/settings`, `/filters`, `/search` (:1581-1738), and the pages `/portal`, `/portal.js` (:1281-1284).
 - README:472 omits `/srv`, `/quarantine*`, `/domains/<name>/aliases`, `/openapi.json` — GAP.
 - The earlier internal inconsistency (router `/api/v1/apikeys`, OpenAPI document `/api/v1/api-keys`) is resolved: the served document now spells `/api/v1/apikeys` (`grep -c api-keys RestApiServer.cpp` = 0; router at :1554).
-- REST auth: Bearer (scoped API key, SHA-256 hex digest stored, 32-byte secret, 8-byte id, `hmapi_` prefix, stored in `hMailServerApiKeys.ini` beside the INI) preferred, Basic still accepted; key scope default "readonly"; 200 requests per 10 s per credential (source: RestApiServer.cpp:158,223,2416). Request limits: 64 KB per request, 16 MB and 300 s for the two message-submission routes only, 30 s per request, 300 s per connection, 64 concurrent connections, 4 worker threads — the listener is the shared Boost.Asio `HttpServer` with its own io_context and absolute deadlines, and adds a TLS 1.2 floor of its own after `SslContextInitializer::InitServer` (source: RestApiServer.cpp:128-136, 618-636; Common/Util/HttpServer.h:79-101). The HttpServer hosting is in the tree after 6.2.27, not yet in a published release; the earlier "socket timeout 10 s" has no counterpart in the current code. README:118 CONFIRMED; README:363 comment "HTTP Basic auth, administrator password" understates (Bearer keys also work).
-- Web services: `WebServicesHttpPort=0`, `WebServicesHttpsPort=0`, `WebServicesBindAddress=0.0.0.0`, plus `WebServicesCertificateFile/PrivateKeyFile=""` (not in README) (IniFileSettings.cpp:602-606); paths served: `/.well-known/mta-sts.txt`, `/.well-known/security.txt` (hosted domains with a postmaster address; `/security.txt` too), `/mail/config-v1.1.xml`, `/.well-known/autoconfig/mail/config-v1.1.xml`, `/autodiscover/autodiscover.xml`, and `/email.mobileconfig` (alias `/mail/config.mobileconfig`; Apple profile — not in README). Since 6.2.25 the profile is HTTPS-only: over plain HTTP it answers 301 to the `WebServicesHttpsPort` listener when one is configured, 403 when none is, unless a TLS-terminating proxy sends `X-Forwarded-Proto: https` (source: Server/Common/Util/WebServicesServer.cpp:337-340, 630, 653-659, 758, 807). The listener is hosted on the shared `HttpServer` in the tree after 6.2.27 (not yet in a published release).
+- REST auth: Bearer (scoped API key, SHA-256 hex digest stored, 32-byte secret, 8-byte id, `hmapi_` prefix, stored in `hMailServerApiKeys.ini` beside the INI) preferred, Basic still accepted; key scope default "readonly"; 200 requests per 10 s per credential (source: RestApiServer.cpp:158,223,2416). Request limits: 64 KB per request, 16 MB and 300 s for the two message-submission routes only, 30 s per request, 300 s per connection, 64 concurrent connections, 4 worker threads — the listener is the shared Boost.Asio `HttpServer` with its own io_context and absolute deadlines, and adds a TLS 1.2 floor of its own after `SslContextInitializer::InitServer` (source: RestApiServer.cpp:128-136, 618-636; Common/Util/HttpServer.h:79-101). The HttpServer hosting is new in 6.2.28; the earlier "socket timeout 10 s" has no counterpart in the current code. README:118 CONFIRMED; README:363 comment "HTTP Basic auth, administrator password" understates (Bearer keys also work).
+- Web services: `WebServicesHttpPort=0`, `WebServicesHttpsPort=0`, `WebServicesBindAddress=0.0.0.0`, plus `WebServicesCertificateFile/PrivateKeyFile=""` (not in README) (IniFileSettings.cpp:602-606); paths served: `/.well-known/mta-sts.txt`, `/.well-known/security.txt` (hosted domains with a postmaster address; `/security.txt` too), `/mail/config-v1.1.xml`, `/.well-known/autoconfig/mail/config-v1.1.xml`, `/autodiscover/autodiscover.xml`, and `/email.mobileconfig` (alias `/mail/config.mobileconfig`; Apple profile — not in README). Since 6.2.25 the profile is HTTPS-only: over plain HTTP it answers 301 to the `WebServicesHttpsPort` listener when one is configured, 403 when none is, unless a TLS-terminating proxy sends `X-Forwarded-Proto: https` (source: Server/Common/Util/WebServicesServer.cpp:337-340, 630, 653-659, 758, 807). The listener is hosted on the shared `HttpServer` as of 6.2.28.
 - `MtaStsHostingEnabled=1`, `MtaStsPolicyMode=enforce`, `MtaStsPolicyMaxAge=604800`, `MtaStsPolicyMx=""`, `AutoconfigEnabled=1`, `AutoconfigClientHost=""` (IniFileSettings.cpp:607-612) — README:350-355 CONFIRMED. Note these are inert until a WebServices port is non-zero.
-- Self-service portal (in the tree after 6.2.27, not yet in a published release): `GET /portal` on the REST listener serves a sign-in page for an account's own credentials, backed by the `/api/v1/me` routes — state, password change, automatic reply, own quarantine (release to self / give up own copy), folders and messages (read, flags, move, delete, attachments as downloads, search, drafts, send through the SMTP-submission pipeline with a Sent copy), settings (name, forwarding, signature) and the active Sieve script checked as ManageSieve checks it. Browser sessions: `POST /api/v1/session` turns the password into a cookie the server knows only by its hash, bounded in idleness, life and number, ended by `DELETE /api/v1/session` or a password change; writes need a header a browser never adds on its own. An account with a TOTP secret sends `X-hMailServer-OTP`. Inert while `RestApiPort=0` (source: RestApiServer.cpp:1281-1284, 1581-1738, 7660-7677; IniFileSettings.cpp:706 `RestApiPort`).
+- Self-service portal (new in 6.2.28): `GET /portal` on the REST listener serves a sign-in page for an account's own credentials, backed by the `/api/v1/me` routes — state, password change, automatic reply, own quarantine (release to self / give up own copy), folders and messages (read, flags, move, delete, attachments as downloads, search, drafts, send through the SMTP-submission pipeline with a Sent copy), settings (name, forwarding, signature) and the active Sieve script checked as ManageSieve checks it. Browser sessions: `POST /api/v1/session` turns the password into a cookie the server knows only by its hash, bounded in idleness, life and number, ended by `DELETE /api/v1/session` or a password change; writes need a header a browser never adds on its own. An account that has enrolled a TOTP secret signs in with an app password, because its own password stops being a mailbox credential the moment the secret is set (PasswordValidator.cpp:189-191); the code itself is asked for only by `POST /api/v1/me/password`, in `X-hMailServer-OTP` (RestApiServer.cpp:4479-4485). Inert while `RestApiPort=0` (source: RestApiServer.cpp:1281-1284, 1581-1738, 7660-7677; IniFileSettings.cpp:706 `RestApiPort`).
 - Secrets: `ProtectStoredSecretsWithDPAPI=1`; Blowfish values always still readable; DPAPI failure falls back to Blowfish "so a secret is never lost" (IniFileSettings.cpp:236; Server/Common/Util/Crypt.cpp:198-206) — README:482 CONFIRMED.
 - `ServiceAccountName=""`, `ServiceAccountPassword=""`; `NT SERVICE\hMailServer` is the recommended value per code comment (IniFileSettings.cpp:241-247) — README:484 CONFIRMED.
 - Other INI sections read by the server: `[Security] AdministratorPassword`; `[Database] Server, Database, Username, Password, Internal, ServerFailoverPartner, Provider, Type, Passwordencryption, Port, NumberOfConnections=5, ConnectionAttempts=6, ConnectionAttemptsDelay=5`; `[Directories] ProgramFolder, DataFolder, TempFolder, EventFolder, DatabaseFolder, LogFolder`; `[GUILanguages] ValidLanguages`; `[Settings] UseLanguage=English` (IniFileSettings.cpp:97-168,886,939)
@@ -354,7 +470,7 @@ README names these, which are NOT INI keys: `ASArcFilteringEnabled`, `ASArcTrust
 
 Since 6.2.25 README:379-384 declares its `[Settings]` block the operator's shortlist ("about ninety further keys ... are documented one row each ... on the wiki's Settings Reference"), so absence from README is no longer a gap in the README; the list is kept for completeness. Keys not in the README block: `AcmeCertificateDirectory` (599), `WebServicesCertificateFile`/`WebServicesPrivateKeyFile` (605-606), `BATVEnabled`/`BATVSecret` (616-617), `RewriteEnvelopeFromWhenForwarding` (613), `Pop3LoginDelaySeconds` (619), `QuarantineEnabled`/`QuarantineRetentionDays` (624-625), `MessageTraceEnabled`/`MessageTraceRetentionDays` (626-627), `DmarcTreeWalkEnabled` (639), `SpfVoidLookupLimit` (640), `RejectFullMailboxAtRcpt` (641), `DkimAcceptSha1` (642), `QuotaWarningPercent` (643), `ArchiveRetentionDays` (644), `MetricsPerDomainEnabled` (656), `FilterHook*` x5 (658-662), `PasswordPolicy*` x7 (666-672), `DisableAUTHList` (674), `AuthenticationResultsEnabled`/`ReceivedSpfHeaderEnabled`/`AuthenticationResultsIdentity` (480-482), `DmarcRptFromAddress`/`DmarcRptOrganizationName` (490-491), `AVFailAction`/`AVFailRetryMinutes`/`AVFailMaxHolds` (537-551), `AccountLockout*` x3 (558-560), `SlowQueryLogMilliseconds` (409), `PreferredHashAlgorithm`/`MinimumAcceptedHashAlgorithm`/`PasswordPepper` (171-203), `OAuth2*` x8 (208-229), `OutboundOAuth2*` x6 and `FetchOAuth2Hosts` (210-217), the timeout family (`DNSQueryTimeout`, `ClientSessionCeiling`, `DBConnectionAcquireTimeout`, `ScriptTimeout`, `ExternalProcessTimeout`, `AsyncQueueStallThreshold`, `AsyncQueueReservedThreads`, `FinalizationTimeout`, POP3/SMTP/SA/Clam min/max timeouts, 266-315), and the classic keys (`MaxNumberOfExternalFetchThreads`, `AddXAuthUserHeader`, `AddXAuthUserIP`, `DaemonAddressDomain`, `Greylisting*`, `DNSBLChecksAfterMailFrom`, `SepSvcLogs`, `LogLevel`, `MaxLogLineLen`, `QuickRetries*`, `QueueRandomnessMinutes`, `MXTriesFactor`, `ArchiveDir`, `ArchiveHardLinks`, `SAMoveVsCopy`, `AuthUserReplacementIP`, `IndexerFullMinutes`, `IndexerFullLimit`, `IndexerQuickLimit`, `LoadHeaderReadSize`, `LoadBodyReadSize`, `BlockedIPHoldSeconds`, `SMTPDMaxSizeDrop`, `BackupMessagesDBOnly`, `UseDNSCache`, `DNSServer`, `UseLanguage`). Test hooks `SimulateSpoolWriteFailure`, `SimulateDatabaseFailureFor` (422-423) should not be documented for operators.
 
-Added since 6.2.25 (line numbers in the current IniFileSettings.cpp): `OutboundPipelining`/`OutboundChunking` (732-733), `DeliveryHardLinks` (312), `ArchiveDomains` (317), `SpamAssassinUser`/`SpamAssassinUserFromRecipient`/`SpamAssassinLearnOnMove` (341-354), `ScriptAllowedObjects` (389), `BackupVerifyRestore` (480), `LogonTarpitSeconds`/`SmtpTarpitCount`/`SmtpTarpitDelaySeconds` (675-679), `SmtpAuthenticatedSenderCheck` (734), `MetricsHistoryDays` (735), `PasswordHashIterations`/`PasswordHashMemoryKB`/`PasswordHashTimeCost` (233-235), `OAuth2JwksUrl`/`OAuth2JwksCacheSeconds` (265-266), `OAuth2Introspection*` x5 (271-275), `[Database] AllowUnencryptedConnection`/`PostgreSQLSslMode`/`PostgreSQLSslRootCert`/`ConnectionStringOptions` (162-165), `[Security] AdministratorTotpSecret` (112); and, in the tree after 6.2.27 but in no published release: `IMAPCompressionEnabled` (497) and the fourteen `Update*` keys (489-509).
+Added since 6.2.25 (line numbers in the current IniFileSettings.cpp): `OutboundPipelining`/`OutboundChunking` (732-733), `DeliveryHardLinks` (312), `ArchiveDomains` (317), `SpamAssassinUser`/`SpamAssassinUserFromRecipient`/`SpamAssassinLearnOnMove` (341-354), `ScriptAllowedObjects` (389), `BackupVerifyRestore` (480), `LogonTarpitSeconds`/`SmtpTarpitCount`/`SmtpTarpitDelaySeconds` (675-679), `SmtpAuthenticatedSenderCheck` (734), `MetricsHistoryDays` (735), `PasswordHashIterations`/`PasswordHashMemoryKB`/`PasswordHashTimeCost` (233-235), `OAuth2JwksUrl`/`OAuth2JwksCacheSeconds` (265-266), `OAuth2Introspection*` x5 (271-275), `[Database] AllowUnencryptedConnection`/`PostgreSQLSslMode`/`PostgreSQLSslRootCert`/`ConnectionStringOptions` (162-165), `[Security] AdministratorTotpSecret` (112); and, new in 6.2.28: `IMAPCompressionEnabled` (497), `HttpProxy` (492 in the release tree) and the fourteen `Update*` keys (489-509).
 
 ## 13. Contradictions between README and code
 

@@ -21,7 +21,7 @@ Decisions are made by the maintainer, in the open, on the issue tracker.
 
 That is a real constraint rather than an embarrassment, and it is stated
 plainly here for the same reason it is stated in
-[[SECURITY.md|Security Policy]]: people relying on a mail server are
+[Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md): people relying on a mail server are
 entitled to know how much of it rests on one person. The
 [Continuity](#continuity) section below says what is and is not currently
 true about that.
@@ -37,12 +37,12 @@ The maintainer is accountable for the project. In practice this means:
 
 - **Accepting changes.** Reviewing and merging pull requests, and deciding
   what does and does not belong in the fork.
-- **Releasing.** Producing releases according to [[RELEASE.md|Release Process]],
+- **Releasing.** Producing releases according to [Release Process](https://github.com/Progressiverobot/hmailserver/blob/master/RELEASE.md),
   including running the full regression suite against the exact binary being
   shipped, and signing every release asset.
 - **Security response.** Receiving private vulnerability reports, triaging
   them, and meeting the timetable published in
-  [[SECURITY.md|Security Policy]].
+  [Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md).
 - **Direction.** Keeping [Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md) current, and deciding what
   the project will deliberately *not* do.
 - **Infrastructure.** Holding and protecting the credentials listed under
@@ -54,7 +54,7 @@ and release path.
 ### Contributor
 
 Anyone who opens a pull request. Contributors are expected to follow
-[[CONTRIBUTING.md|Contributing]]: keep changes focused, keep the
+[Contributing](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md): keep changes focused, keep the
 regression suite green, add or update regression tests for behaviour changes,
 use parameterised SQL exclusively, and accept that contributions are licensed
 under the AGPLv3.
@@ -65,7 +65,7 @@ Contributors do not need any prior status. There is no CLA to sign.
 
 Anyone who files an issue or a security report. Reporters are expected to
 follow [SUPPORT.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/SUPPORT.md) for defects, and
-[[SECURITY.md|Security Policy]] for anything security-relevant — in
+[Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md) for anything security-relevant — in
 particular, **not** to open a public issue for a security problem.
 
 Reporters are credited for security findings unless they ask not to be.
@@ -90,7 +90,7 @@ Compatibility with existing hMailServer deployments is a standing constraint,
 not a preference — an upgrade must preserve configuration and mail.
 
 **Security.** Security decisions are the maintainer's alone, and are made
-under the disclosure timetable in [[SECURITY.md|Security Policy]] rather
+under the disclosure timetable in [Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md) rather
 than by consensus.
 
 Becoming a maintainer
@@ -120,8 +120,8 @@ so that a successor knows what to look for:
 
 Everything needed to *build, test, release and verify* the product is
 committed to this repository and documented — in
-[README.md](https://github.com/Progressiverobot/hmailserver/blob/master/README.md), [[ARCHITECTURE.md|Architecture]],
-[[RELEASE.md|Release Process]], the scripts under `build/`, and the workflows under
+[README.md](https://github.com/Progressiverobot/hmailserver/blob/master/README.md), [Architecture](https://github.com/Progressiverobot/hmailserver/blob/master/ARCHITECTURE.md),
+[Release Process](https://github.com/Progressiverobot/hmailserver/blob/master/RELEASE.md), the scripts under `build/`, and the workflows under
 `.github/workflows/`. Deliberately, nothing about producing a release depends
 on knowledge that exists only in the maintainer's head.
 
@@ -154,6 +154,76 @@ and in the badge entry. The mitigations in place for it:
 Closing the gap properly requires a second person with repository admin and
 release rights. The project is open to that; see
 [Becoming a maintainer](#becoming-a-maintainer).
+
+Which document governs what
+---------------------------
+
+This project keeps its rules in the repository, next to the code they govern, and
+copies each into this wiki. If you are not sure which one applies, this is the map.
+
+```mermaid
+flowchart TB
+    Q["What are you trying to do?"]
+    Q --> C1["Send a change"]
+    Q --> C2["Report a defect"]
+    Q --> C3["Report a vulnerability"]
+    Q --> C4["Ask a question"]
+    Q --> C5["Cut a release"]
+    Q --> C6["Understand a decision"]
+    Q --> C7["Change how the project is run"]
+
+    C1 --> D1["CONTRIBUTING.md<br/>focused changes, tests,<br/>parameterised SQL, DCO sign-off"]
+    C2 --> D2["SUPPORT.md, then Issues"]
+    C3 --> D3["SECURITY.md<br/>a private advisory - never<br/>a public issue"]
+    C4 --> D4["Discussions, or the<br/>hMailServer forum for general<br/>hMailServer questions"]
+    C5 --> D5["RELEASE.md<br/>thirteen ordered steps<br/>and their gates"]
+    C6 --> D6["The pull request, the issue,<br/>or the release notes -<br/>whichever is where the<br/>decision happened"]
+    C7 --> D7["GOVERNANCE.md<br/>by pull request, like<br/>everything else"]
+
+    D1 --> M["The maintainer decides,<br/>with a reason recorded<br/>where the decision happens"]
+    D3 --> M
+    D5 --> M
+    D7 --> M
+```
+
+The rule behind that last box is the one worth internalising: **the reasoning is
+written down where the decision happens.** The release notes are the clearest
+example and are the intended place to look for why a behaviour changed.
+
+Who holds what
+--------------
+
+| Right or duty | Held by | Delegated? | If it were lost |
+|---|---|---|---|
+| Merging pull requests | Maintainer | No — `master` requires a pull request, but a self-merge with no reviewer is allowed | Nothing lands |
+| Publishing a release | Maintainer | No | No new binaries; the source stays public and buildable by the scripts in `build/` |
+| Security triage and the disclosure timetable | Maintainer alone, explicitly not by consensus | No | The 5 / 10 / 90-day targets in [[Security Policy]] would slip; the policy says a slip is announced *before* it happens |
+| Roadmap and scope | Maintainer | No | `Roadmap.md` goes stale; `build/check-roadmap.ps1` would still catch it disagreeing with itself |
+| Repository admin | Maintainer | Access continuity arranged — the credentials sit in a managed arrangement a trusted person can reach, with the legal authority to use them | Issues could not be closed nor releases published until that arrangement is invoked |
+| The release signing key | **Nobody.** Signing is keyless Sigstore through GitHub OIDC | n/a | Nothing — there is no key to inherit or lose, which removes the most common continuity failure for a small project |
+
+A note on the *Code-signing material* row in [Critical assets](#critical-assets):
+it describes an asset the project does not currently hold. The installer is **not**
+Authenticode-signed today ([[Security Policy]] says so explicitly), so that row
+records an intent rather than a credential a successor would find. Azure Trusted
+Signing is the named route to changing it.
+
+What "bus factor 1" concretely means here
+-----------------------------------------
+
+The claim is deliberately split in two, because the two halves have very different
+mitigations:
+
+| | Status | Mitigation in place | What would actually close it |
+|---|---|---|---|
+| **Access continuity** | Arranged | Credentials in a managed arrangement plus the legal authority to use them; keyless signing means no private key to inherit | Already addressed |
+| **Knowledge continuity** | Bus factor 1 | Every build, test and release step is scripted and committed — `build/`, `.github/workflows/`, [[Release Process]], [[Regression Test Environment]] — so the work is reproducible without tacit knowledge. The repository is public and AGPLv3 permits anyone to continue it; a fork is always available, which is precisely how this project came to exist | A second person with repository admin and release rights. See [Becoming a maintainer](#becoming-a-maintainer) |
+
+Nothing about producing a release depends on knowledge that exists only in the
+maintainer's head. That is a design goal of the scripts, not a happy accident: it
+is why `build/preflight-tests.ps1` names the missing step rather than assuming you
+know it, and why `RELEASE.md` records *why* each of its thirteen steps exists.
+
 
 Changing this document
 ----------------------

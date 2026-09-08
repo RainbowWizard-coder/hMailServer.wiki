@@ -1,6 +1,6 @@
 # What hMailServer Is and Is Not
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes Since 6.2.10]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
 hMailServer is a **mail server** — the software that owns an email domain. When someone
@@ -16,15 +16,83 @@ It does three jobs:
 | Let your users read mail | **IMAP** and **POP3** | Outlook, Thunderbird, Apple Mail and phones connect to fetch messages |
 | Let your users send mail | **SMTP submission** | Your users hand you messages and you deliver them onward |
 
+![The Control Panel's Dashboard page in dark theme. Five stat tiles across the top read Uptime 1m, Messages processed 1,176, In queue 0, Spam blocked 41, Viruses removed 1. Below them, two charts - Delivery throughput in messages per minute, and Active sessions - both currently flat and labelled "No delivery activity yet" and "No active sessions". A navigation tree runs down the left: Welcome, Dashboard, Status with Server status, Delivery queue and Live logs, then Domains, Rules and Settings. The status bar reads "Administrator @ localhost" and "hMailServer 6.2.10-B12"](images/cp-dashboard.png)
+
+*What running it looks like: the Control Panel's Dashboard. Note the build stamp in the corner - this capture is from 6.2.10, so the left-hand navigation shows the old grouping. Today the same pages live under Monitoring & troubleshooting, Accounts & domains, Mail flow & delivery and the rest; [[Control Panel Pages]] lists the current set. The tiles and charts are unchanged in shape.*
+
+### Where hMailServer sits
+
+Running your own mail server means owning the middle box below. The two on either
+side are somebody else's — DNS is your registrar's, and the mail clients are your
+users'. Almost every problem people describe as "hMailServer is broken" turns out to
+be in one of the two boxes it does not own.
+
+```mermaid
+flowchart LR
+    subgraph theirs["Not yours"]
+        SENDER["Someone else's mail server"]
+    end
+    subgraph dns["Your DNS - at your registrar"]
+        MX["MX -> mail.yourcompany.com"]
+        SPF["SPF"]
+        DKIM["DKIM selector"]
+        DMARC["DMARC"]
+        PTR["PTR - your ISP sets this,<br/>not your registrar"]
+    end
+    subgraph yours["Your machine - hMailServer"]
+        SMTPIN["SMTP 25<br/>accept mail from the world"]
+        SUB["SMTP 587<br/>accept mail from your users"]
+        STORE["Mailboxes:<br/>files on disk,<br/>index in the database"]
+        IMAPP["IMAP 143 / 993"]
+        POP3P["POP3 110 / 995"]
+        OUT["Outbound delivery"]
+    end
+    subgraph users["Your users"]
+        CLIENT["Outlook, Thunderbird,<br/>Apple Mail, a phone"]
+        PORTAL["Or /portal - the built-in<br/>self-service page,<br/>new in 6.2.28"]
+    end
+
+    SENDER -->|"looks up your MX"| MX
+    MX -.-> SMTPIN
+    SENDER --> SMTPIN
+    SMTPIN --> STORE
+    STORE --> IMAPP
+    STORE --> POP3P
+    IMAPP --> CLIENT
+    POP3P --> CLIENT
+    STORE --> PORTAL
+    CLIENT --> SUB
+    SUB --> OUT
+    OUT -->|"the receiver checks these"| SPF
+    OUT --> DKIM
+    OUT --> DMARC
+    OUT --> PTR
+    OUT --> SENDER
+```
+
+### What you have to provide, and what the software provides
+
+| You provide | hMailServer provides |
+|---|---|
+| A machine on 64-bit Windows 10 1607 / Server 2016 or later, reachable from the internet | The SMTP, IMAP and POP3 servers, and the whole delivery pipeline |
+| A host name with an A record, and an MX record pointing at it | The MTA-STS policy derived from that MX, and a live check of every record on Monitoring → DNS records |
+| A **PTR** record — and only your ISP can set this one | Nothing can substitute for it. Google and Microsoft refuse or spam-folder outbound mail without one |
+| SPF, DKIM and DMARC records in your zone | The DKIM key generation with a copyable record, the signing, and the inbound evaluation of everyone else's |
+| Port 25 reachable inbound, and outbound (many consumer ISPs block outbound 25) | Nothing can work around a blocked port; a smart host is the usual answer |
+| A certificate — or nothing, and let ACME get one | Built-in Let's Encrypt issuance and hourly renewal |
+| Somebody who will read a log occasionally | The logs, the diagnostics, the message trace, the metrics and the stalled-mail page to read |
+
+Start at [[Before You Install]], then [[DNS for Your Domain]], which has the full
+record-by-record table and the symptom you actually see when each one is missing.
+
 **What hMailServer is not:**
 
 - **It is not a webmail client.** Your users read their mail in Outlook, Thunderbird,
   Apple Mail, a phone, or a separate webmail package such as Roundcube pointed at
-  hMailServer's IMAP. *(In the tree after 6.2.27, not yet in a published release: a
-  self-service portal at `/portal` on the REST listener, where a user signs in with the
-  mailbox password to read, file, search and send their own mail and manage their
-  quarantine, password, auto-reply and Sieve filters. It is a self-service page, not a
-  replacement for a mail client.)*
+  hMailServer's IMAP. *(New in 6.2.28: a self-service portal at `/portal` on the REST
+  listener, where a user signs in with the mailbox password to read, file, search and
+  send their own mail and manage their quarantine, password, auto-reply and Sieve
+  filters. It is a self-service page, not a replacement for a mail client.)*
 - **It is not a spam filter you can point at someone else's mail.** It filters mail it
   receives, for domains it hosts.
 - **It is not Exchange.** There is no shared calendaring, no Teams integration, no
@@ -38,6 +106,23 @@ mail for many domains; anyone who would rather not pay per mailbox forever.
 and watching a log file occasionally, a hosted mailbox provider will serve you better.
 Running a mail server is not hard, but it is not zero-maintenance either.
 
+### Is this the right choice for you?
+
+```mermaid
+flowchart TD
+    Q1{"Is anyone in your organisation<br/>comfortable editing DNS records and<br/>reading a log file occasionally?"}
+    Q1 -- no --> HOSTED["A hosted mailbox provider<br/>will serve you better.<br/>Running a mail server is not hard,<br/>but it is not zero-maintenance"]
+    Q1 -- yes --> Q2{"Do you need shared calendaring,<br/>Teams integration or ActiveSync?"}
+    Q2 -- yes --> NOTEX["Not this. hMailServer is email -<br/>done properly, and nothing else"]
+    Q2 -- no --> Q3{"Do you need webmail your users<br/>live in all day?"}
+    Q3 -- yes --> WEBMAIL["Point Roundcube or similar at<br/>hMailServer's IMAP. The built-in /portal<br/>is self-service, not a mail client"]
+    Q3 -- no --> Q4{"Can you get port 25 open,<br/>inbound and outbound,<br/>and a PTR record?"}
+    Q4 -- no --> SMART["You can still run it -<br/>relay outbound through a smart host.<br/>Inbound needs port 25 to reach you"]
+    Q4 -- yes --> YES["Yes. Small business, developer needing<br/>a real SMTP/IMAP endpoint, hosting<br/>provider running many domains,<br/>or anyone who would rather not pay<br/>per mailbox forever"]
+    WEBMAIL --> Q4
+    SMART --> YES
+```
+
 ### About this fork
 
 The original hMailServer project stopped being maintained. This fork brings it up to
@@ -49,7 +134,7 @@ current standards:
 - **Automatic Let's Encrypt certificates** built in — no manual renewal
 - A **modern .NET 10 administration application** replacing the old WinForms tool
 - A **REST API** and **Prometheus metrics** for monitoring
-- **2,024 automated regression tests**, all passing, on every release
+- **2,127 automated regression tests** — 2,119 passing and 8 skipped — on every release
 
 Almost everything new is **additive and off by default**, so an existing hMailServer
 installation upgrades without behaving differently until you turn something on. The
@@ -59,5 +144,24 @@ with DNSSEC validation (`MtaStsEnabled`, `DaneEnforcementEnabled`,
 `DnssecValidationEnabled`) — and MTA-STS policy hosting and client autoconfiguration on the
 web services listener, which stay inert until that listener is given a port. Each can be
 switched off; see the [[Settings Reference]].
+
+### What "additive and off by default" means in practice
+
+The fork's design rule is that an existing hMailServer installation upgrades without
+behaving differently until you turn something on. That is a claim worth being able to
+check, so here is the exact shape of it:
+
+| Category | Examples | State on a fresh install |
+|---|---|---|
+| Optional listeners | REST API and `/portal`, web services, metrics, ManageSieve | **Off.** Each stays inert until its port setting is non-zero |
+| Optional features | Quarantine, message trace, full-text index, archive, live update, JSON logging, OTLP export | **Off.** Each is an `hMailServer.ini` key that starts at 0 or empty |
+| Per-account and per-domain features | App passwords, TOTP, message retention, per-domain relay, mirror folders | **Off**, and set per object rather than globally |
+| Outbound transport security | MTA-STS, DANE, DNSSEC validation | **On** — `MtaStsEnabled`, `DaneEnforcementEnabled` and `DnssecValidationEnabled` all default to 1, because that is what a mail server should do in 2026. Each can be switched off |
+| MTA-STS policy hosting and client autoconfiguration | Serving your own policy and `autoconfig` | Enabled as a feature, but **inert** until the web services listener is given a port |
+| Protocol extensions this server advertises | PIPELINING, CHUNKING, BINARYMIME, SMTPUTF8, DSN, IMAP COMPRESS | **On**, because they are advertised capabilities a client opts into rather than behaviour changes |
+
+Everything in that table is named in the [[Settings Reference]], which is generated
+from the code, and the advertised protocol keywords are listed in
+[[Capabilities and Configuration]].
 
 ---

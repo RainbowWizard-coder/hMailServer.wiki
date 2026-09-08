@@ -1,7 +1,7 @@
 Setting up the regression environment
 ======================================
 
-The regression suite (`hmailserver/test/RegressionTests`, roughly 2,000 tests)
+The regression suite (`hmailserver/test/RegressionTests`, 2,127 tests at 6.2.28)
 does not mock the server. It runs against a real hMailServer service on the
 same machine, over SMTP, IMAP and POP3, and through the COM API, and it
 creates and deletes domains, accounts and mail as it goes. That makes it worth
@@ -29,6 +29,112 @@ The pieces
 | ClamAV (`clamd` on 3310) | The live-scanner tests. |
 | SpamAssassin as a Windows service named `SpamAssassinJAM` | The SpamAssassin tests, including the one that stops and restarts it. |
 | The NUnit console runner and the built test assembly | `build/build-tests.ps1` produces both. |
+
+The bench, drawn
+----------------
+
+Everything is on one machine, on loopback, and the test process is *outside* the
+server — it talks to it the way a mail client does, plus one COM channel for
+configuration.
+
+```mermaid
+flowchart LR
+    subgraph runner["The test process - unelevated"]
+        NU["nunit3-console.exe<br/>RegressionTests.dll, x64 Debug"]
+        SIM["Client simulators:<br/>SmtpClientSimulator,<br/>IMAPClientSimulator,<br/>POP3ClientSimulator"]
+        FAKE["Fakes it hosts itself:<br/>FakeDnsServer, FakeHttpEndpoint,<br/>FakeHttpProxy, FakeSigstore,<br/>FakeFilterEngine, SpamdSimulator,<br/>SMTPServerSimulator, Pop3ServerSimulator"]
+        NU --- SIM
+        NU --- FAKE
+    end
+
+    subgraph svc["The hMailServer service - the code under test"]
+        EXE["hMailServer.exe<br/>from the x64 Release output in the<br/>checkout - never an installed copy"]
+        COM["COM: hMailServer.Application<br/>Administrator / testar"]
+    end
+
+    subgraph deps["Real dependencies, really running"]
+        CLAM["clamd.exe<br/>TCP 3310, at the hard-coded path"]
+        SA["spamd.exe<br/>service SpamAssassinJAM, TCP 783"]
+        CE[("SQL Server Compact 4.0<br/>the bench database -<br/>upgraded, never recreated")]
+    end
+
+    DATA["The data directory<br/>short on purpose: long account<br/>names overrun MAX_PATH"]
+
+    SIM -->|"SMTP 25, 587"| EXE
+    SIM -->|"POP3 110"| EXE
+    SIM -->|"IMAP 143"| EXE
+    NU -->|"configure, restart, assert"| COM
+    COM --- EXE
+    EXE --> CLAM
+    EXE --> SA
+    EXE --> CE
+    EXE --> DATA
+    EXE -->|"DNSServer = 127.0.0.1"| FAKE
+```
+
+| Piece | Where it listens | Set by | If it is missing |
+|---|---|---|---|
+| SMTP | 25 and the submission port | `hm_tcpipports`, seeded | Pre-flight check 11 fails; otherwise connection-refused failures that look like protocol bugs |
+| POP3 | 110 | the same | as above |
+| IMAP | 143 | the same | as above |
+| `clamd` | 127.0.0.1:3310 | `clamd.conf`; the path `C:\clamav\clamd.exe` is hard-coded in `CustomAsserts` | The anti-virus fixtures **fail open** — the server gets no verdict, so nothing is detected and nothing says why |
+| `spamd` | 127.0.0.1:783 | the `SpamAssassinJAM` service wrapper | The SpamAssassin fixtures report inconclusive; the one that stops and restarts the service cannot find it |
+| `FakeDnsServer` | 127.0.0.1:53, inside the test process | `Shared/SuiteDns.cs`, a `[SetUpFixture]` | Every DNS-dependent test resolves live names again — the failure mode that made this suite-wide |
+| SQL CE | no port; a file | `Database.CreateInternalDatabase()`, once | The service refuses its database and **nothing in the failure says "database"** |
+
+### The one thing that is not real: DNS
+
+Since 5 September 2026 the whole suite serves its own zone. `SuiteDns` binds a
+`FakeDnsServer` on `127.0.0.1:53` before the first fixture, points `DNSServer` at it,
+restarts the service once, and puts the setting back at the end. **NODATA is the
+correct answer for almost everything the suite asks** — "no such record" is what an
+SPF, DMARC or MX lookup for a test domain should see — and a fixture that needs a
+positive answer adds it and forgets it again in teardown. Two names are seeded for
+everyone: the SURBL project's permanent test point, and localhost.
+
+The reason it is suite-wide rather than per-fixture is worth knowing, because it
+generalises. Before, fourteen fixtures each bound their own resolver, restarted the
+service twice, and every test *outside* those fourteen still resolved live names. Five
+consecutive full runs on 19 August 2026 each exposed a *fresh* set of live-DNS
+failures: the population of tests that resolve something is larger than any single run
+reveals, and pinning them one at a time costs thirty-five minutes per four.
+
+A test that must serve DNS itself takes the port for the duration of `Suspend()`. A
+test that points the server at some *other* resolver must restore `SuiteDns.Resolver`
+afterwards — **not null**, which would silently put the rest of the run back on the
+system resolver.
+
+### One run, end to end
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant D as Developer
+    participant P as preflight-tests.ps1
+    participant R as nunit3-console
+    participant S as hMailServer service
+
+    D->>P: build/preflight-tests.ps1
+    P->>S: check PathName, state, COM auth,<br/>domain count, port count, schema version
+    P->>P: check ERROR log, clamd, SpamAssassinJAM,<br/>listeners, VPN adapters, test assembly, orphan .cs
+    P-->>D: "Pre-flight passed - safe to run the suite"
+    D->>R: build/run-tests.ps1
+    R->>S: SuiteDns: bind 127.0.0.1:53,<br/>set DNSServer, restart the service
+    loop every fixture
+        R->>S: PerformBasicSetup - AssertNoReportedError
+        R->>S: create domain, accounts, ports as needed
+        R->>S: drive SMTP / IMAP / POP3 / COM
+        R->>S: teardown - remove what it added,<br/>clear any error it provoked
+    end
+    R->>S: SuiteDns: restore DNSServer
+    R-->>D: results, written only at the end of the run
+```
+
+NUnit writes its failure details **only at the end**, so a run that looks quiet for
+fifty minutes is normal. Do not stop it: an aborted run leaves the state listed under
+"When a run is interrupted" below, and the next run then fails in ways that point
+somewhere else entirely.
+
 
 1. The service runs from the repository build
 ---------------------------------------------

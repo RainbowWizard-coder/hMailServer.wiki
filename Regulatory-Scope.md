@@ -89,6 +89,89 @@ defects across the EU from December 2026 — a full year *before* CRA conformity
 obligations bite. That ordering is worth remembering: the liability arrives
 first.
 
+The dates, in order
+-------------------
+
+Both instruments phase in, and they do not phase in together. The ordering matters
+more than any single date: **liability arrives a full year before conformity
+obligations do.**
+
+```mermaid
+flowchart LR
+    D1["10 Dec 2024<br/>CRA in force"] --> D2["11 Sep 2026<br/>CRA Article 14<br/>reporting obligations apply"]
+    D2 --> D3["9 Dec 2026<br/>PLD transposition deadline -<br/>applies to products placed on<br/>the market from this date"]
+    D3 --> D4["11 Dec 2027<br/>CRA Annex I essential requirements,<br/>conformity assessment, CE marking,<br/>technical documentation,<br/>declaration of conformity"]
+```
+
+None of those dates changes this project's position while the distribution facts
+under [Who is asking](#who-is-asking) hold. They are here so that the consequences
+of a change are visible before the change is made rather than after.
+
+The determination as a decision tree
+------------------------------------
+
+Two independent questions decide whether the CRA reaches this project. The second
+only matters if the first is answered "not commercial".
+
+```mermaid
+flowchart TD
+    START["Is the CRA engaged<br/>for this project?"] --> Q1{"Made available in the course<br/>of a COMMERCIAL ACTIVITY?<br/>Free of charge is NOT the test"}
+    Q1 -- "yes" --> MANU["MANUFACTURER.<br/>The whole product is in scope"]
+    Q1 -- "no" --> Q2{"Could it be an open-source<br/>software STEWARD under Article 24?"}
+    Q2 -- "a steward must be a LEGAL PERSON;<br/>a sole individual maintainer is not" --> OUT["OUT OF SCOPE as manufacturer,<br/>INELIGIBLE as steward.<br/>Reviewed 12 August 2026"]
+    MANU --> CONS["And this fork is the manufacturer<br/>of record, not upstream hMailServer,<br/>because it substantially modifies it"]
+    CONS --> REQ["Then: an EU authorised representative<br/>for a UK-based manufacturer, Article 18 -<br/>plus Annex I in code as well as on paper"]
+```
+
+**What "yes" to the first question looks like:** selling the software; a paid "pro"
+edition; monetising a service built on it; requiring personal data beyond what
+security or interoperability needs; or making donations effectively mandatory for
+access or updates.
+
+**What "no" looks like, and it is broader than people expect:** Recital 18 says how
+development is financed is not to be taken into account, and the Commission's
+guidance under Article 26 confirms that voluntary donations, sponsorship, public
+funding, and paid consulting or training do not by themselves make a project
+commercial.
+
+**What Annex I would then require,** in code as well as paper: secure-by-default
+configuration, no known exploitable vulnerabilities at release, security update
+distribution with integrity verification, an SBOM, coordinated vulnerability
+disclosure, and a defined support period.
+
+The PLD exemption is the same shape — software supplied outside a commercial
+activity — which is why one decision changes both answers at once, and why the
+AGPLv3 warranty disclaimer is not a fallback: liability under the PLD cannot be
+excluded or limited by contract, and that is the point of the provision.
+
+Where each Annex I requirement already stands
+---------------------------------------------
+
+If scope ever changed, this is what would already exist and what would not. It is
+also a fair summary of why the "What we do anyway" list is worth the effort.
+
+| Annex I theme, as summarised above | Today | Where |
+|---|---|---|
+| Secure-by-default configuration | Largely met: TLS 1.2/1.3 only, outbound MTA-STS and DANE with DNSSEC on from the first start, PBKDF2 by default, every optional listener off until given a port | [[Capabilities and Configuration]] |
+| No known exploitable vulnerabilities at release | A full regression gate on the exact shipped binary, an assertion build before it, a timed fuzz run, CodeQL, and release notes that name unfixed issues rather than omitting them | [[Release Process]] steps 8b, 8c, 9, 10 |
+| Security update distribution with integrity verification | **New in 6.2.28.** The server checks the release feed, fetches a newer installer with its Sigstore bundle, verifies the bundle in-process against this repository's release-workflow identity, and applies it inside a configured window after a backup | [[Changes-Since-6210|Changes-Since-6210]] section 4a |
+| An SBOM | SPDX and CycloneDX on every release, with the native dependencies merged in — without which a CVE-feed check would conclude this server does not link OpenSSL | `sbom.yml` |
+| Coordinated vulnerability disclosure | Published policy, private advisory route, and a machine-readable `security.txt` (RFC 9116) served at `/.well-known/security.txt` | [[Security Policy]] |
+| A defined support period | **Not defined.** [[Security Policy]] says 6.2.x is supported and anything below 6.2 is not; there is no dated end-of-support commitment | — |
+| Authenticode signing | **Outstanding**, tracked in the Roadmap. Cosign and Authenticode are complementary, not alternatives: SmartScreen and UAC know nothing about Sigstore | — |
+
+Review triggers, and what each one would change
+-----------------------------------------------
+
+| Trigger | What changes |
+|---|---|
+| Any paid offering — licence, support, hosting, a "pro" edition, a commercial licence exception | Commercial activity. Manufacturer under the CRA **and** in scope for the PLD, with strict liability for security defects across the EU |
+| Donations or sponsorship become a condition of access or updates | The same, by the "effectively mandatory" test |
+| The maintainer incorporates, or maintenance moves to a company or foundation | Steward status under Article 24 becomes *possible* — a legal person can be one — which changes the analysis rather than simply worsening it |
+| Distribution starts collecting personal data beyond security and interoperability purposes | Counts towards commerciality |
+| Further Commission Article 26 guidance, or harmonised CRA standards, change the open-source treatment | The determination is re-done with a new date regardless of anything this project did |
+
+
 Things that do not reach this project
 -------------------------------------
 
@@ -137,7 +220,7 @@ changed:
 * An inventory of **every binary committed to the repository** — 40 files, each
   with a SHA-256, an upstream, a version, a licence and a reason it is in the
   tree ([`third-party-binaries.json`](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/third-party-binaries.json), explained in
-  [[ThirdPartyBinaries.md|Third-Party Binaries]]). Checked on every push and
+  [Third-Party Binaries](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/ThirdPartyBinaries.md)). Checked on every push and
   pull request by
   [`verify-binary-provenance.yml`](https://github.com/Progressiverobot/hmailserver/blob/master/.github/workflows/verify-binary-provenance.yml),
   which fails the build if a committed binary changes hash *or* if one appears
@@ -151,17 +234,17 @@ changed:
   deliberately: for a single-maintainer project a long-lived signing key held in CI
   is itself the thing most worth stealing.
 * A documented security policy and private disclosure route
-  ([[SECURITY.md|Security Policy]]), plus a machine-readable `security.txt`
+  ([Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md)), plus a machine-readable `security.txt`
   (RFC 9116) served at `/.well-known/security.txt` by the web services listener.
 * Static analysis, CodeQL and OpenSSF Scorecard in CI; a full regression suite
   gating every release.
 * Release notes that name unfixed known issues rather than omitting them.
-* Security-update distribution with integrity verification, in the tree after
-  6.2.27 (not yet in a published release): the server can check the release feed,
-  fetch a newer installer with its Sigstore bundle, verify the bundle in-process
-  against the repository's release-workflow identity, and apply it inside a
-  configured window after a backup. The Roadmap's Product Liability Directive row
-  was closed on 7 September 2026 against this document's determination.
+* Security-update distribution with integrity verification, new in 6.2.28: the
+  server can check the release feed, fetch a newer installer with its Sigstore
+  bundle, verify the bundle in-process against the repository's release-workflow
+  identity, and apply it inside a configured window after a backup. The Roadmap's
+  Product Liability Directive row was closed on 7 September 2026 against this
+  document's determination.
 
 Still outstanding, and tracked in [Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md): **Authenticode**
 signing of the installer. Cosign and Authenticode are complementary rather than

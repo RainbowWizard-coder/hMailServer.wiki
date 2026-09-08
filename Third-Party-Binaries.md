@@ -48,9 +48,9 @@ it is the model the rest of this list should be judged against.
 One native dependency is in the tree by design: zlib 1.3.1 is vendored as source
 under `hmailserver/source/Server/zlib` (its own LICENSE beside it, the text also
 under `docs/Licenses/`) and compiled straight into `hMailServer.exe` for IMAP
-COMPRESS=DEFLATE - in the tree after 6.2.27, not yet in a published release.
-Source, not a binary, so it is outside this inventory; it is not yet listed by
-`build/native-dependencies.ps1`, so the SBOM does not name it either.
+COMPRESS=DEFLATE, new in 6.2.28. Source, not a binary, so it is outside this
+inventory; it is not yet listed by `build/native-dependencies.ps1`, so the SBOM
+does not name it either.
 
 It is worth being precise about one thing. The three scripts that build those
 libraries - `libraries/build-openssl.ps1`, `build-boost.ps1` and
@@ -114,6 +114,130 @@ For the twelve that *are* signed, a signature check is stronger than a hash pin
 and survives a legitimate vendor patch bump. The CI job here does not do it,
 because it runs on Linux in seconds and `Get-AuthenticodeSignature` is
 Windows-only; see "Not yet done" below.
+
+Where the forty live
+--------------------
+
+Eleven directories. The two that matter most are `libraries/` (the vendored home,
+where the build reads from) and `installation/Extras/` (the installer's copy,
+byte-identical, and the reason ten of the forty are duplicates).
+
+```
+hmailserver/
+  installation/
+    ISC.dll                             1   unattributed, called by the installer
+    isxdl.dll                           1   declared, never called      [remove-unused]
+    Extras/
+      libmysql.dll                      1   duplicate of libraries/     [remove-duplicate]
+      7za.exe                           1   7-Zip 19.00, upstream is 26.02
+      plugin/                           9   duplicates of libraries/    [remove-duplicate]
+    Microsoft.VC145.CRT/               10   MSVC runtime 14.51.36231.0, signed
+    SQLCE/
+      SSCERuntime_x64-ENU.msi           1   the archive of record - Microsoft withdrew it
+      SSCERuntime_x86-ENU.msi           1   x64-only installer          [remove-unused]
+    System Files/
+      dnsapi.dll                        1   Windows 2000 DNS Client API [remove-unused]
+      ATL/atl70.dll                     1   VS .NET 2003 ATL, vestigial
+  source/Tools/Interop/
+    Interop.hMailServer.dll             1   ours - TlbImp over our own IDL
+libraries/
+  mariadb-connector-c-3.4.9/
+    libmysql.dll                        1   loaded at runtime from beside the exe
+    plugin/                             9   authentication plugins, via MYSQL_PLUGIN_DIR
+  msado28/                              2   type libraries, #imported at compile time
+                                       --
+                                       40
+```
+
+Not in this list, and deliberately so: **OpenSSL, Boost and libpq**. They live
+outside the tree under `%hMailServerLibs%`, built by `libraries/build-openssl.ps1`,
+`build-boost.ps1` and `build-pgsql.ps1`, and copied into the output directory by
+`post-build.bat`. That is why Scorecard does not flag them, and it is the model
+everything above should be judged against. **zlib 1.3.1** is the one native
+dependency vendored *in* the tree — as source, under
+`hmailserver/source/Server/zlib`, compiled straight into `hMailServer.exe` for IMAP
+COMPRESS=DEFLATE (new in 6.2.28) — so it is outside this inventory too.
+
+The disposition of every file
+-----------------------------
+
+The manifest gives each of the forty a `disposition`, and the counts are what the
+"short version" table above reports:
+
+```mermaid
+flowchart TD
+    ALL["40 committed binaries"]
+    ALL --> R1["retain - 13<br/>genuinely required in the tree"]
+    ALL --> R2["retain-review - 13<br/>required today, removal or<br/>refresh candidate"]
+    ALL --> R3["remove-duplicate - 10<br/>byte-identical to another<br/>committed file"]
+    ALL --> R4["remove-unused - 3<br/>nothing loads them"]
+    ALL --> R5["retain-generated - 1<br/>built from this repository's<br/>own source"]
+    R3 --> WHY3["installation/Extras/ duplicates<br/>libraries/mariadb-connector-c-3.4.9/.<br/>Repointing section_files_common.iss at<br/>libraries/ removes ten alerts and the<br/>chance of the copies drifting apart"]
+    R4 --> WHY4["An x86 installer branch that was deleted,<br/>a downloader that is declared and never called,<br/>and a Windows 2000 system DLL"]
+```
+
+Twenty-three of the forty — a clear majority — are `remove-*` or `retain-review`.
+That is the point of keeping the number visible: an inventory that only ever says
+"required" is not an inventory, it is a rationalisation.
+
+Deciding whether a binary may be committed at all
+-------------------------------------------------
+
+Policy 3 is an ordered preference, not a menu. This is it as a decision:
+
+```mermaid
+flowchart TD
+    NEW["You want to add a binary"] --> Q1{"Can the toolchain or<br/>%hMailServerLibs% provide it<br/>at build time?"}
+    Q1 -- yes --> BEST["Do that. This is what OpenSSL,<br/>Boost and libpq already do,<br/>and why they are not in this list"]
+    Q1 -- no --> Q2{"Does the vendor publish a<br/>SIGNED original you could commit<br/>and extract at build time?"}
+    Q2 -- yes --> GOOD["Commit the signed original.<br/>The signature is the provenance,<br/>rather than a hash we wrote down ourselves"]
+    Q2 -- no --> Q3{"Does it have a publisher,<br/>a version resource and a<br/>known upstream?"}
+    Q3 -- no --> NO["NOT ACCEPTABLE long-term.<br/>There is exactly one of these -<br/>installation/ISC.dll - and it is named<br/>rather than quietly tolerated"]
+    Q3 -- yes --> OK["Commit it WITH a manifest entry:<br/>SHA-256, component, version, publisher,<br/>licence, upstream, what uses it,<br/>and why it cannot be obtained another way"]
+    OK --> CI["CI enforces it from here on"]
+    NO --> CI
+    GOOD --> CI
+```
+
+What a change to a binary looks like in review
+----------------------------------------------
+
+The mechanism exists to turn an unreviewable binary diff into a reviewable text
+diff. That text diff *is* the review — which is why step 2 below is not
+bookkeeping.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant D as Contributor
+    participant G as Git
+    participant CI as Binary provenance workflow
+
+    D->>G: change the file
+    Note over D: Get-FileHash path -Algorithm SHA256
+    D->>G: update sha256, size, version, upstream,<br/>authenticode in third-party-binaries.json<br/>IN THE SAME COMMIT
+    D->>G: update the reasoning row in this document
+    D->>CI: push
+    CI->>CI: hash every artifacts[] entry
+    CI->>CI: scan the tree - Scorecard's extension set<br/>plus a PE / ELF / OLE magic-byte sniff
+    alt a listed binary changed or went missing
+        CI-->>D: hard failure
+    else a binary appeared that nobody wrote down
+        CI-->>D: hard failure
+    else a remove-* disposition is still present
+        CI-->>D: warning, not a failure -<br/>the list stays visible without blocking anyone
+    end
+```
+
+**Do not "fix" a failure by copying the hash CI printed into the manifest without
+knowing why it changed.** That is the one move that turns the whole mechanism into
+decoration.
+
+The magic-byte half of the scan is not belt-and-braces: an extension-only scan over
+this tree finds 38 files, the magic-byte scan finds 40, and Scorecard reports 40.
+The two extras are the `msado28` type libraries, which are PE images despite the
+`.tlb` extension.
+
 
 The inventory
 -------------

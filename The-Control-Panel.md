@@ -1,49 +1,169 @@
 # The Control Panel
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes Since 6.2.10]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
 The **hMailServer Control Panel** (`hMailCP.exe`) is how you administer the server. It
 is a .NET 10 desktop application that talks to the server over the COM API — which means
 it can administer a server on **another machine** just as easily as the local one.
 
-Launch it from the Start menu.
+Launch it from the Start menu ("hMailServer Control Panel"). It runs as you, not as an
+administrator: the only time it asks for elevation is when you accept its offer to restart
+the hMailServer service after saving an `hMailServer.INI` setting. (Enrolling the Control
+Panel's *own* two-factor secret also needs administrator rights, because that secret lives
+under `HKLM` — but there it asks you to restart the application elevated rather than
+prompting.)
 
 > The screenshots on this page were captured from a 6.2.10 build and still show the older
 > navigation tree and the six-tile Welcome page; the text describes the current Control
-> Panel.
+> Panel. Where a picture is now materially wrong the caption says so.
+
+### 5.0 What it is, in one picture
+
+The Control Panel holds no configuration of its own. Everything it shows comes from one
+of four places, and knowing which one explains almost every difference in behaviour
+between administering the server you are sitting at and administering one across the
+network.
+
+```mermaid
+flowchart LR
+    subgraph desk["Where you are sitting"]
+        CP["hMailCP.exe<br/>WPF, .NET 10, x64"]
+        HKCU["HKCU Software hMailServer ControlPanel<br/>window size, theme, language, palette history"]
+    end
+    subgraph box["The mail server"]
+        SVC["hMailServer.exe<br/>Windows service"]
+        COM["COM API<br/>ProgID hMailServer.Application"]
+        INI["hMailServer.INI"]
+        KEYS["hMailServerApiKeys.ini"]
+        LOGS["Log folder"]
+        DB[("Database")]
+        STORE[("Data folder, .eml files")]
+    end
+    CP -->|"in-process COM locally, DCOM over RPC remotely"| COM
+    COM --- SVC
+    SVC --- DB
+    SVC --- STORE
+    SVC -->|"read once, at service start"| INI
+    SVC -->|"re-read on every request"| KEYS
+    SVC --> LOGS
+    CP -.->|"direct file access, only when this IS the server"| INI
+    CP -.-> KEYS
+    CP -.-> LOGS
+    CP --- HKCU
+```
+
+The solid arrows always work. The dotted ones only work when the Control Panel is running
+**on the server itself** — see section 5.5.
 
 ### 5.1 Connecting
 
-![The connection screen](images/cp-connect.png)
+![The sign-in card: an hM badge, the heading "Connect to server", boxes for Server, User name and Password, a Connect button, a "Set up two-factor authentication…" link and a Language list](images/cp-connect.png)
 
-| Field | What to enter |
-|---|---|
-| **Server** | `localhost` for the machine you are sitting at, or the remote server's name/IP |
-| **User name** | `Administrator` |
-| **Password** | The administration password you set during installation |
-| **Language** (in the tree after 6.2.27, not yet released) | Optional: one of seventeen languages, or leave it on "Windows display language"; changing it restarts the Control Panel |
+*Captured from 6.2.10. Today's card carries the same three boxes and adds the Language list at the bottom.*
 
-If a second factor is enrolled on the administrator credential (recommended; enforced by
-the server on every client), or two-factor authentication is set up for this Control
-Panel alone, you are asked for a six-digit code next — see [[Control Panel Reference]],
-section 3.
+| Field | What to enter | What you see when it is wrong |
+|---|---|---|
+| **Server** | `localhost` for the machine you are sitting at, or the remote server's name/IP. An empty box means `localhost` | A name that does not resolve: *"'x' could not be found. Check the spelling, or enter the server's IP address instead."* A name that resolves but does not answer on TCP 135: *"'x' did not answer on port 135, which Windows needs in order to reach the hMailServer COM API remotely…"* — that check has a four-second budget, so a mistyped host is a pause, not a hang |
+| **User name** | `Administrator` (the server administration credential). A mailbox address also authenticates, but only a server administrator can read the settings | *"Authentication failed. Check the user name and password."* Signed in as an ordinary mailbox, pages load and then report *"you must connect with the hMailServer server-administrator account to view or change these settings."* |
+| **Password** | The administration password you set during installation. Change it later at **Access & abuse protection → Administrative access → Password** | Same message as above — the server never says which of the two was wrong |
+| **Language** (new in 6.2.28) | One of eighteen entries — English plus the seventeen translations — or leave it on "Windows display language" | Changing it prompts Yes/No and then restarts the Control Panel; declining puts the list back |
+
+Two more failures are worth recognising on sight:
+
+- *"hMailServer COM API is not registered on the target machine."* — you reached the
+  machine, but hMailServer is not installed there, or its COM class is not registered.
+- *"Unable to reach the server (RPC unavailable)."* — DCOM refused the activation
+  (HRESULT `0x800706BA`). Firewall, DCOM permissions, or the service is not running.
+
+The sign-in itself runs in this order:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Administrator
+    participant CP as Control Panel
+    participant EPM as Port 135 on the target
+    participant S as hMailServer service
+    U->>CP: Server, user name, password, Connect
+    CP->>EPM: TCP connect, 4 second budget, off the UI thread
+    Note over CP,EPM: Skipped entirely when the host names this machine
+    EPM-->>CP: accepted
+    CP->>S: activate hMailServer.Application
+    CP->>S: Authenticate user and password
+    alt an account comes back
+        S-->>CP: Account
+        CP->>S: read Version and ServerState
+        CP->>U: the Dashboard
+    else no account, and a second factor is enrolled
+        S-->>CP: nothing
+        CP->>U: prompt for the 6 digit code, once
+        U->>CP: code
+        CP->>S: AuthenticateWithCode
+    else no account
+        S-->>CP: nothing
+        CP->>U: Authentication failed. Check the user name and password.
+    end
+```
+
+The code prompt appears **once**, never in a loop: a wrong password and a missing code
+look identical from outside, so re-prompting would hide a wrong password behind a
+"try the code again".
+
+There are two different second factors and they are not the same thing:
+
+| | Secret lives in | Applies to | Set up at |
+|---|---|---|---|
+| **Server-enforced (recommended)** | `hMailServer.ini`, `[Security] AdministratorTotpSecret`, DPAPI-protected | Every client of the administrator credential — this Control Panel, COM scripts, and the REST API (`X-hMailServer-OTP` header) | Access & abuse protection → Administrative access → **Two-factor** |
+| **This Control Panel only** | `HKLM\SOFTWARE\hMailServer`, value `AdminTotpSecret` | This installation of the Control Panel, on this machine. Nothing else is protected | The **Set up two-factor authentication…** link on the sign-in card, or the same tab |
+
+The second one is the weaker option, kept because it is the same secret the retired
+hMailServer Administrator used, so an existing enrolment carries over. Both are RFC 6238
+TOTP: HMAC-SHA1, 30-second period, six digits, one step of tolerance either side.
+
+![The two-factor setup dialog: a QR code, the setup key in eight four-character groups with a Copy button, a six-digit verification box, and an "Enable two-factor authentication" button](images/cp-totp-setup.png)
+
+*The Control Panel-only enrolment. Writing the secret needs local administrator rights, because it goes under `HKLM`; without them the dialog says so and changes nothing.*
+
+**Connecting without typing anything.** `hMailCP.exe /connect <host> <user> <password>`
+signs in as the window loads. It is meant for a shortcut on a jump box, not for a script:
+the password is on the command line, where anything that can list processes can read it.
 
 ### 5.2 The Welcome page
 
-![The Welcome page](images/cp-welcome.png)
+![The Welcome page: a greeting, a grid of task tiles, and a row of area tiles](images/cp-welcome.png)
+
+*Captured from 6.2.10, which had only the six area tiles. Today the page opens with twelve task rows above them.*
 
 The Welcome page opens with **What do you want to do?** — twelve starting points written
-as outcomes ("Mail is stuck or slow", "Add a domain or a mailbox", "Stop the spam",
-"Someone is guessing passwords", "Let a device or printer send mail", "Renew or install a
-certificate", "Send everything through my provider", "Back up the configuration and the
-mail" ...), each one click from the page that does it — followed by **Or browse by area**,
-six tiles for the areas you will visit most. It is the fastest route to "add a domain"
-when you are starting out.
+as outcomes, each one click from the page that does it:
+
+| "What do you want to do?" | Goes to | Because |
+|---|---|---|
+| Mail is stuck or slow | Diagnosing stalled mail | Which half has stalled, the logging that names the cause, and the lines that do |
+| See what is waiting to go out | Delivery queue | Every message still queued, its last error, and when it is retried |
+| Watch the server work | Live logs | The log as it is written, filtered by protocol |
+| Add a domain or a mailbox | Domains | Domains, accounts, aliases, distribution lists |
+| Stop the spam | Spam filtering overview | What every spam check is doing, in the order the server runs them |
+| Someone is guessing passwords | Auto-ban | Auto-ban by address, per-name lockout, the logon tarpit |
+| Let a device or printer send mail | IP ranges | Who may relay, who must authenticate, who skips spam checks |
+| Renew or install a certificate | SSL certificates | The certificates the listeners present, and ACME renewal |
+| Send everything through my provider | Delivery of e-mail | The smart host, its port and credentials, the retry schedule |
+| Check the server is healthy | Diagnostics | The built-in checks, and the last message-store consistency scan |
+| Back up the configuration and the mail | Backup & restore | What a backup holds, the schedule, verification, restore |
+| Protect the administrator credential | Administrative access | The administrator password, and a server-enforced second factor |
+
+Below them, **Or browse by area** — six tiles for the areas you will visit most: Domains &
+accounts, Server settings, Dashboard, Live logs, Transport security, and Backup & restore.
+
+The Welcome page is not where you land. Connecting opens the **Dashboard**; Welcome is a
+click away in the sidebar, and is worth the click on a server you have not touched before.
 
 ### 5.3 Finding your way around
 
-The left sidebar is the navigation tree, grouped by what you are trying to do:
+The left sidebar is the navigation tree: **55 pages** in **eight groups**, capped at two
+levels deep, grouped by what you are trying to do rather than by where the server keeps
+things.
 
 ```
 Welcome                         ← what do you want to do?
@@ -55,46 +175,163 @@ Monitoring & troubleshooting    ← is mail flowing, and if not, where has it st
 Accounts & domains              ← Domains, Public folders, Groups
 Mail flow & delivery            ← Delivery of e-mail, Routes, Incoming relays,
   Rules, Server messages, Server sendout
-Spam & virus filtering          ← overviews, Quarantine, Anti-spam settings,
-  SURBL, DNSBL, white lists, Blocked senders, Anti-virus settings,
-  Blocked attachments
+Spam & virus filtering          ← Spam filtering overview, Quarantine,
+  Anti-spam settings, SURBL servers, DNS blacklists, White list,
+  Blocked senders, Greylisting white list, Virus scanning overview,
+  Anti-virus settings, Blocked attachments
 Connections & protocols         ← Protocols, TCP/IP ports,
   Web services & autoconfiguration, DNS resolver
 TLS & certificates              ← SSL certificates, Certificates (ACME),
   Transport encryption overview, SSL/TLS, Transport security
-Access & abuse protection       ← Authentication, LDAP, Directory synchronisation,
-  Administrative access, Auto-ban, IP ranges
+Access & abuse protection       ← Authentication, Directory authentication (LDAP),
+  Directory synchronisation, Administrative access, Auto-ban, IP ranges
 Maintenance                     ← Backup & restore, Performance, Advanced,
   Event scripts, Server limits & expert settings
 About
 ```
 
-Every page is listed with its purpose in [[Control Panel Reference]], section 5.
+Every page is listed with its purpose in [[Control Panel Reference]], section 5, and with
+its screenshot where one exists in [[Control Panel Pages]].
 
-Press **Ctrl+K** (or the **Search** button above the tree) once you are connected for the
-command palette — type a page name, what you are trying to do ("stop spam", "block an IP",
-"someone is guessing passwords") or a setting name or hMailServer.INI key, and jump straight
-to the page that owns it.
+**Three pages are deliberately read-only** — Spam filtering overview, Virus scanning
+overview and Transport encryption overview. They exist because no editor can answer the
+question an administrator actually arrives with ("what will all of this do to a
+message?", "is anything here carrying a password in the clear?"), and because a second
+place to change the same value is worse than no second place. Every row on them links to
+the page that owns the setting.
 
-The window remembers its size, position and maximised state between sessions, and both
-light and dark themes are fully supported (it follows your Windows setting).
+**Search (Ctrl+K).** Press **Ctrl+K**, or use the **Search** button above the tree — both
+work only once you are connected. The palette answers three different questions in one
+ranked list:
 
-In the tree after 6.2.27 (not yet released) the Control Panel is also translated: it
-follows your Windows display language and ships in seventeen languages (English, Czech,
-Danish, German, Spanish, Finnish, French, Italian, Japanese, Norwegian bokmål, Dutch,
-Polish, Brazilian Portuguese, Russian, Swedish, Turkish, Ukrainian and Simplified
-Chinese). Pick one from the sign-in card or the globe button at the bottom of the
-sidebar; the Control Panel restarts in that language.
+| Type this | And it matches | Example |
+|---|---|---|
+| A page name | 55 page titles, their on-screen headings, and every alias — including the names pages used to have | "Advanced hardening" finds Server limits & expert settings |
+| What you are trying to do | 97 outcome phrases, matched word-wise with synonym folding | "stop spam", "block an IP", "someone is trying to guess passwords", "let the office printer send e-mail" |
+| A setting name or an INI key | 389 settings, by label or by key | "log level", `LogDeleteDays`, `MetricsServerPort` |
+| An old navigation path from a forum post or your own notes | The paths the classic Administrator and the 6.2.18 Control Panel used | "Settings > Security > Auto-ban & SSL/TLS" opens Auto-ban |
+
+Results are grouped **Recently visited**, **Most used**, **Tasks**, **Pages**,
+**Settings**, and every row names where the thing lives ("in Spam & virus filtering >
+Anti-spam settings"), so the palette teaches the tree instead of replacing it. Keys:
+↑ ↓ move, Page Up/Page Down jump, Home/End go to the ends, Enter opens, Esc closes.
+Nothing matched? The hint suggests an outcome phrase, a page name, or an INI key rather
+than showing an empty box.
+
+**Where am I?** A breadcrumb sits above every page. The group segment is a button that
+reveals that group in the tree, so a jump made from the palette can be retraced. On the
+right, up to three **Related** links carry the subjects that genuinely span several pages
+— transport security is one question to you and five pages to us.
+
+**Keyboard.** Every static caption in the application carries an Alt-key access key —
+372 captions, of which 340 have a key and 32 are exempt: Cancel, OK and Close answer to
+Escape and Enter, the "…" browse buttons sit beside the box they fill, and a caption
+repeated once per row, card or record is reached with the arrow keys. Keys are unique per
+page and per dialog tab, with a dialog's Save global to every tab, and `build/check-mnemonics.py`
+enforces that in English and in each of the seventeen translations — every one of which
+chooses its own keys.
+
+**Themes.** The window follows your Windows light/dark setting until you press the
+sun/moon button at the bottom of the sidebar; after that your choice is remembered. High
+Contrast is followed as well, including when it is switched on with Left Alt + Left Shift
++ Print Screen while the window is open. The window's size, position and maximised state
+are remembered between sessions.
+
+**Languages.** New in 6.2.28, the Control Panel ships English plus **seventeen
+translations** — Czech, Danish, German, Spanish, Finnish, French, Italian, Japanese,
+Norwegian bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish,
+Ukrainian and Simplified Chinese. All 3,376 texts are translated in every one of them.
+Pick a language from the sign-in card or the globe button at the bottom of the sidebar;
+the Control Panel restarts in it. The choice is per Windows user. The default,
+"Windows display language", follows your Windows display language and falls back to
+English for anything else.
 
 ### 5.4 The Dashboard
 
-![The Dashboard](images/cp-dashboard.png)
+![The Dashboard: KPI cards across the top and two charts below](images/cp-dashboard.png)
 
-Live view of the server: uptime, messages processed, the queue (with a Backlog badge when
-it grows), spam and viruses stopped, and two charts — throughput and sessions — over the
-last few minutes or, when the server keeps metric history, the last 24 hours, 7 days or
-30 days. A card at the bottom says what still needs doing outside the server (DNS
-records, keys, trusted lists). This is the page to leave open on a second monitor; the
-state of the service itself is on Server status.
+*Captured from 6.2.10. Today the same page adds a Live / 24 hours / 7 days / 30 days range selector above the charts and a "needs attention" card below them.*
+
+Live view of the server, refreshed every two seconds.
+
+| Card | Reads | Notes |
+|---|---|---|
+| Uptime | `Status.StartTime` | Of the *engine*, not of Windows |
+| Messages processed | `Status.ProcessedMessages` | Since the engine started; a restart resets it |
+| In queue | rows of `Status.UndeliveredMessages` | Shows a **Backlog** badge above 100 |
+| Spam blocked | `Status.RemovedSpamMessages` | |
+| Viruses removed | `Status.RemovedViruses` | |
+| Throughput chart | messages per minute, from the change in the processed counter | |
+| Sessions chart | SMTP, POP3 and IMAP session counts | |
+
+The range selector above the charts:
+
+| Range | Where the data comes from | Resolution |
+|---|---|---|
+| **Live** | the two-second poll, 90 samples held in memory | three minutes of history, lost when you leave the page |
+| **24 hours** | `Utilities.GetMetricHistory` | one-minute buckets |
+| **7 days** | the same | ten-minute buckets |
+| **30 days** | the same | one-hour buckets |
+
+The last three need the server to be recording history, which by default it is:
+`MetricsHistoryDays` is **7**, one row per metric per minute kept in the database. Raise
+it on **Monitoring & troubleshooting → API & monitoring** for a longer window, or set it
+to `0` to switch the sampler off — and then the three history ranges say so in a note
+rather than drawing an empty chart. Either way the change takes a service restart. Every
+chart also has a **table view** and a High Contrast palette, so nothing on this page is
+carried by colour alone.
+
+The card at the bottom, **needs attention**, runs the same checks as the External setup
+page — DNS records, key files, trusted lists, the service account — and links each
+outstanding item to the page that owns it. This is the page to leave open on a second
+monitor; the state of the Windows service itself is on **Server status**.
+
+### 5.5 Administering a server on another machine
+
+Type the server's name into the Server box and the Control Panel connects over DCOM. That
+covers everything the COM API can reach, which is most of the product. It does not cover
+anything that means reading a *file* on the server, because the Control Panel has no file
+channel to a remote machine — only the COM one.
+
+| Works fully over DCOM | Degrades on a remote session | What you see |
+|---|---|---|
+| Domains, accounts, aliases, distribution lists, groups, public folders | **Live logs** | "Log folder not found on this machine (live logs need a local server)." |
+| Rules, routes, incoming relays, server messages, server sendout | **REST API keys** | The key store is a file beside `hMailServer.INI`; the page needs it |
+| IP ranges, TCP/IP ports, SSL certificates, all COM settings pages | **The "Listening" badge** on TCP/IP ports | Every port reads "Unknown" — the TCP table it probes is this machine's |
+| Delivery queue, message trace, quarantine, server status, diagnostics | **Certificate and private-key inspection** | "cannot be checked from here" rather than a confident answer about the wrong disk |
+| MX query, DNS records, external setup (the DNS half) | **Event scripts** | The script is loaded from and saved to local disk |
+| Backup and restore *settings* | **Every page whose settings live in `hMailServer.INI`** | "hMailServer.INI was not found on this machine. These settings can only be edited on the server itself." |
+
+That last row is the big one. It covers Transport security, Certificates (ACME), API &
+monitoring, Server limits & expert settings, Authentication, DNS resolver, Web services,
+Directory authentication (LDAP) and the LDAP half of Directory synchronisation. It also
+covers the individual INI-backed rows that sit on otherwise-COM pages — the timeout boxes
+on Protocols, `JsonLogging` on Logging, the tarpit on Anti-spam and so on. Those rows do
+not grey out: they show the value the *server* would use if the key were absent, and
+saving the page counts them without writing them.
+
+**If you administer remotely, do the INI-backed work on the server.** A Remote Desktop
+session to the mail server, or the REST API, is the way; everything else is genuinely
+remote-capable.
+
+### 5.6 When the Control Panel itself is the problem
+
+| Symptom | What it means | What to do |
+|---|---|---|
+| A toast reading *"Reconnected to {host} after the service restarted."* | The COM link died and the Control Panel rebuilt it by itself. It re-authenticates with the password you typed, kept DPAPI-protected in memory | Nothing. The page you were on has already been reloaded |
+| *"the connection to the hMailServer service was lost — it was most likely restarted. The Control Panel will reconnect by itself; press Reload to try again."* | A call landed in the gap | Press the page's Reload/Refresh |
+| The Control Panel will not heal after you stop the service | Deliberate. Activating the COM class would **start** a service you stopped on purpose, so it only heals a link that broke while the service was up | Start the service, then use any page |
+| *"the server cannot reach its database…"* | The service is up, the database is not | Check the database and the hMailServer error log |
+| *"Could not load this page: …"* (title **Server unavailable**) | One page failed to load; the rest of the application is fine | Read the message — it names the real cause |
+| An unexpected-error dialog offering to restart the application | An unhandled UI fault | The detail is appended to `%LOCALAPPDATA%\hMailServer\ControlPanel\control-panel-errors.log` |
+| Signing in freezes the window | The host accepted TCP 135 and then stalled inside DCOM. The pre-flight check cannot catch that shape | Check DCOM permissions and the firewall on the server |
+
+Two behaviours are worth knowing before you need them. Saving a page whose settings live
+in `hMailServer.INI` offers to **restart the service for you** — it does the stop and
+start itself when the Control Panel is already elevated, and otherwise hands the work to
+one UAC prompt; it then reconnects, retrying for ten seconds, because the COM server lives
+inside the service process. And COM sign-in is deliberately **outside** the auto-ban and
+the per-name lockout: guessing at an administrator's name over IMAP must never be able to
+lock that administrator out of the tool they would use to respond.
 
 ---

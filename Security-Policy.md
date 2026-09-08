@@ -24,6 +24,30 @@ If you cannot use GitHub Security Advisories, open a normal issue that says
 only that you have a security report and asks for a private channel — no
 technical detail — and we will open an advisory and invite you to it.
 
+## Is this a security report, or an issue?
+
+Use this before writing anything. The wrong channel is not a formality: a public
+issue about a real vulnerability starts the clock for everyone running the server,
+and a private advisory about a scanner banner wastes the one maintainer's week.
+
+```mermaid
+flowchart TD
+    Q0["You found something"] --> Q1{"Does exploiting it need an<br/>account that is already a<br/>server administrator?"}
+    Q1 -- yes --> OUT1["Out of scope.<br/>Administrators can run scripts and<br/>change configuration by design"]
+    Q1 -- no --> Q2{"Is it 'this listener has no TLS'<br/>on a listener the operator<br/>deliberately exposed?"}
+    Q2 -- yes --> OUT2["Out of scope.<br/>The server lets you do that;<br/>it warns you first"]
+    Q2 -- no --> Q3{"Is it scanner output with no<br/>demonstrated impact - a version<br/>banner, a TLS grade?"}
+    Q3 -- yes --> OUT3["Out of scope.<br/>Show the impact and it stops<br/>being scanner output"]
+    Q3 -- no --> Q4{"Is it a third-party dependency<br/>with no path from hMailServer<br/>to the affected code?"}
+    Q4 -- yes --> OUT4["Report it upstream.<br/>Tell us too if we ship a vulnerable<br/>version - see Third-Party Binaries"]
+    Q4 -- no --> Q5{"Remote code execution, memory<br/>corruption, auth or authz bypass,<br/>TLS or crypto weakness,<br/>SQL injection, privilege escalation?"}
+    Q5 -- yes --> ADV["Open a private advisory.<br/>Never a public issue,<br/>discussion, PR or forum post"]
+    Q5 -- "not sure" --> ADV
+    Q5 -- "no, it is a plain defect" --> ISS["Open a normal issue.<br/>Questions go to Discussions"]
+    ADV --> NOGH{"Cannot use GitHub<br/>Security Advisories?"}
+    NOGH -- yes --> BARE["Open a normal issue saying only<br/>that you have a security report and<br/>asking for a private channel.<br/>No technical detail"]
+```
+
 ## What to expect
 
 | Stage | Target |
@@ -35,6 +59,34 @@ technical detail — and we will open an advisory and invite you to it.
 This is a small project — a single maintainer, not a staffed security team.
 Those are the targets we hold ourselves to, not a contractual commitment. If a
 deadline is going to slip, you will be told before it slips rather than after.
+
+## What happens after you report
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant R as Reporter
+    participant M as Maintainer
+    participant P as Public
+
+    R->>M: Private advisory
+    Note over M: Target: 5 working days
+    M-->>R: Acknowledgement
+    Note over M: Target: 10 working days
+    M-->>R: Reproduced, or more information requested
+    Note over M,R: If you plan to disclose sooner than 90 days,<br/>say so in the report so it can be planned around
+    M->>M: Fix, with a negative-control test<br/>that fails on the pre-fix binary
+    M->>M: Full regression gate on the stamped binary
+    M->>P: Release, signed tag, signed assets
+    Note over M: Target: fix within 90 days<br/>of the acknowledgement
+    M->>P: Advisory published - at the fix<br/>or at 90 days, whichever is first
+    M->>P: CVE requested through GitHub
+    Note over R,P: You keep credit unless you ask not to be named.<br/>Nothing to sign. No bounties.
+```
+
+If a deadline is going to slip, you will be told **before** it slips rather than
+after. This is one maintainer, not a staffed security team; the table above is what
+the project holds itself to, not a contract.
 
 ## Coordinated disclosure
 
@@ -74,15 +126,43 @@ report about them will be closed with a pointer back here:
 - Vulnerabilities in a third-party dependency with no path from hMailServer
   to the affected code. Report those upstream; tell us as well if we ship a
   vulnerable version, and see
-  [[ThirdPartyBinaries.md|Third-Party Binaries]] for what
+  [Third-Party Binaries](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/ThirdPartyBinaries.md) for what
   we ship and where it came from.
+
+## What makes a report easy to act on
+
+None of this is required — a vague report of a real bug still beats no report — but
+each line below removes a round trip.
+
+| Include | Why it matters here |
+|---|---|
+| The exact version, from Server status or `hMailServer.exe` file properties | 6.2.x moves quickly; six releases shipped in the first eight days of September 2026 |
+| Which listener, and whether it was TLS or plaintext | The four mail listeners, the metrics listener, the ManageSieve listener and the two on `HttpServer` have different code paths |
+| Whether the connection was authenticated, and as what | The boundary between actor A1 and A4 in the [[Assurance Case]] is the single biggest factor in severity |
+| A byte-exact reproducer where the input is a message or a command | Line endings matter: this tree is CRLF on purpose, and a reproducer normalised to LF often stops reproducing |
+| The relevant ERROR log entry, with its HM number | The number identifies the reporting site exactly |
+| What you expected instead | A refusal that should have been a deferral, or the reverse, is a real defect class here — see the `451` versus `550` argument in [[Architecture]] |
+
+## What the project already does about each class
+
+So a reporter can see what the baseline is before deciding whether something is
+news. The full argument is the [[Assurance Case]].
+
+| Class | Standing controls |
+|---|---|
+| Memory corruption in a parser | `/WX`, `/guard:cf`, ASan-backed libFuzzer harnesses for MIME, `CrashOracle` so a swallowed access violation fails a regression test, CodeQL `security-extended` on the C++ |
+| SQL injection | Parameterised statements exclusively; DDL only through the macro expanders; the rule is in `CONTRIBUTING.md` and enforced at review |
+| Authentication and authorisation | SCRAM-SHA-256 with optional channel binding, PBKDF2 by default with Argon2id and scrypt available, an optional pepper, per-account lockout, app passwords, TOTP, and a build check that keeps every folder-access decision inside `ACLManager` |
+| TLS and certificate handling | `verify_peer` with `verify_fail_if_no_peer_cert`, DANE with in-process DNSSEC validation, MTA-STS, a TLS 1.2 floor on the REST listener, one shared `SslContextInitializer` so all listeners get the same policy |
+| Resource exhaustion | Bounded thread pools, absolute session ceilings rather than idle timeouts, absolute per-request and per-connection deadlines on `HttpServer`, tarpits, per-IP submission limits |
+| Supply chain | Signed annotated tags, keyless Sigstore signatures in Rekor, SPDX and CycloneDX SBOMs, a manifest of every committed binary verified on every build, and a reproducible binary hash |
 
 ## Supply chain
 
 Every release ships an SBOM (SPDX and CycloneDX) covering both the .NET and
 the native dependencies. Third-party binaries committed to this repository are
 inventoried, checksummed and verified on every build — see
-[[hmailserver/docs/ThirdPartyBinaries.md|Third-Party Binaries]].
+[Third-Party Binaries](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/ThirdPartyBinaries.md).
 
 Two things on a release can be verified independently of GitHub:
 

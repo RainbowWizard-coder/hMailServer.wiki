@@ -13,7 +13,7 @@ decision.
 
 It is deliberately *not* a marketing document. Where a claim is limited, the
 limit is stated. Where a risk is accepted rather than eliminated, it is named
-in [Residual risk](#residual-risk).
+in [Residual risk](#8-residual-risk).
 
 Contents:
 
@@ -59,7 +59,7 @@ These are the properties the project claims and argues for below.
 | **C7** | A user can verify that the software they downloaded is the software the project published. |
 
 What is explicitly **not** claimed is listed in
-[[SECURITY.md|Security Policy]] under *Out of scope*, and repeated in
+[Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md) under *Out of scope*, and repeated in
 [Residual risk](#8-residual-risk).
 
 ---
@@ -81,7 +81,7 @@ What is explicitly **not** claimed is listed in
 Administrators are **not** modelled as adversaries: an administrator can run
 event scripts and change configuration by design, so administrative access is
 equivalent to control of the service. This is stated in
-[[SECURITY.md|Security Policy]] and is a deliberate boundary, not an
+[Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md) and is a deliberate boundary, not an
 oversight.
 
 ### Assets
@@ -109,27 +109,40 @@ configuration database; the availability of the service itself.
 Each boundary below is a place where data changes trust level and must be
 checked.
 
-```
-                    ┌──────────────── UNTRUSTED ────────────────┐
-   A1/A2/A3  ──▶    │  TCP + TLS termination                    │   ◀── B1
-                    │  Server/Common/TCPIP                      │
-                    └───────────────────┬───────────────────────┘
-                                        │  B2: protocol grammar
-                    ┌───────────────────▼───────────────────────┐
-                    │  SMTP / IMAP / POP3 command parsers       │
-                    │  MIME + header parsing                    │
-                    └───────────────────┬───────────────────────┘
-             B3: authentication         │
-                    ┌───────────────────▼───────────────────────┐
-                    │  Business objects (BO)  — per-account      │
-                    └──────┬─────────────────────┬───────────────┘
-          B4: query         │                     │  B5: process + filesystem
-                    ┌───────▼────────┐    ┌───────▼───────────────┐
-                    │  Persistence   │    │  ClamAV / SpamAssassin│
-                    │  → SQL         │    │  event scripts, DNS   │
-                    └────────────────┘    └───────────────────────┘
+```mermaid
+flowchart TB
+    subgraph actors["Actors"]
+        A1["A1 Internet stranger"]
+        A2["A2 Sending MTA"]
+        A3["A3 Network attacker, on-path"]
+        A4["A4 Authenticated user"]
+        A5["A5 Malicious upstream:<br/>DNS, TLSA, remote MTA"]
+        A6["A6 Local attacker"]
+        ADMIN["Administrator -<br/>NOT modelled as an adversary"]
+    end
 
-              B6: management plane — COM API ◀── Control Panel, scripts
+    B1["B1 - Network to process<br/>TCP and TLS termination<br/>Server/Common/TCPIP"]
+    B2["B2 - Bytes to protocol grammar<br/>SMTP, IMAP, POP3 command parsers<br/>MIME and header parsing"]
+    B3["B3 - Anonymous to authenticated<br/>credential check against a stored,<br/>key-stretched hash"]
+    BO["Business objects - per account<br/>Server/Common/BO"]
+    B4["B4 - Program to database<br/>parameterised statements only"]
+    B5["B5 - Process to external programs<br/>ClamAV, SpamAssassin, event scripts, DNS<br/>untrusted in BOTH directions, every call bounded"]
+    B6["B6 - Management plane<br/>the COM API, the single seam"]
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    A4 --> B1
+    A5 -.->|"poisoned answers,<br/>hostile TLS behaviour"| B5
+    A6 -.->|"reads what the service can read,<br/>observes process memory"| BO
+    ADMIN --> B6
+
+    B1 --> B2
+    B2 --> B3
+    B3 --> BO
+    B6 --> BO
+    BO --> B4
+    BO --> B5
 ```
 
 - **B1 — Network to process.** Everything arriving is hostile until parsed.
@@ -159,7 +172,7 @@ checked.
 through one interface — the COM API in `Server/COM/` — used by the Control
 Panel, the regression suite and external scripts alike. There is no second,
 lightly-tested management path to audit. This is the layering documented in
-[[ARCHITECTURE.md|Architecture]].
+[Architecture](https://github.com/Progressiverobot/hmailserver/blob/master/ARCHITECTURE.md).
 
 **Complete mediation.** Mail access is mediated per account below B3; the
 persistence layer is reached only through the business objects, not directly
@@ -201,7 +214,7 @@ release.
 ### Injection (CWE-89)
 
 SQL is **exclusively parameterised**, as a stated project rule in
-[[CONTRIBUTING.md|Contributing]]: *"Use parameterised SQL
+[Contributing](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md): *"Use parameterised SQL
 exclusively — never build SQL strings manually."* Message and header content
 therefore never becomes query structure. The rule is enforced at review, and
 the persistence layer offers parameterised interfaces as the path of least
@@ -279,13 +292,18 @@ binary is inventoried with a SHA-256 and its provenance, and an unlisted or
 changed binary fails the build — closing the "a DLL appeared and nobody
 noticed" gap that a diff review cannot catch.
 
-In the tree after 6.2.27, not yet in a published release: the server's own update
-path applies the same verification. `UpdateChecker` reads the release feed and
-`SigstoreVerifier` checks the installer against its `.cosign.bundle` in-process -
-the file's SHA-256 is the one signed and the one Rekor recorded, the certificate
-chains to the embedded Sigstore trust root, and its identity must be this
-repository's `sign-release.yml` workflow issued by GitHub's token service - so a
-substituted installer is refused before it is run.
+New in 6.2.28: the server's own update path applies the same verification.
+`UpdateChecker` reads the release feed and `SigstoreVerifier` checks the
+installer against its `.cosign.bundle` in-process - the file's SHA-256 is the
+one signed and the one Rekor recorded, the certificate chains to the embedded
+Sigstore trust root, and its identity must be this repository's
+`sign-release.yml` workflow issued by GitHub's token service - so a substituted
+installer is refused before it is run. Where the server reaches the
+network through a forward proxy (`[Settings] HttpProxy`, also new in 6.2.28), an
+https target is reached by CONNECT and the TLS handshake runs inside the tunnel
+under the same certificate verification as a direct connection, so the proxy sees
+the name it was asked for and nothing after it; and the release's own signature,
+not the transport, is still what is trusted.
 
 ---
 
@@ -310,6 +328,78 @@ itself (`Shared/SuiteDns.cs`, so a run cannot depend on the public DNS), and TLS
 nothing is skipped.
 
 ---
+
+### Traceability: actor, surface, boundary, claim
+
+Read a row as a sentence: *this actor reaches this surface, which is defended at
+this boundary, in support of this claim, and the evidence is here.*
+
+| Actor | Surface it reaches | Boundary that defends it | Claim | Principal control | Evidence |
+|---|---|---|---|---|---|
+| A1 Internet stranger | SMTP, IMAP, POP3 command parsers; TLS handshake; optional listeners | B1, B2 | C1 | Grammar-strict parsing; bounded reads; absolute session ceilings; `/guard:cf`; `/WX` | `fuzz/`, CodeQL, the regression suite |
+| A2 Sending MTA | Everything A1 reaches, plus MIME structure, headers, attachment names | B2, B5 | C1, C5 | The MIME fuzz harnesses; `CrashOracle`; bounded scanner calls | `fuzz/`, `Common/Util/CrashOracle.cpp` |
+| A3 Network attacker | The TLS layer, in both directions | B1 | C4 | `verify_peer` with `verify_fail_if_no_peer_cert`; DANE; MTA-STS; TLS 1.2 floor | `TCPConnection.cpp`, `SslContextInitializer.cpp` |
+| A4 Authenticated user | Everything A2 reaches, plus authenticated IMAP, POP3 and submission | B3, B4, B6 | C2, C6 | Per-account scoping in the BO layer; `ACLManager` as the sole folder-access decider | `Common/BO/`, `build/check-authz-choke-point.py` |
+| A5 Malicious upstream | DNS answers, TLSA records, remote MTA behaviour | B5 | C4, C5 | In-process DNSSEC validation; DANE matching; MTA-STS policy caching; every external call time-bounded | `DnssecResolver.cpp`, `DaneVerifier.cpp`, `SMTP/TlsPolicy.cpp` |
+| A6 Local attacker | Files the service can read; process memory | outside B1–B5 | C3 | PBKDF2 by default, Argon2id and scrypt available; an optional server-wide pepper kept outside the database | `Hashing/HashCreator.cpp`, `IniFileSettings.cpp` |
+| Anyone downloading | The published artefacts | — | C7 | Signed annotated tags; keyless Sigstore signatures recorded in Rekor; SPDX and CycloneDX SBOMs; a reproducible binary hash | `sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml` |
+
+### Which weakness class each claim answers
+
+Section 6 argues eight weakness classes. This is which claim each one serves and
+where the control lives.
+
+```mermaid
+flowchart LR
+    subgraph cwes["Weakness classes argued in section 6"]
+        W89["CWE-89<br/>Injection"]
+        W119["CWE-119, 787, 125<br/>Memory corruption"]
+        W444["CWE-444<br/>Protocol smuggling"]
+        W287["CWE-287, 916<br/>Broken auth and<br/>credential storage"]
+        W338["CWE-338<br/>Weak randomness"]
+        W295["CWE-295<br/>Improper certificate<br/>validation"]
+        W400["CWE-400<br/>Uncontrolled resource<br/>consumption"]
+        W494["CWE-494<br/>Supply-chain and<br/>integrity"]
+    end
+    subgraph claims["Claims"]
+        C1["C1 no code execution,<br/>corruption or crash"]
+        C2["C2 no unauthenticated<br/>mail access"]
+        C3["C3 credentials at rest"]
+        C4["C4 credentials in transit"]
+        C5["C5 content cannot alter<br/>a query, a path or an<br/>exchange"]
+        C6["C6 no cross-user or<br/>privilege escalation"]
+        C7["C7 verifiable download"]
+    end
+    W89 --> C5
+    W119 --> C1
+    W444 --> C5
+    W444 --> C1
+    W287 --> C2
+    W287 --> C3
+    W287 --> C6
+    W338 --> C3
+    W338 --> C2
+    W295 --> C4
+    W400 --> C1
+    W494 --> C7
+```
+
+### The residual risks, ranked by what an operator can do about them
+
+An assurance case that lists risks without saying who can act on them is only half
+useful.
+
+| Residual risk | Who can reduce it | What that would take |
+|---|---|---|
+| Memory safety is mitigated, not guaranteed | The project | More fuzz targets — Sieve, ManageSieve and the SMTP command parser are named as untrusted and unwired in [[Fuzzing]] |
+| Native statement coverage is not measured | The project | A coverage build of the C++ server; the .NET Control Panel is already measured in CI |
+| Reproducibility shown on one toolchain only | A third party | An independent rebuild on a second machine with independently built OpenSSL, Boost and libpq |
+| CFG is a mitigation, not a boundary | Nobody | A defect that overwrites *data* rather than a pointer is unaffected by `/guard:cf`, by design |
+| Bus factor is 1 | The project, and volunteers | [[Governance]] describes how someone becomes a maintainer |
+| Administrators are inside the boundary | The operator | Treat administrative credentials as equivalent to host credentials |
+| Operator-chosen weakening is possible | The operator | Do not run plaintext listeners or legacy hash schemes. The server warns, but it obeys |
+| The installer is not Authenticode-signed | The project | Azure Trusted Signing is the named route; Sigstore bundles are not read by SmartScreen |
+
 
 8. Residual risk
 ----------------
@@ -346,7 +436,7 @@ credible.
   CFG is a mitigation, not a boundary: a defect that overwrites data rather
   than a pointer is unaffected.
 - **Bus factor is 1.** A single maintainer performs security triage and
-  releases. See [[GOVERNANCE.md|Governance]] — a slow security response is a
+  releases. See [Governance](https://github.com/Progressiverobot/hmailserver/blob/master/GOVERNANCE.md) — a slow security response is a
   realistic failure mode.
 - **Administrators are inside the boundary.** Anyone who can administer the
   server can run code on it. Operators must treat administrative credentials
@@ -361,4 +451,4 @@ This assurance case should be revisited whenever the threat model changes — a
 new listener, a new external integration, a new authentication mechanism — and
 at minimum reviewed against the codebase once a year. Corrections are welcome
 through the normal pull-request process described in
-[[CONTRIBUTING.md|Contributing]].
+[Contributing](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md).

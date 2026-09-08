@@ -1,28 +1,196 @@
 # Connecting a Mail Client
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes Since 6.2.10]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
 ### 7.1 The settings your users need
 
-| Setting | Value |
-|---|---|
-| **Incoming server (IMAP)** | `mail.yourcompany.com`, port **993**, SSL/TLS |
-| **Incoming server (POP3)** | `mail.yourcompany.com`, port **995**, SSL/TLS |
-| **Outgoing server (SMTP)** | `mail.yourcompany.com`, port **587**, STARTTLS |
-| **User name** | The **full email address** — `you@yourcompany.com`, not `you` |
-| **Password** | The account's password |
-| **Authentication** | Normal password (or SCRAM-SHA-256, see §17.2) |
+| Setting | Value | Why, and what goes wrong |
+|---|---|---|
+| **Incoming server (IMAP)** | `mail.yourcompany.com`, port **993**, SSL/TLS | Implicit TLS: the handshake happens before the greeting. If the port is not configured as *SSL/TLS* the client hangs waiting for a banner it will never get, then times out. |
+| **Incoming server (POP3)** | `mail.yourcompany.com`, port **995**, SSL/TLS | Same. Only use POP3 if you have a reason to — see the comparison in [[How Email Works]]. |
+| **Outgoing server (SMTP)** | `mail.yourcompany.com`, port **587**, STARTTLS | Port 25 is for *other servers*, not for your users. Many ISPs block outbound 25 from residential lines, so a client configured on 25 fails away from the office and works in it. |
+| **User name** | The **full email address** — `you@yourcompany.com`, not `you` | A bare name works only if you have set **Maintenance → Advanced → Default domain (for unqualified logons)**; without one it never matches an account. hMailServer says so in as many words — see the transcript below. |
+| **Password** | The account's password, **or an app password** if the account is enrolled in TOTP | Once a TOTP secret exists on an account, the account password stops being a mailbox credential entirely. |
+| **Authentication** | Normal password | The mechanism list the server offers is *narrower than you might expect* — see §7.1.2. |
+| **Encryption** | Never "none", never "auto-detect" | "Auto-detect" is how a client ends up sending a password in the clear on a port that would have accepted STARTTLS. |
 
 > Two mistakes cover most failed client setups: entering the user name without the domain
 > part, and using port 25 for sending. Users send on **587**.
+
+Ports 993, 995 and 465 do not exist on a fresh install — a new database is seeded with SMTP 25,
+SMTP 587, POP3 110 and IMAP 143, all *without encryption*. Create the TLS ports and pick a
+certificate before you hand these settings to anybody: [[Ports Reference]] and
+[[Encryption and Certificates]].
+
+#### 7.1.1 Which port a client should use, decided once
+
+```mermaid
+flowchart TD
+  A["Which port?"] --> B{"Sending or receiving?"}
+  B -->|sending| C{"Does the client<br/>support STARTTLS properly?"}
+  C -->|yes| D["587, STARTTLS required"]
+  C -->|no, or you want no ambiguity| E["465, implicit TLS"]
+  B -->|receiving| F{"One device, or many?"}
+  F -->|many, or you want folders| G["993 IMAP, implicit TLS"]
+  F -->|exactly one, and you know why| H["995 POP3, implicit TLS"]
+  D --> Z["Never 25 for a mail client.<br/>Never 143 or 110 without STARTTLS required."]
+  E --> Z
+  G --> Z
+  H --> Z
+```
+
+#### 7.1.2 What the server will actually accept
+
+This is the part that surprises people, and it is worth checking before you blame the client.
+
+| Protocol | Mechanism | Advertised when | Default on a fresh install |
+|---|---|---|---|
+| SMTP | `AUTH LOGIN` | `AUTH` is enabled on the port | **Yes** |
+| SMTP | `AUTH PLAIN` | *Allow plain-text authentication* is on — **Connections & protocols → Protocols → SMTP** | **No** — `authallowplaintext` is seeded `0` |
+| SMTP | `AUTH SCRAM-SHA-256` | always, when `AUTH` is enabled — it never transmits the password | **Yes** |
+| SMTP | `AUTH SCRAM-SHA-256-PLUS` | on a TLS connection | Yes, on a TLS connection |
+| SMTP | `AUTH XOAUTH2` / `OAUTHBEARER` | OAuth2 is enabled, and (by default) over TLS | No |
+| SMTP | `AUTH EXTERNAL` | the handshake verified a client certificate on that port | No |
+| IMAP | `LOGIN` command | unless the port or the IP range requires TLS on a cleartext connection | **Yes** |
+| IMAP | `AUTH=PLAIN`, `AUTH=SCRAM-SHA-256` | *Allow SASL PLAIN authentication* is on — **Connections & protocols → Protocols → IMAP** | **No** — `EnableImapSASLPlain` is seeded `0` |
+| IMAP | `SASL-IR` | *Allow SASL initial client response* is on, same page | **No** |
+| POP3 | `USER`/`PASS`, `SASL PLAIN`, `SASL SCRAM-SHA-256` | unless authentication is refused on this cleartext connection | **Yes** |
+
+![The Protocols page: per-protocol services, limits and greetings, with a tab each for SMTP, POP3 and IMAP — the authentication switches quoted above live here](images/cp-protocols.png)
+
+Two consequences follow, and both look like client bugs when they are not:
+
+- On a default install, an IMAP client that insists on `AUTHENTICATE PLAIN` will find no
+  `AUTH=` capability at all and must fall back to `LOGIN`. Turn on IMAP SASL under
+  **Connections & protocols → Protocols → IMAP**, *Allow SASL PLAIN authentication*, if you
+  need the mechanism.
+- On a port set to *STARTTLS required*, or from an IP range with *Require SSL/TLS for
+  authentication*, **no authentication mechanism is advertised at all** until the session is
+  encrypted, and IMAP additionally advertises `LOGINDISABLED`. That is deliberate: a client
+  that took up an offer it could not use would already have put the password on the wire
+  before being refused.
+
+### What the conversation actually looks like
+
+Useful for proving where a failure is. Everything below is what hMailServer sends, taken from
+the handlers themselves.
+
+**IMAP, on a default install, before any TLS port has been created:**
+
+```
+* OK IMAPrev1
+a001 CAPABILITY
+* CAPABILITY IMAP4 IMAP4rev1 IMAP4rev2 CHILDREN IDLE QUOTA QUOTA=RES-STORAGE SORT
+ THREAD=ORDEREDSUBJECT THREAD=REFERENCES ACL COMPRESS=DEFLATE NAMESPACE RIGHTS=texk MOVE ID
+ SPECIAL-USE CREATE-SPECIAL-USE UNSELECT UIDPLUS ENABLE STATUS=SIZE ESEARCH CONDSTORE QRESYNC
+ LIST-EXTENDED SEARCHRES WITHIN UTF8=ACCEPT LIST-STATUS PREVIEW MULTIAPPEND REPLACE SAVEDATE
+ METADATA OBJECTID BINARY LITERAL- APPENDLIMIT
+a001 OK CAPABILITY completed
+a002 LOGIN alice secret
+a002 NO Invalid user name or password. Please use full email address as user name.
+a003 LOGIN alice@yourcompany.com secret
+a003 OK LOGIN completed
+a004 SELECT INBOX
+* 12 EXISTS
+* 2 RECENT
+* FLAGS (\Deleted \Seen \Draft \Answered \Flagged)
+* OK [UIDVALIDITY 1725778800] current uidvalidity
+* OK [UNSEEN 11] unseen messages
+* OK [UIDNEXT 43] next uid
+* OK [MAILBOXID (F17)] mailbox id
+* OK [PERMANENTFLAGS (\Deleted \Seen \Draft \Answered \Flagged)] limited
+a004 OK [READ-WRITE] SELECT completed
+```
+
+The `NO` on line `a002` is not a guess: the server checks whether the user name contained an
+`@` and says the useful thing rather than the generic thing. `APPENDLIMIT` appears bare before
+authentication and with an exact value after it, because the limit depends on the account's
+domain. Once the session is authenticated the capability list also gains `UNAUTHENTICATE`.
+
+**SMTP submission on 587, STARTTLS required:**
+
+```
+220 MAIL01 ESMTP
+EHLO laptop.example.net
+250-MAIL01
+250-SIZE 20971520
+250-8BITMIME
+250-PIPELINING
+250-CHUNKING
+250-BINARYMIME
+250-SMTPUTF8
+250-ENHANCEDSTATUSCODES
+250-DSN
+250-STARTTLS
+250 HELP
+MAIL FROM:<you@yourcompany.com>
+530 5.7.0 Must issue STARTTLS first.
+STARTTLS
+220 Ready to start TLS
+```
+
+Note what is *missing* from that first `EHLO`: there is no `AUTH` line, because the port
+requires TLS. After the handshake the client must send `EHLO` again — the session is reset to
+the just-greeted state, and the HELO host name, any credentials and any transaction in progress
+are discarded (RFC 3207 §4.2). Then:
+
+```
+EHLO laptop.example.net
+250-MAIL01
+... 
+250-AUTH LOGIN SCRAM-SHA-256 SCRAM-SHA-256-PLUS
+250 HELP
+AUTH LOGIN
+334 VXNlcm5hbWU6
+eW91QHlvdXJjb21wYW55LmNvbQ==
+334 UGFzc3dvcmQ6
+c2VjcmV0
+235 2.7.0 authenticated.
+MAIL FROM:<you@yourcompany.com>
+250 2.1.0 OK
+RCPT TO:<alice@example.com>
+250 2.1.5 OK
+DATA
+354 OK, send.
+...
+.
+250 2.0.0 Queued (0.412 seconds)
+QUIT
+```
+
+### Folders your users will look for
+
+A brand-new mailbox contains **INBOX and nothing else**. `Drafts`, `Sent`, `Trash` and `Junk`
+are created only when *Create Drafts, Sent, Trash and Junk for new accounts* is switched on
+(**Connections & protocols → Protocols → IMAP**) — the setting is
+seeded **off**, so on a default install every client creates (or fails to create) its own.
+That is the usual explanation for "my sent mail is not on the server": the client fell back to
+a local folder because it found nothing designated `\Sent`.
+
+| Fact | Value | Where |
+|---|---|---|
+| Hierarchy delimiter | `.` — so a subfolder of Work is `Work.Invoices` | **Connections & protocols → Protocols → IMAP**, *Folder hierarchy delimiter* |
+| Personal namespace | `""` with that delimiter | `NAMESPACE` response |
+| Public folders namespace | `#Public`, with the folders themselves under **Accounts & domains → Public folders** | **Connections & protocols → Protocols → IMAP**, *Public folder name* |
+| Other users' folders namespace | `#Users` | Only when *ACL (shared folder permissions)* is on — it is on by default |
+| Default folders created | INBOX only | *Create Drafts, Sent, Trash and Junk for new accounts*, seeded off |
+| Special-use designations | `\Drafts \Sent \Trash \Junk`, advertised as `SPECIAL-USE` and `CREATE-SPECIAL-USE` | Set per folder, or created for you by the setting above |
+
+`CREATE-SPECIAL-USE` is the capability a client checks before it will send
+`CREATE Sent (USE (\Sent))`. Without it — as older builds were — Apple Mail and Outlook mobile
+never ask the server to designate a sent folder and go back to naming one and hoping.
 
 ### IMAP or POP3?
 
 - **IMAP** keeps mail on the server; every device sees the same mailbox, folders and
   read/unread state. **Use IMAP.**
 - **POP3** downloads mail to one device and (usually) deletes it from the server. Only
-  use it if you have a specific reason.
+  use it if you have a specific reason. Note that hMailServer advertises `EXPIRE NEVER`:
+  nothing deletes a delivered message because of its age, so "leave mail on server" means
+  for good. A second POP3 session on the same mailbox gets `-ERR [IN-USE]`.
+
+The full comparison is in [[How Email Works]].
 
 ### 7.2 Automatic client configuration
 
@@ -41,5 +209,146 @@ AutoconfigEnabled=1
 Then add DNS records pointing `autoconfig.yourcompany.com` and
 `autodiscover.yourcompany.com` at your server. Thunderbird and Outlook will find their
 own settings.
+
+#### What is served, and where
+
+| URL path | Format | Fetched by |
+|---|---|---|
+| `/mail/config-v1.1.xml` | Thunderbird autoconfig XML | Thunderbird and its relatives, on `autoconfig.<domain>` |
+| `/.well-known/autoconfig/mail/config-v1.1.xml` | the same document | the same clients, on the mail domain itself |
+| `/autodiscover/autodiscover.xml` | Outlook POX autodiscover XML — `POST`, and `GET` is accepted too | Outlook, on `autodiscover.<domain>` or the mail domain |
+| `/email.mobileconfig`, `/mail/config.mobileconfig` | Apple configuration profile | iOS and macOS Mail |
+
+The domain the answer is built for is taken, in order, from an `autoconfig.` prefix on the
+`Host` header, then the `emailaddress` query parameter, then the configured client host name.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant TB as Mail client
+    participant WS as hMailServer web services
+
+    U->>TB: Types alice@yourcompany.com and a password
+    TB->>WS: GET https://autoconfig.yourcompany.com/mail/config-v1.1.xml
+    WS-->>TB: clientConfig XML - host, port, socketType, %EMAILADDRESS%
+    Note over TB: Cache-Control public, max-age 3600
+    TB->>WS: IMAP connect on the advertised port
+    WS-->>TB: OK greeting
+    U->>TB: Nothing else
+```
+
+#### Which port ends up in the answer
+
+The server does not guess. It reads your actual TCP/IP port rows and picks the best one per
+protocol, by this ranking:
+
+| Rank | Port configuration | `socketType` written |
+|---|---|---|
+| 100 | SSL/TLS (implicit) | `SSL` |
+| 90 | STARTTLS required **on port 587** | `STARTTLS` |
+| 80 | STARTTLS required, any other port | `STARTTLS` |
+| 70 | STARTTLS optional **on port 587** | `STARTTLS` |
+| 60 | STARTTLS optional, any other port | `STARTTLS` |
+| 10 | No encryption | `plain` |
+
+So the way to make autoconfiguration hand out good settings is to *have* good settings: create
+993, 995 and 465 (or set 587 to STARTTLS required) and the XML follows. A protocol with no
+port at all is simply omitted from the document.
+
+The host name in the answer is `AutoconfigClientHost` if you set it, otherwise the server's
+configured host name (**Connections & protocols → Protocols → SMTP**, *Host name*). If both are
+empty the endpoint answers
+`404` rather than publishing a name it cannot vouch for. The Outlook document additionally
+carries `DomainRequired off`, `SPA off`, `AuthRequired on`, and the `LoginName` echoed from the
+address in the request.
+
+#### The DNS side
+
+| Name | Type | Points at | Needed by |
+|---|---|---|---|
+| `autoconfig.yourcompany.com` | A / AAAA / CNAME | your server | Thunderbird |
+| `autodiscover.yourcompany.com` | A / AAAA / CNAME | your server | Outlook |
+| `mta-sts.yourcompany.com` | A / AAAA / CNAME | your server | MTA-STS policy hosting, if you use it |
+
+All three are ordinary host records — see [[DNS for Your Domain]]. The answers are served over
+whichever of the two web-services ports you opened; the Thunderbird and Apple documents are
+happiest over HTTPS, and MTA-STS *requires* it.
+
+### Accounts with two-factor authentication
+
+A mail client has nowhere to type a six-digit code. hMailServer's answer is blunt and worth
+understanding before you enable it:
+
+```mermaid
+flowchart TD
+  A["Client presents a password"] --> B{"Does the account have<br/>a TOTP secret enrolled?"}
+  B -->|no| C["Verify the account password"]
+  C -->|matches, and not expired| OK["Signed in"]
+  C -->|no match| D["Try the app passwords"]
+  B -->|yes| D
+  D -->|matches| OK
+  D -->|no match| E["Refused. Failure counted<br/>against the per-name lockout<br/>and the per-IP auto-ban"]
+```
+
+Once a TOTP secret exists on an account, **the account password is no longer a mailbox
+credential** — an app password is the only one. So the order of operations matters, and the
+Control Panel puts the tabs in that order on purpose:
+
+1. Open the account: **Accounts & domains → Domains → your domain → Accounts → the account**.
+2. **App passwords** tab — create one per device, and write down the generated value; it is
+   shown once.
+3. **Two-factor** tab — enrol the secret.
+
+Do it the other way round and every configured client stops working with no way back in. App
+passwords work for Active Directory accounts too — the directory holds the password, but an app
+password is local by definition, which is what makes second-factor policy possible for a
+directory account at all. They are also unaffected by password expiry, so enabling
+`PasswordPolicyMaximumAgeDays` does not silently break configured clients.
+
+![The account dialog, whose tabs include App passwords and Two-factor](images/cp-account-dialog.png)
+
+![Enrolling a second factor: the TOTP secret and its QR code](images/cp-totp-setup.png)
+
+### No client at all: the self-service portal
+
+*New in 6.2.28.* If the REST listener is running with a certificate and a reachable bind
+address, your users can sign in at `/portal` in a browser — read and send mail, manage
+vacation replies, quarantine, filters and their own password — with nothing to configure on
+their device. See [[The REST API]] and, for the listener itself, [[Ports Reference]] §4.2.
+
+### When it does not work
+
+| What the user sees | What the server said | Cause | Fix |
+|---|---|---|---|
+| "Invalid user name or password" on IMAP, with a hint about the address | `NO Invalid user name or password. Please use full email address as user name.` | Bare user name, no default domain configured | Use the full address, or set **Maintenance → Advanced → Default domain (for unqualified logons)** |
+| "Invalid user name or password", no hint | `NO Invalid user name or password.` | Wrong password, inactive account, inactive domain, or a TOTP-enrolled account being given its account password | Check the account and domain are active; issue an app password |
+| Sending fails with "authentication required" | `530 5.7.0 SMTP authentication is required.` | The client is not logged in for outgoing mail, or is on port 25 | Tick "my server requires authentication"; move to 587 |
+| Sending fails with "must issue STARTTLS" | `530 5.7.0 Must issue STARTTLS first.` | Client encryption set to none on a *STARTTLS required* port | Set the client to STARTTLS |
+| Sending fails, recipient refused | `550 5.7.1 Delivery is not allowed to this address.` | The IP range does not permit this sender/recipient combination | **Access & abuse protection → IP ranges**, the *Relaying* tab |
+| Client hangs on connect, then times out | *(nothing — no session is created)* | Implicit TLS expected on a STARTTLS port, or the reverse | Match the port's connection security |
+| Connection refused on a TLS port | `HM5113 Error initializing SSL. Certificate not set.` in the application log | The port has TLS selected but no certificate | Pick a certificate on the port |
+| Works inside the office, not outside | *(nothing)* | Outbound 25 blocked by the ISP, or the listener bound to an internal address only | Use 587; bind the port to `0.0.0.0` |
+| Repeated logon failures then silence | `NO Too many invalid logon attempts.` and a `BYE` | Ten failures on one connection; or the per-name lockout; or the per-IP auto-ban | **Access & abuse protection → Auto-ban**; check the account lockout |
+| Sending is slow, then fails after a pause | replies arrive late | The logon or recipient tarpit is on | `LogonTarpitSeconds`, `SmtpTarpitCount`, `SmtpTarpitDelaySeconds` |
+| Mail arrives but "Sent" is empty on other devices | — | No `\Sent` folder exists, so the client kept a local copy | Create the special-use folders, or turn the setting on |
+| Large attachment rejected | `552 5.3.4 Message size exceeds fixed maximum message size` | Domain or server maximum message size, default 20480 KB | **Connections & protocols → Protocols → SMTP**, *Max message size*, or the domain's own limit |
+
+The two Control Panel pages to look at while diagnosing are **Monitoring & troubleshooting →
+Live logs** (watch a client connect in real time) and **Monitoring & troubleshooting →
+Server status** (which listeners are actually up).
+
+![Live logs, showing an SMTP and IMAP session as it happens](images/cp-live-logs.png)
+
+### Notes per client
+
+| Client | What to watch for |
+|---|---|
+| **Thunderbird** | Finds `autoconfig.<domain>` on its own. If it offers "no encryption" it found a plain port — fix the port, not the client. |
+| **Outlook (desktop)** | Uses autodiscover; a stale `autodiscover.<domain>` record pointing at a previous host is the usual cause of it insisting on the wrong server. It will not use SCRAM — it needs `LOGIN` or `PLAIN`. |
+| **Apple Mail, iOS** | Wants `\Sent`, `\Drafts`, `\Trash` and `\Junk` designated; without them it keeps local copies. `CREATE-SPECIAL-USE` lets it designate them itself. |
+| **Anything mobile** | Prefers IMAP `IDLE` — on by default here — over polling. Battery life depends on it. |
+| **Migration and import tools** | `MULTIAPPEND`, `LITERAL-`, `BINARY` and `APPENDLIMIT` are all advertised; see `hmailserver/docs/Migration.md` for the routes in and out. |
+| **Old clients that only do `AUTH PLAIN`** | Turn on *Allow plain text authentication*, and require TLS on the port so the credential is never in the clear. |
 
 ---

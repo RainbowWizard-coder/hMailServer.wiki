@@ -1,6 +1,6 @@
 # Changes Since 6.2.10
 
-Every user-visible change from 6.2.11 to 6.2.27 by release and by area, the schema changes, the upgrading notes, what changes on upgrade without a switch, what was removed, the new INI keys with their defaults, and (section 4a) what is in the tree after 6.2.27 and in no published release. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026); the 6.2.25, 6.2.26, 6.2.27 and after-6.2.27 material was checked against master 40ae9491d on 8 September 2026 and its line numbers are from that tree. Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
+Every user-visible change from 6.2.11 to 6.2.28 by release and by area, the schema changes, the upgrading notes, what changes on upgrade without a switch, what was removed, the new INI keys with their defaults, and (section 4a) what 6.2.28 ships that no earlier release had. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026); the 6.2.25, 6.2.26, 6.2.27 and 6.2.28 material was checked against master 40ae9491d on 8 September 2026 and its line numbers are from that tree, except for the last commits before the tag, which are cited from the tree v6.2.28 was itself cut from - there the `HttpProxy` line at `IniFileSettings.cpp:492` moves everything below it down by one. Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
 
 
 Built 2026-09-04 from the GitHub release bodies (`gh release view <tag>`) for every release after v6.2.10, `Roadmap.md` (the ✅ rows carrying a 2026 date), and the code at commit `4d5da3f` (branch `server-fixes-wave`, tree identical to v6.2.24 for the files cited). Every setting name, default, port, keyword and command below was grepped in the tree; the `(source: …)` gives the file:line. Anything that could not be located in the code is under **Unconfirmed** at the end, not stated as fact.
@@ -35,14 +35,82 @@ Conventions: `IniFileSettings.cpp` = `hmailserver/source/Server/Common/Applicati
 | v6.2.24 | 2026-09-04 | stable | 6025 | 1838/1838 | Code of alpha2 plus NuGet lock files; first stable since 6.2.21 |
 | v6.2.25 | 2026-09-06 | stable | 6030 | 2001 run, 1994 passed, 7 explicit skips (same on the assertion build) | ACME issuance/renewal crash (#93); external accounts over IMAP; message retention; archive index + legal hold; metric history; SASL EXTERNAL; scrypt + work factor; tarpits; server-enforced administrator 2FA; REST reaches COM-only objects; outbound PIPELINING/CHUNKING; seventeen foreign keys; OpenSSL 4.0.2 + Boost 1.92.0; C++ CodeQL runs on a hosted runner |
 | v6.2.26 | 2026-09-06 | stable | 6030 | 2004 run, 1997 passed, 7 skips | One fix: SQL Server Compact upgrades through 6030 reported as failed after succeeding, and the probe crashed the provider (#114) |
-| v6.2.27 | 2026-09-07 | **stable, latest** | 6031 | 2024 run, 2017 passed, 7 skips | DNSSEC: a missing DS is proved missing (NSEC/NSEC3); `FetchAccount.MirrorFolders`; Import Tool reads Maildir; docs/Migration.md |
+| v6.2.27 | 2026-09-07 | stable | 6031 | 2024 run, 2017 passed, 7 skips | DNSSEC: a missing DS is proved missing (NSEC/NSEC3); `FetchAccount.MirrorFolders`; Import Tool reads Maildir; docs/Migration.md |
+| v6.2.28 | 2026-09-08 | **stable, latest** | 6031 (unchanged) | 2127 run, 2119 passed, 8 skips | Live update (check, Sigstore verify, apply with rollback) and `HttpProxy`; self-service portal `/portal` and `/api/v1/me`; REST API and web services on `HttpServer`; IMAP COMPRESS=DEFLATE; Control Panel in 17 languages; the Control Deck's four read-only views |
 
 - There is no stable 6.2.22 and no stable 6.2.23; both were pre-release-only lines (source: `gh release list`).
 - Only pre1, pre2, pre3 and pre6 of the 6.2.22 line have releases; pre4 and pre5 exist only as tags (source: `gh release list`; `git tag -l "v6.2.2*"`).
-- Current tree: `HMAILSERVER_VERSION "6.2.27"`, build 37 (source: hmailserver/source/Server/Common/Application/Version.h:5-7).
-- `REQUIRED_DB_VERSION 6031` (source: hmailserver/source/Server/Common/Application/Constants.h:173); fresh installs are stamped 6031 (source: DBScripts/CreateTablesMSSQL.sql:1213). Everything after v6.2.27 (38 commits at 40ae9491d, `git log v6.2.27..HEAD`) is in the tree and in no published release — see section 4a.
-- Published (UTC): v6.2.25 2026-09-06T10:00Z, v6.2.26 2026-09-06T19:49Z, v6.2.27 2026-09-07T01:12Z (source: `gh release view`).
+- Current tree: `HMAILSERVER_VERSION "6.2.28"`, build 38 (source: hmailserver/source/Server/Common/Application/Version.h:5-7); the installer is `hMailServer-6.2.28-x64.exe` (source: installation/section_setup_64.iss:2).
+- `REQUIRED_DB_VERSION 6031` (source: hmailserver/source/Server/Common/Application/Constants.h:173); fresh installs are stamped 6031 (source: DBScripts/CreateTablesMSSQL.sql:1213), and 6.2.28 leaves the schema there. Everything after v6.2.27 (47 commits, `git log v6.2.27..v6.2.28`) is what v6.2.28 ships — see section 4a.
+- Published (UTC): v6.2.25 2026-09-06T10:00Z, v6.2.26 2026-09-06T19:49Z, v6.2.27 2026-09-07T01:12Z, v6.2.28 2026-09-08 (source: `gh release view`).
 - Tag dates (local, +0100) for placing dated Roadmap rows: v6.2.18 2026-08-12 06:24; v6.2.19 2026-08-15 08:46; v6.2.20 2026-08-15 14:10; v6.2.21 2026-08-16 01:27; pre1 2026-08-16 23:33; pre2 2026-08-18 02:48; pre3 2026-08-20 00:43; pre6 2026-08-21 00:02; alpha1 2026-08-21 20:26; alpha2 2026-09-04 18:44 (source: `git for-each-ref refs/tags`).
+
+---
+
+### The same history as a picture
+
+Read left to right. The number under each release is the schema it leaves the database
+on; a release with no number changed nothing. Everything in a grey box shipped in one
+day — this project's cadence is deliberately many small releases rather than few large
+ones, and the reason is [[Release Process]]'s first standing rule.
+
+```mermaid
+flowchart LR
+    subgraph aug1["7-12 August 2026 - schema 6005 throughout"]
+        direction LR
+        V11["6.2.11"] --> V12["6.2.12"] --> V13["6.2.13"] --> V14["6.2.14"] --> V15["6.2.15"] --> V16["6.2.16"] --> V17["6.2.17"] --> V18["6.2.18"]
+    end
+    subgraph aug2["15-16 August 2026"]
+        direction LR
+        V19["6.2.19<br/>6011<br/>fresh installs broken"] --> V20["6.2.20<br/>6011<br/>fresh-install fix"] --> V21["6.2.21<br/>6011"]
+    end
+    subgraph aug3["16-21 August 2026 - the 6.2.22 pre-release line"]
+        direction LR
+        P1["pre1<br/>6014"] --> P2["pre2<br/>6015"] --> P3["pre3<br/>6019"] --> P4["pre4<br/>6020<br/>WITHDRAWN"] --> P5["pre5<br/>6022<br/>superseded"] --> P6["pre6<br/>6022"]
+    end
+    subgraph aug4["21 August - 4 September 2026"]
+        direction LR
+        A1["6.2.23-alpha1<br/>6025"] --> A2["6.2.23-alpha2<br/>6025"] --> V24["6.2.24<br/>6025<br/>first stable since 6.2.21"]
+    end
+    subgraph sep["6-8 September 2026"]
+        direction LR
+        V25["6.2.25<br/>6030"] --> V26["6.2.26<br/>6030<br/>one fix"] --> V27["6.2.27<br/>6031"] --> V28["6.2.28<br/>6031<br/>LATEST"]
+    end
+    V18 --> V19
+    V21 --> P1
+    P6 --> A1
+    V24 --> V25
+```
+
+There is **no stable 6.2.22 and no stable 6.2.23** — both were pre-release-only lines.
+`v6.2.22-pre4` and `-pre5` exist as tags with no release behind them; do not build from
+either.
+
+### How the regression gate grew
+
+The gate is the full suite run on the exact binary being shipped, and its size is the
+single best proxy for how much of this server is now covered by a test that talks to it
+over a real socket.
+
+| Release | Tests run | Result as published |
+|---|---|---|
+| 6.2.11 – 6.2.14 | 1,026 | all passing |
+| 6.2.15 – 6.2.16 | 1,040 | all passing |
+| 6.2.18 | 1,049 | all passing |
+| 6.2.20 | ~1,490 | "1,490-test suite" |
+| 6.2.22-pre2 | 1,650 | 1650/1650 |
+| 6.2.22-pre3 | 1,700 | 1700/1700 |
+| 6.2.22-pre6 | 1,721 | as published |
+| 6.2.23-alpha1 | 1,831 | 1831/1831 |
+| 6.2.23-alpha2 / 6.2.24 | 1,838 | 1838/1838 |
+| 6.2.25 | 2,001 | 1,994 passed, 7 explicit skips — same on the assertion build |
+| 6.2.26 | 2,004 | 1,997 passed, 7 skips |
+| 6.2.27 | 2,024 | 2,017 passed, 7 skips |
+| **6.2.28** | **2,127** | **2,119 passed, 0 failed, 8 skips** |
+
+The eighth skip at 6.2.28 is one ignored test where STARTTLS is not offered on the plain
+IMAP port of this particular bench; the other seven are the explicit stress skips.
+
 
 ---
 
@@ -86,6 +154,100 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 
 ---
 
+### The schema as it stands at 6031
+
+Forty-six `hm_*` tables (`grep -i "^create table" DBScripts/CreateTablesMSSQL.sql`).
+Seventeen of them are the child side of a foreign key, all added at 6029→6030, and that
+is what makes deleting a domain or an account clean up after itself. Those seventeen
+relationships are drawn below; the twenty-nine tables that are nobody's child are listed
+underneath.
+
+```mermaid
+erDiagram
+    hm_domains ||--o{ hm_accounts : "accountdomainid"
+    hm_domains ||--o{ hm_aliases : "aliasdomainid"
+    hm_domains ||--o{ hm_domain_aliases : "dadomainid"
+    hm_domains ||--o{ hm_distributionlists : "distributionlistdomainid"
+    hm_distributionlists ||--o{ hm_distributionlistsrecipients : "distributionlistrecipientlistid"
+    hm_routes ||--o{ hm_routeaddresses : "routeaddressrouteid"
+    hm_accounts ||--o{ hm_fetchaccounts : "faaccountid"
+    hm_fetchaccounts ||--o{ hm_fetchaccounts_uids : "uidfaid"
+    hm_accounts ||--o{ hm_apppasswords : "apaccountid"
+    hm_accounts ||--o{ hm_passwordhistory : "phaccountid"
+    hm_rules ||--o{ hm_rule_criterias : "criteriaruleid"
+    hm_rules ||--o{ hm_rule_actions : "actionruleid"
+    hm_groups ||--o{ hm_group_members : "membergroupid"
+    hm_messages ||--o{ hm_messagerecipients : "recipientmessageid"
+    hm_messages ||--o{ hm_message_metadata : "metadata_messageid"
+    hm_messages ||--o{ hm_messageindexterms : "mitmessageid"
+    hm_imapfolders ||--o{ hm_imapexpunged : "expungedfolderid"
+```
+
+Every one of those is `ON DELETE CASCADE`. That is the point: before 6030, deleting a
+domain left its accounts' app passwords, password history, fetch-account UID lists and
+rule criteria behind as orphan rows, and nothing ever collected them.
+
+**The twenty-nine tables that are not the child of any foreign key**, and what each is for. Five of them are parents in the diagram above; the rest stand alone:
+
+| Table | Holds |
+|---|---|
+| `hm_domains` | The domains this server is authoritative for - the root of most of the cascade above |
+| `hm_dbversion` | The single row the server compares against `REQUIRED_DB_VERSION`. A mismatch is error 5011 |
+| `hm_settings` | Server settings the Control Panel and COM API edit |
+| `hm_inisettings` | The `[Settings]` INI keys mirrored into the database (added at 6011) |
+| `hm_tcpipports` | The listening ports. A fresh install seeds exactly four: 25, 587, 110, 143 |
+| `hm_sslcertificates` | Certificates available to bind to a TLS port |
+| `hm_securityranges` | IP ranges: who may connect, authenticate and relay |
+| `hm_imapfolders` | The folder hierarchy; message *bodies* are on disk, not here |
+| `hm_messages` | One row per queued or delivered message |
+| `hm_imap_metadata` | RFC 5464 METADATA entries (added at 6014) |
+| `hm_messageindexstate` | Full-text indexing progress (added at 6023; empty until enabled) |
+| `hm_messagetrace` | Per-message trace records (added at 6020; empty until `MessageTraceEnabled`) |
+| `hm_metricsamples` | One row per metric per minute (added at 6028) |
+| `hm_archiveindex` | The archive's searchable index (added at 6029; only copies made from then on) |
+| `hm_quarantine` | Held suspected spam (added at 6018) |
+| `hm_greylisting_triplets` | The greylisting state machine's memory |
+| `hm_greylisting_whiteaddresses` | Senders exempt from greylisting only |
+| `hm_whitelist` | Senders exempt from spam checking |
+| `hm_blocked_senders` | Claimed sender addresses and domains refused with a score (added at 6024) |
+| `hm_blocked_attachments` | Attachment-name wildcards to strip |
+| `hm_dnsbl` | Configured DNS blacklists |
+| `hm_surblservers` | Configured URL blocklists |
+| `hm_incoming_relays` | Upstream gateways whose IP is not the real client |
+| `hm_logon_failures` | Failed-logon counters behind auto-ban and lockout |
+| `hm_acl` | Public-folder permissions |
+| `hm_groups` | Account groups (the parent side of `hm_group_members`) |
+| `hm_routes` | Per-domain delivery overrides (the parent side of `hm_routeaddresses`) |
+| `hm_rules` | Global and account rules (the parent side of criteria and actions) |
+| `hm_servermessages` | The text of bounces and system messages |
+
+### Reading the upgrade chain
+
+```mermaid
+flowchart LR
+    S6005["6005<br/>6.2.10 - 6.2.18"] --> S6011["6011<br/>6.2.19 - 6.2.21<br/>six steps"]
+    S6011 --> S6022["6022<br/>the 6.2.22 pre-releases<br/>eleven steps"]
+    S6022 --> S6025["6025<br/>alpha1, alpha2, 6.2.24<br/>three steps"]
+    S6025 --> S6030["6030<br/>6.2.25 and 6.2.26<br/>five steps, incl. the<br/>seventeen foreign keys"]
+    S6030 --> S6031["6031<br/>6.2.27 and 6.2.28<br/>one step"]
+```
+
+The chain is **one way**. The server refuses to start on a database older *or* newer
+than the binary requires (error 5011; 5010 when the version cannot be read), so
+downgrading a server without restoring the matching database backup does not work —
+see [[Upgrading Guide]] and [[Backup and Restore]].
+
+Two upgrade steps deserve planning rather than a click:
+
+- **6024→6025** rewrites `hm_messages` on MS SQL Server, SQL CE and MySQL, because
+  `messageflags` widens from `tinyint` to `smallint`. PostgreSQL was already `smallint`
+  and is untouched.
+- **6029→6030** adds the seventeen foreign keys, which means deleting orphan rows first
+  and then reading every child table once. Plan for it like an index build.
+
+
+---
+
 ## 3. Upgrading notes, per release (as published)
 
 - 6.2.11: "Drop-in over 6.2.10. No database change (schema version 6005), no configuration change, no server-core change." (source: v6.2.11 body)
@@ -106,6 +268,7 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 - 6.2.25: "The database schema moves from 6025 to 6030 in five steps, one way"; the 6029→6030 step reads every child table; eight behaviour changes without a switch (see §5); the type library gained members (`Utilities.SearchArchive`, `SetArchiveHold`, `GetMetricHistory`, `SampleMetricsNow`, `RunMessageRetention`; `Settings.EnrolAdministratorTOTP`/`DisableAdministratorTOTP`; `Application.AdministratorTOTPEnabled`; `COMAuthentication.AuthenticateWithCode`; `Domain`/`Account.MessageRetentionDays`; `Diagnostics.AssertionsEnabled`) — clients compiled against 6.2.24 keep working, recompile to reach them; `FetchAccount.ServerType` 1 now means IMAP (source: v6.2.25 body; hMailServer.idl:810-811, 854, 988, 1239-1243, 1720-1721, 1854, 3221)
 - 6.2.26: server unchanged; if the 6.2.25 installer reported the SQL Server Compact upgrade as failed, the database is at 6030 with its foreign keys and this installer finds nothing left to upgrade (source: v6.2.26 body)
 - 6.2.27: "Schema 6030 → 6031: one column on `hm_fetchaccounts`"; from 6.2.25 or 6.2.26 run the installer (source: v6.2.27 body)
+- 6.2.28: no schema step — `REQUIRED_DB_VERSION` stays 6031, so an upgrade from 6.2.27 is the installer and nothing else; from 6.2.25 or 6.2.26 the 6030 → 6031 step still runs on the way (source: Constants.h:173; Version.h:5-7)
 - Installer minimum OS: `MinVersion=10.0.14393` (Windows 10 1607 / Server 2016) (source: hmailserver/installation/section_setup.iss:24-28; section_messages.iss:3)
 - Installer bundles the **.NET 10** Desktop Runtime (`DOTNET_MAJOR "10"`) (source: hmailserver/installation/hMailServer64.iss:16-18); all tool projects target `net10.0-windows` (source: hmailserver/source/Tools/ControlPanel/*.csproj, DBUpdater/*.csproj `<TargetFramework>`)
 - .NET 10 migration commit `5409ae8d5` is dated 2026-08-12 10:27 (after the v6.2.18 tag, before v6.2.19) → first shipped in **6.2.19**, though no 6.2.19 note says so (source: `git log`; Roadmap.md:184 "done, 12 Aug 2026")
@@ -168,7 +331,7 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 - alpha2: COM `IMAPFolder.Delete` reports a refused deletion instead of S_OK (source: alpha2 body)
 - 6.2.25: **every session numbers its selected folder for itself** (upstream #602) — another session's expunge no longer renumbers a client's messages; a message found gone answers `NO [EXPUNGEISSUED]`, QRESYNC sessions hear `VANISHED`; sessions stop sharing unguarded state (upstream #580, #566: one lock on the connection, serialised lazy collections, snapshots for cross-thread readers); **one strand per connection**, so a notification written to an idling IMAPS session cannot run inside the SSL engine mid-read; **default special-use folders at account creation** (`Settings.CreateDefaultSpecialUseFoldersEnabled`, off; schema 6026); **one authorisation choke point** — every folder-access decision is `ACLManager::CheckPermission` or `CheckDelegatedRight`, delivery and rules included, and `build/check-authz-choke-point.py` in `style.yml` fails any other caller (source: v6.2.25 body; DBScripts/Upgrade6025to6026MSSQL.sql; Common/Application/ACLManager.h:49,57; .github/workflows/style.yml:100)
 - 6.2.25: IMAP SEARCH BODY and TEXT read the text-bearing attachments (`MessageData::GetAttachmentText`: parts that are attachments by the MIME layer's rule and whose media type is text, decoded, bounded at 1 MB) and the full-text index tokenises the same text, so an attached .txt/.csv/.html is searchable and the index never hides it (source: Common/BO/MessageData.h:63; v6.2.25 body; IMAP/AttachmentTextSearch.cs)
-- In the tree after 6.2.27, not yet in a published release: **COMPRESS=DEFLATE** (RFC 4978) — both directions compressed on request, advertised while `IMAPCompressionEnabled`=1 and the session is not yet compressed; zlib 1.3.1 vendored under `Server/zlib` (source: IMAPCommandCapability.cpp:61-62; IniFileSettings.cpp:497; IMAP/IMAPCommandCompress.cpp)
+- 6.2.28: **COMPRESS=DEFLATE** (RFC 4978) — both directions compressed on request, advertised while `IMAPCompressionEnabled`=1 and the session is not yet compressed; zlib 1.3.1 vendored under `Server/zlib` (source: IMAPCommandCapability.cpp:61-62; IniFileSettings.cpp:497; IMAP/IMAPCommandCompress.cpp)
 - `IMAPSearchTimeout`=60, `IMAPSearchMaxMegabytes`=2048 bound SEARCH/SORT/THREAD (source: IniFileSettings.cpp:347-349)
 
 ### 4.4 POP3
@@ -230,7 +393,7 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 - pre3: **app passwords** (schema 6016) — `Account.AppPasswords` (IDL id 42); 20 symbols from a 30-char alphabet (~98 bits); tried only after the account password fails (source: IDL:1012; DBScripts/Upgrade6015to6016MSSQL.sql; pre3 body)
 - pre3: **per-account TOTP enforced by the server** (schema 6017) — once `accounttotpsecret` is set, the account password stops being a mailbox credential; app passwords remain (source: hmailserver/source/Server/Common/Util/PasswordValidator.cpp:174-189 `requiresSecondFactor = !pAccount->GetTotpSecret().IsEmpty()`; pre3 body). Distinct from the administrator TOTP: until 6.2.24 the Control Panel checked that client-side; since 6.2.25 the server enforces it too — with `[Security] AdministratorTotpSecret` enrolled (`Settings.EnrolAdministratorTOTP`), COM needs `COMAuthentication.AuthenticateWithCode` and the REST API an `X-hMailServer-OTP` header, so a stolen administrator password is no longer a complete credential (source: IniFileSettings.cpp:112; hMailServer.idl:810-811, 1720-1721; v6.2.25 body).
 - pre3: **password policy** — `PasswordPolicyMinimumLength`, `RequireMixedCase`, `RequireDigit`, `RequireNonAlphanumeric`, `RejectCommon` (all 0 = off) plus the always-on "must not contain the account name"; enforced only where a password is **chosen** (source: IniFileSettings.cpp:666-670; hmailserver/source/Server/Common/Util/PasswordPolicy.cpp:170). **Not in README.**
-- pre3: **password expiry and history** (schema 6019) — `PasswordPolicyMaximumAgeDays`=0, `PasswordPolicyHistoryCount`=0; until the self-service portal ships (in the tree after 6.2.27, `POST /api/v1/me/password`) there is no self-service change, so expiry means an admin reset; AD accounts exempt (source: IniFileSettings.cpp:671-672; pre3 body; RestApiServer.cpp:1720)
+- pre3: **password expiry and history** (schema 6019) — `PasswordPolicyMaximumAgeDays`=0, `PasswordPolicyHistoryCount`=0; until the self-service portal shipped in 6.2.28 (`POST /api/v1/me/password`) there was no self-service change, so expiry meant an admin reset; AD accounts exempt (source: IniFileSettings.cpp:671-672; pre3 body; RestApiServer.cpp:1720)
 - alpha1: `PreferredHashAlgorithm` outside 3, 4, 5 or 7 refused at read, PBKDF2 (4) substituted, reported `HM5528`; default stays 4; 7 (scrypt, RFC 7914) added in 6.2.25 (source: IniFileSettings.cpp:190-209; alpha1 note 12)
 - Audit fixes (6.2.19 window): plaintext-stored passwords now upgrade on verify; POP3/IMAP/SMTP credential scrubbing in logs covers SASL initial responses and SCRAM continuations (source: Roadmap audit table)
 - Not offered: SCRAM-SHA-1 (#49, closed not-planned — the stored PBKDF2-SHA256 output *is* the SCRAM-SHA-256 salted password) (source: alpha2 body)
@@ -302,7 +465,7 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 - Control Panel + tools require the .NET 10 Desktop Runtime; the server is native (source: alpha1 note 15; csproj TFM)
 - Service-account setting (`ServiceAccountName`/`Password`) had never worked on any path; fixed 14 Aug 2026 (6.2.19) (source: Roadmap audit table; IniFileSettings.cpp:246-247)
 - 6.2.25: the Control Panel follows Windows High Contrast for every control (runtime, both ways); every static caption carries an Alt-key mnemonic, checked in CI; page titles are headings and status text a live region; the Welcome page starts from what you want to do; the stalled-mail diagnosis guide is a page; the status palette is held apart for colour-blind eyes by a test; "Advanced & scripting" is "Advanced" (source: v6.2.25 body; MainWindow.xaml.cs `ApplySavedTheme`, :873; .github/workflows/style.yml:72 `check-mnemonics.py`)
-- In the tree after 6.2.27, not yet in a published release: the Control Panel is **localised** — resx catalogues with the English text as the key, complete translations in 17 languages (cs, da, de, es, fi, fr, it, ja, nb, nl, pl, pt-BR, ru, sv, tr, uk, zh-Hans), a language picker, and CI checkers that fail an unmarked or untranslated caption; an **Updates** card and three status-page buttons for the live update; every INI setting the server reads has an editor, checked by `build/check-ini-coverage.py`; the password boxes' caret no longer jumps to the start (#156) (source: Tools/ControlPanel/Resources/Strings.*.resx; Services/LanguageChoice.cs; Views/StatusView.xaml.cs:42-44; Views/FeatureSettingsView.xaml.cs:1932; .github/workflows/style.yml:79-95)
+- 6.2.28: the Control Panel is **localised** — resx catalogues with the English text as the key, complete translations in 17 languages (cs, da, de, es, fi, fr, it, ja, nb, nl, pl, pt-BR, ru, sv, tr, uk, zh-Hans), a language picker, and CI checkers that fail an unmarked or untranslated caption; an **Updates** card and three status-page buttons for the live update; every INI setting the server reads has an editor, checked by `build/check-ini-coverage.py`; the password boxes' caret no longer jumps to the start (#156) (source: Tools/ControlPanel/Resources/Strings.*.resx; Services/LanguageChoice.cs; Views/StatusView.xaml.cs:42-44; Views/FeatureSettingsView.xaml.cs:1932; .github/workflows/style.yml:79-95)
 
 ### 4.11 REST API
 
@@ -314,7 +477,7 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 - alpha1: REST, metrics and web-services listeners accept IPv6; `::` binds dual-stack; `::1` counts as loopback (source: alpha1 body; Roadmap.md:984)
 - Apple `.mobileconfig` profile served by the web-services listener (`GET /email.mobileconfig`, alias `/mail/config.mobileconfig`) — Roadmap "shipped 12 Aug 2026"; HTTPS-only since 6.2.25 (source: Roadmap.md:983; WebServicesServer.cpp:653-659)
 - 6.2.25 routes, read-only where COM is the writer: `GET/POST /api/v1/ipranges`, `DELETE /api/v1/ipranges/{id}`, `GET/POST /api/v1/domains/{domain}/lists`, `DELETE /api/v1/lists/{id}`, `GET /api/v1/domains/{domain}/dkim`, `GET /api/v1/certificates` (never the private-key password), `GET /api/v1/rules`, `GET /api/v1/logs`, `GET /api/v1/logs/{name}`, `POST/GET /api/v1/backup`, `GET /api/v1/settings` (snapshot), `GET /api/v1/archive`, `POST/DELETE /api/v1/archive/{id}/hold`, `GET /api/v1/metrics/history` — each decided at the same authorisation choke point (source: RestApiServer.cpp:1847,1930-2045; v6.2.25 body)
-- In the tree after 6.2.27, not yet in a published release: the REST API and web services are re-hosted on `HttpServer` (HTTP/1.1 on Boost.Asio with its own io_context, 4 workers, 64 connections, absolute deadlines, every API answer `Cache-Control: no-store`); `GET /api/v1/update`, `POST /api/v1/update/check|download|install`; the self-service portal — `/portal`, `POST/DELETE /api/v1/session`, `/api/v1/me` and its password, vacation, quarantine, folders, messages, drafts, settings, filters and search routes, with a 16 MB / 300 s cap on the two routes that carry attachments (source: Common/Util/HttpServer.h:79-101; RestApiServer.cpp:128-136,1281-1284,1581-1738,1853-1871,2312)
+- 6.2.28: the REST API and web services are re-hosted on `HttpServer` (HTTP/1.1 on Boost.Asio with its own io_context, 4 workers, 64 connections, absolute deadlines, every API answer `Cache-Control: no-store`); `GET /api/v1/update`, `POST /api/v1/update/check|download|install`; the self-service portal — `/portal`, `POST/DELETE /api/v1/session`, `/api/v1/me` and its password, vacation, quarantine, folders, messages, drafts, settings, filters and search routes, with a 16 MB / 300 s cap on the two routes that carry attachments (source: Common/Util/HttpServer.h:79-101; RestApiServer.cpp:128-136,1281-1284,1581-1738,1853-1871,2312)
 
 ### 4.12 Monitoring, logging and observability
 
@@ -356,19 +519,21 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 
 ---
 
-## 4a. In the tree after 6.2.27, not yet released (as of 8 Sep 2026)
+## 4a. New in 6.2.28 (published 8 September 2026)
 
-None of the following is in a published release; it will appear in the next one (38 commits after v6.2.27 at 40ae9491d, `git log v6.2.27..HEAD`).
+None of the following was in a published release before v6.2.28; all of it ships there, in the 47 commits after v6.2.27 (`git log v6.2.27..v6.2.28`). The schema does not move: 6.2.28 is still 6031.
 
 - **Live update**: `UpdateCheckTask` reads the release feed once a day when `UpdateCheckEnabled`=1 (on demand always: `Status.CheckForUpdate`, `POST /api/v1/update/check`); `DownloadUpdate` fetches the installer and its Sigstore bundle and keeps the installer only when the bundle verifies (Common/Util/SigstoreVerifier.cpp — no cosign, no network beyond the download); `InstallUpdate` hands it to `hMailServer.Updater.exe`, which runs it, waits for the service, rolls back if it does not return, and reports the outcome at the next start; DBUpdater authenticates with a single-use token; fourteen `Update*` INI keys (IniFileSettings.cpp:489-509), COM `Status.UpdateState` ... `UpdateApplyOutcome` (hMailServer.idl:540-551), `GET /api/v1/update`, an Updates card and three status-page buttons in the Control Panel (source: Application.cpp:709-715; Server/hMailServer.Updater/; installation/section_files_64.iss:6).
+- **`HttpProxy`** (`[Settings]`, default "" = a direct connection): a forward proxy for every web request the server makes as a client — the update feed, the installer and its bundle, and, through the same `HttpsClient`, the OAuth2 JWKS fetch and token introspection. `host:port`, or `[ipv6]:port`; a value without a port is an error rather than a silent direct connection, and there are no proxy credentials. An https target is reached with CONNECT and the TLS handshake runs inside the tunnel under the same certificate verification as a direct connection; plain http gets the absolute URL in the request line; a proxy that says no is reported as "The proxy <proxy> refused CONNECT to <host:port>: <its status line>". The editor is on the Control Panel's Updates card beside the feed URL (source: Common/Util/HttpsClient.cpp:86-198; IniFileSettings.cpp:492; FeatureSettingsView.xaml.cs:1936).
 - **IMAP COMPRESS=DEFLATE** (RFC 4978): `IMAPCompressionEnabled`=1 advertises it; zlib 1.3.1 vendored under `Server/zlib` (source: IMAPCommandCapability.cpp:61-62; IniFileSettings.cpp:497; IMAP/IMAPCommandCompress.cpp).
 - **HTTP foundation**: `Common/Util/HttpServer.cpp` — HTTP/1.1 on Boost.Asio with its own io_context, 4 worker threads, 64-connection cap, absolute per-request (30 s) and per-connection (300 s) deadlines, a 64 KB request cap with a 16 MB / 300 s cap a filter grants per request; REST API and web services re-hosted on it; every API answer `Cache-Control: no-store`; every listener still builds its TLS context through `SslContextInitializer::InitServer` (source: HttpServer.h:79-101; RestApiServer.cpp:128-136,618).
 - **Self-service portal**: `/portal` and `/api/v1/me*` on the REST listener — credentials, browser sessions (`/api/v1/session`, cookie known by its hash, bounded, CSRF header), own quarantine, folders and messages (read, flags, move, delete, attachments as downloads, search, drafts, send with attachments through the SMTP-submission pipeline, Sent copy), settings and the active Sieve script; an account with a TOTP secret sends `X-hMailServer-OTP`; inert while `RestApiPort`=0 (source: RestApiServer.cpp:1281-1738, 7660-7677).
-- **Control Panel localisation**: resx catalogues, 17 languages complete and held complete by CI, a language picker (`Services/LanguageChoice.cs`); `build/check-ini-coverage.py` proves every INI setting has an editor (style.yml:95); password-box caret fix (#156).
+- **Control Panel localisation**: resx catalogues, 17 languages complete and held complete by CI, a language picker (`Services/LanguageChoice.cs`); `build/check-ini-coverage.py` proves every INI setting has an editor (style.yml:95); password-box caret fix (#156); and the two text editors that shipped without a default no longer drop what they could not show — saving the SSL/TLS page kept the post-quantum key exchange groups, saving the Scripting page kept every script's COM objects.
+- **The Control Deck reads four things**: the browser page at `/` gained a log list with any file's last 200 or 2,000 lines, the server-wide settings as a table, every certificate by name and file (never a key password), and the global rules in the order the server evaluates them — all read-only, all reachable with a read-only key. It is served as the bytes on disk, so its own glyphs survive, with a Content-Security-Policy that allows only its own inline script and style, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer` (source: installation/WebAdmin/index.html; RestApiServer.cpp:2977-3001).
 
 ---
 
-## 5. Behaviour that changes on upgrade without a switch (cumulative 6.2.10 → 6.2.27)
+## 5. Behaviour that changes on upgrade without a switch (cumulative 6.2.10 → 6.2.28)
 
 The 6.2.24 seven, verbatim in substance (source: v6.2.24 body "Behaviour that changes on upgrade, without a switch"):
 1. `MAIL FROM`/`AUTH` after STARTTLS without a fresh `EHLO` → `503 Bad sequence of commands` (source: SMTPConnection.cpp:527, 554).
@@ -390,6 +555,12 @@ The 6.2.25 eight (source: v6.2.25 body "Behaviour that changes on upgrade, witho
 15. A DANE TLSA line that cannot be computed after an ACME issuance is logged as such; the certificate is deployed first either way.
 
 6.2.26 and 6.2.27 change no behaviour without a switch (6.2.27's schema step adds one defaulted column).
+
+The 6.2.28 four:
+16. IMAP advertises `COMPRESS=DEFLATE` and compresses both directions of a session that asks for it — `IMAPCompressionEnabled`=1; set 0 to withdraw the capability (source: IniFileSettings.cpp:497; IMAPCommandCapability.cpp:61-62).
+17. The REST API and the web services are served by `HttpServer`: 64 KB per request, 64 concurrent connections and absolute 30 s per-request / 300 s per-connection deadlines on REST, 128 connections and 15 s / 120 s on web services, and `Cache-Control: no-store` on API answers. A request that outlives its deadline is closed without a response, where before nothing bounded it (source: HttpServer.h:79-101; RestApiServer.cpp:128-136; WebServicesServer.cpp:45-49).
+18. Wherever the REST listener is enabled, `GET /portal` answers with a sign-in page and an account's own address and password reach the `/api/v1/me` routes. There is no separate switch: the portal is inert only while `RestApiPort`=0 (source: RestApiServer.cpp:1281-1284, 1581-1738).
+19. The Control Panel opens in the Windows display language when one of the seventeen translations matches it; the language picker chooses another, English included (source: Services/LanguageChoice.cs).
 
 Earlier ones an upgrader from 6.2.10 also gets:
 - 6.2.14: DKIM `t=y` failures are neutral; IMAP SASL credentials masked; settings relocated in the CP (source: v6.2.14 body)
@@ -485,8 +656,9 @@ All read in `IniFileSettings.cpp` with the default shown; "CP" = a view file oth
 | `PasswordHashIterations` / `PasswordHashMemoryKB` / `PasswordHashTimeCost` | bounded by `ReadPasswordHashWorkFactor_` (10000-10000000 / 4096-1048576 / 1-20) | 6.2.25 | (not checked) | no | :233-235 |
 | `OAuth2JwksUrl` / `OAuth2JwksCacheSeconds` | "" / 3600 | 6.2.25 | (not checked) | no | :265-266 |
 | `OAuth2IntrospectionUrl` / `ClientId` / `ClientSecret` / `CacheSeconds` / `FailOpen` | "" / "" / "" / 300 / 0 | 6.2.25 | (not checked) | no | :271-275 |
-| `IMAPCompressionEnabled` | 1 | unreleased (after 6.2.27) | (not checked) | no | :497 |
-| `UpdateCheckEnabled` / `UpdateChannel` / `UpdateFeedUrl` / `UpdateCheckHours` / `UpdateTrustRootsFile` / `UpdateLogPublicKeyFile` / `UpdateSigningIdentity` / `UpdateSigningIssuer` / `UpdateSourceRepository` / `UpdateRequireAuthenticode` / `UpdateServiceWaitSeconds` / `UpdateWindow` / `UpdateAutoDownload` / `UpdateBackupBeforeApply` | 0 / stable / "" / 24 / "" / "" / "" / "" / "" / 0 / 180 / "" / 0 / 1 | unreleased (after 6.2.27) | FeatureSettingsView (Updates card, :1932) | no | :489-509 |
+| `IMAPCompressionEnabled` | 1 | 6.2.28 | ServerSettingsView (Protocols > IMAP, :1111) | yes | :497 |
+| `HttpProxy` | "" (direct) | 6.2.28 | FeatureSettingsView (Updates card, :1936) | yes | :492 in the release tree |
+| `UpdateCheckEnabled` / `UpdateChannel` / `UpdateFeedUrl` / `UpdateCheckHours` / `UpdateTrustRootsFile` / `UpdateLogPublicKeyFile` / `UpdateSigningIdentity` / `UpdateSigningIssuer` / `UpdateSourceRepository` / `UpdateRequireAuthenticode` / `UpdateServiceWaitSeconds` / `UpdateWindow` / `UpdateAutoDownload` / `UpdateBackupBeforeApply` | 0 / stable / "" / 24 / "" / "" / "" / "" / "" / 0 / 180 / "" / 0 / 1 | 6.2.28 | FeatureSettingsView (Updates card, :1932) | yes | :489-509 |
 
 Rows from 6.2.25 on were added 8 Sep 2026; their "CP view" and Ctrl+K-index presence were not re-checked except where a line is cited. Also new outside `[Settings]` in 6.2.25: `[Database] AllowUnencryptedConnection`=0, `PostgreSQLSslMode`="", `PostgreSQLSslRootCert`="", `ConnectionStringOptions`="" (:162-165); `[Security] AdministratorTotpSecret` (:112).
 

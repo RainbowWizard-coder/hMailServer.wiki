@@ -1,6 +1,49 @@
 # Version History to 6.2.10
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes Since 6.2.10]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+
+
+### The lineage
+
+This fork does not start at 6.0.0 from nothing: it starts from the original,
+unmaintained hMailServer and brings the toolchain, the crypto and the
+administration tool forward. Everything below 6.0.0 is upstream's history, not
+this project's.
+
+```mermaid
+flowchart LR
+    UP["Original hMailServer<br/>32-bit, unmaintained"] --> V600["6.0.0<br/>the toolchain and crypto rebuild:<br/>VS 2026, OpenSSL 4.0, Boost 1.91,<br/>PostgreSQL 18, 64-bit only"]
+    V600 --> V620["6.2.0 - 6.2.4<br/>the administration rebuild:<br/>Control Panel replaces the<br/>classic Administrator"]
+    V620 --> V625["6.2.5 - 6.2.9<br/>fixing what the rebuild broke,<br/>plus IMAP4rev2 and the first<br/>Control Panel tests"]
+    V625 --> V6210["6.2.10<br/>the first security-audit release:<br/>C++ CodeQL run by hand,<br/>WebAdmin removed"]
+    V6210 --> LATER["6.2.11 onwards -<br/>see Changes Since 6.2.10"]
+```
+
+### At a glance
+
+| Version | Theme | The thing worth remembering |
+|---|---|---|
+| **6.2.10** | Security and housekeeping | Fifteen COM methods returned `false` from `HRESULT` functions — and `false` is `S_OK`. Found by running CodeQL's C++ suite by hand, because the workflow had only ever analysed C# |
+| **6.2.9** | Charts | LiveCharts upgraded; the dashboard stopped rendering as a white block on the dark theme. First automated Control Panel tests |
+| **6.2.8** | Control Panel defects | List editors rendered every row blank; the panel became unusable after a service restart |
+| **6.2.7** | Control Panel usability | DKIM generation showing a copyable DNS record, password reveal and generation, date pickers, Enter/Esc, remembered window state |
+| **6.2.6** | Protocol and looks | IMAP4rev2 (RFC 9051) as an opt-in session mode; visual redesign; a real QR code for 2FA |
+| **6.2.5** | Fresh-install fixes | DPAPI database-password truncation, and create-table scripts stamping the wrong schema version — both broke *default* fresh installs |
+| **6.2.0 – 6.2.4** | The administration rebuild | Control Panel replaces the classic Administrator; SCRAM-SHA-256(-PLUS), Argon2id, OAuth2 bearer; Sieve and ManageSieve; SMTPUTF8, PIPELINING, ENHANCEDSTATUSCODES, DSN, SRS, CHUNKING/BDAT, BATV; Prometheus metrics, JSON logging, slow-query log; AD account pickers |
+| **6.0.0** | The toolchain and crypto rebuild | VS 2026, OpenSSL 4.0, Boost 1.91, PostgreSQL 18, 64-bit only; PBKDF2-HMAC-SHA256; TLS 1.2/1.3 defaults; MTA-STS, DANE with in-process DNSSEC validation, TLS-RPT; DMARC, ARC, Ed25519 DKIM; ACME v2; REST API; web services; IMAP MOVE, ID, SPECIAL-USE; SMTP 8BITMIME |
+
+Two patterns run through that table and are still true of the releases after it:
+
+- **The defects that hurt most were in the paths nobody exercises twice** — a
+  *fresh* install (6.2.5), a service restart (6.2.8), a COM return value nobody
+  checks (6.2.10). Every one of those now has a check that runs on every release:
+  `build/check-db-scripts.ps1` builds a database from the create script,
+  `build/check-schema-versions.ps1` reconciles the chain, and the C++ CodeQL job
+  runs on every push to master rather than by hand.
+- **A capability that exists but is inert by default is not a capability.** The
+  6.2.10 audit is where that lesson was learned, and it is why
+  [[Capabilities and Configuration]] records what is *advertised* rather than what
+  is compiled in.
 
 
 ### 6.2.10 — security and housekeeping

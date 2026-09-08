@@ -1,6 +1,6 @@
 # High Availability Runbook
 
-> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here.
+> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026.
 
 
 This runbook describes a supported, operationally simple **active/passive**
@@ -43,6 +43,39 @@ locking model; that is out of scope here.
 Exactly **one** node runs the hMailServer service at any time. Both nodes are
 configured identically and point at the **same** database and the **same**
 message-store directory.
+
+*Wiki addition.* The same picture with the control plane shown — which arrow
+decides where the traffic goes, and where the state that must not be written twice
+lives:
+
+```mermaid
+flowchart TB
+    C["Clients: SMTP 25 and 587, IMAP 143 and 993, POP3 110 and 995, REST"]
+    LB["VIP or load balancer"]
+    C --> LB
+    LB -->|"mail and API traffic"| A["Node A - service RUNNING"]
+    LB -.->|"health check on /readyz"| A
+    LB -.->|"health check on /readyz - refused, so never routed to"| B["Node B - service STOPPED"]
+    A --> DB[("Shared database")]
+    A --> FS[("Shared message store - DataFolder")]
+    B -.->|"only once it becomes active"| DB
+    B -.->|"only once it becomes active"| FS
+    A -->|"/metrics"| M["Prometheus and alerting"]
+```
+
+The dotted arrows are the whole design. Node B is configured and ready but is not
+running a service, so its `/readyz` connection is *refused*, so the load balancer
+never routes to it — no clustering protocol, no quorum, no split-brain arbitration
+inside hMailServer.
+
+**Who owns what:**
+
+| Layer | Owned by | Failure here looks like |
+|---|---|---|
+| Deciding which node is live | Your VIP or load balancer, driven by `/readyz` | Traffic to a node that cannot serve, or to both |
+| Making sure only one node writes | **You**, through fencing | Duplicate deliveries and corrupted mailbox state |
+| Reporting whether a node can serve | hMailServer's probes | A node kept in rotation during a database outage — which is what the readiness probe's staleness ceiling exists to prevent |
+| Keeping the state consistent | The shared database and the shared store, on one failover boundary | Rows whose message files are missing |
 
 ---
 
@@ -140,6 +173,100 @@ and it will never be routed to. During a graceful stop, the active node flips
 `/readyz` to 503 *before* tearing down listeners, so the load balancer drains it
 cleanly.
 
+### 3.1 What each probe says at every point in a node's life *(wiki addition)*
+
+This is the table to design the health check's thresholds around. "Refused" means
+the TCP connection is refused because nothing is listening.
+
+| Node's condition | `/livez` | `/readyz` | `/healthz` | The load balancer's view |
+|---|---|---|---|---|
+| Service stopped (the passive node) | refused | refused | refused | Unhealthy. Never routed to |
+| Service starting, before the state reaches `Running` | refused | refused | refused | Unhealthy. The listener is created only after the state is `Running`, so start-up is silence rather than a 503 |
+| Running, database answering | 200 `alive` | 200 `ready` | 200, `"status":"ok"` | Healthy. Routed to |
+| Running, database stopped answering | 200 `alive` | 503 `not ready: database did not answer the last readiness probe` | 503, `"database":"down"` | Shed within roughly 5–20 s, depending on which of the three readiness conditions trips first |
+| Running, database *hanging* rather than failing | 200 `alive` | 503 `not ready: database readiness probe has not completed recently` | 503 | Shed after 20 s. This is the case a naive probe misses entirely |
+| Graceful stop, inside the drain window | 200 `alive` | 503 `not ready: server not in running state` | 503, `"state":"stopping"` | Shed *while* existing sessions finish — the point of `ShutdownDrainSeconds` |
+| Graceful stop, past the drain | refused | refused | refused | Unhealthy |
+
+`/livez` staying 200 through a database outage is deliberate: liveness restarts a
+process that is wedged, and killing a healthy mail server because its database
+blinked makes the outage worse.
+
+### 3.2 Health-check configuration *(wiki addition)*
+
+The probe is HTTP/1.0 and closes the connection, and the listener serves one
+connection at a time — so give the check a timeout of a second or two and an
+interval of five seconds or more, and never a sub-second check.
+
+**HAProxy** (TCP mode for the mail ports, health-checked over HTTP on the metrics
+port):
+
+```
+backend mail_smtp
+    mode tcp
+    option httpchk GET /readyz
+    http-check expect status 200
+    default-server inter 5s fall 2 rise 2
+    server nodeA 10.0.0.11:25 check port 8080
+    server nodeB 10.0.0.12:25 check port 8080 backup
+```
+
+**nginx stream** (nginx Plus is required for active health checks; open-source
+nginx relies on `max_fails`/`fail_timeout` against the mail port itself):
+
+```
+stream {
+    upstream mail_smtp {
+        server 10.0.0.11:25 max_fails=2 fail_timeout=10s;
+        server 10.0.0.12:25 backup;
+    }
+    server { listen 25; proxy_pass mail_smtp; }
+}
+```
+
+**AWS target group / Azure Load Balancer:** protocol HTTP, port 8080, path
+`/readyz`, healthy threshold 2, unhealthy threshold 2, interval 5 s, timeout 2 s,
+success codes 200.
+
+**Kubernetes**, if you run the service in a container:
+
+```yaml
+livenessProbe:
+  httpGet: { path: /livez, port: 8080 }
+  periodSeconds: 10
+  timeoutSeconds: 2
+  failureThreshold: 3
+readinessProbe:
+  httpGet: { path: /readyz, port: 8080 }
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 2
+```
+
+Add `scheme: HTTPS` when `MetricsServerCertificateFile` and
+`MetricsServerPrivateKeyFile` are set — TLS applies to the whole port, probes
+included.
+
+**Verify the whole gate before you rely on it:**
+
+```powershell
+# On the ACTIVE node - all three must answer, with no credential.
+Invoke-RestMethod http://10.0.0.11:8080/livez
+Invoke-RestMethod http://10.0.0.11:8080/readyz
+Invoke-RestMethod http://10.0.0.11:8080/healthz
+
+# On the PASSIVE node - this must be REFUSED, not 200.
+Test-NetConnection 10.0.0.12 -Port 8080
+
+# From the load balancer's own vantage point, watch readiness flip during a stop.
+while ($true) {
+    $t = Get-Date -Format "HH:mm:ss"
+    try   { "$t $((Invoke-WebRequest http://10.0.0.11:8080/readyz -UseBasicParsing -TimeoutSec 2).StatusCode)" }
+    catch { "$t $($_.Exception.Response.StatusCode.value__) $($_.ErrorDetails.Message)" }
+    Start-Sleep -Seconds 2
+}
+```
+
 ---
 
 ## 4. Normal operation
@@ -170,6 +297,69 @@ cleanly.
 
 Reverse the steps to fail back.
 
+*Wiki addition.* The same five steps as a timeline, with what each participant sees:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant OP as Operator
+    participant LB as Load balancer
+    participant A as Node A - active
+    participant B as Node B - passive
+    participant DB as Shared database and store
+    Note over A: state Running, /readyz 200
+    OP->>A: Stop-Service hMailServer
+    A->>A: state goes to Stopping
+    LB->>A: GET /readyz
+    A-->>LB: 503 not ready - server not in running state
+    LB->>LB: mark A unhealthy, stop sending new connections
+    Note over A: drain window - up to ShutdownDrainSeconds
+    A->>A: existing SMTP, IMAP and POP3 sessions finish
+    A->>A: metrics listener stops, then the mail listeners
+    A->>DB: releases every lock as the service exits
+    OP->>A: confirm /readyz is now REFUSED
+    OP->>B: Start-Service hMailServer
+    B->>DB: connect, check schema version, unlock the queue
+    B->>B: state goes to Running, listeners up
+    LB->>B: GET /readyz
+    B-->>LB: 200 ready
+    LB->>LB: mark B healthy, route traffic
+    OP->>B: send a test message through the VIP, read it back
+```
+
+Step 12 — `unlock the queue` — is the one to understand: at start-up the server sets
+`messagelocked = 0` on every queued message, because locks held by a node that
+crashed would otherwise strand that mail for ever. It is also exactly why two nodes
+must never run at once. See [[Warm Standby]] for what happens if they do.
+
+**The commands, in order:**
+
+```powershell
+# 1-3. On A: drain and stop. The service does not return until the drain has run.
+Stop-Service hMailServer
+Get-Content "C:\Program Files\hMailServer\Logs\hmailserver_$(Get-Date -Format yyyy-MM-dd).log" -Tail 20 |
+  Select-String "Graceful shutdown"
+
+# 4. Prove A is down from the load balancer's point of view.
+Test-NetConnection 10.0.0.11 -Port 8080     # TcpTestSucceeded must be False
+
+# 5. On B: start, then wait for readiness rather than assuming it.
+Start-Service hMailServer
+do {
+    Start-Sleep -Seconds 2
+    $ready = $false
+    try { $ready = (Invoke-WebRequest http://10.0.0.12:8080/readyz -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200 } catch {}
+} until ($ready)
+Invoke-RestMethod http://10.0.0.12:8080/healthz
+```
+
+The drain lines to look for in the application log are
+`Graceful shutdown: draining N active session(s), up to Ns...` followed by either
+`Graceful shutdown: all sessions drained.` or
+`Graceful shutdown: drain window elapsed with N session(s) still active; stopping anyway.`
+With `ShutdownDrainSeconds=0` (the default) none of them appear, because there is no
+wait at all.
+
 ---
 
 ## 6. Unplanned failover (node A fails)
@@ -189,6 +379,44 @@ Reverse the steps to fail back.
 > standby. The shared database is the source of truth for message metadata; two
 > active writers can corrupt mailbox state.
 
+*Wiki addition.* The decision, with the fencing step where it has to be — before
+anything is started, not after:
+
+```mermaid
+flowchart TD
+    A["Health check on A fails"] --> B{"Is A definitely dead?"}
+    B -->|"powered off, or you can see it is"| D["Fence complete"]
+    B -->|"unreachable, but you cannot prove it"| C["FENCE IT: power off the VM, pull the switch port, revoke its storage and database access"]
+    C --> D
+    B -->|"still running, database or store unreachable to it"| C
+    D --> E["Move the VIP to B"]
+    E --> F["Start the service on B"]
+    F --> G{"/readyz on B is 200?"}
+    G -->|"no"| G1["Read ERROR_hmailserver on B: schema mismatch, database credentials, or DataFolder not mounted"]
+    G -->|"yes"| H["Send a test message through the VIP and read it back"]
+    H --> I["When A is repaired, bring it back STOPPED, as the new passive node"]
+```
+
+**Why the fence is not optional, in this product specifically.** If A is alive but
+partitioned from you rather than from the storage, starting B gives two servers
+polling the same `hm_messages` table. Both unlock the whole queue at start-up, both
+select `where messagelocked = 0 and messagenexttrytime <= now`, and both take the
+lock *after* selecting — so they race that window and deliver the same messages.
+Every recipient gets duplicates and nothing anywhere looks wrong. The same shape
+applies to external fetch accounts, where a POP3 account collected twice with
+delete-after-download splits the mail arbitrarily between two stores.
+[[Warm Standby]] documents both mechanisms.
+
+**Recovery-time expectations**, so the runbook can be held to a number:
+
+| Step | Typically |
+|---|---|
+| Health check declares A unhealthy | 2 intervals — 10 s at the settings above |
+| Fencing | However long your platform takes. This is usually the whole recovery time |
+| VIP move | Seconds, or a DNS TTL if you use DNS instead of a VIP |
+| B starts and reaches `/readyz` = 200 | Seconds to a minute: connect to the database, check the schema, unlock the queue, bind the listeners |
+| Mail queued at sending servers during the gap | Delivered on their retry. Sending servers retry for days; nothing is lost, it is delayed |
+
 ---
 
 ## 7. Validation checklist
@@ -206,6 +434,43 @@ Reverse the steps to fail back.
 * [ ] A documented fencing step exists for unplanned failover.
 * [ ] A test message sent through the VIP is delivered after a planned failover in
       both directions.
+
+### 7.1 The seven ways this is got wrong *(wiki addition)*
+
+Each row is a real configuration that looks correct and is not.
+
+| What was done | Why it looks fine | What actually happens |
+|---|---|---|
+| `MetricsServerBindAddress=mail.example.com` | It is the node's own name | The value is parsed with `inet_pton` and must be an IP literal. The listener logs `MetricsServer: Invalid bind address` and does **not** start, so every probe is refused and the load balancer takes a healthy node out of rotation |
+| Health check pointed at port 25 instead of `/readyz` | A TCP connect succeeds, so the node "is up" | A node whose database has gone away still accepts TCP on 25 and then rejects or defers every message. Only `/readyz` knows the difference |
+| Health check interval of 1 s with a 1 s timeout | Faster detection | The listener serves one connection at a time; a scrape and a probe serialise. Use 5 s and 2 s |
+| Both nodes' services set to Automatic | "Either can take over" | Both start after a power cut, both unlock the queue, and every recipient gets duplicates |
+| Passive service set to **Disabled** rather than Manual | Safer | It cannot be started by the runbook without an extra step, which is the step that will be forgotten at 3 a.m. |
+| Shared store on a share that only one node can reach | It works today, from the active node | The failover finds a store it cannot open. Test the passive node's access *before* you need it |
+| Fencing skipped because "A is obviously down" | It stopped answering | Unreachable is not the same as dead. This is the one mistake that corrupts data rather than causing downtime |
+
+### 7.2 A rehearsal, end to end *(wiki addition)*
+
+Do this once when you build the pair, and again after any change to either node.
+Below, A is `10.0.0.11` and B is `10.0.0.12`.
+
+```powershell
+# 0. Both nodes agree about the world.
+foreach ($n in "10.0.0.11","10.0.0.12") {
+    # Same build, same schema. Read it from whichever node is active.
+    try { (Invoke-RestMethod "http://${n}:8080/metrics") -split "`n" | Select-String '^hmailserver_build_info' }
+    catch { "$n is not serving metrics (expected on the passive node)" }
+}
+
+# 1. Baseline: send a message through the VIP and read it back.
+# 2. Planned failover A -> B, following section 5.
+# 3. Repeat the baseline. It must pass unchanged.
+# 4. Planned failover B -> A.
+# 5. Repeat the baseline a third time.
+```
+
+The test that matters most is step 5: a pair that fails over in one direction and not
+the other is the usual outcome of configuring one node by hand.
 
 ---
 
@@ -242,3 +507,21 @@ in `MetricsServer::Start`, `ReadRequest_` and `Send_`.
 There is regression coverage for the parts that would fail silently:
 `test/RegressionTests/Infrastructure/HealthProbes.cs` and
 `test/RegressionTests/Infrastructure/MetricsSecurity.cs`.
+
+*Wiki addition, checked 8 September 2026 against 6.2.28.* The probe-lifecycle table
+in §3.1 comes from `MetricsServer::IsReady_` and `IsDatabaseAnswering_` (the three
+readiness conditions and their exact reason strings), the `DatabaseProbeInterval`
+(5 s), `DatabaseProbeFailureInterval` (30 s) and `DatabaseProbeStaleness` (20 s)
+constants at the top of `MetricsServer.cpp`, and `Application::StartServers`, which
+creates the metrics listener only *after* the state has been set to `Running` and
+before the REST API and web services — which is why start-up is a refused connection
+rather than a 503. The drain log lines quoted in §5 are `Application::StopServers`,
+which also shows the 200 ms poll and the metrics listener being stopped immediately
+after the drain window. The queue-unlock at start-up is
+`PersistentMessage::UnlockAll`, called from `SMTPDeliveryManager::DoWork`, and the
+uncoordinated selection it races is `LoadPendingMessageList_`; the fetch-account twin
+is `PersistentFetchAccount::UnlockAll`. The schema check that refuses a mismatched
+pair in both directions is `REQUIRED_DB_VERSION` in `Constants.h`, enforced by
+`Application::OnDatabaseConnected`. Further coverage:
+`test/RegressionTests/Infrastructure/MetricsReadiness.cs` and
+`test/RegressionTests/Infrastructure/ShutdownDrain.cs`.
