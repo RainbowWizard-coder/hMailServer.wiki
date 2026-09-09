@@ -301,8 +301,9 @@ route — is in [[APIs Reference]] section 4. This is the map.
 | `GET` / `POST` | `/api/v1/domains` | admin, key; POST needs a full key that is not domain-restricted | List domains (a domain-restricted key sees only its own; each entry is name, active, postmaster) / create a domain from `{name, active, postmaster}` |
 | `PUT` / `DELETE` | `/api/v1/domains/<name>` | admin, full key; DELETE never a domain-restricted one | Switch a domain on or off and set its postmaster (`{"active":bool, "postmaster":...}`, `active` required) / delete it with its accounts, aliases, lists, domain aliases and directories |
 | `GET` / `POST` | `/api/v1/domains/<name>/accounts` | admin, key; POST needs a full key | List / create accounts |
-| `DELETE` | `/api/v1/accounts/<address>` | admin, full key | Delete an account |
-| `GET` | `/api/v1/domains/<name>/aliases` | admin, key | List a domain's aliases |
+| `PUT` / `DELETE` | `/api/v1/accounts/<address>` | admin, full key (the account's domain) | Update any subset of active, password, max_size_mb, first_name, last_name, forwarding, signature and admin_level ("server", and a server administrator's account, only for a credential that is not domain-restricted) / delete an account |
+| `GET` / `POST` | `/api/v1/domains/<name>/aliases` | admin, key; POST needs a full key | List / create a domain's aliases (`name`, `value`, `active`) |
+| `DELETE` | `/api/v1/aliases/<address>` | admin, full key (the alias's domain) | Delete an alias |
 | `GET` / `POST` | `/api/v1/domains/<name>/lists` | admin, key; POST needs a full key | List / create distribution lists |
 | `DELETE` | `/api/v1/lists/<address>` | admin, full key | Delete a distribution list |
 | `GET` | `/api/v1/domains/<name>/dkim` | admin, key | A domain's DKIM signing configuration |
@@ -314,11 +315,18 @@ route — is in [[APIs Reference]] section 4. This is the map.
 | `DELETE` | `/api/v1/quarantine/<id>` | admin, full key | Delete one |
 | `GET` | `/api/v1/archive?...` | admin, key (must name one of its domains) | Search the archive index; `/archive/<id>` one entry; `POST`/`DELETE /archive/<id>/hold` legal hold |
 | `GET` / `POST` | `/api/v1/ipranges` | admin, key (never domain-restricted); POST needs a full key | List / create IP ranges; `DELETE /api/v1/ipranges/<id>` |
-| `GET` | `/api/v1/certificates` | admin, key (never domain-restricted) | The SSL certificates (never a key password) |
-| `GET` | `/api/v1/rules` | admin, key (never domain-restricted) | The global rules |
+| `GET` / `POST` | `/api/v1/certificates` | admin, key (never domain-restricted); POST needs a full key | The SSL certificates (never a key password) / add one by name and file paths, with an optional write-only key password; a file that is not there is a 400 |
+| `DELETE` | `/api/v1/certificates/<id>` | admin, full key | Delete a certificate; 409 while a port binds it |
+| `GET` / `POST` | `/api/v1/ports` | admin, key (never domain-restricted); POST needs a full key | The listeners: protocol, address, port, connection_security, certificate_id / add one |
+| `PUT` / `DELETE` | `/api/v1/ports/<id>` | admin, full key | Replace / delete a listener. Port changes take effect on a restart in place (`/api/v1/server/reinitialize`) or a service restart |
+| `POST` | `/api/v1/server/reinitialize` | admin, full key (never domain-restricted) | Stop every service, reload the configuration and start them again in the same process - what the Control Panel's Reinitialize does. Answers 202 before it happens; poll `/api/v1/status` until it answers again |
+| `GET` / `POST` | `/api/v1/rules` | admin, key (never domain-restricted); POST needs a full key | The global rules with their criteria and actions / create one; a rule acts on the next message delivered |
+| `PUT` / `DELETE` | `/api/v1/rules/<id>` | admin, full key | Replace the whole rule (criteria and actions in array order) / delete it |
+| `GET` / `POST` | `/api/v1/routes` | admin, key (never domain-restricted); POST needs a full key | The SMTP routes with their address lists / create one |
+| `PUT` / `DELETE` | `/api/v1/routes/<id>` | admin, full key | Replace the whole route (the relay password is kept when absent) / delete it |
 | `GET` | `/api/v1/logs`, `/api/v1/logs/<name>?lines=N` | admin, key (never domain-restricted) | Log files and a log's tail |
 | `GET` / `POST` | `/api/v1/backup` | admin, key / full key | Backup status / start a backup |
-| `GET` | `/api/v1/settings` | admin, key (never domain-restricted) | A read-only snapshot of server-wide settings |
+| `GET` / `PUT` | `/api/v1/settings`, `/api/v1/settings/antispam`, `/api/v1/settings/logging` | admin, key (never domain-restricted); PUT needs a full key | Each group whole on GET; PUT any subset of its keys, validated as the Control Panel validates them and applied only when every key is accepted. The relay password is write-only; the OpenAPI document names the keys that take effect on restart |
 | `GET` | `/api/v1/tlsa` | admin, key | Publish-ready DANE TLSA records |
 | `GET` | `/api/v1/srv` | admin, key | Publish-ready client-discovery SRV records |
 | `GET` | `/api/v1/metrics/history?metric=&range=24h\|7d\|30d` | admin, key | One metric's history |
