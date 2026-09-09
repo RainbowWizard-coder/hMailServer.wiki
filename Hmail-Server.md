@@ -226,6 +226,8 @@ before any of them: it names the log to open first, which is the step people ski
 | Make one address reach several people | [[Aliases Lists and Public Folders]] |
 | Send everything through a smart host | [[Routes and Relays]] |
 | Work out why a message is stuck in the queue | [[Diagnosing Stalled Mail]] |
+| Move a configured installation to another directory or drive | [[Relocating an Installation]] |
+| Run hMailServer on Linux, on x86-64 or AArch64 | [[Installing on Linux]] |
 | Look up an hMailServer.INI key and its default | [[Settings Reference]] |
 | Find the Control Panel page behind a setting | [[Control Panel Reference]] |
 | Know which protocol keyword the server actually advertises | [[Capabilities and Configuration]] |

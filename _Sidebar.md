@@ -7,6 +7,7 @@
 **1. Install and run**
 - [[Before You Install]]
 - [[Installing hMailServer]]
+- [[Installing on Linux]]
 - [[The Control Panel]]
 - [[Your First Domain and Mailbox]]
 - [[Connecting a Mail Client]]
@@ -24,6 +25,7 @@
 - [[Backup and Restore]]
 - [[Troubleshooting]]
 - [[Diagnosing Stalled Mail]]
+- [[Relocating an Installation]]
 - [[Upgrading hMailServer]]
 - [[Upgrading Guide]]
 - [[Migrating the Database Backend]]

@@ -407,13 +407,13 @@ enabled. The histograms and the database and queue gauges are scrape-only.
 
 ### 16.8 The Diagnostics self-test
 
-**Monitoring & troubleshooting → Diagnostics** runs nine checks against the running
+**Monitoring & troubleshooting → Diagnostics** runs ten checks against the running
 server and reports each in plain language. **Run this first when something breaks.**
 
 ![The Diagnostics page before it has been run, on a 6.2.10-era build: the heading "Diagnostics", the subtitle "Runs the server's built-in connectivity and configuration checks (outbound port 25, MX resolution, backup directory, IP configuration)", a local-domain box reading example.com beside a test-domain box reading gmail.com, a Run diagnostics button and a Copy button, and an empty results pane below them](images/cp-diagnostics.png)
 
 *Two things to take from a capture with nothing in its results pane. The two boxes above
-it are the ones the note under the table is about — three of the nine tests are skipped in
+it are the ones the note under the table is about — three of the ten tests are skipped in
 silence when they are empty — and **Copy** puts the whole result on the clipboard, which is
 what to paste into an issue. The **Message-store consistency** card that 6.2.28 puts below
 the results did not exist in this build.*
@@ -421,6 +421,7 @@ the results did not exist in this build.*
 | Test | What it actually does | Fails when |
 |---|---|---|
 | **Server details** | Reports version, logical processors, physical memory and database type | Never — it is information, not a check |
+| **Installation paths** *(6.2.29)* | Lists `hMailServer.ini`, the registry `InstallLocation` (32-bit view), every `[Directories]` key, the directories derived from the program folder, and every path-shaped `[Settings]` and `[Database]` value, each marked `exists`, `MISSING` or `not set` | Any configured path does not exist, or `ProgramFolder` and the registry anchor name different directories — the exact failure of a moved installation ([[Relocating an Installation]] walks the repair) |
 | **Test IPv6** | Asks whether the operating system offers IPv6 | Never — it reports either way |
 | **Test outbound port** | Connects to the configured smart host, or to the test domain on port 25 when no smart host is set, using the configured delivery bind address and connection security | Outbound 25 is blocked by your ISP, cloud firewall or local firewall; or the smart host's name, port or TLS mode is wrong |
 | **Test backup directory** | Writes a small temporary file into the configured backup destination and deletes it again | No destination is configured, or the service account cannot write there. **This is the check that catches a backup schedule which has been failing silently** |

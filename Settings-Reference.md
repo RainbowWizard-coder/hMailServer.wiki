@@ -684,13 +684,13 @@ every `StateSaveIntervalSeconds` (source: `Common/Util/RateLimiter.cpp`
 | `Security` | int | 2 | 0 plain, 1 StartTLS, anything else → 2 LDAPS | (233-247; .h:18-23) |
 | `VerifyCertificate` | int (≠0) | 1 | | (251) |
 | `AllowUnprotectedPassword` | int (≠0) | 0 | | Permit simple bind over plain transport (252) |
-| `BindMethod` | int | 0 | 1 = Negotiate (SSPI Kerberos/NTLM), else Simple | (254-255; .h:38-42) |
+| `BindMethod` | int | 0 | 1 = Negotiate (SSPI Kerberos/NTLM), else Simple. Windows only: on Linux 1 is refused (HM6420) | (254-255; .h:38-42) |
 | `SearchBase` | DN | "" | required unless `UserDnTemplate` set or Negotiate | (257; 125-145) |
 | `UserSearchFilter` | LDAP filter | `(&(objectCategory=person)(objectClass=user)(sAMAccountName=%u))` | empty → default | (30-32, 258, 265-267) |
 | `UserDnTemplate` | DN template | "" | | Bind directly without searching (259) |
 | `ServiceUsername` / `ServiceDomain` / `ServicePassword` | string | "" | | Search-bind credentials (260-262) |
 | `TimeoutSeconds` | int | 10 | 1..90 else 10 | (38-42, 269-273) |
-| `FallbackToWindowsLogon` | int (≠0) | 0 | | Fall back to LogonUser (275) |
+| `FallbackToWindowsLogon` | int (≠0) | 0 | | Fall back to LogonUser (275). Windows only; on Linux the fallback refuses (HM6404) |
 | `SyncFilter` | LDAP filter | `(&(objectClass=user)(objectCategory=person)(mail=*)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))` | empty → default | Directory-sync selection (56-60, 277, 285-286) |
 | `SyncMailAttribute` | attr | `mail` | empty → default | (62, 278) |
 | `SyncUsernameAttribute` | attr | `sAMAccountName` | empty → default | (63, 279) |

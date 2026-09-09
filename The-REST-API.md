@@ -298,7 +298,8 @@ route — is in [[APIs Reference]] section 4. This is the map.
 | Method | Endpoint | Credential | Does |
 |---|---|---|---|
 | `GET` | `/api/v1/status` | admin, key | Server status and session counts |
-| `GET` | `/api/v1/domains` | admin, key | List domains (a domain-restricted key sees only its own) |
+| `GET` / `POST` | `/api/v1/domains` | admin, key; POST needs a full key that is not domain-restricted | List domains (a domain-restricted key sees only its own; each entry is name, active, postmaster) / create a domain from `{name, active, postmaster}` |
+| `PUT` / `DELETE` | `/api/v1/domains/<name>` | admin, full key; DELETE never a domain-restricted one | Switch a domain on or off and set its postmaster (`{"active":bool, "postmaster":...}`, `active` required) / delete it with its accounts, aliases, lists, domain aliases and directories |
 | `GET` / `POST` | `/api/v1/domains/<name>/accounts` | admin, key; POST needs a full key | List / create accounts |
 | `DELETE` | `/api/v1/accounts/<address>` | admin, full key | Delete an account |
 | `GET` | `/api/v1/domains/<name>/aliases` | admin, key | List a domain's aliases |
@@ -605,3 +606,33 @@ NAT must not be able to starve each other.
 - [[Settings Overview]] — the same keys in the shape an administrator edits them.
 
 ---
+
+### Domains
+
+```bash
+# Create - the name is checked as the Control Panel checks it (a valid domain name,
+# not one a domain alias already has); every other setting takes the default a new
+# domain gets there. "active" defaults to true; "postmaster" is optional.
+curl -u Administrator:pw -H "Content-Type: application/json" \
+     -d '{"name":"example.com","active":true,"postmaster":"postmaster@example.com"}' \
+     http://127.0.0.1:8443/api/v1/domains
+
+# Switch off (and on again); "postmaster" changes only when it is named
+curl -u Administrator:pw -X PUT -H "Content-Type: application/json" \
+     -d '{"active":false}' http://127.0.0.1:8443/api/v1/domains/example.com
+
+# Delete, with everything in it
+curl -u Administrator:pw -X DELETE http://127.0.0.1:8443/api/v1/domains/example.com
+```
+
+```json
+{"name":"example.com","active":true,"postmaster":"postmaster@example.com"}
+```
+
+Failure shapes: `400` when `name` (POST) or `active` (PUT) is missing, or when the save is
+refused (the Control Panel's own sentence is passed through: "The domain name you have
+entered is not a valid domain name.", "A domain alias with this name already exists.");
+`404 {"error":"domain not found"}`; `409 {"error":"domain already exists"}`. Creating and
+deleting a domain are server-wide: a key restricted to named domains is refused with 403
+even for its own name, as is a read-only key for all three. The name cannot be changed
+over the API; renaming stays with COM. In the tree after 6.2.28, not yet released.
