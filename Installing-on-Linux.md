@@ -363,7 +363,7 @@ section, which is where the current state lives.
 
 | Gap | What it means for you |
 |---|---|
-| **The regression suite** | 2,124 tests drive the server through COM from .NET Framework; they cannot run on Linux yet. The Linux build is proven by the end-to-end sequences on this page, not by that suite |
+| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` runs 319 of the suite's 2,135 tests - the socket-driven SMTP, IMAP, POP3, MIME and Sieve-syntax fixtures - against a Linux server (233 pass, 86 skipped for named API gaps, 0 fail), and CI runs them on every push. The COM-driven remainder waits on the REST write surface |
 | **AArch64 on hardware** | CI builds and installs the packages on an ARM runner; nobody has installed one on ARM hardware by hand yet |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |
