@@ -225,7 +225,7 @@ flowchart TD
 Source: `RestApiServer::Authorize_`, `RestApiServer::IsMutatingRoute_`,
 `RestApiServer::IsSelfServiceRoute_`.
 
-## 4. The self-service portal and its session cookie
+## 4. Browser sessions: the self-service portal, and the Control Deck
 
 New in 6.2.28. `GET /portal` serves a static sign-in page compiled into the server; its
 script signs in and then talks to `/api/v1/me`. The page and its script are the only
