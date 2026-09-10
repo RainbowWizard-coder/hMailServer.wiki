@@ -1,9 +1,12 @@
 Installing on Linux
 ===================
 
-> **In the tree after 6.2.28, not yet released.** The Linux port landed on 8 September
-> 2026; the first release that carries Linux packages is the next one, and the package
-> names below use its number. Until then, everything here is built from source.
+> **Released in 6.3.0, on 10 September 2026** - the first release in this server's history
+> to carry Linux packages, and the reason that number is 6.3 and not 6.2.29. The `.deb`,
+> the `.rpm` and the AppImage on the
+> [release page](https://github.com/Progressiverobot/hmailserver/releases/latest) are
+> built for x86-64 and AArch64 by the tag's own workflow; building from source is still
+> documented below, but it is no longer the only way in.
 >
 > hMailServer runs on Linux, on x86-64 and AArch64, since the work of 8 September 2026.
 > This page says exactly how far that goes: what is packaged, what is proven, what is not
@@ -101,8 +104,8 @@ Installing the package
 ----------------------
 
 ```sh
-sudo apt install ./hmailserver_6.2.29_amd64.deb        # Debian, Ubuntu
-sudo dnf install ./hmailserver-6.2.29-1.x86_64.rpm     # Fedora, RHEL
+sudo apt install ./hmailserver_6.3.0_amd64.deb         # Debian, Ubuntu
+sudo dnf install ./hmailserver-6.3.0-1.x86_64.rpm      # Fedora, RHEL
 ```
 
 The packages declare their library dependencies automatically (`dpkg-shlibdeps` for the `.deb`, rpm's own auto-requires), so libpq is pulled in with them. If you are
@@ -282,7 +285,7 @@ Created by the maintainer scripts, and therefore not removed with the package:
 ```
 
 The six `[Directories]` keys in the packaged configuration point at exactly this
-layout, and since 6.2.29 a *relative* value in any of the five non-program
+layout, and since 6.3.0 a *relative* value in any of the five non-program
 directories is resolved against `ProgramFolder`, so a moved installation can be
 written as one absolute path rather than six ([[Relocating an Installation]]).
 
@@ -363,7 +366,7 @@ section, which is where the current state lives.
 
 | Gap | What it means for you |
 |---|---|
-| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` runs 319 of the suite's 2,135 tests - the socket-driven SMTP, IMAP, POP3, MIME and Sieve-syntax fixtures - against a Linux server (278 pass, 41 skipped for named gaps, 0 fail), and CI runs them on every push. What still skips is what no route can answer: the COM-only Sieve evaluation and the suite's fake DNS zone. The rest of the suite's files wait on their own fixture layer, not on the API |
+| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles 260 of the suite's files in place - not copies of them, the same text the Windows gate runs - and puts 1,405 of the suite's 2,175 tests against a Linux server. Measured for 6.3.0: **756 pass, 649 skip, 0 fail**, in about 40 minutes, and CI runs them on every push with no `continue-on-error`, so one failing test is a red job. A little of what skips genuinely cannot be asked over HTTP - the COM-only Sieve evaluation, the suite's fake DNS zone, public folders - but most of it is simply routes nobody has written yet: 299 skip sites across 83 reasons, the heaviest being the message object, distribution lists, fetch accounts and folder ACLs. A green job that skips nearly half of what it was handed is worth having; it is not yet the same thing as a suite that tests the Linux server |
 | **AArch64 on hardware** | CI builds and installs the packages on an ARM runner; nobody has installed one on ARM hardware by hand yet |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |

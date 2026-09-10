@@ -643,4 +643,4 @@ entered is not a valid domain name.", "A domain alias with this name already exi
 `404 {"error":"domain not found"}`; `409 {"error":"domain already exists"}`. Creating and
 deleting a domain are server-wide: a key restricted to named domains is refused with 403
 even for its own name, as is a read-only key for all three. The name cannot be changed
-over the API; renaming stays with COM. In the tree after 6.2.28, not yet released.
+over the API; renaming stays with COM. Released in 6.3.0.

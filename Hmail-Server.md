@@ -1,22 +1,22 @@
 # Hmail Server
 
-hMailServer is a free, open-source mail server for Windows: SMTP, IMAP and POP3, with the transport security, sender authentication and anti-abuse machinery a mail server needs in 2026. This wiki documents **hMailServer 6.2.28**, the modernised fork maintained by Christopher Holloway / [Progressive Robot Ltd](https://www.progressiverobot.com), licensed AGPL-3.0-or-later.
+hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP and POP3, with the transport security, sender authentication and anti-abuse machinery a mail server needs in 2026. This wiki documents **hMailServer 6.3.0**, the modernised fork maintained by Christopher Holloway / [Progressive Robot Ltd](https://www.progressiverobot.com), licensed AGPL-3.0-or-later.
 
-**Download:** the [latest release](https://github.com/Progressiverobot/hmailserver/releases/latest) is a single x64 installer that upgrades any earlier hMailServer in place. **Source and issues:** the [repository](https://github.com/Progressiverobot/hmailserver). **What is planned:** [Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md).
+**Download:** the [latest release](https://github.com/Progressiverobot/hmailserver/releases/latest) is a single x64 installer that upgrades any earlier hMailServer in place, and — new in 6.3.0 — a `.deb`, an `.rpm` and an AppImage for x86-64 and AArch64 Linux. **Source and issues:** the [repository](https://github.com/Progressiverobot/hmailserver). **What is planned:** [Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md).
 
 ## At a glance
 
 | | |
 |---|---|
-| **Current release** | 6.2.28, build 38, published 8 September 2026 |
-| **Database schema** | 6031 — unchanged from 6.2.27, so an upgrade from it is the installer and nothing else |
-| **Platform** | Windows x64. A single Inno Setup installer; the service runs as a Windows service |
+| **Current release** | 6.3.0, build 39, published 10 September 2026 |
+| **Database schema** | 6031 — unchanged since 6.2.27, so an upgrade from 6.2.27 or 6.2.28 is the installer and nothing else |
+| **Platform** | Windows x64 — a single Inno Setup installer, the service runs as a Windows service — and, **new in 6.3.0**, Linux on x86-64 and AArch64: a `.deb`, an `.rpm`, a `PKGBUILD` and an AppImage, with a systemd unit that runs the server as its own user. One source tree builds both |
 | **Licence** | AGPL-3.0-or-later, with an SPDX header on every source file |
 | **Protocols served** | SMTP (with ESMTP: SIZE, 8BITMIME, PIPELINING, CHUNKING, BINARYMIME, SMTPUTF8, ENHANCEDSTATUSCODES, DSN, STARTTLS, AUTH), IMAP4rev1 and IMAP4rev2, POP3, ManageSieve |
 | **Database backends** | SQL Server Compact (built in, no setup), Microsoft SQL Server, MySQL/MariaDB, PostgreSQL |
-| **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups; a REST API of 65 routes; a self-service portal for users at `/portal` |
-| **Regression suite** | 2,127 tests |
-| **This wiki** | 49 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
+| **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups; a REST API of 82 routes over 68 paths, which since 6.3.0 write as well as read; the Control Deck, an administration page in the browser at `/`; and a webmail for users at `/portal` |
+| **Regression suite** | 2,175 tests |
+| **This wiki** | 51 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
 
 ## The system at a glance
 
