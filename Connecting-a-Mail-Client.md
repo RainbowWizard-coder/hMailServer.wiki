@@ -312,10 +312,27 @@ directory account at all. They are also unaffected by password expiry, so enabli
 
 ### No client at all: the self-service portal
 
-*New in 6.2.28.* If the REST listener is running with a certificate and a reachable bind
-address, your users can sign in at `/portal` in a browser — read and send mail, manage
-vacation replies, quarantine, filters and their own password — with nothing to configure on
-their device. See [[The REST API]] and, for the listener itself, [[Ports Reference]] §4.2.
+*New in 6.2.28; a webmail since 6.3.0.* If the REST listener is running with a certificate
+and a reachable bind address, your users can sign in at `/portal` in a browser — read and
+send mail, manage vacation replies, quarantine, filters and their own password — with
+nothing to configure on their device. See [[The REST API]] and, for the listener itself,
+[[Ports Reference]] §4.2.
+
+**What 6.3.0 added**, which is the difference between a page that reads mail and a webmail:
+it has addresses, so `#/f/<id>`, `#/m/<id>`, `#/search` and `#/compose` can be linked to,
+Back and Forward work, and a half-written reply survives a reload. It notices new mail by
+polling `GET /api/v1/me/changes`, which hashes the per-folder counts into a token, every
+six seconds — and stops dead while the tab is hidden. Folders can be created, renamed and
+deleted, judged exactly as IMAP's `CREATE`, `RENAME` and `DELETE` judge them and refused in
+IMAP's own sentences; the page does not offer delete for the inbox or for a special-use
+folder, because a page has no undo. And inline images display, fetched by the page itself
+and handed to the sandboxed frame as `data:` URLs — pointing the `<img>` at the download
+route cannot work, because the frame's opaque origin makes the browser count the request as
+cross-site and the `SameSite=Strict` session cookie never travels.
+
+It still comes out of the binary rather than out of files beside it, so it is there on a
+machine that has nothing else, and it fetches no font, no image and no stylesheet from
+anywhere.
 
 ### When it does not work
 
