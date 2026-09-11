@@ -9,7 +9,8 @@ The Linux server ([[Installing on Linux]]) as a container image:
 `ghcr.io/progressiverobot/hmailserver:<version>`, and `:latest` for a stable
 release only, so `latest` never points at an alpha. It is the x86-64 `.deb` the
 release's workflow built, installed on Ubuntu 24.04 (the distribution release the
-package was built on, which is the only one its dependencies allow), run as the
+package was built on; since Boost is linked statically the package also installs on
+later releases, but the image stays on the release it was built for), run as the
 `hmailserver` user the package creates, with one capability on the binary so that
 user can bind the mail ports. About 40 MB. Everything the Linux page says about
 what the server is and is not applies unchanged: it is the server, there is no
