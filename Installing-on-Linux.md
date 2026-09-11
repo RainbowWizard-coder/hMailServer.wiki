@@ -358,6 +358,51 @@ install and tells you; the *apply* step refuses on Linux, saying that the helper
 it needs is a Windows program, because an unattended package install is not
 something a mail server should do to itself.
 
+The firewall and fail2ban
+-------------------------
+
+> In the tree since 11 September 2026; ships with 6.3.2.
+
+An auto-ban (repeated failed logons from one address) is enforced by the server's
+own listeners: the kernel accepts the connection, the server refuses it. Two ways
+to push the ban below the server, and one is enough:
+
+**fail2ban**, which needs no capability at all because it runs as root and reads
+the application log. The package installs `/etc/fail2ban/filter.d/hmailserver.conf`
+and a jail at `/etc/fail2ban/jail.d/hmailserver.conf`, disabled as Debian asks of
+a shipped jail. The filter matches the two fixed-shape lines the server writes for
+every counted failure and every ban, whether or not protocol logging is on
+(`AutoBanLogonEnabled`, on as shipped, is what writes them). Turn it on:
+
+```
+printf '[hmailserver]\nenabled = true\n' > /etc/fail2ban/jail.d/hmailserver.local
+systemctl reload fail2ban
+fail2ban-client status hmailserver
+```
+
+**The server itself**, with `AutoBanFirewall=1` under `[Settings]`: on every ban
+and every expiry it runs `/usr/lib/hmailserver/autoban-hook`, which keeps an
+nftables set with a timeout (iptables where there is no nft) and drops TCP from
+the banned address to the ports the server listens on. Changing the firewall
+needs `CAP_NET_ADMIN`, which the unit deliberately does not grant a mail server
+by default. Grant it once, with a drop-in, and the hook's `check` verb says
+whether it can act:
+
+```
+systemctl edit hmailserver
+   [Service]
+   AmbientCapabilities=CAP_NET_BIND_SERVICE CAP_NET_ADMIN
+   CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_NET_ADMIN
+systemctl restart hmailserver
+sudo -u hmailserver /usr/lib/hmailserver/autoban-hook check
+```
+
+`AutoBanCommand` runs any program of yours instead of, or as well as, the hook -
+`<command> ban <address> <minutes> <ports>` and `<command> unban <address>` - for a
+cloud firewall or a router. And before turning either on, list the addresses you
+administer from in `AutoBanNeverBan`: a ban that reaches the firewall locks that
+address out of every mail port on the machine, not just out of one connection.
+
 What is not there yet
 ---------------------
 
