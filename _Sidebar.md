@@ -8,6 +8,7 @@
 - [[Before You Install]]
 - [[Installing hMailServer]]
 - [[Installing on Linux]]
+- [[Running in a Container]]
 - [[The Control Panel]]
 - [[Your First Domain and Mailbox]]
 - [[Connecting a Mail Client]]

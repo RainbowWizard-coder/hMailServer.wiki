@@ -358,6 +358,18 @@ install and tells you; the *apply* step refuses on Linux, saying that the helper
 it needs is a Windows program, because an unattended package install is not
 something a mail server should do to itself.
 
+In a container
+--------------
+
+> In the tree since 11 September 2026; the first image is published with 6.3.2.
+
+The same package as a container image, `ghcr.io/progressiverobot/hmailserver`,
+with the database, the REST listener and the administrator password written from
+the environment on start: [[Running in a Container]]. Everything on this page
+about what the server is, how it is administered and where things are applies
+to the container too; that page says what differs, which is mostly how the API
+is reached.
+
 The firewall and fail2ban
 -------------------------
 

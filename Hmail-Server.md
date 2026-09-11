@@ -228,6 +228,7 @@ before any of them: it names the log to open first, which is the step people ski
 | Work out why a message is stuck in the queue | [[Diagnosing Stalled Mail]] |
 | Move a configured installation to another directory or drive | [[Relocating an Installation]] |
 | Run hMailServer on Linux, on x86-64 or AArch64 | [[Installing on Linux]] |
+| Run it as a container, from the image on GHCR | [[Running in a Container]] |
 | Look up an hMailServer.INI key and its default | [[Settings Reference]] |
 | Find the Control Panel page behind a setting | [[Control Panel Reference]] |
 | Know which protocol keyword the server actually advertises | [[Capabilities and Configuration]] |
