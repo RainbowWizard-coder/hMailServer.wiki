@@ -45,11 +45,15 @@ cosign verify-blob \
 Verified OK
 ```
 
-> **Sigstore is not Authenticode.** Windows SmartScreen and the UAC prompt only look at
-> Authenticode, which this project does not yet have a certificate for. So you *will* see a
-> SmartScreen warning and an unsigned-publisher UAC prompt, and that is expected. The cosign
-> bundle is the check that actually proves provenance today. (`.github/workflows/sign-release.yml`,
-> lines 20-36.)
+> **Signed from 6.3.1.** The installer carries an Authenticode signature from Azure Artifact
+> Signing, countersigned with an RFC 3161 timestamp, so the UAC prompt names *Progressive
+> Robot Ltd* rather than *Unknown publisher*, and a policy that refuses unsigned binaries no
+> longer refuses this one. **SmartScreen still warns**: it judges a file by reputation, and
+> a new installer every few weeks never accumulates any, so expect *Windows protected your
+> PC* with the publisher's real name on it. Releases before 6.3.1 are unsigned and stay so -
+> a published release is immutable. Sigstore is unchanged and is the check that proves
+> provenance for every asset, Linux packages included: `cosign verify-blob` against the
+> `.cosign.bundle` beside each file (`.github/workflows/sign-release.yml`).
 
 ### 4.2 Run the installer
 

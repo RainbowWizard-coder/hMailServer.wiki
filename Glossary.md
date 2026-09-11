@@ -222,7 +222,7 @@ flowchart LR
 | **DPAPI** | The Windows API used to protect stored secrets with the machine or account key | Maintenance → Server limits & expert settings |
 | **SBOM** | Software Bill of Materials — the machine-readable list of everything in the build. SPDX and CycloneDX, attached to every release | [[Third-Party Binaries]] |
 | **Sigstore / cosign / Rekor** | Keyless signing through GitHub's OIDC identity, publicly logged. No long-lived private key exists | [[Release Process]] |
-| **Authenticode** | Microsoft's executable signature, the one SmartScreen reads. The installer does **not** have one | [[Security Policy]] |
+| **Authenticode** | Microsoft's executable signature, the one the UAC prompt names and SmartScreen reads. The installer carries one from 6.3.1 (Azure Artifact Signing, Progressive Robot Ltd, countersigned); releases before it do not and never will, because a published release is immutable | [[Security Policy]] |
 | **DCO** | Developer Certificate of Origin — the `Signed-off-by:` trailer that replaces a CLA here | [[Contributing]] |
 | **CodeQL** | GitHub's static analysis. C# on every push and pull request; C++ on pushes, weekly and on demand | [[Project Handbook]] |
 | **Fuzzing** | Feeding a parser malformed input at high speed to find crashes | [[Fuzzing]] |

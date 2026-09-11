@@ -203,10 +203,13 @@ Who holds what
 | The release signing key | **Nobody.** Signing is keyless Sigstore through GitHub OIDC | n/a | Nothing — there is no key to inherit or lose, which removes the most common continuity failure for a small project |
 
 A note on the *Code-signing material* row in [Critical assets](#critical-assets):
-it describes an asset the project does not currently hold. The installer is **not**
-Authenticode-signed today ([[Security Policy]] says so explicitly), so that row
-records an intent rather than a credential a successor would find. Azure Trusted
-Signing is the named route to changing it.
+since 11 September 2026 the installer is Authenticode-signed with **Azure Artifact
+Signing** (the service formerly called Trusted Signing), from 6.3.1. There is still
+no certificate file to inherit or lose: Microsoft holds the key and issues short-lived
+certificates against an organisation identity validation of Progressive Robot Ltd,
+and CI signs through a GitHub OIDC-authenticated app registration. What a successor
+would need is the Azure subscription, the signing account and the identity
+validation, which lapses and must be renewed - RELEASE.md records all three.
 
 What "bus factor 1" concretely means here
 -----------------------------------------

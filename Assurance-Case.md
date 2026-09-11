@@ -398,7 +398,7 @@ useful.
 | Bus factor is 1 | The project, and volunteers | [[Governance]] describes how someone becomes a maintainer |
 | Administrators are inside the boundary | The operator | Treat administrative credentials as equivalent to host credentials |
 | Operator-chosen weakening is possible | The operator | Do not run plaintext listeners or legacy hash schemes. The server warns, but it obeys |
-| The installer is not Authenticode-signed | The project | Azure Trusted Signing is the named route; Sigstore bundles are not read by SmartScreen |
+| The installer was not Authenticode-signed before 6.3.1 | The project | **Closed 11 September 2026:** the installer is signed with Azure Artifact Signing (the service formerly called Trusted Signing) from 6.3.1, with an RFC 3161 countersignature, naming Progressive Robot Ltd. Releases are immutable, so 6.3.0 and earlier stay unsigned. SmartScreen still warns until reputation accumulates, which a new installer every few weeks never does; the Sigstore bundle remains the check that proves provenance for every asset |
 
 
 8. Residual risk
