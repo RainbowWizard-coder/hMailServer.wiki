@@ -36,12 +36,15 @@ Conventions: `IniFileSettings.cpp` = `hmailserver/source/Server/Common/Applicati
 | v6.2.25 | 2026-09-06 | stable | 6030 | 2001 run, 1994 passed, 7 explicit skips (same on the assertion build) | ACME issuance/renewal crash (#93); external accounts over IMAP; message retention; archive index + legal hold; metric history; SASL EXTERNAL; scrypt + work factor; tarpits; server-enforced administrator 2FA; REST reaches COM-only objects; outbound PIPELINING/CHUNKING; seventeen foreign keys; OpenSSL 4.0.2 + Boost 1.92.0; C++ CodeQL runs on a hosted runner |
 | v6.2.26 | 2026-09-06 | stable | 6030 | 2004 run, 1997 passed, 7 skips | One fix: SQL Server Compact upgrades through 6030 reported as failed after succeeding, and the probe crashed the provider (#114) |
 | v6.2.27 | 2026-09-07 | stable | 6031 | 2024 run, 2017 passed, 7 skips | DNSSEC: a missing DS is proved missing (NSEC/NSEC3); `FetchAccount.MirrorFolders`; Import Tool reads Maildir; docs/Migration.md |
-| v6.2.28 | 2026-09-08 | **stable, latest** | 6031 (unchanged) | 2127 run, 2119 passed, 8 skips | Live update (check, Sigstore verify, apply with rollback) and `HttpProxy`; self-service portal `/portal` and `/api/v1/me`; REST API and web services on `HttpServer`; IMAP COMPRESS=DEFLATE; Control Panel in 17 languages; the Control Deck's four read-only views |
+| v6.2.28 | 2026-09-08 | stable | 6031 (unchanged) | 2127 run, 2119 passed, 8 skips | Live update (check, Sigstore verify, apply with rollback) and `HttpProxy`; self-service portal `/portal` and `/api/v1/me`; REST API and web services on `HttpServer`; IMAP COMPRESS=DEFLATE; Control Panel in 17 languages; the Control Deck's four read-only views |
+| v6.3.0 | 2026-09-10 | stable | 6031 (unchanged) | 2175 run, 2166 passed, 9 skips | Linux on x86-64 and AArch64: `.deb`, `.rpm` and AppImage packages, and the regression suite on a Linux server (756 passed, 649 skipped of 1,405); the /Debug console server; the webmail's first waves |
+| v6.3.1 | 2026-09-11 | stable | 6031 (unchanged) | 2175 run, 2166 passed, 9 skips | The installer is Authenticode-signed (Progressive Robot Ltd, countersigned); nine release-path fixes found by executing the release workflows against the live asset list |
+| v6.3.2 | 2026-09-13 | **stable, latest** | 6038 | 2,219 tests, 2,211 passed, 0 failed, 8 skipped | The webmail's fifteen waves (address book, identities and signature, Archive/Junk/Trash, search, labels, Security/Away/Storage/Files pages, templates, receipts, one-click unsubscribe, send later and snooze, the editor and the app install, branding, files as links, twenty languages, S/MIME); SASL GSSAPI on Windows; an auto-ban that reaches the firewall; a SURBL expected result; static Boost on Linux and a container image; thirty-seven binaries out of git; the 6029-6030 sweep fix with an upgrade gate; the MySQL create-script fix; the refused-database COM guard |
 
 - There is no stable 6.2.22 and no stable 6.2.23; both were pre-release-only lines (source: `gh release list`).
 - Only pre1, pre2, pre3 and pre6 of the 6.2.22 line have releases; pre4 and pre5 exist only as tags (source: `gh release list`; `git tag -l "v6.2.2*"`).
 - Current tree: `HMAILSERVER_VERSION "6.2.28"`, build 38 (source: hmailserver/source/Server/Common/Application/Version.h:5-7); the installer is `hMailServer-6.2.28-x64.exe` (source: installation/section_setup_64.iss:2).
-- `REQUIRED_DB_VERSION 6031` (source: hmailserver/source/Server/Common/Application/Constants.h:173); fresh installs are stamped 6031 (source: DBScripts/CreateTablesMSSQL.sql:1213), and 6.2.28 leaves the schema there. Everything after v6.2.27 (47 commits, `git log v6.2.27..v6.2.28`) is what v6.2.28 ships — see section 4a.
+- `REQUIRED_DB_VERSION 6038` since 6.3.2 (source: hmailserver/source/Server/Common/Application/Constants.h); fresh installs are stamped 6038 (source: DBScripts/CreateTablesMSSQL.sql), and 6.2.28, 6.3.0 and 6.3.1 were at 6031. Everything after v6.2.27 (47 commits, `git log v6.2.27..v6.2.28`) is what v6.2.28 ships — see section 4a.
 - Published (UTC): v6.2.25 2026-09-06T10:00Z, v6.2.26 2026-09-06T19:49Z, v6.2.27 2026-09-07T01:12Z, v6.2.28 2026-09-08 (source: `gh release view`).
 - Tag dates (local, +0100) for placing dated Roadmap rows: v6.2.18 2026-08-12 06:24; v6.2.19 2026-08-15 08:46; v6.2.20 2026-08-15 14:10; v6.2.21 2026-08-16 01:27; pre1 2026-08-16 23:33; pre2 2026-08-18 02:48; pre3 2026-08-20 00:43; pre6 2026-08-21 00:02; alpha1 2026-08-21 20:26; alpha2 2026-09-04 18:44 (source: `git for-each-ref refs/tags`).
 
@@ -74,8 +77,13 @@ flowchart LR
     end
     subgraph sep["6-8 September 2026"]
         direction LR
-        V25["6.2.25<br/>6030"] --> V26["6.2.26<br/>6030<br/>one fix"] --> V27["6.2.27<br/>6031"] --> V28["6.2.28<br/>6031<br/>LATEST"]
+        V25["6.2.25<br/>6030"] --> V26["6.2.26<br/>6030<br/>one fix"] --> V27["6.2.27<br/>6031"] --> V28["6.2.28<br/>6031"]
     end
+    subgraph sep2["10-13 September 2026"]
+        direction LR
+        V30["6.3.0<br/>6031<br/>Linux"] --> V31["6.3.1<br/>6031<br/>signed"] --> V32["6.3.2<br/>6038<br/>LATEST"]
+    end
+    V28 --> V30
     V18 --> V19
     V21 --> P1
     P6 --> A1
@@ -114,7 +122,7 @@ IMAP port of this particular bench; the other seven are the explicit stress skip
 
 ---
 
-## 2. Database schema changes (6005 → 6031)
+## 2. Database schema changes (6005 → 6038)
 
 Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release notes each say "schema version 6005"). All steps below have MSSQL, MSSQLCE, MySQL and PGSQL variants in `DBScripts/Upgrade<from>to<to><backend>.sql`.
 
@@ -146,15 +154,24 @@ Schema was 6005 from 6.2.10 through 6.2.18 (source: 6.2.11–6.2.17 release note
 | 6028→6029 | 6.2.25 | new table `hm_archiveindex` (only copies made from now on are indexed) (source: Upgrade6028to6029MSSQL.sql) |
 | 6029→6030 | 6.2.25 | **seventeen `FOREIGN KEY ... ON DELETE CASCADE` constraints** (accounts/aliases/domain aliases/lists → domain, list recipients → list, route addresses → route, fetch accounts/app passwords/password history/index state → account, fetch UIDs → fetch account, rule criteria/actions → rule, group members → group, message recipients/metadata/index terms → message, expunged marks → folder); orphan rows deleted first, children before parents; MySQL gets `ENGINE=InnoDB` on every table involved. Reads every child table once — plan for it like an index build (source: Upgrade6029to6030MSSQL.sql; v6.2.25 body) |
 | 6030→6031 | 6.2.27 | `hm_fetchaccounts.famirrorfolders` tinyint default 0 (source: Upgrade6030to6031MSSQL.sql) |
+| 6031→6032 | 6.3.2 | new table `hm_contacts` (the webmail's address book, one row per account and address, unique on both) (source: Upgrade6031to6032MSSQL.sql) |
+| 6032→6033 | 6.3.2 | new table `hm_accountprefs` (the account's own preferences: theme, density, notifications, language, templates, label colours) (source: Upgrade6032to6033MSSQL.sql) |
+| 6033→6034 | 6.3.2 | new table `hm_scheduled` (a draft to send at a time, a message snoozed until a time) (source: Upgrade6033to6034MSSQL.sql) |
+| 6034→6035 | 6.3.2 | new table `hm_files` (files sent as links: the chunked store, its tokens, passwords and expiry) (source: Upgrade6034to6035MSSQL.sql) |
+| 6035→6036 | 6.3.2 | `hm_messages.messagekeywords` nvarchar(500) default '' (IMAP keywords, the webmail's labels) (source: Upgrade6035to6036MSSQL.sql) |
+| 6036→6037 | 6.3.2 | new table `hm_smimekeys` (the account's own certificates with their chains and private keys wrapped in the browser, and the correspondents' certificates) (source: Upgrade6036to6037MSSQL.sql) |
+| 6037→6038 | 6.3.2 | `hm_surblservers.surblresult` nvarchar(255) default '' (a SURBL server's expected result) (source: Upgrade6037to6038MSSQL.sql) |
 
 - The 6.2.24 notes: "from 6.2.21 the schema moves from 6011 to 6025 in fourteen steps, one way" (source: v6.2.24 release body, "Upgrading from 6.2.21").
 - Note: the pre1 body says "schema 6012 → 6014"; 6.2.21 was at 6011, so the real move for a pre1 upgrader was 6011 → 6014 (source: pre1 body vs 6.2.24 body).
-- DBUpdater registers the steps through `new UpgradeScript(6030, 6031)` (source: Tools/DBUpdater/formMain.cs:237-242).
+- DBUpdater registers the steps through `new UpgradeScript(6030, 6031)` and, since 6.3.2, `new UpgradeScript(6031, 6032)` to `(6037, 6038)` (source: Tools/DBUpdater/formMain.cs), each with a probe in SchemaVerification.cs that the Compact Edition check and the Linux upgrade gate execute.
 - 6.2.26 changed no schema; it fixed the SQL Server Compact verification of the 6030 step (#114): the four foreign-key probes used `case when exists (...)`, which faults the CE provider (the server reported `HM10045`, the crash oracle then stopped the service); they now read `update hm_dbversion set value = value / (value - value) where not exists (select 1 from information_schema.table_constraints ...)`, and `build/check-db-scripts.ps1` executes every probe against a freshly created database with a negative control (source: v6.2.26 body; build/check-db-scripts.ps1:126-156).
 
 ---
 
-### The schema as it stands at 6031
+### The schema as it stands at 6038
+
+Since 6031, seven steps (all in 6.3.2): the tables `hm_contacts`, `hm_accountprefs`, `hm_scheduled`, `hm_files` and `hm_smimekeys`, each with a foreign key to `hm_accounts` and cascading deletes, `hm_messages.messagekeywords`, and `hm_surblservers.surblresult`. What follows describes 6031 and stays true for everything it names.
 
 Forty-six `hm_*` tables (`grep -i "^create table" DBScripts/CreateTablesMSSQL.sql`).
 Seventeen of them are the child side of a foreign key, all added at 6029→6030, and that
@@ -534,6 +551,26 @@ None of the following was in a published release before v6.2.28; all of it ships
 
 ---
 
+## 4b. New in 6.3.0 and 6.3.1 (published 10 and 11 September 2026)
+
+- **6.3.0 - Linux.** The server builds with CMake on Ubuntu with clang or GCC, for x86-64 and AArch64; the Linux build workflow makes `.deb`, `.rpm` and AppImage packages and installs the `.deb` on every run; the regression suite runs against a Linux server (net10.0, the COM object model shimmed onto `/api/v1/…`; 756 passed, 649 skipped of 1,405 on the 6.3.0 tag). `[Directories]` may be relative to the program folder. The schema stays 6031.
+- **6.3.1 - the signed installer.** `hMailServer-6.3.1-x64.exe` carries an Authenticode signature (Azure Artifact Signing, publisher Progressive Robot Ltd, RFC 3161 countersigned); `UpdateRequireAuthenticode`=1 becomes usable. Nine release-path defects fixed after executing the real workflow bodies against the live asset list - the Authenticode gate checked the wrong settings, verification could pass vacuously, runs were not serialised per tag, the SBOM could be overwritten after signing, the smoke test could not read a draft. Known and named unfixed there, fixed in 6.3.2: the 6029→6030 upgrade step's orphan sweep ran children before parents.
+
+## 4c. New in 6.3.2 (published 13 September 2026)
+
+Everything below ships in 6.3.2 and was in no published release before it. The schema moves from 6031 to 6038 in seven steps (section 2); DBUpdater runs them.
+
+- **The webmail became a mail client** (`/portal`, everything over `/api/v1/me`; the OpenAPI document at `/api/v1/openapi.json`). Reading: conversations by thread; Archive, Junk and Trash as one-key actions (a move into or out of Junk teaches the spam filter); a search written as a reader writes it (`from:`, `to:`, `subject:`, `has:attachment`, `before:`, `after:`, `in:`, `is:unread` and the rest, `label:`); labels as IMAP keywords (schema 6036) that every client sees; image and PDF previews; link and look-alike-sender warnings; shared and public folders. Writing: a formatting bar and an HTML editor; a From picker over the account's identities; signature; templates with `{first_name}`, `{subject}`, `{date}`; undo send; read receipts (RFC 8098); one-click unsubscribe (RFC 8058) to public addresses only; send later and snooze (schema 6034); an address book with To-field completion (schema 6032); files above a size as links that expire and can take a password (schema 6035). S/MIME in the browser with the Web Crypto API only: PEM, DER or PKCS#12 in, the private key wrapped under the account password before the server stores it (schema 6037), signatures verified against the system's roots, encryption and decryption in the page. Pages: Settings (name, signature, theme, density, notifications, language - the Control Panel's seventeen plus Greek, Korean and European Portuguese), Away, Filters (a rules editor that writes Sieve), Contacts, Storage, Files, Security (app passwords made only with the account's own password proven again, browser sessions, support access, the S/MIME key store), held mail. The page installs as an app, keeps the inbox listing and thirty opened messages offline, queues a send without a connection, carries the server's branding and announcement (`PUT /api/v1/portal/branding`), imports `.eml` and exports mbox, works with a screen reader. `hmailserver/docs/WebmailShortcuts.md` lists the keys and the search operators.
+- **SASL GSSAPI** (RFC 4752) on SMTP, IMAP and POP3, on Windows: `GssapiEnabled`=1 in `[Settings]`; the process's own credentials on a domain-joined host, or `GssapiServiceAccount` and `GssapiServicePassword`; the client's principal names the account it is linked to, else `user@realm`. Proven end to end against a Windows Server domain controller.
+- **Auto-ban reaches the operating system's firewall**: `AutoBanFirewall`=1 keeps a Windows Defender Firewall block rule per banned address (a packaged nftables hook and a fail2ban filter and jail on Linux), `AutoBanCommand` runs anything else, `AutoBanNeverBan` lists addresses never banned. All off as shipped.
+- **A SURBL server's answers are judged like a DNSBL's**: `SURBLServer.ExpectedResult` (schema 6038; the Control Panel's SURBL editor) in the DNSBL syntax; with none set any answer counts except the 127.255.255.0/24 codes with which the Spamhaus zones refuse a query, which were taken as listings until now (discussion #167).
+- **Linux**: Boost linked statically, so the `.deb` and `.rpm` install on the next distribution release (Ubuntu 26.04 proven in CI); a container image on GHCR from every tag, run as its own user, smoke-tested beside PostgreSQL over TLS; the three Windows-only calls the webmail waves had used gained POSIX counterparts.
+- **Database**: the 6029→6030 step sweeps parents before children in all four dialects, and a gate now winds a created database back to 6029, seeds orphans and upgrades it on PostgreSQL and MySQL on every push; the create scripts drop dependent tables before `hm_accounts`; every statement in a MySQL script is followed by a blank line, which `build/check-sql-separators.py` enforces after two schema steps had broken the MySQL create script between waves 10 and 15 (caught by the gate before any release carried them); the contacts index is unique.
+- **A server holding a database it refused answers COM with the refusal** (HM5011 text, which names DBUpdater) rather than an access violation; `hMailServer.Database` still works, which is DBUpdater's path.
+- **Build and supply chain**: thirty-seven of forty committed binaries left git (fetched or gathered against the manifest at build time; the COM wrapper generated from the type library); `.sigstore.json` twins and SLSA provenance beside every cosign bundle; a Windows job re-verifies the Authenticode signatures the manifest records; Harden-Runner on every Linux job; Dependabot for Actions and .NET.
+- **Quality**: Code Quality at zero findings; the `/Debug` console server reachable over COM and a suite mode for it (`HM_CONSOLE_SERVER`=1), so native coverage can be measured; the pre-flight refuses to pass while WSL runs; the test SMTP simulator reads a large message in linear time.
+- **Documentation and governance**: `SECURITY.md` states the vulnerability-management thresholds; `GOVERNANCE.md` names two maintainers; the release checklist says releases are immutable once published; README describes the webmail as it is and shows the Control Panel and the webmail; the ADO type-library licence question is closed (nothing of Microsoft's is redistributed).
+
 ## 5. Behaviour that changes on upgrade without a switch (cumulative 6.2.10 → 6.2.28)
 
 The 6.2.24 seven, verbatim in substance (source: v6.2.24 body "Behaviour that changes on upgrade, without a switch"):
@@ -606,6 +643,12 @@ All read in `IniFileSettings.cpp` with the default shown; "CP" = a view file oth
 | `DBConnectionAcquireTimeout` | 60 (0 in 6.2.17) | 6.2.17/18 | FeatureSettingsView | no | :306 |
 | `ClientSessionCeiling` | 1800 | 6.2.18 | FeatureSettingsView | no | :299 |
 | `DNSQueryTimeout` | 10 | 6.2.18 | FeatureSettingsView | no | :293 |
+| `AutoBanFirewall` | 0 | 6.3.2 | settings index | no | AutoBanFirewall.cpp |
+| `AutoBanCommand` | (empty) | 6.3.2 | settings index | no | AutoBanFirewall.cpp |
+| `AutoBanNeverBan` | (empty) | 6.3.2 | settings index | no | AutoBanFirewall.cpp |
+| `GssapiEnabled` | 0 | 6.3.2 | — | no | GssapiAcceptor.cpp |
+| `GssapiServiceAccount` | (empty) | 6.3.2 | — | no | GssapiAcceptor.cpp |
+| `GssapiServicePassword` | (empty) | 6.3.2 | — | no | GssapiAcceptor.cpp |
 | `ScriptTimeout` | 60 | 6.2.18 | FeatureSettingsView | no | :307 |
 | `ExternalProcessTimeout` | 300 | 6.2.18 | FeatureSettingsView | no | :308 |
 | `TlsKeyExchangeGroups` | `X25519MLKEM768:SecP256r1MLKEM768:X25519:secp384r1:secp256r1` | 6.2.19 | (not checked) | (not checked) | :572 |
