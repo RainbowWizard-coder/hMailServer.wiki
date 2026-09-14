@@ -310,6 +310,17 @@ directory account at all. They are also unaffected by password expiry, so enabli
 
 ![Enrolling a second factor: the TOTP secret and its QR code](images/cp-totp-setup.png)
 
+### Contacts on the phone: CardDAV
+
+*In the tree since 14 September 2026, unreleased until 6.3.3.* The address book the
+webmail keeps is served over CardDAV (RFC 6352) on the web-services listener, so a phone
+or a desktop client syncs it. A client given the mail address finds it by discovery:
+`/.well-known/carddav` redirects to `/dav/`, a PROPFIND there answers the principal, the
+principal answers the address-book home, and the home holds one address book, `Contacts`.
+HTTP Basic as the account - the password, or an application password - over HTTPS only;
+the IMAP logon's lockout and auto-ban apply. iOS, macOS Contacts, DAVx5 on Android and
+Thunderbird all speak it; the card a client sends is the card it reads back.
+
 ### No client at all: the webmail
 
 *New in 6.2.28 as a self-service portal; a webmail since 6.3.0; a mail client since 6.3.2.*

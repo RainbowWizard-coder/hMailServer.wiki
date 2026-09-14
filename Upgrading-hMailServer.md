@@ -234,6 +234,16 @@ if ($p.ExitCode -ne 0) { throw "hMailServer upgrade failed with exit code $($p.E
 - *(New in 6.2.28: the live update's helper passes a single-use
   `/upgradetoken=<hex>` in place of the password, so an unattended self-update
   never handles the administrator password at all.)*
+- *(In the tree since 14 September 2026, unreleased until 6.3.3: the first live
+  update started from an open Control Panel failed with Inno's exit code 5, and
+  so did its rollback - the installer replaces the Control Panel's own files and,
+  silent, aborts at the first one in use. The helper now ends whatever runs from
+  under the installation before each installer run, the Control Panel closes
+  itself once the helper has started, and a failed run's outcome quotes the
+  installer's own log. Because the helper that runs an update is the one already
+  installed, an installation on 6.3.1 or 6.3.2 has to be updated by hand once -
+  close the Control Panel, run the installer - and live updates work from then
+  on.)*
 
 ### 18.5 Things that changed, and what to do about them
 
