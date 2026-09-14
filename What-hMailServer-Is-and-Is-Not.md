@@ -87,12 +87,16 @@ record-by-record table and the symptom you actually see when each one is missing
 
 **What hMailServer is not:**
 
-- **It is not a webmail client.** Your users read their mail in Outlook, Thunderbird,
-  Apple Mail, a phone, or a separate webmail package such as Roundcube pointed at
-  hMailServer's IMAP. *(New in 6.2.28: a self-service portal at `/portal` on the REST
-  listener, where a user signs in with the mailbox password to read, file, search and
-  send their own mail and manage their quarantine, password, auto-reply and Sieve
-  filters. It is a self-service page, not a replacement for a mail client.)*
+- **It was not a webmail client; since 6.3.2 it is one.** Your users can still read
+  their mail in Outlook, Thunderbird, Apple Mail or a phone over IMAP, and many will.
+  But the page at `/portal` on the REST listener, which began in 6.2.28 as a
+  self-service portal, became a mail client in 6.3.2: conversations, search with
+  operators, labels, rules, snooze, scheduled and undo send, templates, an address
+  book (CardDAV in 6.3.3), S/MIME, offline reading, notifications, twenty languages,
+  and a phone layout that installs as an app. *(6.3.3, unreleased: rebuilt to the
+  shape of Gmail and Outlook.com - a reading pane, a proper list, a docked compose,
+  tabs, mute, whole-folder selection.)* A separate webmail such as Roundcube is no
+  longer needed; it still works, over IMAP, if you prefer it.
 - **It is not a spam filter you can point at someone else's mail.** It filters mail it
   receives, for domains it hosts.
 - **It is not Exchange.** There is no shared calendaring, no Teams integration, no
@@ -115,7 +119,7 @@ flowchart TD
     Q1 -- yes --> Q2{"Do you need shared calendaring,<br/>Teams integration or ActiveSync?"}
     Q2 -- yes --> NOTEX["Not this. hMailServer is email -<br/>done properly, and nothing else"]
     Q2 -- no --> Q3{"Do you need webmail your users<br/>live in all day?"}
-    Q3 -- yes --> WEBMAIL["Point Roundcube or similar at<br/>hMailServer's IMAP. The built-in /portal<br/>is self-service, not a mail client"]
+    Q3 -- yes --> WEBMAIL["Yes: the built-in webmail at /portal<br/>is a mail client since 6.3.2.<br/>Roundcube over IMAP still works if you prefer it"]
     Q3 -- no --> Q4{"Can you get port 25 open,<br/>inbound and outbound,<br/>and a PTR record?"}
     Q4 -- no --> SMART["You can still run it -<br/>relay outbound through a smart host.<br/>Inbound needs port 25 to reach you"]
     Q4 -- yes --> YES["Yes. Small business, developer needing<br/>a real SMTP/IMAP endpoint, hosting<br/>provider running many domains,<br/>or anyone who would rather not pay<br/>per mailbox forever"]

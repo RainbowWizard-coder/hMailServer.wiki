@@ -310,13 +310,22 @@ directory account at all. They are also unaffected by password expiry, so enabli
 
 ![Enrolling a second factor: the TOTP secret and its QR code](images/cp-totp-setup.png)
 
-### No client at all: the self-service portal
+### No client at all: the webmail
 
-*New in 6.2.28; a webmail since 6.3.0.* If the REST listener is running with a certificate
-and a reachable bind address, your users can sign in at `/portal` in a browser — read and
-send mail, manage vacation replies, quarantine, filters and their own password — with
-nothing to configure on their device. See [[The REST API]] and, for the listener itself,
-[[Ports Reference]] §4.2.
+*New in 6.2.28 as a self-service portal; a webmail since 6.3.0; a mail client since 6.3.2.*
+If the REST listener is running with a certificate and a reachable bind address, your users
+can sign in at `/portal` in a browser and live there: conversations, a search with
+operators, labels with colours, rules, snooze, scheduled send and undo send, templates,
+signatures and identities, an address book, S/MIME, offline reading, notifications, twenty
+languages, and a phone layout that installs as an app - with nothing to configure on their
+device. See [[The REST API]] and, for the listener itself, [[Ports Reference]] §4.2.
+
+*(6.3.3, unreleased: the page is rebuilt to the shape of Gmail and Outlook.com - a reading
+pane beside the list, a list with sender, subject, snippet and time, a compose window
+docked at the bottom right, tabs for Primary, Social, Promotions, Updates and Forums or a
+Focused inbox, mute, pin, block and sweep, drag-and-drop to folders, a right-click menu, and
+select-all across a whole folder. Contacts sync to phones and desktop clients over CardDAV
+from the same release.)*
 
 **What 6.3.0 added**, which is the difference between a page that reads mail and a webmail:
 it has addresses, so `#/f/<id>`, `#/m/<id>`, `#/search` and `#/compose` can be linked to,
