@@ -12,6 +12,26 @@ This page is the tour. The [[Settings Reference]] is the map: every one of the 2
 `[SendingLimits]` and `[LDAP]`, each with its default, its validation, the file that
 consumes it and when it is read.
 
+## Two stores, and which one a setting is in
+
+A setting on this page lives in one of two places, and which one is history rather than design.
+
+* **The database**, table `hm_settings`: everything the COM `Settings` object has always carried - the
+  protocols' own settings, the anti-spam thresholds, the delivery options, the logging switches. The
+  Control Panel's classic pages write these, and they travel with the database in a backup and between
+  nodes that share one.
+* **The file**, `[Settings]` in `hMailServer.ini`: the 238 keys this fork has added since 6.2.10 - OAuth 2.0,
+  SRS and BATV, the REST and metrics listeners, the update checker, the tarpits, the auto-ban firewall hook
+  and the rest. Every one has a Control Panel editor and a REST route (`/api/v1/settings/ini`), and since
+  schema 6011 every one is **mirrored** into `hm_inisettings` so that a backup and a Control Panel on another
+  machine can see it - but the file is still what the server reads.
+
+The consequence to know: a change to a file setting is saved now and applied when the service next starts,
+and two servers cannot share one file. Making the database the store and leaving the file for what is needed
+to reach the database - the directories, the connection, the administrator password - is a roadmap item
+([Roadmap2.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap2.md), section 13), along
+with a saved setting taking effect without a restart where it can.
+
 ## How the file is found, read and applied
 
 The file name is literally `hMailServer.ini`, and it lives in the server's `Bin`
