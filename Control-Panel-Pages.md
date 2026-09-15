@@ -44,6 +44,17 @@ changes when a page is renamed — which is why old links keep working.
 at all from a Control Panel connected to another machine. See [[Control Panel Reference]]
 section 6 for the mechanism.
 
+**In the tree after 6.3.3, not yet released, every `[Settings]` key below is stored in the
+database** (`hm_inisettings`, from schema 6042), whether the cell says `hMailServer.INI`
+`[Settings]` or `INI`. The Control Panel reads such a key over COM and falls back to the file
+only when it has no session, and writes it over COM only: a Control Panel with no session
+cannot change one even on the server itself, and says so rather than writing a line the
+server would undo (`Services/IniFeatureStore.cs`). A value typed into the file is reported as
+HM5804 and put back at the next start. "Restart" in the last column still holds - the value
+is stored at once and read at the next start. `[Database]`, `[Directories]`, `[LDAP]`,
+`[SendingLimits]`, `[SendingLimitsOverrides]` and `hMailServerApiKeys.ini` stay in their
+files ([[Settings Overview]]).
+
 | Page | Key | What it is for | Settings live in | Takes effect |
 |---|---|---|---|---|
 | **Welcome** | `welcome` | Twelve outcome-shaped starting points, then six area tiles | — | — |
@@ -58,7 +69,7 @@ section 6 for the mechanism.
 | **Monitoring & troubleshooting → External setup** | `externalsetup` | Everything this server needs done outside it — DNS records, key files, trusted lists — and the state of each | read-only | — |
 | **Monitoring & troubleshooting → DNS records** | `dnsrecords` | The SPF, DKIM, DMARC, MTA-STS and TLS-RPT records each domain should publish, with a live check | read-only | — |
 | **Monitoring & troubleshooting → Logging** | `logging` | Log level, format, retention, JSON output, message trace | COM `Logging.*` + INI | COM at once; INI needs a restart |
-| **Monitoring & troubleshooting → API & monitoring** | `api` | REST API and the browser Control Deck, Prometheus/OpenTelemetry monitoring and metric history, Windows Event Log, ManageSieve, shutdown drain; new in 6.2.28, the live-update settings and, beside the feed URL, the `HttpProxy` forward proxy every web request the server makes goes through | `hMailServer.INI` `[Settings]` | restart, and the page offers one |
+| **Monitoring & troubleshooting → API & monitoring** | `api` | REST API and the browser Control Deck, Prometheus/OpenTelemetry monitoring and metric history, Windows Event Log, ManageSieve, shutdown drain; new in 6.2.28, the live-update settings and, beside the feed URL, the `HttpProxy` forward proxy every web request the server makes goes through | `hMailServer.INI` `[Settings]` (6.3.3; the database in the tree after it) | restart, and the page offers one |
 | **Monitoring & troubleshooting → REST API keys** | `apikeys` | Scoped, expiring credentials for the REST API — **local server only** | `hMailServerApiKeys.ini` | at once; the server re-reads it per request |
 | **Accounts & domains → Domains** (on-screen "Domains & accounts") | `domains` | Domains, accounts, aliases, distribution lists, domain aliases, DKIM | COM `Domains` | at once |
 | **Accounts & domains → Public folders** | `publicfolders` | Shared IMAP folders and their permissions | COM `Settings.PublicFolders` | at once |
@@ -82,14 +93,14 @@ section 6 for the mechanism.
 | **Spam & virus filtering → Blocked attachments** | `blockedattachments` | Attachment-name wildcards (`*.exe`) to strip — only when attachment blocking is on in Anti-virus settings | COM collection | at once |
 | **Connections & protocols → Protocols** | `protocols` | Enable/disable SMTP, IMAP, POP3 and their behaviour, plus every idle timeout | COM `Settings` + INI | COM at once; INI needs a restart |
 | **Connections & protocols → TCP/IP ports** | `ports` | Listening ports, their SSL bindings and a live "Listening" badge | COM `Settings.TCPIPPorts` | at once |
-| **Connections & protocols → Web services & autoconfiguration** | `webservices` | The HTTP/HTTPS listener for Thunderbird/Outlook autoconfiguration and MTA-STS policy hosting | `hMailServer.INI` `[Settings]` | restart, and the page offers one |
-| **Connections & protocols → DNS resolver** | `dns` | Name servers, the Windows DNS cache, when DNSBL checks run | `hMailServer.INI` `[Settings]` | restart, and the page offers one |
+| **Connections & protocols → Web services & autoconfiguration** | `webservices` | The HTTP/HTTPS listener for Thunderbird/Outlook autoconfiguration and MTA-STS policy hosting | `hMailServer.INI` `[Settings]` (6.3.3; the database in the tree after it) | restart, and the page offers one |
+| **Connections & protocols → DNS resolver** | `dns` | Name servers, the Windows DNS cache, when DNSBL checks run | `hMailServer.INI` `[Settings]` (6.3.3; the database in the tree after it) | restart, and the page offers one |
 | **TLS & certificates → SSL certificates** | `certs` | Certificates available to TLS ports, with parse/expiry/key-match state | COM `Settings.SSLCertificates` | at once |
-| **TLS & certificates → Certificates (ACME)** | `acme` | Automatic Let's Encrypt issuance and renewal | `hMailServer.INI` `[Settings]` | restart, and the page offers one |
+| **TLS & certificates → Certificates (ACME)** | `acme` | Automatic Let's Encrypt issuance and renewal | `hMailServer.INI` `[Settings]` (6.3.3; the database in the tree after it) | restart, and the page offers one |
 | **TLS & certificates → Transport encryption overview** | `tlsoverview` | Read-only judgement of TLS versions, ciphers, ports and certificates together | read-only | — |
 | **TLS & certificates → SSL/TLS** | `tls` | TLS versions, ciphers, key-exchange groups, session resumption | COM `Settings` + INI | COM at once; INI needs a restart |
-| **TLS & certificates → Transport security** | `security` | MTA-STS, DANE, DNSSEC, ARC, TLS-RPT, DMARC rua, SRS and BATV | `hMailServer.INI` `[Settings]` | restart, and the page offers one |
-| **Access & abuse protection → Authentication** | `authentication` | OAuth2/XOAUTH2 token authentication, password hashing and pepper, ports without AUTH | `hMailServer.INI` `[Settings]` | restart, and the page offers one |
+| **TLS & certificates → Transport security** | `security` | MTA-STS, DANE, DNSSEC, ARC, TLS-RPT, DMARC rua, SRS and BATV | `hMailServer.INI` `[Settings]` (6.3.3; the database in the tree after it) | restart, and the page offers one |
+| **Access & abuse protection → Authentication** | `authentication` | OAuth2/XOAUTH2 token authentication, password hashing and pepper, ports without AUTH | `hMailServer.INI` `[Settings]` (6.3.3; the database in the tree after it) | restart, and the page offers one |
 | **Access & abuse protection → Directory authentication (LDAP)** | `ldap` | Authenticate mailbox passwords against a directory | `hMailServer.INI` `[LDAP]` | within two seconds — **no restart** |
 | **Access & abuse protection → Directory synchronisation** | `directorysync` | Provision mailboxes from the directory, preview then apply | `hMailServer.INI` `[LDAP]` + COM actions | preview and apply run inside the server on demand |
 | **Access & abuse protection → Administrative access** | `adminaccess` | Administrator password, mailbox password policy, two-factor authentication | COM + INI | COM at once; INI needs a restart |
@@ -99,7 +110,7 @@ section 6 for the mechanism.
 | **Maintenance → Performance** | `performance` | Caching, connection and thread tuning, message indexing, database connections | COM + INI + `[Database]` | COM at once; INI needs a restart |
 | **Maintenance → Advanced** | `advanced` | Default domain, IPv6 preference, mirroring and archiving, disk-space limits, the scripting engine | COM + INI | COM at once; INI needs a restart; the script engine reloads on Save |
 | **Maintenance → Event scripts** | `scripts` | VBScript/JScript event handlers — **local server only** | the script file on disk | "Save & reload" reloads the engine |
-| **Maintenance → Server limits & expert settings** | `hardening` | DPAPI secrets, fsync, consistency checking, proxies, sending limits, ceilings | `hMailServer.INI` `[Settings]`, `[SendingLimits]`, `[SendingLimitsOverrides]` | restart, except the sending limits, which are re-read within seconds |
+| **Maintenance → Server limits & expert settings** | `hardening` | DPAPI secrets, fsync, consistency checking, proxies, sending limits, ceilings | `hMailServer.INI` `[Settings]` (6.3.3; the database in the tree after it), `[SendingLimits]`, `[SendingLimitsOverrides]` | restart, except the sending limits, which are re-read within seconds |
 | **About** | `about` | Version, licence, build information | — | — |
 
 ### The three overview pages are deliberately read-only

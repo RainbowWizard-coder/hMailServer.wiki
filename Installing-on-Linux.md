@@ -73,6 +73,11 @@ On 8 September 2026, against a live PostgreSQL 18:
 | SMTP submission with `AUTH` | Accepted, delivered to the mailbox on disk |
 | IMAP `SELECT INBOX` / `FETCH` | The same message, subject intact |
 
+The schema version in the first row is the one the binary of 8 September carried: 6.3.0
+and 6.3.1 shipped 6031, 6.3.2 6038 and 6.3.3 - the current release - 6040, and the tree
+after 6.3.3 is at 6045 ([[Changes-Since-6210|Changes-Since-6210]] section 2), so a
+database created by 6.3.3 is stamped 6040 and one created from the tree 6045.
+
 Both architectures compile every one of the 496 core translation units (x86-64
 natively, AArch64 cross-compiled); the `.deb` was installed on a machine, created
 the service user and directories with the stated modes, and its binary read the

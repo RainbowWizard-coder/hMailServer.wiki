@@ -403,7 +403,14 @@ for ($i = 0; $i -lt $t.Count; $i++) {
 Settings that bound each stage
 ------------------------------
 
-All are in `hMailServer.ini` under `[Settings]` and all are in seconds. Defaults
+On 6.3.3 all are in `hMailServer.ini` under `[Settings]`, and all are in seconds. *In
+the tree after 6.3.3, not yet released,* all are stored in the database (`hm_inisettings`,
+from schema 6042): change one in the Control Panel, over the REST API at
+`PUT /api/v1/settings/ini/{name}`, with `hmctl ini set`, or with COM
+`Settings.SetIniSetting`, and restart the service; each is read once at start. They also
+appear in the `[Settings]` section of `hMailServer.ini`, which since schema 6042 is a copy
+the server keeps current rather than the place they are set — editing one there is
+reported as HM5804 in `hMailServer_ERROR.log` and put back at the next start. Defaults
 are chosen to be well inside a typical sending server's timeout.
 
 | Setting | Default | Bounds | `0` means |
