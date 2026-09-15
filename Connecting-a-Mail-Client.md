@@ -321,6 +321,32 @@ HTTP Basic as the account - the password, or an application password - over HTTP
 the IMAP logon's lockout and auto-ban apply. iOS, macOS Contacts, DAVx5 on Android and
 Thunderbird all speak it; the card a client sends is the card it reads back.
 
+### Bringing contacts in, and taking them out
+
+*In the tree since 15 September 2026, unreleased.* The webmail's Contacts page
+reads and writes the two files every address book speaks.
+
+**From Google Contacts.** Open contacts.google.com, tick the contacts (or a
+label, or all), choose *Export*, and either *vCard (for iOS Contacts)* or
+*Google CSV* - both import. In the webmail open *Contacts*, press *Import* and
+pick the file. The page reads a vCard file card by card and a CSV by its own
+header row (`Name`, `E-mail 1 - Value` and so on), adds every address it does
+not already hold, and says how many came in and how many it already knew.
+
+**From Outlook.** Classic Outlook: *File*, *Open & Export*, *Import/Export*,
+*Export to a file*, *Comma Separated Values*, the Contacts folder. New Outlook
+and Outlook.com: *People*, *Manage*, *Export contacts*. Either gives a CSV with
+`First Name`, `Last Name` and `E-mail Address` columns, which imports the same
+way.
+
+**The other direction.** *Export as vCard* downloads `contacts.vcf`, one vCard
+3.0 card per contact, which Google Contacts (*Import*), Apple Contacts (open the
+file) and Thunderbird (*Tools*, *Import*) all take; *Export as CSV* downloads
+`contacts.csv` with the `Name,E-mail Address` header Outlook's import reads.
+
+A phone that syncs over CardDAV (above) needs none of this: it sees the same
+address book live.
+
 ### No client at all: the webmail
 
 *New in 6.2.28 as a self-service portal; a webmail since 6.3.0; a mail client since 6.3.2.*
