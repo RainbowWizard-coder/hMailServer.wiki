@@ -92,10 +92,12 @@ record-by-record table and the symptom you actually see when each one is missing
   But the page at `/portal` on the REST listener, which began in 6.2.28 as a
   self-service portal, became a mail client in 6.3.2: conversations, search with
   operators, labels, rules, snooze, scheduled and undo send, templates, an address
-  book (CardDAV in 6.3.3), S/MIME, offline reading, notifications, twenty languages,
-  and a phone layout that installs as an app. *(6.3.3, unreleased: rebuilt to the
-  shape of Gmail and Outlook.com - a reading pane, a proper list, a docked compose,
-  tabs, mute, whole-folder selection.)* A separate webmail such as Roundcube is no
+  book (CardDAV in 6.3.3; calendars over CalDAV are in the tree and unreleased), S/MIME,
+  offline reading, notifications, twenty languages - twenty-three since 15 September 2026,
+  in the tree and unreleased, three of them read right to left with the page mirrored -
+  and a phone layout that installs as an app. *(6.3.3, published 15 September 2026:
+  rebuilt to the shape of Gmail and Outlook.com - a reading pane, a proper list, a
+  docked compose, tabs, mute, whole-folder selection.)* A separate webmail such as Roundcube is no
   longer needed; it still works, over IMAP, if you prefer it.
 - **It is not a spam filter you can point at someone else's mail.** It filters mail it
   receives, for domains it hosts.

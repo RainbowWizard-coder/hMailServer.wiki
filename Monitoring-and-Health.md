@@ -565,9 +565,42 @@ $m = Invoke-RestMethod http://127.0.0.1:9100/metrics
   Select-String -Pattern '^hmailserver_state\{state="running"\}|^hmailserver_database_connected |^hmailserver_delivery_queue_oldest_message_age_seconds '
 ```
 
+### 16.9a Watching the server from a shell
+
+*In the tree since 15 September 2026, unreleased — a reader on 6.3.3 has neither client.*
+
+Two command-line clients speak the REST API, so a check that used to need a Control Panel
+or a COM script is now a line in a shell. `hmctl` is one Python 3 file that the Linux
+`.deb` and `.rpm` install as `/usr/bin/hmctl`; the `HmailServer` PowerShell module beside
+it is the same vocabulary in PowerShell's grammar. Both work against a Windows server, a
+Linux server or one on another machine, because both go over HTTP rather than DCOM.
+
+For this page, three of their verbs matter:
+
+| Command | What it reads | The route behind it |
+|---|---|---|
+| `hmctl status` | What the server says about itself: version, state, the processed, spam and virus counters, the session counts, and what this build can do | `GET /api/v1/status` |
+| `hmctl log list` and `hmctl log tail <name> --lines N` | The log files on the server by name, size and time, then the last *N* lines of one — without a share to the log directory | `GET /api/v1/logs`, `GET /api/v1/logs/{name}` |
+| `hmctl backup status` and `hmctl backup start` | The backup settings as configured, and a backup run now | `GET /api/v1/backup`, `POST /api/v1/backup` |
+
+`--insecure` is refused anywhere but the loopback, so a check run from a monitoring host
+has to trust the certificate properly. Neither client replaces the metrics listener: for a
+Prometheus scrape, use `/metrics` as this page describes it.
+
+The browser **Control Deck** at `/` reads the same things without a shell — the log list
+with any file's last 200 or 2,000 lines, the server-wide settings, the certificates and the
+rules — and since 15 September 2026 (in the tree, unreleased) it does so in twenty
+languages as well as English.
+
 ### 16.10 Verified against the code
 
-Checked 8 September 2026 against hMailServer 6.2.28. The metric families, their help
+Checked 8 September 2026 against hMailServer 6.2.28, and **re-checked on 15 September 2026
+against commit `916dec6a1`**: not one metric family, help text, bucket bound, probe
+condition, reason string or default on this page has changed since. What did change in
+`MetricsServer.cpp` between the two dates is the Linux port and nothing an operator reads
+— the listener is stopped through `AcceptLoop`'s two halves now, because Linux does not
+wake a thread blocked in `accept()` when another thread closes the listening socket, which
+used to make a stop hang on Linux for as long as the process lived. The metric families, their help
 text, types and order are `MetricsServer::BuildMetricsBody_`; the histogram bucket
 bounds are `CommandLatencyBounds` and `DatabaseLatencyBounds` in `ServerStatus.cpp`;
 the state series are `StateSeriesTable`. The probe dispatch, the "probes first"

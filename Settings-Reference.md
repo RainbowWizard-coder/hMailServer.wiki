@@ -15,6 +15,20 @@ read in that file down one line.
 `settings.md` at the repo root (dated 2026-06-15, server 6.2.5) was used only as a hint; where it
 disagrees with the code the code is recorded and the disagreement is listed under "Contradictions".
 
+**Re-checked on 15 September 2026 at commit `916dec6a1`: the count is still 238, and
+`IniFileSettings.cpp` has not changed since v6.3.3.** No `[Settings]` key has been added since
+6.3.3 - and, by a rule adopted on the same day, none will be. The project's
+[CONTRIBUTING.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md)
+now says that **a new setting goes in the database**, in `hm_settings` through the COM `Settings`
+object, with a Control Panel editor, and that no new key is added to the `[Settings]` section of
+`hMailServer.ini`; the file keeps `[Directories]`, `[Database]` and `[Security]`'s administrator
+password and second-factor secret, which are what is needed to reach the database or to be let in
+without one, and anything that genuinely has to be readable before the database opens is an
+argued-for exception. That is a rule about what is *added*: **every one of the 238 keys below is
+still read from the file**, in 6.3.3 and in the tree, and this page stays the reference for them.
+Flipping which store is the truth is a roadmap row (Roadmap2, section 13), not something that has
+happened. See [[Settings Overview]] for the two stores side by side.
+
 Timing legend used in the tables:
 
 - **S** — latched into a member by `IniFileSettings::LoadSettings()`; the consumer calls the getter at

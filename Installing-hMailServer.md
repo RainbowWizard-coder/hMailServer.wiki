@@ -55,6 +55,21 @@ Verified OK
 > provenance for every asset, Linux packages included: `cosign verify-blob` against the
 > `.cosign.bundle` beside each file (`.github/workflows/sign-release.yml`).
 
+**`winget` and `choco` — in the tree since 15 September 2026, and not usable yet.**
+The repository builds a winget manifest set (`ProgressiveRobot.hMailServer`) and a
+Chocolatey package (`hmailserver`) on every release, rendered from templates by
+`build/make-package-manifests.ps1` and hashed from **the asset the release actually
+published** — downloaded, its Authenticode signature required, and the SHA-256 taken from
+those bytes, because signing changes the bytes and a hash copied by hand between two
+windows is eventually wrong. Neither identifier is in the public repositories yet:
+`winget install hMailServer` and `choco install hmailserver` will not work until a person
+at Microsoft and a person at Chocolatey have reviewed a first submission, which is by hand.
+Until then, download the installer. The full account is in
+[PackageManagers.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/PackageManagers.md);
+note that an unattended install through either **deliberately leaves the administrator
+password unset**, and you must set one before the server is reachable from anywhere but the
+machine itself.
+
 ### 4.2 Run the installer
 
 Right-click the installer and choose **Run as administrator**. `PrivilegesRequired=admin`

@@ -32,6 +32,25 @@ to reach the database - the directories, the connection, the administrator passw
 ([Roadmap2.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap2.md), section 13), along
 with a saved setting taking effect without a restart where it can.
 
+**The direction is settled, and dated: from 15 September 2026 a new setting goes in the database.** The
+rule is written where a contributor meets it, in
+[CONTRIBUTING.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md):
+a new setting belongs in `hm_settings`, reached through the COM `Settings` object's `Property` and
+`PropertySet`, with a Control Panel editor - and **no new key is added to the `[Settings]` section of
+`hMailServer.ini`**. The file keeps only what is needed to reach the database or to be let in without
+one: `[Directories]`, `[Database]`, and `[Security]`'s administrator password and second-factor secret.
+Something that genuinely has to be readable before the database is open is the exception, and it is
+expected to be rare and argued for in the commit that adds it. The four reasons given are the ones an
+operator feels: two nodes cannot share a file, and shared settings are what an active-active pair needs;
+a configuration backup that leaves the file out is not a backup of the configuration; a Control Panel or
+a Control Deck on another machine has no share to that file; and a change to a file setting is applied at
+the next service start, where a change in the database can be published to the running server.
+
+Nothing in that rule changes what is already there. **The 238 keys in the file are still read from the
+file**, on every release up to and including 6.3.3 and in the tree today - the rule governs what is added
+next, and the migration that flips which store is the truth is the roadmap row, not something that has
+happened. If this page tells you a key lives in the file, it lives in the file.
+
 ## How the file is found, read and applied
 
 The file name is literally `hMailServer.ini`, and it lives in the server's `Bin`

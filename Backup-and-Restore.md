@@ -18,6 +18,11 @@
   everything it can before it deletes anything, and why you should rehearse it.
 * Since 6.2.25 a backup can run on a **schedule**, with **retention**, and each run
   is **verified** by extracting it again and reconciling it against the index.
+* **The XML index does not carry the webmail's or the DAV clients' per-account data** —
+  the address book, the account's webmail preferences, scheduled sends, file links, the
+  S/MIME key store, message labels, and (in the tree) calendars. Section 15.3a lists them,
+  and says what to do about it. This is not a warning about a future change: it is true of
+  6.3.2 and 6.3.3 today.
 
 ### 15.1 What must be backed up
 
@@ -36,6 +41,49 @@
 > where those paths hold nothing gives you a server that starts, serves no TLS and
 > signs nothing. Keep certificates and DKIM keys inside the data directory, or back
 > them up alongside it.
+
+### 15.1a What the built-in backup does *not* carry: the webmail's and DAV's per-account data
+
+Checked against the code on 15 September 2026 at commit `916dec6a1`, and true of every
+release that has these features. The backup's XML index is built by each business object's
+`XMLStore`, and an account's record carries its password and TOTP secret, its fetch
+accounts, its application passwords, its rules and — with **Back up messages** on — its
+folders and message rows. **Nothing writes the tables the webmail and the DAV services
+added.** No `XMLStore` anywhere reads them, so they are in no archive:
+
+| Table | What is in it | Which feature loses it |
+|---|---|---|
+| `hm_contacts` | The account's address book, and since schema 6040 the vCard a CardDAV client stored | The webmail's Contacts page; every CardDAV client's address book |
+| `hm_accountprefs` | The account's webmail preferences: theme, density, reading-pane position, notifications, language and time zone, labels and their colours, saved searches, colour rules, swipe actions, snooze presets | Every setting a user chose in the webmail |
+| `hm_scheduled` | Send later, and snooze | Messages queued to send at a time, and messages snoozed to come back at one |
+| `hm_files` | Large attachments sent as expiring links | The links in mail already sent stop resolving |
+| `hm_smimekeys` | The account's S/MIME certificates and its wrapped private key | The browser can no longer decrypt what was encrypted to it |
+| `hm_calendars`, `hm_calendarobjects` | CalDAV calendars and their events and tasks (schema 6041 — **in the tree, unreleased**) | Every calendar a phone or desktop client synchronised |
+| `hm_messages.messagekeywords` | A message's IMAP keywords: the webmail's labels, the second and third stars (`$Star2`, `$Star3`), follow-up flags (`$FollowUp`, `$Due-YYYY-MM-DD`) | `Message::XMLStore` writes `Flags` but not `messagekeywords`, so labels and keyword flags do not survive a restore even though the message does |
+
+Worse than absent: a restore **deletes** them. Every one of those tables has a foreign key
+to `hm_accounts` with `ON DELETE CASCADE` (`hm_calendarobjects` cascades from
+`hm_calendars`, which cascades from the account), and a restore deletes every domain — and
+so every account — before it puts the backup's back. The accounts come back; their
+contacts, preferences, scheduled sends, file links, S/MIME keys, calendars and labels do
+not.
+
+What to do until the built-in backup covers them:
+
+1. **Back up the database itself**, with your database server's own tool — `pg_dump`,
+   `mysqldump`, SQL Server's backup, or a copy of `hMailServer.sdf` with the service
+   stopped. That captures all of these tables, because they are ordinary rows. The
+   built-in backup was never a substitute for a database backup; these features are the
+   sharpest illustration of why.
+2. **Restore from the database backup**, not from the archive, when what you are recovering
+   is a whole server. Use the built-in restore for what it is good at: moving domains,
+   accounts and the message store between installations.
+3. If you must use the archive, know that a user will find their address book, labels and
+   webmail settings gone, and tell them so before they find out themselves.
+
+This is recorded here because it is checkable and because nobody is told it anywhere else;
+it is not a claim about intent. `hmailserver/Roadmap.md` and `Roadmap2.md` are where any
+plan to close it would be written.
 
 ### 15.2 The built-in backup
 

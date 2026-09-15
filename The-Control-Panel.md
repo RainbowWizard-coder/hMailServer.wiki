@@ -1,5 +1,12 @@
 # The Control Panel
 
+> **The Control Panel was redesigned on 15 September 2026, and that redesign is in the tree and in no
+> published release.** Everything below describes 6.3.3, the current release, except where a paragraph
+> says *in the tree since 15 September 2026, unreleased* — those describe the redesigned shell, which
+> a reader running 6.3.3 will not see. What did **not** change in the redesign is the part you have
+> learned or scripted: the navigation map, every page title, every tab header, every setting caption
+> and every automation id are exactly what they were.
+>
 > This page began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
@@ -68,6 +75,11 @@ The solid arrows always work. The dotted ones only work when the Control Panel i
 | **User name** | `Administrator` (the server administration credential). A mailbox address also authenticates, but only a server administrator can read the settings | *"Authentication failed. Check the user name and password."* Signed in as an ordinary mailbox, pages load and then report *"you must connect with the hMailServer server-administrator account to view or change these settings."* |
 | **Password** | The administration password you set during installation. Change it later at **Access & abuse protection → Administrative access → Password** | Same message as above — the server never says which of the two was wrong |
 | **Language** (new in 6.2.28) | One of eighteen entries — English plus the seventeen translations — or leave it on "Windows display language" | Changing it prompts Yes/No and then restarts the Control Panel; declining puts the list back |
+
+*In the tree since 15 September 2026, unreleased:* the sign-in card is unchanged — the same three
+boxes, the same two-factor link and the same language list — but it is drawn on the design system's
+card, and once you are signed in the language and theme buttons are in the command bar at the top of
+the window rather than at the foot of the sidebar (section 5.3).
 
 Two more failures are worth recognising on sight:
 
@@ -193,6 +205,37 @@ About
 Every page is listed with its purpose in [[Control Panel Reference]], section 5, and with
 its screenshot where one exists in [[Control Panel Pages]].
 
+**The window around the tree — in the tree since 15 September 2026, unreleased.** The
+Control Panel was moved onto one design system in four waves on 15 September 2026, and the
+shell is the visible half of it. A reader running 6.3.3 has the older chrome: the tree with
+its footer of connection badge, language and theme buttons, and pages that each drew their
+own heading and their own card.
+
+The redesigned window is a Fluent window with the Mica backdrop in three rows — the title
+bar, a command bar, then the sidebar beside the content:
+
+| Part of the shell | What it holds |
+|---|---|
+| **Command bar** (48 pixels tall) | Left to right: the sidebar toggle, whose tool tip says what a click will do; the brand; the **search**, drawn as a field but opening the Ctrl+K palette, which is where the typing happens; the **server status pill** — *Not connected* while the sign-in page shows, *Connected*, *Reconnecting…* while the session heals, *Connection lost* when it cannot, with "Connected to *host* as *user*" as its accessible name; the theme toggle; and the administrator's menu, which carries who is signed in where, the server version, the language, the theme and About |
+| **Sidebar** | The same tree, from the same navigation map: the same 55 pages, the same eight groups, the same titles and the same automation ids. Pages are indented under their group's label rather than under its glyph, so the two text columns line up |
+| **Rail** | Below 1,000 pixels of window width the sidebar collapses to one glyph per top-level group, the group of the page on screen marked, a click expanding the sidebar on that group. Above that width the toggle collapses and expands it by choice, and the choice is remembered under `HKCU\Software\hMailServer\ControlPanel` beside the window bounds |
+| **Breadcrumb bar** | Unchanged: the trail, whose group segment reveals that group in the tree, and up to three *Related:* signposts on the right |
+
+Nothing that was in the sidebar's footer is lost — the connection badge became the pill,
+and the language and theme buttons moved into the command bar.
+
+Every page is now drawn from the same ten components (a page header, cards, a toolbar, a
+settings section, a field row, an inline notice, a status pill, empty and loading states
+and a dialog frame) against one set of tokens: six spacing steps, three corner radii, one
+type ramp and a palette in which **no status is carried by colour alone** — every level has
+a colour, a shape and a word, and the word comes first in the accessible name. The tokens
+and the components are written down at `hmailserver/docs/ControlPanelDesign.md` in the
+repository, and a test holds that document to the code, so a token or a component that is
+not in the document does not build. **Every dialog is sized to its content** within the
+dialog tokens (360 minimum, 520 default, 900 maximum, nine tenths of the screen height at
+most) instead of to a pixel width and height typed into its constructor, which is what used
+to clip a translated caption or leave a tab half empty.
+
 **Three pages are deliberately read-only** — Spam filtering overview, Virus scanning
 overview and Transport encryption overview. They exist because no editor can answer the
 question an administrator actually arrives with ("what will all of this do to a
@@ -208,7 +251,7 @@ ranked list:
 |---|---|---|
 | A page name | 55 page titles, their on-screen headings, and every alias — including the names pages used to have | "Advanced hardening" finds Server limits & expert settings |
 | What you are trying to do | 97 outcome phrases, matched word-wise with synonym folding | "stop spam", "block an IP", "someone is trying to guess passwords", "let the office printer send e-mail" |
-| A setting name or an INI key | 389 settings, by label or by key | "log level", `LogDeleteDays`, `MetricsServerPort` |
+| A setting name or an INI key | 393 settings, by label or by key | "log level", `LogDeleteDays`, `MetricsServerPort` |
 | An old navigation path from a forum post or your own notes | The paths the classic Administrator and the 6.2.18 Control Panel used | "Settings > Security > Auto-ban & SSL/TLS" opens Auto-ban |
 
 Results are grouped **Recently visited**, **Most used**, **Tasks**, **Pages**,
@@ -224,7 +267,7 @@ right, up to three **Related** links carry the subjects that genuinely span seve
 — transport security is one question to you and five pages to us.
 
 **Keyboard.** Every static caption in the application carries an Alt-key access key —
-372 captions, of which 340 have a key and 32 are exempt: Cancel, OK and Close answer to
+372 captions, of which 343 have a key and 29 are exempt: Cancel, OK and Close answer to
 Escape and Enter, the "…" browse buttons sit beside the box they fill, and a caption
 repeated once per row, card or record is reached with the arrow keys. Keys are unique per
 page and per dialog tab, with a dialog's Save global to every tab, and `build/check-mnemonics.py`
@@ -240,7 +283,8 @@ are remembered between sessions.
 **Languages.** New in 6.2.28, the Control Panel ships English plus **seventeen
 translations** — Czech, Danish, German, Spanish, Finnish, French, Italian, Japanese,
 Norwegian bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish,
-Ukrainian and Simplified Chinese. All 3,376 texts are translated in every one of them.
+Ukrainian and Simplified Chinese. All **3,403** texts are translated in every one of them
+(3,390 in 6.3.3; the thirteen the redesign added are in the tree and unreleased).
 Pick a language from the sign-in card or the globe button at the bottom of the sidebar;
 the Control Panel restarts in it. The choice is per Windows user. The default,
 "Windows display language", follows your Windows display language and falls back to

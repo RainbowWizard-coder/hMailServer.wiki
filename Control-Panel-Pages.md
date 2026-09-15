@@ -1,5 +1,12 @@
 # Control Panel Pages
 
+> **The screenshots on this page predate the redesign of 15 September 2026, which is in the tree and in
+> no published release.** The redesign changed how every page is *drawn* — one page header, one card
+> style, one field row, one dialog frame — and changed nothing about what the pages are, what they are
+> called or where they sit. Every page name, key, group and automation id below is still correct after
+> it, which is why this page was not rewritten around it; see [[The Control Panel]] section 5.3 for the
+> shell, and `hmailserver/docs/ControlPanelDesign.md` in the repository for the components themselves.
+>
 > This page began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
@@ -238,5 +245,15 @@ Two more dialogs follow the same shape and have no picture here: **Route** (Gene
 Delivery, Addresses, Security, Authentication) and **IP range** (General, Connections,
 Relaying, Require auth, Protection). Both are documented field by field in
 [[Control Panel Reference]], sections 7.3 and 7.7.
+
+**Every dialog is sized to its content — in the tree since 15 September 2026, unreleased.**
+There are eighteen dialogs in the Control Panel, and until the redesign each one carried a
+width and a height in pixels, typed into its constructor: the Route and IP range dialogs
+were both a fixed 560 by 560, which is why a long translated caption could be clipped and a
+five-tab dialog could open with half a tab empty. They are now measured, within one set of
+dialog bounds (360 wide at the narrowest, 520 by default, 900 at the widest, and at most
+nine tenths of the screen's height), on a frame all eighteen share — a heading, the content,
+and the buttons in one place, with the Save key global to every tab. The tabs, the fields
+and their order are unchanged.
 
 ---
