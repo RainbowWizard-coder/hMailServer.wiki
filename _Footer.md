@@ -1,1 +1,1 @@
-hMailServer 6.3.3 · AGPL-3.0-or-later · [Repository](https://github.com/Progressiverobot/hmailserver) · [Report a documentation error](https://github.com/Progressiverobot/hmailserver/issues)
+hMailServer 6.3.3, the latest release (schema 6040) · pages also describe the tree after 6.3.3 (schema 6045), not yet released, and say so where they do · AGPL-3.0-or-later · [Repository](https://github.com/Progressiverobot/hmailserver) · [Report a documentation error](https://github.com/Progressiverobot/hmailserver/issues)

@@ -58,6 +58,14 @@ AcmeReuseKey=1
 | `AcmeCertificateDirectory` | empty | Falls back to `<data directory>\ACME` |
 | `AcmeReuseKey` | **1** | Keep the same private key across renewals |
 
+> **Editing `hMailServer.INI` is how 6.3.3 takes these; in the tree after 6.3.3 it is not.**
+> Every `[Settings]` block on this page shows keys that, from schema 6042 (in the tree, not yet
+> released), are stored in the database with the file as a copy. A line for a key the server
+> has never stored is still taken in at the next start; a change to a stored key is put back
+> and reported as HM5804. Use the Control Panel page named in each section,
+> `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`, or a `[SettingsOverride]` section when
+> the file genuinely has to win (reported as HM5807 at every start).
+
 **Requirements:** port **80** must be reachable from the internet — that is how the CA
 verifies you own the name — and each name in `AcmeDomains` must already resolve to this
 server.
@@ -489,6 +497,42 @@ Both deferral paths use the enhanced status code **4.7.0** — "other or undefin
 status" (RFC 3463). Neither RFC registers a code of its own, and borrowing one that means
 something else would be worse than saying "refused on security grounds".
 
+### 9.6a Requiring TLS for one remote domain
+
+*In the tree after 6.3.3, not yet released (schema 6045). In 6.3.3 the only ways to insist on
+TLS to a destination are the server-wide delivery security setting, a route's own connection
+security, and the MTA-STS or DANE policy the domain publishes itself.*
+
+MTA-STS and DANE protect mail to a domain that publishes a policy. A **remote domain policy**
+is you saying the same for a domain that does not — a partner, a bank — under **Mail flow &
+delivery → Remote domains**. The whole record, with its limits and the backup-MX callout, is
+[[Routes and Relays]] §14.2a; this is its TLS half.
+
+| Outbound TLS | What delivery to the domain requires |
+|---|---|
+| `none` (default) | Nothing beyond what the server does anyway: the delivery security setting, a route's security, and MTA-STS or DANE if the domain publishes them |
+| `encrypted` | STARTTLS must be offered and the handshake must succeed. The certificate is not judged — the level for a partner with a self-signed or internal certificate |
+| `verified` | Encrypted, and the certificate must chain to a trusted root and name the host connected to — what MTA-STS `enforce` asks |
+| `dane` | Encrypted, and the certificate must match a DNSSEC-validated TLSA record. The TLSA lookup is made for such a domain even with `DaneEnforcementEnabled=0` and even for a routed delivery; a host with no validated record is skipped, so with `DnssecValidationEnabled=0` every delivery under the policy is deferred |
+
+**It can only raise the requirement.** The policy, MTA-STS `enforce` and a usable TLSA record
+combine as the strongest of the three: a domain that publishes MTA-STS `enforce` and is named
+here at `encrypted` still gets certificate verification. The policy covers routed deliveries
+too, because it is about the domain and not about how its server was found.
+
+**A delivery it cannot satisfy is deferred, never sent in the clear**: `4.7.0`, the message
+stays queued, and the log line and any eventual bounce say
+`Delivery deferred: the remote domain policy for <domain> requires <TLS | TLS with a certificate that verifies | TLS proven by a DNSSEC-validated TLSA record> to this destination, and it could not be established. The message has NOT been sent in the clear.`
+A deferral rather than a bounce, as RFC 8461 §5 reasons for MTA-STS: the far end may fix its
+STARTTLS before the queue gives up.
+
+**Inbound**, *Require TLS on mail from this domain* answers `530 5.7.0 Must issue STARTTLS
+first` at `MAIL FROM` when an unencrypted session names a sender at the domain — except for
+an authenticated session and for a connection from a configured incoming relay, where the
+hop that mattered was before the gateway and has to be secured there. The envelope sender is
+the connecting server's claim, so this keeps honest partners encrypted; it does not stop
+spoofing.
+
 ---
 
 ### 9.7 Publishing policies for your own domains
@@ -587,7 +631,9 @@ at somebody else.
    STARTTLS-optional. Confirm every one has a certificate.
 3. Check **Transport encryption overview** — it will tell you if anything still carries a
    password in the clear.
-4. Leave `MtaStsEnabled`, `DaneEnforcementEnabled` and `DnssecValidationEnabled` at 1.
+4. Leave `MtaStsEnabled`, `DaneEnforcementEnabled` and `DnssecValidationEnabled` at 1. In the
+   tree after 6.3.3, name the partners that must never get mail in the clear as remote domain
+   policies at `encrypted` or `verified` (§9.6a).
 5. Set `WebServicesHttpsPort` and publish `_mta-sts` in DNS.
 6. Publish the TLSA record the ACME log prints, if your zone is signed.
 7. Turn on `AuthenticationResultsEnabled`, and set `TlsRptFromAddress` and

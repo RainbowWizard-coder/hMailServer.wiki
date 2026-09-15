@@ -7,7 +7,15 @@ Everything here is also editable in the Control Panel, which offers to restart t
 service when a change requires it. File: `Bin\hMailServer.INI`, section `[Settings]`.
 Values shown are the defaults.
 
-This page is the tour. The [[Settings Reference]] is the map: every one of the 238
+> **In the tree after 6.3.3 and not yet released, the file stops being the place these are
+> changed.** From schema 6042 the database is the store for every key shown on this page in
+> an `[Settings]` block, and the section in the file is a copy the server keeps current. The
+> `ini` blocks below still show each key under the name it has always had, and on 6.3.3 -
+> the current release - editing the file is still how it works. What changes, and how a
+> setting is changed instead, is under
+> [In the tree after 6.3.3: the database is the store](#in-the-tree-after-633-the-database-is-the-store).
+
+This page is the tour. The [[Settings Reference]] is the map: every one of the 242
 `[Settings]` keys, plus `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]`,
 `[SendingLimits]` and `[LDAP]`, each with its default, its validation, the file that
 consumes it and when it is read.
@@ -20,17 +28,20 @@ A setting on this page lives in one of two places, and which one is history rath
   protocols' own settings, the anti-spam thresholds, the delivery options, the logging switches. The
   Control Panel's classic pages write these, and they travel with the database in a backup and between
   nodes that share one.
-* **The file**, `[Settings]` in `hMailServer.ini`: the 238 keys this fork has added since 6.2.10 - OAuth 2.0,
-  SRS and BATV, the REST and metrics listeners, the update checker, the tarpits, the auto-ban firewall hook
-  and the rest. Every one has a Control Panel editor and a REST route (`/api/v1/settings/ini`), and since
-  schema 6011 every one is **mirrored** into `hm_inisettings` so that a backup and a Control Panel on another
-  machine can see it - but the file is still what the server reads.
+* **The `[Settings]` keys**: 242 of them, most added by this fork since 6.2.10 and some carried over
+  from it - OAuth 2.0, SRS and BATV, the REST and metrics listeners, the update checker, the tarpits,
+  the auto-ban firewall hook and the rest. Nearly every one has a Control Panel editor, and every one a
+  REST route (`/api/v1/settings/ini/{name}`). **In 6.3.3** they live in
+  `[Settings]` in `hMailServer.ini`, and since schema 6011 every one is **mirrored** into `hm_inisettings`
+  so that a backup and a Control Panel on another machine can see it - but the file is what the server
+  reads. **In the tree after 6.3.3 and not yet released** the table is the store and the file is its copy;
+  see [below](#in-the-tree-after-633-the-database-is-the-store).
 
-The consequence to know: a change to a file setting is saved now and applied when the service next starts,
-and two servers cannot share one file. Making the database the store and leaving the file for what is needed
-to reach the database - the directories, the connection, the administrator password - is a roadmap item
-([Roadmap2.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap2.md), section 13), along
-with a saved setting taking effect without a restart where it can.
+The consequence to know on 6.3.3: a change to a file setting is saved now and applied when the service
+next starts, and two servers cannot share one file. The store moving into the database does not change
+the first half - a stored value is still read at the next start or reinitialise - and making a saved
+setting take effect without a restart is still a roadmap item
+([Roadmap2.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap2.md), section 13).
 
 **The direction is settled, and dated: from 15 September 2026 a new setting goes in the database.** The
 rule is written where a contributor meets it, in
@@ -46,10 +57,87 @@ a configuration backup that leaves the file out is not a backup of the configura
 a Control Deck on another machine has no share to that file; and a change to a file setting is applied at
 the next service start, where a change in the database can be published to the running server.
 
-Nothing in that rule changes what is already there. **The 238 keys in the file are still read from the
-file**, on every release up to and including 6.3.3 and in the tree today - the rule governs what is added
-next, and the migration that flips which store is the truth is the roadmap row, not something that has
-happened. If this page tells you a key lives in the file, it lives in the file.
+On every release up to and including 6.3.3, **these keys are read from the file**, and if this page tells
+you a key lives in the file, on 6.3.3 it lives in the file. The migration that flips which store is the
+truth is in the tree after 6.3.3 and not yet released, and is the next section.
+
+### In the tree after 6.3.3: the database is the store
+
+**Not in a published release.** Schema 6042 carries no table change - `hm_inisettings` has had the right
+shape since 6011 - and the version step is the whole of it: a 6.3.3 server, which would let the file win,
+refuses a database at 6042 or later (HM5011, "too new"), and the new server refuses one that is older.
+`IniSettingStore` (`Common/Application/IniSettingStore.cpp`) is the code behind every sentence here.
+
+**The migration is the first start, and there is nothing to run by hand.** At each start the server reads
+the table and the `[Settings]` section together. A key the table has never seen is *adopted* - inserted with
+the file's value - which on the first start at 6042 moves every key the section holds at once, and on a
+fresh installation is how any value already written into the file before that first start gets in. After
+that the stored value is the one the server runs on:
+
+```mermaid
+flowchart TD
+    A["For each key in the Settings section of the file"] --> PEP{"PasswordPepper?"}
+    PEP -- yes --> PEP1["Kept in the file only, never stored.<br/>A row an earlier start stored is removed<br/>once the file holds the value in use"]
+    PEP -- no --> B{"Is there a row for it?"}
+    B -- no --> C["Adopted: a row is inserted with the file's value"]
+    B -- yes --> D{"Was the line changed since the server last wrote it,<br/>to something other than the stored value?"}
+    D -- yes --> E["HM5804 names the key. The stored value is used<br/>and the line is put back - reported once"]
+    D -- no --> F{"Does the line hold the stored value?"}
+    F -- yes --> G["Nothing to do"]
+    F -- no --> H["The stored value is written into the file:<br/>a restore, or a change made on another node"]
+    E --> W{"Could the file be written?"}
+    H --> W
+    W -- no --> X["HM5803. The stored value is still used;<br/>hMailServer.exe /Register and other direct<br/>readers of the file see the old line"]
+    N["For each row whose line is missing from the file"] --> O["Written back into the file. Deleting a line<br/>no longer returns a setting to its default"]
+    S["Then the SettingsOverride section"] --> T["Every key in it is applied over the store, even when<br/>the table could not be read. HM5807 at every start"]
+```
+
+What that means for an administrator:
+
+* **Editing a `[Settings]` value in `hMailServer.ini` does not change a setting the database holds.** The
+  next start or reinitialise uses the stored value, names the key in `ERROR_hmailserver_<date>.log` as
+  **HM5804**, and puts the line back. So does a line deleted from the file: it is written back from the
+  stored row. The one thing the file can still do is introduce a key the database has never held, which
+  is adopted once at the next start and is a stored setting from then on - so on a server that has run
+  for a while, treat the file as read-only and store the change instead.
+* **A setting is changed in one of these places**, and each one stores it and then rewrites the line:
+  the Windows Control Panel (which now writes over COM even when it runs on the server, and says a
+  connection is needed rather than writing a file that would be undone);
+  `PUT /api/v1/settings/ini/{name}` with `{"value": "..."}`; `hmctl ini set <name> <value>` or
+  `Set-HmIniSetting` in the PowerShell module ([[Command Line]]); or COM `Settings.SetIniSetting(name, value)`.
+  The REST routes take the administrator password only - an API key of any scope is refused. The Control
+  Deck has no editor for these keys as such: its Settings view edits the groups under `/api/v1/settings`,
+  which carry four of them (`SmtpTarpitCount`, `SmtpTarpitDelaySeconds`, `UseLanguage` and
+  `RewriteEnvelopeFromWhenForwarding`).
+* **Returning a setting to its default** is `DELETE /api/v1/settings/ini/{name}`, `hmctl ini delete <name>`
+  or COM `Settings.DeleteIniSetting(name)`, each of which removes the line and the row together. The
+  Control Panel does not do this: clearing a box stores an empty value, which for a number reads as `0`
+  rather than as the default.
+* **A change still applies at the next start or reinitialise**, exactly as before. Storing a value does not
+  re-read the settings of a running server.
+* **`[SettingsOverride]` is the one way to make the file win**, for a database that is unreachable or holds a
+  value the server will not start on. A key written there, by hand, is applied over whatever is stored,
+  read even when the table cannot be, and named in the error log as **HM5807** at every start, because
+  no page shows it and no backup carries it. Storing a value for a key an override shadows is accepted
+  and reported as **HM5808**, since that value will not take effect until the override is removed.
+* **`PasswordPepper` is the exception that stays in the file.** It exists to be somewhere the password
+  hashes are not, so it is never stored in the database and never written into a backup; it is changed in
+  the file, or over COM or REST, which write only the file. See [[Security Hardening]] §17.2.
+* **The file keeps what is needed before the database is open**: `[Directories]`, `[Database]`,
+  `[Security]` (the administrator password and its second factor) and `[GUILanguages]`, which are read
+  from the file and nowhere else. `[LDAP]`, `[SendingLimits]` and `[SendingLimitsOverrides]` also stay in
+  the file for now, read by their own code and not through the store. The server adds a
+  `[SettingsStore]` section of two keys, `Store=database` and a `ReadMe` sentence saying all of this, so
+  that somebody opening the file learns it before editing a value.
+* **Values are stored trimmed**, as the file reads them back, so a value with spaces at either end cannot be
+  mistaken for an edit at every start.
+* **The rule is held in CI.** `build/check-ini-coverage.py` compares the keys the server reads with
+  `build/ini-settings-baseline.txt` - 263 keys: the 238 `[Settings]` keys it can see (the literal reads,
+  of 242) and 25 in the four bootstrap sections - and fails a new `[Settings]` key, with the rule quoted.
+
+The regression fixture for all of this is `IniSettingsMirror`, seven tests; they are in the full Windows gate
+of the tree at `3233b0cc4` - 2,410 tests, 2,402 passed, none failed, 8 skipped (7 explicit stress tests and
+1 ignored); (Linux suite numbers pending).
 
 ## How the file is found, read and applied
 
@@ -59,7 +147,9 @@ exists, otherwise the directory the running `hMailServer.exe` sits in. COM
 `Application.InitializationFile` returns the resolved path, which is the quickest way to
 be certain which file you are editing.
 
-Three things write it, and one thing reads it into the running server:
+Three things write it, and one thing reads it into the running server. This is 6.3.3; in the tree
+after 6.3.3 the Control Panel writes over COM wherever it runs, a text editor's change to `[Settings]` is
+undone at the next start, and the database row is what `LoadSettings` takes (section above):
 
 ```mermaid
 flowchart LR
@@ -85,7 +175,9 @@ account settings reach the SCM.
 **The house rule is: persist now, apply on the next start.** Nothing in `SetIniSetting`
 re-runs `LoadSettings`. So whichever way you make a change, the reliable sequence is
 *edit, then restart the service* (or call COM `Application.Reinitialize`, which is what
-the regression suite does). A handful of things are exceptions and are read live:
+the regression suite does). In the tree after 6.3.3 the sequence is the same with *store* in
+place of *edit*: a `[Settings]` key is changed through the Control Panel, the REST API, `hmctl` or
+COM, not in the file. A handful of things are exceptions and are read live:
 `[Settings] UseLanguage`, `[Directories] LogFolder` (once, then cached), the whole of
 `[SendingLimits]`/`[SendingLimitsOverrides]` and `[LDAP]` (re-read when the file's
 timestamp changes, checked at most every two seconds), and the separate
@@ -94,11 +186,16 @@ timestamp changes, checked at most every two seconds), and the separate
 Two read mechanics that catch people out, both consequences of the Windows profile API:
 
 - A key that is present but empty — `LogDeleteDays=` — reads as **0**, not as "absent".
-  Deleting the line is how you return a setting to its default.
+  On 6.3.3, deleting the line is how you return a setting to its default. In the tree after
+  6.3.3 a deleted `[Settings]` line is written back from the stored row, and the default comes
+  back through `DeleteIniSetting`, `DELETE /api/v1/settings/ini/{name}` or `hmctl ini delete`.
 - Booleans are `== 1`. Only the literal `1` is true; `2`, `yes` and `true` are all false.
   A value such as `5x` reads as `5`, and `x` reads as `0`.
 
-### The database mirror, and who wins
+### The database mirror, and who wins (6.3.3)
+
+This is how 6.3.3 and every release since schema 6011 reconcile the two; in the tree after 6.3.3 the
+database wins instead, as drawn in the section above.
 
 Since schema 6011 the `[Settings]` section is mirrored into a table, `hm_inisettings`,
 so that a remote Control Panel can change settings and so that settings are included in
@@ -126,8 +223,10 @@ flowchart TD
 
 Read that as one sentence: **the file wins when the file changed; the database wins when
 only the database changed; and deleting a line really does delete the setting.** If the
-table cannot be read at all, the server runs on the file alone and reports HM5802, and
-your settings stop being included in backups until it is fixed.
+table cannot be read at all, the server runs on the file alone and reports HM5802, and a
+backup that includes settings fails with "The server settings could not be written to the
+backup" and creates no archive until it is fixed (`BackupExecuter`, `Configuration::XMLStore`).
+The same is true in the tree after 6.3.3.
 
 ---
 
@@ -220,7 +319,9 @@ The server says so at every service start:
 
 The Apple `.mobileconfig` profile is served over HTTPS only. A plain-HTTP request is
 redirected to the HTTPS listener when one is configured, and refused with a reason when
-it is not; `X-Forwarded-Proto: https` from a TLS-terminating proxy counts as HTTPS.
+it is not; `X-Forwarded-Proto: https` from a TLS-terminating proxy counts as HTTPS when the proxy is on
+loopback or is listed in `WebServicesTrustedProxies` (a key new in 6.3.3) - from any other peer the
+header is ignored.
 
 ### Administration and monitoring
 
@@ -312,7 +413,7 @@ and service-account rows quoted above are further down it than this capture reac
 | Key | Default | What you see when it is wrong |
 |---|---|---|
 | `ProtectStoredSecretsWithDPAPI` | `1` | Protection is **machine-scoped** (`CRYPTPROTECT_LOCAL_MACHINE`). A `DPAPI:`-prefixed value copied to a different machine cannot be decrypted there — which matters when you restore a configuration onto new hardware. Legacy Blowfish values stay readable either way, and if DPAPI fails the server falls back to Blowfish rather than losing a secret. |
-| `ServiceAccountName` | empty (LocalSystem) | Applied **only** by `hMailServer.exe /Register`. Editing the key alone changes nothing; the service keeps logging on as whatever the SCM already records. |
+| `ServiceAccountName` | empty (LocalSystem) | Applied **only** by `hMailServer.exe /Register`. Editing the key alone changes nothing; the service keeps logging on as whatever the SCM already records. `/Register` reads the file with no database open, which is why, in the tree after 6.3.3, the store still writes every `[Settings]` value into the file: store the account name, then run `/Register`. A name typed into the file instead reaches the SCM on that `/Register`, and the next start then reports HM5804 and puts the stored value back into the file, where the next `/Register` would find it. |
 | `ServiceAccountPassword` | empty | Leave empty for virtual and managed accounts. |
 
 A related trap that belongs here: `[Database] Passwordencryption` is read with a
@@ -343,13 +444,16 @@ need no configuration. Legacy `HELO` sessions keep the classic non-enhanced repl
 
 ## "I set it and nothing happened"
 
-Nearly every report of this shape is one of seven things. Work down the list:
+Nearly every report of this shape is one of seven things - eight in the tree after 6.3.3, where a
+value typed into the file is the new one. Work down the list:
 
 ```mermaid
 flowchart TD
     A["A setting appears to do nothing"] --> B{"Did the service restart after the edit?"}
     B -- no --> B1["Restart, or call Application.Reinitialize. Persist now, apply at next start."]
-    B -- yes --> C{"Is the value literally 1 for a boolean?"}
+    B -- yes --> Z{"In the tree after 6.3.3: was it typed into hMailServer.ini?"}
+    Z -- yes --> Z1["The stored value wins and HM5804 names the key. Store it in the Control Panel, with PUT /api/v1/settings/ini/name, hmctl ini set or COM SetIniSetting."]
+    Z -- no --> C{"Is the value literally 1 for a boolean?"}
     C -- no --> C1["Only 1 is true. 2, yes and true all read as false."]
     C -- yes --> D{"Is the key spelled exactly as the code reads it?"}
     D -- no --> D1["An unknown key is silently the default. Check the Settings Reference: the key name and the getter name differ for several settings."]
@@ -358,7 +462,7 @@ flowchart TD
     E -- no --> F{"Does it need a companion value?"}
     F -- yes --> F1["SRSEnabled needs SRSSecret. ACME needs AcmeDomains. Outbound XOAUTH2 needs a token URL or a fixed token. Metrics off loopback needs a credential."]
     F -- no --> G{"Was it edited on a remote Control Panel while the database mirror disagreed?"}
-    G -- yes --> G1["Check the log for HM5802, HM5803 and HM5804."]
+    G -- yes --> G1["Check the log for HM5802, HM5803 and HM5804 - and, in the tree after 6.3.3, HM5807 and HM5808, which mean a SettingsOverride section is forcing a value."]
     G -- no --> H["Read the key's row in the Settings Reference: its validation may be clamping or rejecting the value."]
 ```
 
@@ -384,6 +488,15 @@ RestApiPort=8443
 RestApiBindAddress=127.0.0.1
 ```
 
+That is 6.3.3. **In the tree after 6.3.3 and not yet released**, typing the `[Settings]` half of
+that block into the file works only while the database holds no value for those keys, which are
+then adopted; once they are stored - after anyone has set them, or a first start has taken them
+in from the file - set `RestApiPort` and `RestApiBindAddress` on
+the Control Panel's **Monitoring & troubleshooting → API & monitoring** page, or over COM with
+`Settings.SetIniSetting("RestApiPort", "8443")`, because typed into the file they are reported as
+HM5804 and put back to the stored values. (The REST route and `hmctl` cannot switch on the listener
+they would need.) The `[Security]` half stays in the file either way.
+
 Restart the service, then read the application log. One of these three lines will be
 there:
 
@@ -405,7 +518,9 @@ curl -u Administrator:your-admin-password http://127.0.0.1:8443/api/v1/status
 ```
 
 To reach it from another machine you must add TLS, because the listener refuses a
-non-loopback bind without it:
+non-loopback bind without it (in the tree after 6.3.3, stored as above rather than typed
+into the file; once the listener is up, `PUT /api/v1/settings/ini/{name}` and `hmctl ini set`
+reach these too):
 
 ```ini
 RestApiBindAddress=0.0.0.0

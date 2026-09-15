@@ -20,6 +20,30 @@ Restart the service (or call COM `Application.Reinitialize`). Both keys are read
 when the listener is constructed at server start, so editing them without a restart
 changes nothing. Their editors are on **Monitoring & troubleshooting → API & monitoring**.
 
+> **In the tree after 6.3.3, not yet released, the file edit above works only once.** From
+> schema 6042 the `[Settings]` keys are stored in the database and `hMailServer.INI` is a
+> copy. A key the server has **never stored** is taken in from the file at the next start —
+> so on a fresh install, editing the file before the first start works. A key it **has**
+> stored is put back to the stored value at the next start and named in the error log as
+> HM5804. Change a stored `RestApiPort` on the Control Panel page above, over COM with
+> `Settings.SetIniSetting`, or — where neither is available — in a `[SettingsOverride]`
+> section of the same file, which is applied over the store at every start and reported as
+> HM5807 each time.
+>
+> **This matters most on Linux**, where the REST API is the administration interface. The
+> packaged `/etc/hmailserver/hMailServer.ini` ships `RestApiPort=0` and
+> `RestApiBindAddress=127.0.0.1` under `[Settings]`, so the first start stores both; after
+> that, changing the port in `[Settings]` turns nothing on. Put the lines under
+> `[SettingsOverride]` instead:
+>
+> ```ini
+> [SettingsOverride]
+> RestApiPort=8080
+> ```
+>
+> The container image's `HM_REST_PORT` and related variables write `[Settings]` too, so on
+> a container whose database already holds the key, the variable is undone the same way.
+
 ![The Control Panel's API and monitoring page, where the REST listener's port, bind address and certificate files are set, alongside the metrics listener and ManageSieve](images/cp-api-monitoring.png)
 
 The listener does not always start. It refuses in three named ways, and each one says so
@@ -71,7 +95,7 @@ Three, and they do not overlap.
 | Credential | Header | Reaches | Restrictable | Where it comes from |
 |---|---|---|---|---|
 | Administrator password | `Authorization: Basic base64("Administrator:<password>")` (user name case-insensitive) | Everything except `/api/v1/me*` and `/api/v1/session` | No — full authority, by design | `[Security] AdministratorPassword` |
-| API key | `Authorization: Bearer hmapi_<64 hex>` | Everything except key management, `/api/v1/me*` and `/api/v1/session` | Yes — scope, domains, source addresses, expiry | **Monitoring & troubleshooting → REST API keys**, or `POST /api/v1/apikeys` |
+| API key | `Authorization: Bearer hmapi_<64 hex>` | Everything except key management, `/api/v1/settings/ini*`, `/api/v1/me*` and `/api/v1/session` — and, in the tree after 6.3.3, `/api/v1/audit*` and `/api/v1/alerts*` — each refused with 401 | Yes — scope, domains, source addresses, expiry | **Monitoring & troubleshooting → REST API keys**, or `POST /api/v1/apikeys` |
 | An account's own | `Authorization: Basic base64("<address>:<password>")`, or the `hmailsession` cookie | `/api/v1/me*` and `/api/v1/session` only | n/a | The mailbox password, or one of its app passwords |
 
 The two Basic forms are told apart *before* either password is tried: any user name but
@@ -205,15 +229,15 @@ flowchart TD
     D -- yes --> F2["403 - an accounts credentials reach only /api/v1/me"]
     D -- no --> E{"Is the caller the administrator?"}
     E -- yes --> OK2["Allowed - full authority, nothing narrows it"]
-    E -- no --> G{"Is the route under /api/v1/apikeys?"}
-    G -- yes --> U["401 - a key learns nothing about key management"]
+    E -- no --> G{"Is it key management, settings/ini, or - in the tree after 6.3.3 - audit or alerts?"}
+    G -- yes --> U["401 - a key learns nothing about these, not even that they exist"]
     G -- no --> H{"Read-only key on a mutating route?"}
     H -- yes --> F3["403 - this api key is read-only"]
     H -- no --> I{"Does the key have a Domains list?"}
     I -- no --> OK3["Allowed"]
-    I -- yes --> J{"Is it a queue or quarantine route?"}
-    J -- yes --> F4["403 - the queue / the quarantine is server-wide"]
-    J -- no --> K{"IP ranges, certificates, rules, logs, backup, settings or update?"}
+    I -- yes --> J{"Is it a queue or quarantine route, or the volume or storage report?"}
+    J -- yes --> F4["403 - the queue / the quarantine / that report is server-wide"]
+    J -- no --> K{"IP ranges, certificates, rules, logs, backup, settings, update, groups or remote domains?"}
     K -- yes --> F5["403 - that resource is server-wide"]
     K -- no --> L{"Does the route name a domain or an address?"}
     L -- no --> OK4["Allowed - status, tlsa, srv and the domain list filter in their handlers"]
@@ -223,7 +247,10 @@ flowchart TD
 ```
 
 Source: `RestApiServer::Authorize_`, `RestApiServer::IsMutatingRoute_`,
-`RestApiServer::IsSelfServiceRoute_`.
+`RestApiServer::IsSelfServiceRoute_`, `RestApiServer::IsApiKeyRoute_`. The report routes of
+the tree after 6.3.3 take one more branch the diagram folds into K and M: a
+domain-restricted key that names no domain is not refused but confined to its own domains
+by the handler, as the domain listing is.
 
 ## 4. Browser sessions: the self-service portal, and the Control Deck
 
@@ -337,12 +364,32 @@ route — is in [[APIs Reference]] section 4. This is the map.
 | `GET` / `POST` | `/api/v1/groups/<id>/members` | admin, full key | The group's accounts / add one by address or id. `DELETE .../members/<account>` removes one. A membership is a pair, so it is its own collection rather than a property of either side. *Unreleased.* |
 | `POST` | `/api/v1/accounts/<address>/messages/<id>/copy` | admin, key scoped to the address's domain | Copy the message into another folder of the same account (`folder_id` in the body): the file is copied, the row takes the destination's next UID, every session on that folder is told, and the source is left as it is. *Unreleased.* |
 | `POST` | `/api/v1/rules/match` | admin, key (never domain-restricted) | Try one rule criterion (`match_value`, `match_type`, `test_value`) and answer what the delivery path would decide. Nothing is read or written - the probe the Control Panel's rule editor needs. *Unreleased.* |
+| `GET` / `PUT` / `DELETE` | `/api/v1/settings/ini`, `/api/v1/settings/ini/<name>` | **administrator password only** (a key of any scope gets 401) | The `[Settings]` keys one at a time. **In 6.3.3** a PUT writes the file and a DELETE removes its line. **In the tree after 6.3.3** both go to the settings store in the database first and bring the file's copy into line; a DELETE is now the only way to return a stored key to its default, because a line deleted by hand is written back. The list answers key names only |
+| `POST` | `/api/v1/calendar/expand` | admin, key (never domain-restricted) | Expand one iCalendar object's recurrence over a window without storing it - what CalDAV's `calendar-query` would compute. *Unreleased.* |
+| `GET` / `POST` | `/api/v1/remote-domains` | admin, key (never domain-restricted); POST needs a full key | The remote domain policies / create one: outbound and inbound TLS, size and rate limits, replies and forwards, the recipient callout ([[Routes and Relays]] §14.2a). *In the tree after 6.3.3, not yet released.* |
+| `PUT` / `DELETE` | `/api/v1/remote-domains/<id>` | admin, full key | Replace the whole policy (a field left out takes the create's default) / delete it. *Unreleased.* |
+| `GET` | `/api/v1/remote-domains/effective?domain=<name>` | admin, key (never domain-restricted) | The record that governs a delivery to that domain - exact over pattern, longer pattern over shorter, inactive skipped; 404 when none does. *Unreleased.* |
+| `POST` | `/api/v1/remote-domains/verification-cache/clear` | admin, full key (never domain-restricted) | Forget every remembered callout verdict; answers how many. *Unreleased.* |
+| `GET` | `/api/v1/reports`, `/api/v1/reports/<section>` | admin, key - read-only is enough; a domain-restricted key sees its own domains and is refused `volume` and `storage` | What happened, per domain and per day: `traffic`, `failures`, `senders`, `recipients`, `mailboxes`, `volume`, `storage`, `summary`; `from`, `to`, `domain`, `top`, `format=csv` ([[Monitoring and Health]] §16.6a). *Unreleased.* |
+| `GET` | `/api/v1/audit`, `/api/v1/audit/verify` | **administrator password only** | Who changed what, with filters and paging / walk the hash chain ([[Monitoring and Health]] §16.7b). *Unreleased.* |
+| `GET` / `PUT` | `/api/v1/alerts/rules`, `/api/v1/alerts/rules/<condition>` | **administrator password only** | The alert rules / change or create one; the webhook secret is write-only. *Unreleased.* |
+| `GET` / `POST` | `/api/v1/alerts/events`, `/api/v1/alerts/test`, `/api/v1/alerts/run` | **administrator password only** | What has fired / raise a condition on request / run one alerting pass now ([[Monitoring and Health]] §16.7a). *Unreleased.* |
+| `GET` | `/deck-lang/<code>.json` | none | One language's catalogue for the Control Deck, read from `WebAdmin/languages/<code>.json`; 404 for a code that is not a file there. *Unreleased.* |
 
 New in 6.2.28: `GET /api/v1/update` and `POST /api/v1/update/check|download|install`
 (the live update), `GET /portal` (the self-service sign-in page) and the account's own
 routes under `/api/v1/me` (state, password, automatic reply, quarantine, folders,
 messages, search, send, drafts, attachments, settings, Sieve filters) with
-`POST`/`DELETE /api/v1/session` for browser sessions.
+`POST`/`DELETE /api/v1/session` for browser sessions. In the tree after 6.3.3, each folder in
+`GET /api/v1/me/folders` also carries `uidnext` beside `uidvalidity`: the folder's current UID
+plus one, which is what IMAP `STATUS` reports as `UIDNEXT` and the first REST route to report
+a folder's current UID at all.
+
+**How many routes.** The OpenAPI document the server emits is the count to trust, and it can
+be counted from the path literals in `RestApi*.cpp`: **137 paths and 202 path-and-method
+operations in 6.3.3**, and **158 paths and 229 operations in the tree after 6.3.3** (154 and
+225 of them under `/api/`), counted at commit `3233b0cc4`. This table is the map, not the
+census; [[APIs Reference]] §4 has a row per route.
 
 Path-parsing rules that catch people out: routing is exact-match on method and path
 after the query string is stripped; ids in queue, quarantine, IP-range, archive and

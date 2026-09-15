@@ -28,7 +28,7 @@ flowchart TD
     A["Hold inbound mail, or accept<br/>that anything arriving during the<br/>window is lost to the new database"] --> B["Stop the service"]
     B --> C["Start it again and take the backup:<br/>domains + settings + messages"]
     C --> D{"Is the mail store large?"}
-    D -- yes --> E["Set BackupMessagesDBOnly=1<br/>BEFORE the backup, and leave it set<br/>for the restore. The .eml files stay<br/>where they are and are never touched"]
+    D -- yes --> E["Set BackupMessagesDBOnly=1<br/>BEFORE the backup, and leave it set<br/>for the restore. The .eml files stay<br/>where they are and are never touched.<br/>In the tree after 6.3.3: stored, not typed into the ini"]
     D -- no --> F
     E --> F["Stop the service"]
     F --> G["Create an EMPTY database<br/>on the new backend"]
@@ -255,6 +255,18 @@ in `hMailServer.ini` before both the backup and the restore. This stores and
 restores the message *rows* - which is what you are actually migrating - while
 leaving the `.eml` files alone on disk.
 
+> **In the tree after 6.3.3 and not yet released, `BackupMessagesDBOnly` is not set by
+> editing the file.** From schema 6042 it is stored in the database, and once it has a stored
+> value, a value typed into `hMailServer.ini` is reported as HM5804 and put back to the stored
+> one at the next start. Set it to `1` in the Control Panel, with `PUT /api/v1/settings/ini/BackupMessagesDBOnly`
+> and `{"value":"1"}`, with `hmctl ini set BackupMessagesDBOnly 1` or with COM
+> `Settings.SetIniSetting`, and restart the service, because it is read at start. The
+> store writes the line into the file too, and that is what carries it to the new
+> database on the same machine: at its first start in step 4 the new database has no
+> stored settings, so every `[Settings]` key in the file - this one included - is adopted
+> into it. Confirm it before the restore (`GET /api/v1/settings/ini/BackupMessagesDBOnly`,
+> or the Control Panel) rather than assuming; on a different machine, set it there as well.
+
 This is not only a speed optimisation, and on a backend migration it is close to
 mandatory. **A normal restore empties the live data directory and copies the
 staged message store into it** (`BackupExecuter::RestoreDataDirectory_` deletes
@@ -267,7 +279,10 @@ between "the mail was never at risk" and "the mail existed only in a staging
 directory for an hour".
 
 The setting has to be identical for the backup and the restore. Remove it
-afterwards so your ordinary scheduled backups go back to including the files.
+afterwards so your ordinary scheduled backups go back to including the files - on
+6.3.3 by deleting the line, and in the tree after 6.3.3 with
+`DELETE /api/v1/settings/ini/BackupMessagesDBOnly`, `hmctl ini delete BackupMessagesDBOnly`,
+or by storing `0`, since a deleted line is written back from the stored row.
 
 ### 3. Create the new database
 
@@ -395,7 +410,10 @@ Rolling back
 Until you delete the old database, rollback is exact and takes a minute: stop the
 service, put the original `[Database]` section back in `hMailServer.ini`, start
 the service. The old database is untouched by everything above - the migration
-only ever read from it.
+only ever read from it. In the tree after 6.3.3 and not yet released that includes its
+stored settings: the rolled-back server runs on the old database's values and rewrites
+the file's `[Settings]` section to match, so a setting changed on the new database since
+the cutover is undone, and may be named in the error log as HM5804 on that start.
 
 **Keep it until you are satisfied**, and remember that any mail that arrived after
 the cutover exists only in the new database. That is the one thing rolling back

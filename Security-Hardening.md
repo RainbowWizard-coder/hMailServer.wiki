@@ -2,6 +2,15 @@
 
 > This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
+> **Where the `[Settings]` blocks on this page are set.** On 6.3.3, the current release, they are keys
+> of `hMailServer.ini`, changed in the file or on the Control Panel page named beside them, and applied
+> at the next service start. **In the tree after 6.3.3 and not yet released**, schema 6042 makes the
+> database the store for them: a value typed into the file for a key the database holds is reported as
+> HM5804 and put back at the next start, so each is changed on its Control Panel page, with
+> `PUT /api/v1/settings/ini/{name}`, with `hmctl ini set <name> <value>`, or with COM
+> `Settings.SetIniSetting` - and still applies at the next start. Two exceptions stay in the file:
+> `PasswordPepper` (§17.2) and the `[SendingLimits]` sections (§17.5). The whole change is in [[Settings Overview]].
+
 
 ### 17.1 The essentials
 
@@ -120,7 +129,7 @@ storage**.
 [Settings]
 PreferredHashAlgorithm=5         ; 3, 4, 5 or 7. Anything else is refused and read as 4
 MinimumAcceptedHashAlgorithm=4   ; refuse a logon whose stored hash is weaker. 0 = off
-PasswordPepper=                  ; a server-wide secret mixed into Argon2id hashes
+PasswordPepper=                  ; a server-wide secret mixed into Argon2id and scrypt hashes
 PasswordHashIterations=0         ; PBKDF2. 0 = 210,000. Range 10,000 to 10,000,000
 PasswordHashMemoryKB=0           ; Argon2id. 0 = 19,456 KiB. Range 4,096 to 1,048,576
 PasswordHashTimeCost=0           ; Argon2id passes. 0 = 2. Range 1 to 20
@@ -140,8 +149,22 @@ PasswordHashTimeCost=0           ; Argon2id passes. 0 = 2. Range 1 to 20
 - `MinimumAcceptedHashAlgorithm` ranks by strength, and Argon2id and scrypt are **peers** —
   setting it to 5 accepts either.
 - **`PasswordPepper` must be set before accounts exist.** Changing it later invalidates
-  every existing password. It only affects Argon2id hashes, so PBKDF2 stays usable as the
-  SCRAM salted password.
+  every existing password. It only affects Argon2id and scrypt hashes (`Crypt::ApplyPepper_`
+  is called for those two schemes and no other), so PBKDF2 stays usable as the SCRAM salted
+  password.
+- **Where the pepper lives decides what a restore needs.** On 6.3.3 it is a `[Settings]` key
+  like the rest, mirrored into `hm_inisettings`, so a copy of the database and a built-in backup
+  that includes settings both carry it - beside the hashes it is meant to be kept apart from.
+  **In the tree after 6.3.3 and not yet released it is the one `[Settings]` key kept out of the
+  database**: it stays in `hMailServer.ini` only, is never adopted into the store, and is left out
+  of every backup; setting it over COM or `PUT /api/v1/settings/ini/PasswordPepper` writes the
+  file alone, and the first start of that build deletes a row a 6.3.3 server stored, once the file
+  holds the value in use. The consequence is the one to plan for: **keep a copy of the file, or of
+  this one value, with the backups.** A database or an archive restored onto a machine whose
+  `hMailServer.ini` has no pepper, or a different one, refuses the password of every account
+  hashed with Argon2id or scrypt; restoring an archive taken on 6.3.3 writes its pepper into the
+  file only when the file has none. A warm standby or a second node needs the same value in its own
+  file ([[Warm Standby]]).
 
 The defaults for the two work factors are the OWASP recommended minimums: 210,000 PBKDF2
 iterations, and 19,456 KiB with 2 passes for Argon2id. Both are bounded at each end because
@@ -177,7 +200,11 @@ ServiceAccountPassword=
 
 The virtual account `NT SERVICE\hMailServer` needs no password. Grant it *Log on as a
 service* and access to the program, data and database directories. Applied when the service
-is next registered.
+is next registered: `hMailServer.exe /Register`, elevated, which reads these two keys from the
+file with no database open. In the tree after 6.3.3 and not yet released, set them on **Server limits &
+expert settings** (or over COM or REST) first - the store writes them into the file, where
+`/Register` finds them. Typed into the file instead, they reach the SCM on that `/Register`, but
+the next service start reports HM5804 and puts the stored values back into the file.
 
 > **Check the knock-on effects before you do it.** A least-privilege account also has to be
 > able to run your virus scanner and read its signature database ([[Stopping Viruses]]
@@ -469,7 +496,8 @@ Related, on the same page:
 *Renamed to **Server limits & expert settings** since this capture, and considerably
 longer: the cards for front-end proxies, received headers, message-store durability,
 sending limits, stored-secret protection and the service account are all below the two in
-view. The shape is the same — one INI key per row, and a service restart to apply them.*
+view. The shape is the same — one INI key per row, and a service restart to apply them. In the tree
+after 6.3.3 each row is a stored setting rather than a line of the file, still under its INI name.*
 
 | Setting | Default | Why you might change it |
 |---|---|---|
@@ -499,11 +527,11 @@ Work down it; each row says what it costs when it is wrong.
 | 5 | Turn on account lockout | `AccountLockoutThreshold` | A distributed attack never crosses any single IP's threshold |
 | 6 | Choose Argon2id or scrypt, and set a floor | Authentication | Legacy hashes stay in use for accounts nobody logs into |
 | 7 | Enrol the **server-enforced** administrator second factor | Administrative access | A leaked administrator password is a full compromise, including the REST API |
-| 8 | Set the two tarpits and `MaxSubmissionsPerIPPerMinute` | INI | A compromised account can empty its rate budget in seconds |
+| 8 | Set the two tarpits and `MaxSubmissionsPerIPPerMinute` | INI on 6.3.3; stored in the tree after 6.3.3 | A compromised account can empty its rate budget in seconds |
 | 9 | Set per-account sending limits | Server limits & expert settings | One compromised mailbox becomes your reputation problem |
-| 10 | Turn on `SmtpAuthenticatedSenderCheck` | INI | One compromised account can send as every other |
+| 10 | Turn on `SmtpAuthenticatedSenderCheck` | INI on 6.3.3; stored in the tree after 6.3.3 | One compromised account can send as every other |
 | 11 | Enable SRS **and set its secret** if you forward | Transport security | SPF failures on forwarded mail — or, with the secret missing, worse than not enabling it |
-| 12 | Move the service to `NT SERVICE\hMailServer` | INI, then re-register | `LocalSystem` is more privilege than the server needs |
+| 12 | Move the service to `NT SERVICE\hMailServer` | INI on 6.3.3, stored in the tree after 6.3.3; then re-register | `LocalSystem` is more privilege than the server needs |
 | 13 | Read the error log for the codes in §17.5 | Monitoring | Every one of them is a security control that has silently stopped working |
 
 Then check the three read-only overview pages — **Spam filtering overview**, **Virus

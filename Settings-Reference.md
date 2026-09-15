@@ -15,19 +15,21 @@ read in that file down one line.
 `settings.md` at the repo root (dated 2026-06-15, server 6.2.5) was used only as a hint; where it
 disagrees with the code the code is recorded and the disagreement is listed under "Contradictions".
 
-**Re-checked on 15 September 2026 at commit `916dec6a1`: the count is still 238, and
-`IniFileSettings.cpp` has not changed since v6.3.3.** No `[Settings]` key has been added since
-6.3.3 - and, by a rule adopted on the same day, none will be. The project's
+**Re-checked on 15 September 2026 at commit `3233b0cc4`, the tree after 6.3.3: the set of
+`[Settings]` keys `IniFileSettings.cpp` reads is the same as in v6.3.3.** No `[Settings]` key has
+been added since 6.3.3 - and, by a rule adopted on the same day, none will be. The project's
 [CONTRIBUTING.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md)
-now says that **a new setting goes in the database**, in `hm_settings` through the COM `Settings`
+says that **a new setting goes in the database**, in `hm_settings` through the COM `Settings`
 object, with a Control Panel editor, and that no new key is added to the `[Settings]` section of
-`hMailServer.ini`; the file keeps `[Directories]`, `[Database]` and `[Security]`'s administrator
-password and second-factor secret, which are what is needed to reach the database or to be let in
-without one, and anything that genuinely has to be readable before the database opens is an
-argued-for exception. That is a rule about what is *added*: **every one of the 238 keys below is
-still read from the file**, in 6.3.3 and in the tree, and this page stays the reference for them.
-Flipping which store is the truth is a roadmap row (Roadmap2, section 13), not something that has
-happened. See [[Settings Overview]] for the two stores side by side.
+`hMailServer.ini`; `build/check-ini-coverage.py` fails CI on one. **In 6.3.3 - the current release -
+every key in section 9 is read from the file**, with the database mirror of section 4. **In the tree
+after 6.3.3 and not yet released, schema 6042 makes the database the store** for those keys: they are
+read from and written to `hm_inisettings`, the `[Settings]` section of the file is a copy the server
+rewrites, and an edit to a key the database holds is undone at the next start and reported as HM5804
+(section 4a). The key names, defaults, validation and consumers below are the same either way; what
+changes is where a value is changed. `PasswordPepper` stays in the file only, and `[Database]`, `[Directories]`,
+`[Security]`, `[GUILanguages]`, `[LDAP]`, `[SendingLimits]` and `[SendingLimitsOverrides]` stay in the
+file. See [[Settings Overview]] for the two stores side by side.
 
 Timing legend used in the tables:
 
@@ -157,13 +159,16 @@ sequenceDiagram
 
 ## 4. The hm_inisettings mirror (schema 6011+) and the COM surface
 
-- `LoadDatabaseSettings()` reconciles `[Settings]` with table `hm_inisettings` (columns `inisettingname` ≤100 chars, `inisettingvalue` ≤4000, `inisettingfilevalue`) via `IniSettingStore::Synchronize` (source: IFS.cpp:704-724; ISS.cpp:113-136, 195-350). Table added in schema 6011 (`hmailserver/source/DBScripts/Upgrade6010to6011*.sql`; `Tools/DBUpdater/SchemaVerification.cs:138-142`). Current REQUIRED_DB_VERSION is 6031 (`Common/Application/Constants.h:173`). Schema history since 6025: 6026 seeds the `CreateDefaultSpecialUseFolders` setting; 6027 adds `hm_domains.domainmessageretentiondays` and `hm_accounts.accountmessageretentiondays`; 6028 creates `hm_metricsamples`; 6029 creates `hm_archiveindex`; 6030 adds foreign keys with `ON DELETE CASCADE` between accounts/aliases and their domains; 6031 adds `hm_fetchaccounts.famirrorfolders` (`hmailserver/source/DBScripts/Upgrade6025to6026*.sql` ... `Upgrade6030to6031*.sql`).
+Everything in this section is how 6.3.3 and earlier releases behave (schema 6011 to 6040), with line
+references from the 6.2.28 tree. The tree after 6.3.3 replaces the merge with the store of section 4a.
+
+- `LoadDatabaseSettings()` reconciles `[Settings]` with table `hm_inisettings` (columns `inisettingname` ≤100 chars, `inisettingvalue` ≤4000, `inisettingfilevalue`) via `IniSettingStore::Synchronize` (source: IFS.cpp:704-724; ISS.cpp:113-136, 195-350). Table added in schema 6011 (`hmailserver/source/DBScripts/Upgrade6010to6011*.sql`; `Tools/DBUpdater/SchemaVerification.cs:138-142`). REQUIRED_DB_VERSION was 6031 when this bullet was written (`Common/Application/Constants.h:173`); it is 6040 in 6.3.3 and 6045 in the tree after 6.3.3, and [[Changes-Since-6210|Changes-Since-6210]] section 2 has the steps between. Schema history since 6025: 6026 seeds the `CreateDefaultSpecialUseFolders` setting; 6027 adds `hm_domains.domainmessageretentiondays` and `hm_accounts.accountmessageretentiondays`; 6028 creates `hm_metricsamples`; 6029 creates `hm_archiveindex`; 6030 adds foreign keys with `ON DELETE CASCADE` between accounts/aliases and their domains; 6031 adds `hm_fetchaccounts.famirrorfolders` (`hmailserver/source/DBScripts/Upgrade6025to6026*.sql` ... `Upgrade6030to6031*.sql`).
 - Only the `[Settings]` section is overlaid; `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]` always come from the file (source: IFS.cpp:803-820, 836-856; IFS.h:760-766).
 - Merge rules (source: ISS.cpp:227-316): file changed → file wins and row updated (both changed → HM5804 conflict report); row changed but file unchanged → value written INTO the file (HM5803 if the write fails); key deleted from file with row unchanged → row deleted; row changed and key absent from file → written back to file. If the table cannot be read the server runs on the file alone and reports HM5802.
 - Keys >100 chars or values >4000 chars are skipped with HM5800/HM5801 (source: ISS.cpp:86-103). Comment lines (`;`/`#`) are ignored (ISS.cpp:64-68).
 - Backups include `<IniSettings><Setting Name= Value=/>` from the table (ISS.cpp:481-505); restore writes both row and file and is authoritative (ISS.cpp:509-580, HM5805 on file-write failure).
 - COM: `Settings.GetIniSetting(Name)`, `Settings.SetIniSetting(Name, Value)`, `Settings.DeleteIniSetting(Name)`, `Settings.IniSettingNames` (CRLF-joined) (source: `hMailServer/hMailServer.idl:735-741`; `COM/InterfaceSettings.cpp:2660-2760`). Name must pass `IsStorableName` (non-empty, ≤100, no `= [ ]` or line break, no surrounding whitespace); value must pass `IsStorableValue` (≤4000, no line break) (ISS.cpp:392-426). `SetIniSetting` writes the FILE first and fails without changing anything if that fails (ISS.cpp:428-460, HM5806 if the mirror cannot be read afterwards). `DeleteIniSetting` removes the line (not `Key=`) and the row (ISS.cpp:456-479).
-- The Control Panel reads the file directly when it is on the same machine and falls back to `GetIniSetting` over COM otherwise (source: `Tools/ControlPanel/Services/IniFeatureStore.cs:120-140`; `Services/ServerSession.cs:88-101`).
+- The Control Panel reads the file directly when it is on the same machine and falls back to `GetIniSetting` over COM otherwise (source: `Tools/ControlPanel/Services/IniFeatureStore.cs:120-140`; `Services/ServerSession.cs:88-101`). In 6.3.3 it also *writes* the file directly when it is on the same machine, and the merge picks the change up at the next start. In the tree after 6.3.3 it reads over COM and falls back to the file, and writes over COM only; without a session it refuses with "Settings are stored in the server's database, so changing one needs a connection to the server" (`IniFeatureStore.cs`).
 
 Table shape (schema 6011, `DBScripts/Upgrade6010to6011*.sql`):
 
@@ -202,6 +207,45 @@ flowchart TD
 
 - Pass 2 used to resurrect every missing row unconditionally, and the regression suite proved that wrong in the loudest available way: a test that switched ACME on, restarted, then cleaned up by deleting its keys from the file had them written straight back, so `AcmeEnabled=1` survived into every following test and 394 of them failed. Removing a key is a normal way to return a setting to its default (source: ISS.cpp comment above pass 2).
 - The name comparison in pass 1 is case-sensitive while the Windows ini API is case-insensitive. The one thing that makes visible is renaming a key's case — `AcmeEnabled` to `acmeenabled` — which looks like a new key in pass 1 and a removed one in pass 2; on a case-insensitive collation the insert collides with the not-yet-deleted row, is logged, and the next start inserts cleanly. It is left alone deliberately: matching case-insensitively would mean `UPDATE`/`DELETE` clauses that behave differently on PostgreSQL from the other three backends (source: ISS.cpp comment in pass 1).
+
+## 4a. In the tree after 6.3.3 and not yet released: `hm_inisettings` is the store (schema 6042)
+
+Nothing in this section is in 6.3.3. Sources are the tree at `3233b0cc4`: `IniSettingStore.cpp`/`.h`
+(ISS), `IniFileSettings.cpp` (IFS) `LoadDatabaseSettings`, `WriteSettingsValue` and
+`RemoveSettingsValue`, and `Application.cpp` `InitInstance`/`Reinitialize`.
+
+- **The step.** `Upgrade6041to6042*.sql` is `update hm_dbversion set value = 6042` and nothing else, in all four dialects; the table has had the right columns since 6011. `Application::OnDatabaseConnected` refuses a version mismatch in both directions, so a 6.3.3 server (6040) is refused against a 6042+ database with HM5011, and the file-wins merge of section 4 can never run against a database that is now the store.
+- **When it runs.** Unchanged: the first `LoadSettings` is file-only, then `LoadDatabaseSettings()` runs `IniSettingStore::Synchronize` once the schema is accepted, then `LoadSettings` again with the resolved values as the overlay (Application.cpp, `InitInstance`). `Reinitialize` calls `ForgetDatabaseSettings()` and runs `InitInstance` again, so a reinitialise - COM `Application.Reinitialize`, a restore, `SIGHUP` on Linux - reconciles exactly as a start does. The `--create-database` and `--upgrade-database` options on Linux, and DBUpdater on Windows, do not.
+- **The rules, per `[Settings]` key in the file** (ISS.cpp `Synchronize`, pass 1):
+  - no row: **adopted** - inserted with value = filevalue = the file's value. This is the migration, done on the first start at 6042 for every key the section holds; there is no flag and nothing to run by hand.
+  - row exists, and the file's value differs from both `inisettingfilevalue` and the stored value: **an edit**. The stored value is used, the key is named in HM5804, and the line is put back to the stored value.
+  - row exists, and the file already holds the stored value: used; only the bookkeeping is brought up to date.
+  - row exists, the file still holds the value last written but the stored value differs (a restore, a change from another node): the stored value is written into the file.
+- **Rows whose key is missing from the file** (pass 2): the line is **written back** and the row kept. Deleting a line no longer returns a setting to its default. The rule of section 4, pass 2 - "the deletion is the newer fact" - is exactly what was inverted.
+- **`[SettingsOverride]`** (IFS.cpp `LoadDatabaseSettings`): every key in that section of the file is applied over the resolved values, read by `ReadOverrides` from the file with no database call, so it applies **even when the table cannot be read**. Named at every start as HM5807. Not written by the server, not offered by any editor, not carried by a backup. An override is not copied into `[Settings]`, so the stored value stays visible beside it.
+- **Writes** (`WriteSetting`, reached from COM `Settings.SetIniSetting`, `PUT /api/v1/settings/ini/{name}`, `hmctl ini set`, the PowerShell module's `Set-HmIniSetting` and the Control Panel): the value is trimmed, the **row first**, then the line. A failed row write fails the call and changes nothing ("The setting could not be stored. Settings are held in the database, so this means the server could not write to it."). A failed file write does not fail it: the value is stored and used, HM5806 is reported, and `inisettingfilevalue` is put back to what the file really holds so the next start rewrites the line quietly instead of reporting an edit. A key shadowed by `[SettingsOverride]` is stored anyway and reported as HM5808.
+- **Removal** (`RemoveSetting`, reached from COM `Settings.DeleteIniSetting`, `DELETE /api/v1/settings/ini/{name}` and `hmctl ini delete`; the Control Panel never calls it, and the server's own log line that says "delete the setting in the Control Panel" overstates it): the **line first** (removed, not left as `Key=`), then the row. A leftover row is repaired by the next start; a leftover line would be adopted as a new setting, which is why the order is the opposite of a write.
+- **`PasswordPepper` is file-only** (`IsFileOnlyName`): never adopted, never served from the store, written only to the file when set over COM or REST, and left out of `XMLStore`, so no backup carries it. A row an earlier start adopted is deleted once the file holds the value the server has been running on. Restoring an archive that carries a pepper - one taken by 6.3.3 or earlier - writes it into the file only when the file has none.
+- **The whole `[Settings]` section stays mirrored into the file**, because `hMailServer.exe /Register` reads `ServiceAccountName` and `ServiceAccountPassword` with no database open (section 3, item 5), and because a server whose table cannot be read runs on that copy (HM5802) rather than not starting.
+- **`[SettingsStore]`.** At every start the server writes two keys into a section of that name when they differ: `Store=database`, and `ReadMe=` a sentence saying the `[Settings]` section is a cache, that an edit is undone and reported, where settings are changed, and what `[SettingsOverride]` is for (ISS.cpp `WriteFileNotice_`). Keys rather than comment lines, because the profile API - the only file writer the POSIX build has - writes keys.
+- **Backups.** `XMLStore` writes every row except `PasswordPepper`; `XMLLoad` writes each archived setting into the row and the file, recording them as agreed only when the file write succeeded (HM5805 otherwise).
+- **CI.** `build/check-ini-coverage.py` compares the `ReadIniSetting*_` calls in `IniFileSettings.cpp` with `build/ini-settings-baseline.txt` - 263 keys in a 289-line file: 238 `[Settings]`, 17 `[Database]`, 5 `[Directories]`, 2 `[Security]`, 1 `[GUILanguages]` - and fails a new `[Settings]` key with the rule quoted; a new key in one of the four bootstrap sections passes once it is added to the baseline in the same commit. Like the check of section 13, it matches literal calls, so the three `PasswordHash*` keys and `UseLanguage` are not among its 238.
+- **Coverage.** `RegressionTests/Infrastructure/IniSettingsMirror.cs`, seven tests: a stored value survives a restart; an edit to the file loses, is named once and put back; an override wins and is named at every start; a value changed behind the server is written into the file; a file-only value is adopted; the pepper stays out of the database; a value with surrounding spaces is stored as the file reads it. The full Windows suite on `3233b0cc4`: 2,410 tests, 2,402 passed, none failed, 8 skipped (7 explicit stress tests and 1 ignored); (Linux suite numbers pending).
+
+Changing a `[Settings]` key in the tree after 6.3.3, by surface:
+
+| Surface | Set | Return to default | Notes |
+|---|---|---|---|
+| Control Panel (Windows) | the key's editor | no - clearing a box stores an empty value, which an integer reads as 0 | Over COM even on the server itself; refuses without a session |
+| REST | `PUT /api/v1/settings/ini/{name}` with `{"value":"..."}` | `DELETE /api/v1/settings/ini/{name}` | Administrator password only; an API key of any scope is refused |
+| `hmctl` | `hmctl ini set <name> <value>` | `hmctl ini delete <name>` | Over REST, so the listener must already be on ([[Command Line]]) |
+| PowerShell module | `Set-HmIniSetting` | - | Over REST, the same vocabulary as `hmctl` |
+| COM | `Settings.SetIniSetting(name, value)` | `Settings.DeleteIniSetting(name)` | Windows only |
+| Control Deck | only `SmtpTarpitCount`, `SmtpTarpitDelaySeconds`, `UseLanguage` and `RewriteEnvelopeFromWhenForwarding`, through its Settings view's groups | - | The Deck does not call `/api/v1/settings/ini` |
+| `hMailServer.ini` `[Settings]` | **no** for a key the database holds - undone at the next start, HM5804; a key it has never held is adopted once | **no** - the line is written back | Except `PasswordPepper`, which lives in the file |
+| `hMailServer.ini` `[SettingsOverride]` | yes, over everything, HM5807 at every start | remove the line | For a database that is unreachable or holds a value the server will not start on |
+
+Every one of these applies at the next start or reinitialise, as in section 3.
 
 ## 5. `[Database]` section
 
@@ -257,7 +301,7 @@ Installer writes `ValidLanguages=english,swedish` (section_ini.iss:11).
 
 ## 9. `[Settings]` section — every key read by `IniFileSettings::LoadSettings`
 
-237 keys are read in `LoadSettings` (IFS.cpp:175-796; 234 through `ReadIniSettingString_`/`ReadIniSettingInteger_` and three — `PasswordHashIterations`, `PasswordHashMemoryKB`, `PasswordHashTimeCost` — through `ReadPasswordHashWorkFactor_`), plus `UseLanguage` read per call (IFS.cpp:1116) = **238 `[Settings]` keys in total**, all owned by IniFileSettings. Since the HTTP foundation (new in 6.2.28) `CalDavRedirectUrl`/`CardDavRedirectUrl` are latched by LoadSettings like every other key (IFS.cpp:493-494); nothing in `[Settings]` is read outside IniFileSettings any more. Booleans are `1`/anything-else unless stated. "Consumer" is the file that calls the getter.
+In 6.2.28, 237 keys were read in `LoadSettings` (IFS.cpp:175-796; 234 through `ReadIniSettingString_`/`ReadIniSettingInteger_` and three — `PasswordHashIterations`, `PasswordHashMemoryKB`, `PasswordHashTimeCost` — through `ReadPasswordHashWorkFactor_`), plus `UseLanguage` read per call (IFS.cpp:1116) = 238 `[Settings]` keys in total. **Counted again on 15 September 2026 in v6.3.3 and at `3233b0cc4`, which read the same set: 238 through `ReadIniSettingString_`/`ReadIniSettingInteger_`, the three work factors and `UseLanguage` = 242 `[Settings]` keys.** The four added since 6.2.28 are `AutoBanFirewall`, `AutoBanCommand` and `AutoBanNeverBan` (6.3.2, section 9.1) and `WebServicesTrustedProxies` (6.3.3, section 9.5). "238" elsewhere - in the commit history, `build/ini-settings-baseline.txt` and some pages - is the count of the literal calls alone. All are owned by IniFileSettings. Since the HTTP foundation (new in 6.2.28) `CalDavRedirectUrl`/`CardDavRedirectUrl` are latched by LoadSettings like every other key (IFS.cpp:493-494); nothing in `[Settings]` is read outside IniFileSettings any more. Booleans are `1`/anything-else unless stated. "Consumer" is the file that calls the getter.
 
 ### 9.0 The file at a glance, and the keys that create a listener
 
@@ -268,12 +312,18 @@ Bin\
 │   ├─ [Directories]            file only, never mirrored
 │   ├─ [GUILanguages]           file only, never mirrored
 │   ├─ [Security]               file only, never mirrored
-│   ├─ [Settings]               238 keys, mirrored into hm_inisettings
+│   ├─ [Settings]               242 keys, mirrored into hm_inisettings (6.3.3)
 │   ├─ [SendingLimits]          read live by RateLimiter, not mirrored
 │   ├─ [SendingLimitsOverrides] one line per account, same reader
 │   └─ [LDAP]                   read live by LdapSettings, not mirrored
 └─ hMailServerApiKeys.ini       ← section 12; one [Key.<id>] section per REST API key
 ```
+
+In the tree after 6.3.3 and not yet released the picture changes in one line and gains two
+sections: `[Settings]` is a copy of `hm_inisettings`, which is the store, except for
+`PasswordPepper`, which lives only here; `[SettingsStore]` holds the server's two-key note
+saying so; and `[SettingsOverride]`, when an administrator writes one, forces its keys over the
+store (section 4a).
 
 Five keys turn a listener on, and every one of them is 0 by default, so a stock server
 listens on nothing but the mail protocols it was configured with. A sixth, `AcmeHttpPort`,
@@ -322,7 +372,7 @@ flowchart TD
 |---|---|---|---|---|---|---|
 | `PreferredHashAlgorithm` | int | 4 (PBKDF2) | must be 3, 4, 5 or 7 else HM5528 and reset to 4 (IFS.cpp:171-193) | Scheme for storing NEW account/app passwords: 3 SHA256, 4 PBKDF2, 5 Argon2id, 7 scrypt (RFC 7914, N=2^17 r=8 p=1, `$s2$` hashes; added 5 September 2026; 6 is DPAPI and refused here) | InterfaceAccount, AppPassword, PersistentAccount, PasswordValidator, RestApiServer | S |
 | `MinimumAcceptedHashAlgorithm` | int | 0 | none | Accounts whose stored hash is weaker than this scheme are refused; 0 disables (IFS.cpp:195-198). Compared by strength (`Crypt::StrengthRank`, since 5 September 2026), not by number: SHA256 (3) < PBKDF2 (4) < Argon2id (5) = scrypt (7), so a minimum of 5 or of 7 accepts both memory-hard schemes; 6 (DPAPI) is not a password scheme and refuses nothing. The same order decides upgrade-on-logon, so a preference for Argon2id leaves scrypt accounts alone and the other way round | AppPassword, PasswordValidator, IMAPCommandAuthenticate, POP3Connection, SMTPConnection | S |
-| `PasswordPepper` | string | "" | none | Server-wide secret HMAC-mixed into Argon2id hashes only; empty = off (IFS.cpp:200-203) | Crypt.cpp | S |
+| `PasswordPepper` | string | "" | none | Server-wide secret HMAC-mixed into Argon2id and scrypt hashes (`Crypt::ApplyPepper_` is called for those two schemes and no other; PBKDF2 stays unpeppered for SCRAM); empty = off (IFS.cpp:200-203). In the tree after 6.3.3 and not yet released, the one `[Settings]` key kept in the file only: never stored in `hm_inisettings`, never in a backup (section 4a) | Crypt.cpp | S |
 | `PasswordHashIterations` | int | 0 | 0, or 10000-10000000, else HM5561 and read as 0 | PBKDF2 iterations for NEW password hashes; 0 = the built-in 210,000. A stored hash carries its own count, so raising this never breaks a logon: a hash cheaper than the configured value is re-derived on the next successful logon (`PasswordValidator::UpgradeStoredPasswordHash_` via `HashCreator::NeedsRehash`), a costlier one is left alone - lowering it affects new hashes only (IFS.cpp `ReadPasswordHashWorkFactor_`). Added 5 September 2026 | HashCreator, PasswordValidator | S |
 | `PasswordHashMemoryKB` | int | 0 | 0, or 4096-1048576, else HM5561 and read as 0 | Argon2id memory for new hashes, in KiB; 0 = the built-in 19,456. Same re-derive rule as `PasswordHashIterations`. Every logon verification allocates this much on a connection thread. Added 5 September 2026 | HashCreator, PasswordValidator | S |
 | `PasswordHashTimeCost` | int | 0 | 0, or 1-20, else HM5561 and read as 0 | Argon2id passes for new hashes; 0 = the built-in 2. Same re-derive rule as `PasswordHashIterations`. Added 5 September 2026 | HashCreator, PasswordValidator | S |
@@ -342,6 +392,9 @@ flowchart TD
 | `LogonTarpitSeconds` | int | 0 | clamped 0–30 | Login tarpit (added 5 Sep 2026): each failed logon's refusal waits this × the failures so far on that connection, capped 30s, on SMTP/POP3/IMAP; 0 = off. A pause on the connection's own timer (`TCPConnection::EnqueueDelay`, `BCTDelay`), not a thread asleep. A correct password never waits. | AccountLogon::TarpitDelaySeconds; SMTP/POP3/IMAPConnection | S |
 | `SmtpTarpitCount` | int | 0 | clamped ≥0 | Recipient tarpit (added 5 Sep 2026): recipients an unauthenticated SMTP session may name before the delay applies; 0 = off. Also settable via COM `AntiSpam.TarpitCount`. | SMTPConnection::TarpitRecipient_ | S |
 | `SmtpTarpitDelaySeconds` | int | 0 | clamped 0–30 | Recipient tarpit: seconds each RCPT TO past `SmtpTarpitCount` waits for its reply; 0 = off. Authenticated sessions and ranges with spam protection off are exempt. Also settable via COM `AntiSpam.TarpitDelay`. | SMTPConnection::TarpitRecipient_ | S |
+| `AutoBanFirewall` | bool | 0 | | Added in 6.3.2. Pushes every auto-ban below the server. Windows: an inbound TCP block rule per banned address in Windows Defender Firewall, scoped to the ports this server listens on and named `hMailServer auto-ban <address>`. Linux: the packaged hook `/usr/lib/hmailserver/autoban-hook` (an nftables set with a timeout, iptables where there is no nft), which needs `CAP_NET_ADMIN` the systemd unit does not grant by default. A reconciliation rather than an event stream: `AutoBanFirewall::Synchronise` makes the firewall match the auto-ban ranges at start-up, on every ban, on every range deletion and once a minute (IFS.cpp:540 at `3233b0cc4`; `Common/Util/AutoBanFirewall.h`) | AutoBanFirewall.cpp | S |
+| `AutoBanCommand` | string | "" | | Added in 6.3.2. A program of the administrator's, run as `<command> ban <address> <minutes> <ports>` and `<command> unban <address>` on both platforms, instead of or as well as `AutoBanFirewall` (IFS.cpp:541) | AutoBanFirewall.cpp | S |
+| `AutoBanNeverBan` | list | "" | an entry that is not an address or CIDR block is ignored, reported once per value as HM6524 | Added in 6.3.2. Addresses and CIDR blocks (`1.2.3.4`, `1.2.3.0/24`, `2001:db8::/32`), separated by commas, semicolons or whitespace, whose failed logons are never counted, so they are never auto-banned; the per-connection disconnect still applies (IFS.cpp:542; AutoBanFirewall.cpp `IsNeverBanned`; AccountLogon.cpp `RegisterFailedLogin`) | AccountLogon.cpp, AutoBanFirewall.cpp | S |
 
 ### 9.2 OAuth2 inbound (bearer tokens) and outbound/fetch XOAUTH2
 
@@ -416,6 +469,7 @@ The JWK Set and introspection fetches are the server acting as a web client, so 
 | `WebServicesBindAddress` | IP | `0.0.0.0` | (IFS.cpp:604) | Application.cpp, RestApiServer.cpp | S! |
 | `WebServicesCertificateFile` | path | "" | (IFS.cpp:605) | Application.cpp | S! |
 | `WebServicesPrivateKeyFile` | path | "" | (IFS.cpp:606) | Application.cpp | S! |
+| `WebServicesTrustedProxies` | comma list of IP/CIDR | "" | Added in 6.3.3. The peers, besides loopback, whose `X-Forwarded-Proto: https` the plain HTTP web-services listener believes - which decides whether the Apple `.mobileconfig` profile is served and whether CalDAV and CardDAV treat the request as HTTPS. From any other peer the header is ignored. An entry that is not an address or CIDR range matches nothing and is reported once per service start as HM6281 (IFS.cpp:780 at `3233b0cc4`; WebServicesServer.cpp `RequestArrivedOverHttps_`; ProxyProtocol.cpp `TrustedProxyList`) | WebServicesServer.cpp | S |
 | `MtaStsHostingEnabled` | bool | 1 | Serve `/.well-known/mta-sts.txt` — **inert unless a WebServices port is set**; `ReportUnreachableFeatures` logs this (IFS.cpp:607; Application.cpp:542-557) | WebServicesServer.cpp | S! |
 | `MtaStsPolicyMode` | string | `enforce` | Must be `enforce`, `testing` or `none`; anything else → `enforce` (IFS.cpp:608; WebServicesServer.cpp:1128-1131) | WebServicesServer.cpp | S |
 | `MtaStsPolicyMaxAge` | int seconds | 604800 | (IFS.cpp:609) | WebServicesServer.cpp | S |
@@ -605,7 +659,7 @@ The JWK Set and introspection fetches are the server acting as a web client, so 
 
 | Key | Type | Default | What it does | Where read | Timing |
 |---|---|---|---|---|---|
-| `UseLanguage` | string | `English` | COM `Settings.UserInterfaceLanguage`; file read on every get; set writes the file and the mirror (IFS.cpp:1110-1131; InterfaceSettings.cpp) | IFS.cpp:1115 | L |
+| `UseLanguage` | string | `English` | COM `Settings.UserInterfaceLanguage`; file read on every get; set writes the file and the mirror (IFS.cpp:1110-1131; InterfaceSettings.cpp). In the tree after 6.3.3 the set stores the row and then writes the line, like every other key, and the get still reads the file | IFS.cpp:1115 | L |
 
 ### 9.15 Live update (check, verify, apply)
 
@@ -724,13 +778,13 @@ every `StateSaveIntervalSeconds` (source: `Common/Util/RateLimiter.cpp`
 ## 13. Other readers/writers of hMailServer.ini (for the "who touches this file" page)
 
 - Server COM layer: `InterfaceSettings`, `InterfaceDatabase`, `InterfaceDirectories`, `InterfaceLogging`, `InterfaceScripting`, `InterfaceBackupSettings` via `IniFileSettings` (files under `COM/`).
-- Control Panel hMailCP: `Services/IniFeatureStore.cs` ([Settings], 2048-char read buffer, direct file when local else COM), `Views/FeatureSettingsView.xaml.cs` (exposes the keys listed there), `Views/LdapSettingsView.cs` ([LDAP]), `Services/ApiKeyStore.cs`, `Services/WindowsServiceInfo.cs`, `Views/BackupView.xaml.cs`, `Views/DirectorySyncView.cs`, `Views/QuarantineView.cs`, `Views/MessageTraceView.cs`, `Views/ApiKeysView.cs`.
+- Control Panel hMailCP: `Services/IniFeatureStore.cs` ([Settings], 2048-char read buffer, direct file when local else COM in 6.3.3; in the tree after 6.3.3, COM for every write and COM first for reads, section 4), `Views/FeatureSettingsView.xaml.cs` (exposes the keys listed there), `Views/LdapSettingsView.cs` ([LDAP]), `Services/ApiKeyStore.cs`, `Services/WindowsServiceInfo.cs`, `Views/BackupView.xaml.cs`, `Views/DirectorySyncView.cs`, `Views/QuarantineView.cs`, `Views/MessageTraceView.cs`, `Views/ApiKeysView.cs`.
 - Installer: `installation/section_ini.iss` writes [Directories], [GUILanguages], [Security]; `hMailServerInnoExtension.iss` relocates the file on upgrade.
 - `build/hmconfig.ps1` (header says it configures COM objects "and hMailServer.ini"; key-level behaviour not verified here).
 - `hmailserver/tools/PasswordDisplayer/Form1.cs:39-42` reads `[Database] password`.
 - Regression tests: `test/RegressionTests/Shared/IniFileSetting.cs`, `ServerIniFile.cs`; 50 distinct keys are written by tests and all 50 exist in the code (checked by diff).
 - Windows service registration (`/Register`) — section 3 item 5.
-- `build/check-ini-coverage.py` (new in 6.2.28): CI fails when a `[Settings]` key read by IniFileSettings.cpp is not named anywhere in the Control Panel source (only `SimulateDatabaseFailureFor` and `SimulateSpoolWriteFailure` are exempt) or when a new ini section is read outside IniFileSettings (only `[LDAP]`, `[SendingLimits]`, `[SendingLimitsOverrides]` are allowed). It matches literal `ReadIniSetting..._("Settings", "Key"` calls, so it does not see the three `PasswordHash*` keys read through `ReadPasswordHashWorkFactor_` and reports 234 keys where LoadSettings reads 237.
+- `build/check-ini-coverage.py` (new in 6.2.28): CI fails when a `[Settings]` key read by IniFileSettings.cpp is not named anywhere in the Control Panel source (only `SimulateDatabaseFailureFor` and `SimulateSpoolWriteFailure` are exempt) or when a new ini section is read outside IniFileSettings (only `[LDAP]`, `[SendingLimits]`, `[SendingLimitsOverrides]` are allowed). It matches literal `ReadIniSetting..._("Settings", "Key"` calls, so it does not see the three `PasswordHash*` keys read through `ReadPasswordHashWorkFactor_` and reported 234 keys where LoadSettings read 237; in 6.3.3 it sees 238 of 241. In the tree after 6.3.3 it also holds the rule that a setting goes in the database, against `build/ini-settings-baseline.txt` (section 4a).
 
 ## 14. Error / log codes emitted by the ini layer
 
@@ -750,11 +804,22 @@ HM5005 stops the server; the rest change what a setting means and let it run.
 | HM4401 | Low | `DNSServer` is not a parseable IPv4 literal | The custom resolver is not used: every lookup goes to the system DNS instead. A `host:port` value or an IPv6 literal lands here | DNSResolverWinApi.cpp:261 |
 | HM5800 | Medium | A `[Settings]` key name is longer than 100 characters | That key is skipped for the mirror. It still works from the file | ISS.cpp `ReadIniSection_` |
 | HM5801 | Medium | A `[Settings]` value is longer than 4000 characters | Same: skipped for the mirror, works from the file | ISS.cpp `ReadIniSection_` |
-| HM5802 | Medium | `hm_inisettings` cannot be read at all | The server runs on the file alone, **and `[Settings]` stops being included in backups** until it is fixed | ISS.cpp `Synchronize`, before pass 1 |
-| HM5803 | Medium | A database-side change could not be written back into the file | The change is **not** applied. The file's value is used for this run. The service account needs write access to hMailServer.ini | ISS.cpp `Synchronize`, pass 1 |
-| HM5804 | Medium | The file and the row both changed since they last agreed | The file wins and the row is overwritten. The database-side change is lost | ISS.cpp `Synchronize`, pass 1 |
+| HM5802 | Medium | `hm_inisettings` cannot be read at all | The server runs on the file alone, and a backup that includes settings fails - "The server settings could not be written to the backup... No archive has been created" - until it is fixed | ISS.cpp `Synchronize`, before pass 1; `BackupExecuter`, `Configuration::XMLStore` |
+| HM5803 | Medium | (6.3.3) A database-side change could not be written back into the file | The change is **not** applied. The file's value is used for this run. The service account needs write access to hMailServer.ini | ISS.cpp `Synchronize`, pass 1 |
+| HM5804 | Medium | (6.3.3) The file and the row both changed since they last agreed | The file wins and the row is overwritten. The database-side change is lost | ISS.cpp `Synchronize`, pass 1 |
 | HM5805 | Medium | A restore could not write a setting into the file | The row is restored; the file is not | ISS.cpp `XMLLoad`, the restore path |
-| HM5806 | Medium | `SetIniSetting` wrote the file but could not read the mirror afterwards | The file holds the new value; the row may not | ISS.cpp `WriteSetting` |
+| HM5806 | Medium | (6.3.3) `SetIniSetting` wrote the file but could not read the mirror afterwards | The file holds the new value; the row may not | ISS.cpp `WriteSetting` |
+
+In the tree after 6.3.3 and not yet released (section 4a), HM5800, HM5801, HM5802 and HM5805 mean
+what the table says, and three codes change meaning while two are new:
+
+| Code | Severity | Raised when | What the server does then | Source |
+|---|---|---|---|---|
+| HM5803 | Medium | A stored value could not be written into the file - to put back an edited line, or to bring a stale one up to date | The **stored** value is used. `hMailServer.exe /Register` and anything else reading the file directly see the old line until the service account can write the file, and the report repeats at every start until then | ISS.cpp `Synchronize` |
+| HM5804 | Medium | A `[Settings]` value in the file was changed away from the value the server last wrote there | The stored value is used, the key is named, and the line is put back; said once, because the two then agree again | ISS.cpp `Synchronize` |
+| HM5806 | Medium | A write stored the row but could not write the file; or a removal took out the line but could not delete the row | Write: the value is stored and used, and the next start rewrites the line. Removal: the call fails, the setting is **not** back at its default, and the next start writes the line back | ISS.cpp `WriteSetting`, `RemoveSetting` |
+| HM5807 | Medium | `[SettingsOverride]` holds one or more keys | Those values are used over whatever is stored. Named at every start and reinitialise, for as long as the section is there | IFS.cpp `LoadDatabaseSettings` |
+| HM5808 | Medium | A value was stored for a key that `[SettingsOverride]` forces | Stored, but not in effect until the override is removed | IFS.cpp `WriteSettingsValue` |
 
 - HM5113, although not from the ini layer, is the one an administrator meets next: it names an unreadable certificate file or a private key that does not match, and it is what precedes "RestApi: Refusing to start - the shared TLS configuration could not be applied" and the equivalent metrics-listener line (source: `SslContextInitializer::InitServer`).
 - Nothing in this table is raised by a value that is merely *unused*. A misspelled key name produces no error at all — it is simply absent, and the default applies. That is the first thing to suspect when a setting appears to do nothing.
@@ -771,7 +836,7 @@ HM5005 stops the server; the rest change what a setting means and let it run.
 
 ## 16. Contradictions and gaps found (docs vs. code)
 
-1. `settings.md` §B says "All 104 INI keys read by IniFileSettings.cpp". Today IniFileSettings reads **238** `[Settings]` keys (237 in LoadSettings + UseLanguage); with the [SendingLimits]/[LDAP] sections there are 238 + 4 + 20 keys outside [Database]/[Directories]/[Security]/[GUILanguages]. settings.md is a 6.2.5 snapshot.
+1. `settings.md` §B says "All 104 INI keys read by IniFileSettings.cpp". In 6.2.28 IniFileSettings read **238** `[Settings]` keys (237 in LoadSettings + UseLanguage), and in 6.3.3 it reads 242 (section 9); with the [SendingLimits]/[LDAP] sections there are 238 + 4 + 20 keys outside [Database]/[Directories]/[Security]/[GUILanguages]. settings.md is a 6.2.5 snapshot.
 2. `settings.md` lists `Settings.ServiceAccountName/Password` under "Intentionally excluded" from the GUI; `FeatureSettingsView.xaml.cs` now contains `ServiceAccountName`, `ServiceAccountPassword`, `ServiceAccountGrants`, `ServiceAccountStatus`. The exclusion note is stale.
 3. `settings.md` names OpenTelemetry as `OtelEndpoint`, `OtelServiceName` only; code also has `OtelMetricsEndpoint`, `OtelLogsEndpoint`, `OtelMetricsInterval` (and the GUI exposes them).
 4. Name traps (key ≠ getter/member name — a doc writer copying from headers gets the wrong key): `DaneEnforcementEnabled` (getter `GetDaneEnabled`), `IndexerFullText` (`GetIndexerFullTextEnabled`), `OAuth2PublicKeyFile` (`GetOAuth2RsaPublicKeyFile`), `ArchiveHardLinks` (`GetArchiveHardlinks`), `AddXOriginalRcptTo` (`GetAddXOriginalRcptToHeader`), `GreylistingRecordExpirationInterval` (`GetGreylistingExpirationInterval`), `Passwordencryption` read vs `PasswordEncryption` written, `Pop3LoginDelaySeconds` (lower-case p3 unlike `POP3DMinTimeout`).

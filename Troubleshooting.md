@@ -155,7 +155,7 @@ DNS, and the outside view is the one that matters.
 | Is the service running? | The Control Panel talks to the running service over COM. No service, no connection |
 | Right password? | The **administration** password, not a mailbox password |
 | Just restarted the service? | The Control Panel reconnects itself; give it a few seconds |
-| Connecting remotely? | The COM API must be reachable and DCOM permitted. The `[Database]` and `[Directories]` sections of `hMailServer.INI` are readable only from the server machine, deliberately, so a few settings pages are read-only remotely |
+| Connecting remotely? | The COM API must be reachable and DCOM permitted. The `[Database]` and `[Directories]` sections of `hMailServer.INI` are readable only from the server machine, deliberately, so a few settings pages are read-only remotely. In the tree after 6.3.3 and not yet released, every `[Settings]` editor writes over COM even on the server machine, so a Control Panel that is not connected refuses a change with "Settings are stored in the server's database, so changing one needs a connection to the server" rather than writing the file |
 | Two-factor enrolled on the administrator? | The Control Panel asks for the code after the password. If you have lost the authenticator, see [[Security Hardening]] |
 | The window opens but every page says "Server unavailable" | The service is running but the *engine* is paused. **Server status** has **Pause**/**Resume** — Pause stops the engine while leaving the Windows service up |
 
@@ -240,7 +240,7 @@ flowchart TD
     VER -- "cannot be read" --> X3["HM5010 Critical: Database<br/>version could not be detected"]
     VER -- older --> X4["HM5011 Critical:<br/>run DBUpdater.exe"]
     VER -- newer --> X5["HM5011 Critical:<br/>upgrade hMailServer"]
-    VER -- equal --> RELOAD["Settings read a SECOND time, now with<br/>the hm_inisettings overlay on top"]
+    VER -- equal --> RELOAD["Settings read a SECOND time, now with<br/>the hm_inisettings overlay on top - the mirror<br/>in 6.3.3; in the tree after 6.3.3 the store,<br/>with any SettingsOverride keys over it"]
     RELOAD --> CFG{"Configuration loads<br/>from the database?"}
     CFG -- no --> X6["Start abandoned"]
     CFG -- yes --> SS["StartServers: session queues, io_service, scheduler,<br/>delivery manager, external fetch, message indexer"]
@@ -269,6 +269,7 @@ C:\Program Files\hMailServer\
 ├── Bin\
 │   ├── hMailServer.exe            the service
 │   ├── hMailServer.INI            configuration - [Database], [Directories], [Settings]
+│   │                              (in the tree after 6.3.3, [Settings] is a copy of the database)
 │   └── ...
 ├── Data\                          the message store
 │   ├── example.com\               one directory per domain
@@ -301,7 +302,10 @@ C:\Program Files\hMailServer\
 > The `[Directories]` and `[Database]` sections are **per machine** and are never
 > mirrored into the database. Do not copy another server's `hMailServer.INI` over
 > this one's. The `[Settings]` section *is* mirrored, and is reconciled at every
-> start — see [[Warm Standby]].
+> start — see [[Warm Standby]]. In the tree after 6.3.3 and not yet released the
+> database is the store for `[Settings]` and the section is a copy the server
+> rewrites: a value typed into it for a key the database holds is reported as
+> HM5804 and put back at the next start ([[Settings Overview]]).
 
 ### 19.11 Things that look like faults and are not
 
@@ -314,6 +318,8 @@ C:\Program Files\hMailServer\
 | Counters reset to zero | The service restarted. `hmailserver_start_time_seconds` says when |
 | `hmailserver_messagestore_missing_files` is always 0 | The consistency check is off by default (`MessageStoreConsistencyCheck=0`) |
 | The backup log says "Verified restore skipped" | Either `BackupVerifyRestore=0`, or the temp volume could not hold a second copy of the store. The line says which |
+| *(In the tree after 6.3.3.)* A value typed into `hMailServer.INI` `[Settings]` is back to what it was after a restart, and the ERROR log has HM5804 naming it | The database is the settings store from schema 6042. Change the setting in the Control Panel, with `PUT /api/v1/settings/ini/{name}`, `hmctl ini set` or COM `Settings.SetIniSetting`; the file is rewritten to match. `PasswordPepper` is the one key still set in the file |
+| *(In the tree after 6.3.3.)* HM5807 in the ERROR log at every start | A `[SettingsOverride]` section in `hMailServer.INI` is forcing the keys it names over the stored values. It is meant for a database that is unreachable or holds a value the server will not start on; remove it once the stored value is right |
 
 ### 19.12 Getting help
 
@@ -356,6 +362,9 @@ mismatch is `REQUIRED_DB_VERSION` in `Constants.h`, enforced by
 `Application::OnDatabaseConnected`. `MetricsServer: Invalid bind address` is
 `MetricsServer::Start`. The Control Panel's Pause/Resume, and the fact that
 `[Database]` and `[Directories]` are not exposed over COM, are `StatusView` and
-`IniFeatureStore` in the Control Panel sources.
+`IniFeatureStore` in the Control Panel sources. The notes marked *in the tree after 6.3.3*
+were checked on 15 September 2026 against commit `3233b0cc4`: `IniSettingStore::Synchronize`
+(HM5803, HM5804), `IniFileSettings::LoadDatabaseSettings` (HM5807) and the tree's
+`IniFeatureStore`, whose refusal without a session is quoted in §19.5.
 
 ---

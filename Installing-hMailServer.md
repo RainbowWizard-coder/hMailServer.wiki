@@ -16,14 +16,14 @@ Work through [[Before You Install]] first.
 
 ### 4.1 Download
 
-Get `hMailServer-6.2.28-x64.exe` from the
+Get `hMailServer-6.3.3-x64.exe` from the
 [releases page](https://github.com/Progressiverobot/hmailserver/releases/latest).
 
 Each release also carries:
 
 | Asset | What it is | Do you need it? |
 |---|---|---|
-| `hMailServer-6.2.28-x64.exe` | The installer | Yes |
+| `hMailServer-6.3.3-x64.exe` | The installer | Yes |
 | `hmailserver.spdx.json` | SBOM in SPDX format | Only if you audit your supply chain |
 | `hmailserver.cyclonedx.json` | SBOM in CycloneDX format | Only if you audit your supply chain |
 | `<asset>.cosign.bundle` | A Sigstore signature and certificate bundle for *every* asset | Recommended — it is how you prove the file came from this repository's build |
@@ -35,10 +35,10 @@ transparency log, so there is no key for anyone to leak. With
 
 ```bash
 cosign verify-blob \
-  --bundle hMailServer-6.2.28-x64.exe.cosign.bundle \
+  --bundle hMailServer-6.3.3-x64.exe.cosign.bundle \
   --certificate-identity-regexp '^https://github\.com/Progressiverobot/hmailserver/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  hMailServer-6.2.28-x64.exe
+  hMailServer-6.3.3-x64.exe
 ```
 
 ```
@@ -55,7 +55,7 @@ Verified OK
 > provenance for every asset, Linux packages included: `cosign verify-blob` against the
 > `.cosign.bundle` beside each file (`.github/workflows/sign-release.yml`).
 
-**`winget` and `choco` — in the tree since 15 September 2026, and not usable yet.**
+**`winget` and `choco` — in the tree after 6.3.3 and not yet released (since 15 September 2026), and not usable yet.**
 The repository builds a winget manifest set (`ProgressiveRobot.hMailServer`) and a
 Chocolatey package (`hmailserver`) on every release, rendered from templates by
 `build/make-package-manifests.ps1` and hashed from **the asset the release actually
@@ -338,7 +338,7 @@ and one is used by the server's own update helper.
 | `/upgradetoken=<token>` | The single-use token the server issues to its own update helper, forwarded to the database tool as `password:token:<token>` | Not something you pass by hand. It is **never** written to the ini |
 
 ```bat
-hMailServer-6.2.28-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /LOG="C:\Temp\hmail-install.log" ^
+hMailServer-6.3.3-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /LOG="C:\Temp\hmail-install.log" ^
    /COMPONENTS="server,controlpanel" /useinternaldbms=true /adminpassword=<password>
 if errorlevel 1 (
    echo Install FAILED - see C:\Temp\hmail-install.log
@@ -374,7 +374,12 @@ Worth knowing, because it is what you back up, and what you edit when something 
 change outside the Control Panel.
 
 **`{app}\Bin\hMailServer.INI`** — the only configuration file. Everything else lives in the
-database.
+database. *In the tree after 6.3.3 and not yet released*, the database is also the store for
+the `[Settings]` keys from schema 6042; the file keeps `[Directories]`, `[Database]`,
+`[Security]` and `[GUILanguages]` - everything the installer writes - and the server writes
+each stored setting into a `[Settings]` section as a copy, adds a two-key `[SettingsStore]`
+note saying so, and keeps `PasswordPepper` there, if one is set, as the one setting the
+database never holds.
 
 ```ini
 [Directories]
@@ -409,7 +414,7 @@ Internal=1
 | `[GUILanguages] ValidLanguages` | `[INI]` | Overwritten |
 | `[Security] AdministratorPassword` | `[INI]`, flag `createkeyifdoesntexist`, guarded by `Check: HasAdministratorPassword` | **Preserved**, and only written at all when a password was actually collected |
 | `[Database] *` | `DBSetup` / `DBSetupQuick` through the COM API, not by the `[INI]` section | Preserved |
-| Every `[Settings]` key in the [[Settings Reference]] | You, by hand | The installer never touches them |
+| Every `[Settings]` key in the [[Settings Reference]] | You, by hand, or the Control Panel - on 6.3.3. In the tree after 6.3.3: stored in the database through the Control Panel, REST, `hmctl` or COM, and copied into the file by the server; a hand edit to a key the database holds is undone at the next start (HM5804) | The installer never touches them |
 
 > **The `HasAdministratorPassword` guard is load-bearing.** Without it, an installation that
 > never collected a password — every silent install, because the password page only exists in
@@ -479,7 +484,7 @@ sequenceDiagram
     S->>Q: DBSetupQuick.exe /silent password:...
     Q->>Q: Database.DatabaseExists is true, so this is an upgrade
     Q->>D: DBUpdater.exe /SilentIfOk /silent password:...
-    D->>D: Compare CurrentVersion with RequiredVersion, 6031 for 6.2.28
+    D->>D: Compare CurrentVersion with RequiredVersion, 6040 for 6.3.3
     D-->>Q: 0 up to date or upgraded, 1 failed, 2 no upgrade path, 3 auth refused
     Q-->>S: the same code, forwarded
     S->>SCM: net START hMailServer
@@ -492,7 +497,8 @@ Three things follow from that picture:
   That ordering is why setup refuses to proceed when the service will not stop: the old
   binary left in place against a new schema makes the server refuse to start at all
   (*"The database is too new for this version of hMailServer"*).
-- **The schema version for 6.2.28 is 6031.** `DBUpdater` compares
+- **The schema version for 6.3.3 is 6040** (and 6045 in the tree after 6.3.3, not yet
+  released). `DBUpdater` compares
   `Database.CurrentVersion` with `Database.RequiredVersion` and exits `0` immediately when
   they match, so re-running the installer over an up-to-date installation costs nothing.
 - **Back up first.** See [[Backup and Restore]] and [[Upgrading hMailServer]] for the full

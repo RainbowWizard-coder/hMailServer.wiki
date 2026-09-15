@@ -2,7 +2,8 @@
 
 > **The Control Panel was redesigned on 15 September 2026, and that redesign is in the tree and in no
 > published release.** Everything below describes 6.3.3, the current release, except where a paragraph
-> says *in the tree since 15 September 2026, unreleased* — those describe the redesigned shell, which
+> says *in the tree since 15 September 2026, unreleased* or *in the tree after 6.3.3, not yet released* — those
+> describe the redesigned shell, the first-run tour, the Remote domains page and the settings store, which
 > a reader running 6.3.3 will not see. What did **not** change in the redesign is the part you have
 > learned or scripted: the navigation map, every page title, every tab header, every setting caption
 > and every automation id are exactly what they were.
@@ -62,6 +63,17 @@ flowchart LR
 
 The solid arrows always work. The dotted ones only work when the Control Panel is running
 **on the server itself** — see section 5.5.
+
+> **In the tree after 6.3.3, not yet released, the `hMailServer.INI` arrows change meaning.**
+> From schema 6042 the server reads the 238 `[Settings]` keys from the database and keeps the
+> file as a copy. The Control Panel reads those settings over COM, falling back to the file
+> only when there is no session, and **writes them over COM only — even on the server
+> itself** — so a value saved on a page is stored where the server reads it, and a hand edit
+> of a stored key in the file is put back at the next start and reported as HM5804. A
+> Control Panel with no connection says it cannot change a setting rather than writing a file
+> that would be undone. `[Database]`, `[Directories]` and `[LDAP]` are still read from the
+> file only. Section 5.5 describes 6.3.3 and was not re-checked page by page against this
+> change.
 
 ### 5.1 Connecting
 
@@ -171,9 +183,59 @@ accounts, Server settings, Dashboard, Live logs, Transport security, and Backup 
 The Welcome page is not where you land. Connecting opens the **Dashboard**; Welcome is a
 click away in the sidebar, and is worth the click on a server you have not touched before.
 
+### 5.2a Show me around: the first-run tour
+
+*In the tree after 6.3.3, not yet released — 6.3.3 has no tour.*
+
+A walk through the pages a new server needs, drawn over the real Control Panel: a ring
+around one control, and a card beside it with one sentence and **Back**, **Next** (or
+**Finish** on the last stop) and **Skip the tour**. Seven stops, in this order:
+
+| Stop | Page | Points at | Moves on by itself when |
+|---|---|---|---|
+| 1 | Domains | the add-domain control | a domain exists |
+| 2 | Domains | the domain list | — |
+| 3 | Domains | the accounts of a domain | an account exists |
+| 4 | TCP/IP ports | the listener list — **if it cannot be shown, the tour ends here and says so** | — |
+| 5 | TCP/IP ports | the add-listener control | a listener offers TLS |
+| 6 | SSL certificates | the certificate list | a certificate exists |
+| 7 | Dashboard | the server's own verdict on what has been built | — |
+
+The ways in: a button in the Welcome page's header, with a notice above the twelve task rows
+until the walk has been finished once; a row of its own at the top of the **Ctrl+K** palette;
+and a help button in the header of any page the tour visits, which starts the walk at that
+page's first stop.
+
+What it will and will not do, because a tour that got these wrong would be worse than none:
+
+* **It never acts.** A stop points and explains; it does not press the button or fill the
+  field. The one thing it does besides pointing is open the page its control is on.
+* **It is never modal.** Everything under the ring stays usable while the tour runs — which is
+  what lets a stop wait for you to do the thing it describes. A stop whose condition was
+  already true when you arrived waits for **Next** rather than vanishing before you have read it.
+* **It never takes the keyboard.** Nothing is focused when a stop opens; **F6** reaches the
+  card from anywhere; **Escape** ends the tour only while the keyboard is already in the card,
+  and the focus goes back where it was when the tour ends. The card's four captions carry no
+  Alt key, deliberately: a card that floats over any page could not claim a key without
+  sooner or later taking one that page already owns. (They are outside the caption count in
+  §5.3, which scans the pages and not the scaffold the card belongs to.)
+* **It is readable without sight or colour.** The card is a polite live region and each
+  stop's sentence is raised as a UI Automation notification; the ring is a solid accent line
+  with a dashed line in the text colour inside it, so it survives greyscale and High Contrast.
+* **A missing control is skipped**, except stop 4, which ends the tour naming the stop.
+
+Where you got to is kept per Windows user under `HKCU\Software\hMailServer\ControlPanel`,
+value `TourProgress`, beside the window bounds: finished tours with the version each was
+finished at, then any resume point. A tour that later gains a stop is offered again; a
+damaged value is ignored rather than reported. The Control Deck has the same walk behind its
+*Show me around* button (◎), and the webmail a four-stop one — the reading pane, compose,
+labels and search — under *Show me around* in the account menu, where progress is kept with
+the account so a walk begun on one device finishes on another.
+
 ### 5.3 Finding your way around
 
-The left sidebar is the navigation tree: **55 pages** in **eight groups**, capped at two
+The left sidebar is the navigation tree: **55 pages** in **eight groups** in 6.3.3 — **56** in the
+tree after it, which adds *Remote domains* — capped at two
 levels deep, grouped by what you are trying to do rather than by where the server keeps
 things.
 
@@ -185,8 +247,8 @@ Monitoring & troubleshooting    ← is mail flowing, and if not, where has it st
   Live logs, Diagnostics, MX query, External setup, DNS records,
   Logging, API & monitoring, REST API keys
 Accounts & domains              ← Domains, Public folders, Groups
-Mail flow & delivery            ← Delivery of e-mail, Routes, Incoming relays,
-  Rules, Server messages, Server sendout
+Mail flow & delivery            ← Delivery of e-mail, Routes, Remote domains (tree after 6.3.3),
+  Incoming relays, Rules, Server messages, Server sendout
 Spam & virus filtering          ← Spam filtering overview, Quarantine,
   Anti-spam settings, SURBL servers, DNS blacklists, White list,
   Blocked senders, Greylisting white list, Virus scanning overview,
@@ -251,7 +313,7 @@ ranked list:
 |---|---|---|
 | A page name | 55 page titles, their on-screen headings, and every alias — including the names pages used to have | "Advanced hardening" finds Server limits & expert settings |
 | What you are trying to do | 97 outcome phrases, matched word-wise with synonym folding | "stop spam", "block an IP", "someone is trying to guess passwords", "let the office printer send e-mail" |
-| A setting name or an INI key | 393 settings, by label or by key | "log level", `LogDeleteDays`, `MetricsServerPort` |
+| A setting name or an INI key | 393 settings, by label or by key — 406 in the tree after 6.3.3 at commit `3233b0cc4`: the twelve syslog settings, and a listener's bind address indexed for the first time | "log level", `LogDeleteDays`, `MetricsServerPort` |
 | An old navigation path from a forum post or your own notes | The paths the classic Administrator and the 6.2.18 Control Panel used | "Settings > Security > Auto-ban & SSL/TLS" opens Auto-ban |
 
 Results are grouped **Recently visited**, **Most used**, **Tasks**, **Pages**,
@@ -267,7 +329,7 @@ right, up to three **Related** links carry the subjects that genuinely span seve
 — transport security is one question to you and five pages to us.
 
 **Keyboard.** Every static caption in the application carries an Alt-key access key —
-372 captions, of which 343 have a key and 29 are exempt: Cancel, OK and Close answer to
+381 captions at commit `3233b0cc4`, of which 352 have a key and 29 are exempt (the tour card of §5.2a is outside this count and has no keys, on purpose): Cancel, OK and Close answer to
 Escape and Enter, the "…" browse buttons sit beside the box they fill, and a caption
 repeated once per row, card or record is reached with the arrow keys. Keys are unique per
 page and per dialog tab, with a dialog's Save global to every tab, and `build/check-mnemonics.py`
@@ -283,8 +345,9 @@ are remembered between sessions.
 **Languages.** New in 6.2.28, the Control Panel ships English plus **seventeen
 translations** — Czech, Danish, German, Spanish, Finnish, French, Italian, Japanese,
 Norwegian bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish,
-Ukrainian and Simplified Chinese. All **3,403** texts are translated in every one of them
-(3,390 in 6.3.3; the thirteen the redesign added are in the tree and unreleased).
+Ukrainian and Simplified Chinese. All **3,489** texts are translated in every one of them at
+commit `3233b0cc4` (3,390 in 6.3.3; the rest came with work in the tree and unreleased — among it the redesign, the tours,
+the syslog card, the Remote domains page and the domain dialog's *Tagging and disclaimer* tab).
 Pick a language from the sign-in card or the globe button at the bottom of the sidebar;
 the Control Panel restarts in it. The choice is per Windows user. The default,
 "Windows display language", follows your Windows display language and falls back to

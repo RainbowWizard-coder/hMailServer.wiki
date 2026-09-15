@@ -22,7 +22,12 @@ delivery, anti-spam and REST code as the Windows service, compiled with clang or
 GCC from one `CMakeLists.txt`. It is not the Control Panel, which is a Windows
 application, and it has no COM, which is the surface every Windows setup tool
 uses. Administration on Linux is the configuration file, the server's own
-command-line options, and the REST API, which creates domains and accounts. If you need the Control Panel, you need
+command-line options, and the REST API - with the **Control Deck**, the browser
+administration page the same listener serves - which creates and changes domains,
+accounts, rules, routes, certificates, listeners and settings. In the tree after 6.3.3
+and not yet released there is also `hmctl`, a command-line client over that API
+([[Command Line]]), and the database, not the file, holds the `[Settings]` keys
+([Administering it](#administering-it)). If you need the Control Panel, you need
 Windows, or a Windows machine that reaches the Linux server's REST listener.
 
 ```mermaid
@@ -104,8 +109,8 @@ Installing the package
 ----------------------
 
 ```sh
-sudo apt install ./hmailserver_6.3.0_amd64.deb         # Debian, Ubuntu
-sudo dnf install ./hmailserver-6.3.0-1.x86_64.rpm      # Fedora, RHEL
+sudo apt install ./hmailserver_6.3.3_amd64.deb         # Debian, Ubuntu
+sudo dnf install ./hmailserver-6.3.3-1.x86_64.rpm      # Fedora, RHEL
 ```
 
 The packages declare their library dependencies automatically (`dpkg-shlibdeps` for the `.deb`, rpm's own auto-requires), so libpq is pulled in with them. If you are
@@ -168,6 +173,13 @@ Two things to change, and the file has a paragraph on each:
 
 Leave `AdministratorPassword` alone; the next step writes it.
 
+*In the tree after 6.3.3 and not yet released*, this is also the moment to set the REST
+listener of step 7 - `[Settings] RestApiPort` and `RestApiBindAddress`, and the
+certificate and key if you bind anything but loopback - because every `[Settings]` key
+the file holds at the server's first start is taken into the database then, the packaged
+`RestApiPort=0` among them, and a later edit to a key the database holds is not applied
+(step 7 says what to do then).
+
 **3. Set the administrator password.** It is read from standard input with echo
 off, hashed with PBKDF2 exactly as the Control Panel hashes it on Windows, and
 written into the file. The file is root-owned, so this runs as root:
@@ -221,6 +233,38 @@ curl -u Administrator http://127.0.0.1:8045/api/v1/status
 A reload stops and restarts the listeners inside the running process, so do it
 when nothing is mid-delivery. The user name is `Administrator`, as on Windows.
 
+That is 6.3.3, where the file is what the server reads. **In the tree after 6.3.3 and not
+yet released it works only if those lines were in the file before step 6.** From schema
+6042 the database is the settings store: the first start took the packaged
+`RestApiPort=0` into it, and a value edited into the file afterwards is reported in the
+error log as HM5804 and the stored value is used, so the reload brings up no listener.
+With the listener off, nothing that speaks the API can change it either. The way through
+is the file's `[SettingsOverride]` section, which is applied over the store:
+
+```ini
+[SettingsOverride]
+RestApiPort=8045
+RestApiBindAddress=127.0.0.1
+```
+
+```sh
+sudo systemctl reload hmailserver        # the listener starts; HM5807 names the override
+export HMAIL_URL=http://127.0.0.1:8045
+hmctl ini set RestApiPort 8045            # stored, reported as HM5808 while the override stands
+hmctl ini set RestApiBindAddress 127.0.0.1
+sudoedit /etc/hmailserver/hMailServer.ini   # remove the [SettingsOverride] section
+sudo systemctl reload hmailserver
+```
+
+`hmctl` asks for the administrator password (or reads `HMAIL_PASSWORD`); `curl -X PUT`
+with `{"value":"8045"}` on `/api/v1/settings/ini/RestApiPort` does the same. One more
+thing will show in the error log of a **package** installation: the packaged file is
+`0640 root:hmailserver` and the unit's `ProtectSystem=strict` leaves `/etc` read-only to
+the service, so the server cannot write its copy of a stored value back into the file.
+A value stored over the API is in effect, but it is reported as HM5806 when it is stored
+and as HM5803 at every start until the key's line in the file is changed by hand to the
+same value.
+
 **8. Your first domain.**
 
 ```sh
@@ -271,7 +315,11 @@ From the package's install rules:
 /usr/share/hmailserver/DBScripts/*.sql        schema creation and upgrade scripts
 /usr/lib/systemd/system/hmailserver.service   the unit
 /etc/hmailserver/hMailServer.ini              the configuration (a conffile: an upgrade
-                                              never overwrites it)
+                                              never overwrites it). In the tree after
+                                              6.3.3 its [Settings] section is a copy of
+                                              the database, which holds those keys
+/usr/bin/hmctl                                in the tree after 6.3.3: the command-line
+                                              client over the REST API
 /etc/logrotate.d/hmailserver                  the log rotation rule
 ```
 
@@ -292,11 +340,19 @@ written as one absolute path rather than six ([[Relocating an Installation]]).
 Administering it
 ----------------
 
-There is no Control Panel and no COM here. Three surfaces:
+There is no Control Panel and no COM here. These surfaces:
 
-* **The configuration file.** Everything in the [[Settings Reference]] that is
-  an `hMailServer.ini` key applies unchanged; the packaged file has a paragraph
-  on every key it sets. `WindowsEventLogEnabled=1` is a Windows inheritance in
+* **The configuration file.** On 6.3.3, everything in the [[Settings Reference]]
+  that is an `hMailServer.ini` key applies unchanged; the packaged file has a
+  paragraph on every key it sets. *In the tree after 6.3.3 and not yet released*, the
+  file keeps `[Directories]`, `[Database]`, `[Security]`, `[GUILanguages]`, `[LDAP]`,
+  `[SendingLimits]`, `[SendingLimitsOverrides]` and `PasswordPepper`, and every other
+  `[Settings]` key is stored in the database from schema 6042: set before the first
+  start, a value is taken in from the file; after it, a value is changed over the REST
+  API (`PUT /api/v1/settings/ini/{name}`) or with `hmctl ini set`, and an edit to the
+  file for a key the database holds is reported as HM5804 and not applied
+  ([[Settings Overview]]). Either way a change applies at the next start or
+  `systemctl reload`. `WindowsEventLogEnabled=1` is a Windows inheritance in
   name only - on Linux it means *syslog*, and the operational events (database
   down, a listener that could not bind, a failed backup, the disk floor) reach
   the journal through it.
@@ -313,10 +369,25 @@ There is no Control Panel and no COM here. Three surfaces:
   `DPAPI:` secret is likewise unreadable on Linux and is reported once.
 * **The REST API** ([[The REST API]]). Accounts, aliases, settings, the queue,
   the message store, the self-service portal. Authenticate as `Administrator`
-  with the password from step 3.
-* **The Control Deck**, served by the same listener ([[Control Panel Pages]]):
-  the settings, logs, certificates and rules pages *read* today; the writes are
-  the roadmap row named above.
+  with the password from step 3. `/api/v1/settings/ini` - every `[Settings]` key -
+  takes the administrator password only; an API key of any scope is refused.
+* **The Control Deck**, served by the same listener at `/` ([[Control Panel Pages]]),
+  **reads and writes**. `hmailserver/docs/DeckParity.md` counts it from the sources:
+  in 6.3.3, 15 views reach 322 of the 330 COM properties the desktop Control Panel
+  writes - domains and accounts, lists, IP ranges, external accounts, rules, routes,
+  certificates, listeners, server messages, the settings groups, the backup, the queue,
+  the logs and DANE records; the gaps are account groups, folder permissions and
+  application passwords. In the tree after 6.3.3 and not yet released it has 19 views,
+  adding the audit trail, groups, remote-domain policies and per-domain reports, and
+  reaches 359 of 365. What it does **not** have in either is an editor for the
+  `[Settings]` keys as such: its Settings view carries only four of them
+  (`SmtpTarpitCount`, `SmtpTarpitDelaySeconds`, `UseLanguage`,
+  `RewriteEnvelopeFromWhenForwarding`), so a listener, TLS, OAuth 2.0 or logging
+  key is the file on 6.3.3 and the API or `hmctl` in the tree after 6.3.3.
+* **`hmctl`** *(in the tree after 6.3.3 and not yet released)*, installed by the
+  packages as `/usr/bin/hmctl`: the same API from a shell, with `hmctl ini set`,
+  `get`, `list` and `delete` for the `[Settings]` keys and `hmctl config export`,
+  `diff` and `apply` for the configuration as one document ([[Command Line]]).
 
 Logs and the journal
 --------------------
@@ -352,7 +423,14 @@ read what the upgrade printed:
 sudo -u hmailserver hmailserver --upgrade-database    # safe to run by hand; "nothing to do" when done
 ```
 
-The configuration is a conffile and is never overwritten. The server's update
+The configuration is a conffile and is never overwritten. *Upgrading to the tree
+after 6.3.3, not yet released:* `--upgrade-database` moves the schema to 6042 and beyond,
+and the server's next start - the maintainer script's `try-restart`, if it was running -
+makes the database the settings store: keys the 6.3.3 mirror already held keep their
+stored values, and any `[Settings]` key of `/etc/hmailserver/hMailServer.ini` it never
+held is taken in from the file. A `[Settings]` line edited after the old
+server last started is treated as an edit at that first start (HM5804) and not applied;
+restart the old server once after the last change before upgrading. The server's update
 checker, when enabled, looks for the package name its own platform would
 install and tells you; the *apply* step refuses on Linux, saying that the helper
 it needs is a Windows program, because an unattended package install is not
@@ -373,7 +451,9 @@ is reached.
 The firewall and fail2ban
 -------------------------
 
-> In the tree since 11 September 2026; ships with 6.3.2.
+> Shipped in 6.3.2. In the tree after 6.3.3, `AutoBanFirewall`, `AutoBanCommand` and
+> `AutoBanNeverBan` are stored settings like the other `[Settings]` keys: set them over
+> the API or with `hmctl ini set` rather than in the file.
 
 An auto-ban (repeated failed logons from one address) is enforced by the server's
 own listeners: the kernel accepts the connection, the server refuses it. Two ways
@@ -392,7 +472,7 @@ systemctl reload fail2ban
 fail2ban-client status hmailserver
 ```
 
-**The server itself**, with `AutoBanFirewall=1` under `[Settings]`: on every ban
+**The server itself**, with `AutoBanFirewall=1` under `[Settings]` (on 6.3.3): on every ban
 and every expiry it runs `/usr/lib/hmailserver/autoban-hook`, which keeps an
 nftables set with a timeout (iptables where there is no nft) and drops TCP from
 the banned address to the ports the server listens on. Changing the firewall

@@ -86,6 +86,69 @@ The settings that govern all of this:
 > seconds or more) are written at application level as well, so a server with only
 > application logging still records the important half.
 
+> **The keys in this table and in §16.3, §16.6 and §16.7 are `[Settings]` keys, and in the
+> tree after 6.3.3 (not yet released) editing the file stops changing them.** From schema
+> 6042 they are stored in the database and `hMailServer.INI` is a copy. A line added for a
+> key the server has never stored is taken in at the next start; a change to a stored key is
+> put back and reported as HM5804. Change them on the Control Panel page named beside each,
+> with `PUT /api/v1/settings/ini/{name}`, or with `hmctl ini set`; a `[SettingsOverride]`
+> section is the deliberate way to make the file win (reported as HM5807 at every start).
+> They still take effect at the next service start.
+
+### 16.2a Sending the log to syslog, or to the journal
+
+*In the tree after 6.3.3, not yet released — 6.3.3 has no syslog export.*
+
+Every entry the server logs can also be sent as RFC 5424 to a syslog collector over UDP,
+TCP or TCP with TLS; on Linux, a server running as a systemd service with no collector
+named writes to the journal instead. It is a **copy**: the files above are written exactly
+as before, and nothing here can stop a line reaching them.
+
+The settings are `hm_settings` rows, not `hMailServer.INI` keys, so a Control Panel on
+another machine and a configuration backup both see them. On Windows they are the
+*syslog (RFC 5424)* card on **Monitoring & troubleshooting → Logging**; on Linux, where
+there is no Control Panel, they are twelve keys of `PUT /api/v1/settings/logging` and the
+Deck's Settings page. They are read when the sink starts — at the next service start or
+reinitialise — not when they are saved.
+
+| What | REST key | Default | Notes |
+|---|---|---|---|
+| Send log entries to syslog | `syslog_enabled` | off | |
+| Collector host | `syslog_host` | empty | Empty is **not** "off": on Linux under systemd it selects the journal; on Windows nothing is sent |
+| Collector port | `syslog_port` | `514` | 6514 is the registered port for TLS |
+| Transport | `syslog_transport` | `udp` | `udp`, `tcp` or `tls` |
+| Facility | `syslog_facility` | `2` (mail) | 0 to 23; 16 to 23 are `local0` to `local7` |
+| Least severe entry sent | `syslog_minimum_severity` | `6` (informational) | 0 emergency to 7 debug |
+| Categories | `syslog_log_smtp`, `syslog_log_pop3`, `syslog_log_imap`, `syslog_log_application`, `syslog_log_tcpip`, `syslog_log_debug` | SMTP, POP3, IMAP and application on; TCP/IP and debug off | Stored as one bit mask. **Errors are sent whatever these say** |
+
+What arrives, and what to rely on:
+
+* **The message id is the category** (`SMTPD`, `IMAPD`, `APPLICATION`, …), **or the error
+  number** on an error line that carries one, so `msgid == HM5165` is a filter a collector
+  can express. Structured data under `hmailserver@32473` carries the thread, and the session
+  and client address on a conversation line.
+* **UDP truncates each message to 1,024 bytes**, cutting the text and never the header.
+  TCP and TLS frame each message with its length (RFC 5425 §4.3) and truncate nothing below
+  65,000 bytes. **TLS verifies the collector's certificate** against the machine's trust
+  store and the configured host name — point the host setting at the name in the
+  certificate, not at an IP address — and presents no client certificate.
+* **A collector that is down costs log lines, not mail.** Entries go to a background thread
+  over a queue of 4,096 that drops the oldest when full; a stream that will not connect
+  backs off from one second to a minute; one application-log line marks the start of an
+  outage and one its end, with the number dropped. Nothing is retried from disk.
+* **The journal gets extra fields**: `HMAILSERVER_CATEGORY`, `HMAILSERVER_MSGID`,
+  `HMAILSERVER_THREAD`, `HMAILSERVER_SESSION` and `HMAILSERVER_CLIENT`, so
+  `journalctl -u hmailserver HMAILSERVER_SESSION=41` follows one conversation.
+* **Not sent:** the AWStats log, the backup log and the event-script log.
+
+The start of the sink is itself logged: `Syslog: sending RFC 5424 log entries to
+<host>:<port> over UDP, facility 2.` or `Syslog: writing log entries to the systemd
+journal.` A server that logs neither has the feature off. Over COM the same twelve settings
+are properties of `Settings.Logging`; a change made that way is not recorded in the audit
+trail (§16.7b), because those twelve setters install no actor — `build/check-audit-choke-point.py`
+names all twelve. The repository's `hmailserver/docs/Syslog.md` has working rsyslog
+configurations for all three transports.
+
 ### 16.3 The metrics listener
 
 One small HTTP listener serves both the Prometheus exposition and three
@@ -182,6 +245,16 @@ refresh; the certificate files every **5 minutes**. Reading `/metrics` therefore
 costs no database work at all, and an installation with the port open and nothing
 scraping it pays nothing for the two queue queries.
 
+> **One exception in the tree after 6.3.3, not yet released.** The two message-store
+> gauges added for the reports (§16.4) are one aggregate over `hm_messages`, cached for an
+> hour by `Reports::CachedStoreTotals` and read through that same cache by the metric-history
+> sampler and by every scrape alike. Nothing refreshes it in the background: whichever caller
+> finds the figure older than an hour recomputes it **on its own thread**. The sampler asks
+> once a minute and a Prometheus scrape usually more often, so about once an hour — with the
+> history on or off — a scrape can run `select sum(messagesize), count(*) from hm_messages`
+> on the listener thread itself: on a large store, a slow answer to that one scrape and to
+> any probe queued behind it. Every other scrape copies the cached figure.
+
 Two more properties to design a monitoring system around:
 
 * **It is a single accept loop serving one connection at a time.** Probes are cheap
@@ -203,9 +276,10 @@ recorded anywhere.
 
 ### 16.4 Every metric the listener exposes
 
-Thirty metric families, in the order they appear in the response. Counters are
-monotonic **since server start** — a restart resets them, which is what the start
-timestamp is for.
+Thirty metric families in 6.3.3, and thirty-two in the tree after it (the two message-store
+gauges below), counted as the `# TYPE` lines `MetricsServer::BuildMetricsBody_` writes.
+Counters are monotonic **since server start** — a restart resets them, which is what the
+start timestamp is for.
 
 **Mail flow**
 
@@ -219,6 +293,8 @@ timestamp is for.
 | `hmailserver_delivery_queue_oldest_message_age_seconds` | gauge | Age of the oldest queued message; `0` when the queue is empty or the timestamp could not be read. **The single most useful mail-flow signal on this page** |
 | `hmailserver_spam_messages_total` | counter | Messages classified as spam, on the SMTP accept path and on external fetch |
 | `hmailserver_viruses_removed_total` | counter | Viruses removed during delivery preprocessing |
+| `hmailserver_store_bytes` | gauge | **In the tree after 6.3.3, not yet released.** Total size of the messages in `hm_messages`, in bytes. Recomputed at most once an hour, so it steps rather than moves; see the note in §16.3 about what the recomputation costs |
+| `hmailserver_store_messages` | gauge | **In the tree after 6.3.3.** Number of rows in `hm_messages` — every message in every folder, plus the delivery queue — recomputed with the gauge above |
 | `hmailserver_domain_messages_received_total{domain}` | counter | Per locally hosted domain, counted once per message per domain rather than per recipient. **Only present when `MetricsPerDomainEnabled=1`** |
 | `hmailserver_domain_messages_sent_total{domain}` | counter | As above, for mail accepted *from* each hosted domain |
 
@@ -365,14 +441,18 @@ hours, 7 days and 30 days without a Prometheus anywhere.
 
 One row per metric per minute, plus a sample at service start so the history shows a
 restart as the drop in every counter that it is. Pruning runs on the first pass and
-then hourly. Fourteen metrics are stored — the names are the exposition's without the
-`hmailserver_` prefix, with the label folded into the name:
+then hourly. Fourteen metrics are stored in 6.3.3, and sixteen in the tree after it — the
+names are the exposition's without the `hmailserver_` prefix, with the label folded into the
+name:
 
 `sessions_smtp`, `sessions_imap`, `sessions_pop3`, `processed_messages_total`,
 `messages_delivered_total`, `messages_deferred_total`, `messages_bounced_total`,
 `spam_messages_total`, `viruses_removed_total`, `auth_success_total`,
 `auth_failures_total`, `tls_handshakes_total`, `tls_handshake_failures_total`,
-`messagestore_missing_files`.
+`messagestore_missing_files` — and, in the tree after 6.3.3, `store_bytes` and
+`store_messages`, which the reports' storage section reads (§16.6a). Those two start
+their history on the day the server running them first samples; nothing before that can
+be reconstructed.
 
 Read it over COM as JSON — here, the last 24 hours in 15-minute buckets (`0` for the
 bucket size returns every sample):
@@ -386,6 +466,51 @@ $app.Utilities.GetMetricHistory("processed_messages_total", 1440, 15)
 This is not a replacement for Prometheus — one row a minute, no labels, no histograms
 — but it survives a restart, needs nothing installed, and answers "was it like this
 yesterday?" on a server nobody has instrumented.
+
+### 16.6a Reports: what happened, per domain and per day
+
+*In the tree after 6.3.3, not yet released.*
+
+`GET /api/v1/reports` is an index: the sections, what each is counted from, the state of
+the three sources with how far back each can see, and the list of questions this server
+cannot answer. `GET /api/v1/reports/{section}` answers one section. The Deck has a
+**Reports** view that draws the summary with a bar chart per day, and `hmctl report`
+(§16.9a) prints any section or saves it as CSV. There is no Control Panel page.
+
+| Section | Counted from | What it says, and its limit |
+|---|---|---|
+| `traffic` | the message trace | Deliveries in and out, and failures, per day and per local domain |
+| `failures` | the message trace | Failures grouped by the SMTP status code the attempt ended with |
+| `senders`, `recipients` | the message trace | The addresses that sent or received the most, with their failures |
+| `mailboxes` | `hm_messages` | The largest mailboxes **as they are now** — a size, not a history |
+| `volume` | the metric history | Processed, delivered, deferred, bounced, spam and viruses per day. **Server-wide** |
+| `storage` | the metric history | The message store's size per day and its growth over the window. **Server-wide**; the series begins when the server first samples `store_bytes` (§16.6) |
+| `summary` | all of the above | Every section a credential may see, in one answer; the ones it may not are listed as omitted, with the reason |
+
+Query parameters: `from` and `to` as `YYYY-MM-DD`, both inclusive, defaulting to the last
+30 days and never more than 366; `domain`, one domain this server hosts; `top`, 1 to 200
+rows for the three ranked sections (default 10); `format=csv` for the same table as
+`text/csv` (refused for `summary`). Every section is a read, so a read-only key is enough;
+a key restricted to named domains sees only its own domains, is refused 403 for another,
+and is refused `volume` and `storage` outright, because those counters carry no domain.
+
+Three things decide whether a report means anything, and the answer says each one in its
+`note`:
+
+* **The message trace is off by default** (`MessageTraceEnabled=0`). While it is off, the
+  four sections counted from it are empty — which is not the same as nothing having
+  happened. It records only deliveries and failures: a message refused at `RCPT` appears
+  as a failure, one still queued not at all, and there is no spam or virus event in it.
+* **Spam and virus counts, and storage growth, cannot be given per domain.** They come
+  from server-wide counters; a per-domain daily sample would need a table this server does
+  not have. The index lists both as unanswerable rather than inventing an attribution.
+* **Only hosted domains are counted.** The other end of each conversation is somebody
+  else's domain and is never reported as one of yours.
+
+A report makes at most three grouped queries; the trace query is capped at 100,000 grouped
+rows and the answer says `truncated` when it reaches the cap. A cell starting with `=`, `+`,
+`-` or `@` is prefixed with an apostrophe in CSV, so a report of senders cannot run a formula
+in a spreadsheet.
 
 ### 16.7 Pushing to an OpenTelemetry collector
 
@@ -404,6 +529,118 @@ against a scrape works against the push and the other way round. Twelve counters
 sessions as one gauge with a `protocol` attribute,
 `hmailserver_messagestore_missing_files`, and the per-domain counters when they are
 enabled. The histograms and the database and queue gauges are scrape-only.
+
+### 16.7a Being told: alerts
+
+*In the tree after 6.3.3, not yet released (schema 6043). 6.3.3 has no alerting of its own:
+use the Prometheus rules in §16.9.*
+
+Six conditions the server already notices are rows in `hm_alertrules`. Once a minute
+`AlertTask` evaluates the scheduled ones and sends what is waiting; whatever noticed a
+condition only writes an event row, so an alert about the delivery queue is never itself
+submitted into the stuck queue.
+
+| Condition | On as shipped | Raised by | Threshold |
+|---|---|---|---|
+| `backup.failed` | **yes** | a backup that failed, and a scheduled backup that could not run | — |
+| `certificate.expiring` | **yes** | the notAfter of every configured certificate, read once a minute | 7 days |
+| `disk.low` | no | the free-space warning band, and again below the floor; cleared on recovery | — |
+| `queue.stalled` | no | a work queue whose every thread has been in the same task past `AsyncQueueStallThreshold` | — |
+| `autoban.storm` | no | auto-bans in the last hour | 25 |
+| `minidump.written` | no | a crash dump newer than the last one recorded, in the log directory | — |
+
+**Nothing is mailed until two settings are set**: `alert_sender_address` (a rule with no
+sender sends nothing) and a recipient — the rule's own `address`, or `alert_recipient` for
+all of them. That is what makes "on" safe in a stock install. The settings are `hm_settings`
+rows in the server group of `GET`/`PUT /api/v1/settings`, which is where the Deck's Settings
+page shows them; there is **no Control Panel page and no Deck view for the rules
+themselves**, and `hmctl` has no alert verbs (`hmctl api` reaches the routes).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `alerts_enabled` | on | The master switch |
+| `alert_recipient` | empty | Where alerts and the digest go |
+| `alert_sender_address` | empty | What they are sent from |
+| `alert_digest_enabled` | on | Whether rules marked for the digest wait for it |
+| `alert_digest_hour` | 7 | The hour, **UTC**, the digest is sent; a digest with nothing in it is not sent |
+| `alert_max_per_hour` | 20 | Past this many single alerts in an hour, everything goes into the digest |
+| `alert_webhook_max_attempts` | 5 | Webhook attempts before an event is dead-lettered (1 to 20) |
+
+Four things stop it flapping: a state condition already raised is not raised again; an
+occurrence (a failed backup, a dump) inside the rule's cool-down is recorded but held for the
+digest; the hourly ceiling above; and the digest itself — five of the six shipped rules are
+marked for it, `backup.failed` being the one that is sent at once.
+
+**Webhooks.** A rule whose `actions` is 2 (webhook) or 3 (mail and webhook) POSTs one JSON
+object per event, with `X-hMailServer-Timestamp`, `X-hMailServer-Signature: sha256=<hex>`
+— HMAC-SHA256 over the timestamp, a full stop and the raw body, under the rule's secret —
+and `X-hMailServer-Event`. A rule that calls a webhook is refused without an address and
+without a secret; the secret is write-only and the rule listing says only
+`webhook_secret_set`. Only `https`, or plain `http` to a loopback address, is used. A failed
+first attempt is retried on the next pass, then after 1, 5 and 15 minutes — so the default
+five attempts span about twenty-two minutes — and 60 minutes apart after that if you raise
+the maximum. After the last attempt the event is **dead-lettered**: kept, no longer retried,
+and reported in the error log as HM6543.
+
+| Route (administrator password only; an API key of any scope gets 401) | Does |
+|---|---|
+| `GET /api/v1/alerts/rules` | Every rule |
+| `PUT /api/v1/alerts/rules/{condition}` | Change a rule, or create one for a condition nothing ships (201); a field left out keeps its value |
+| `GET /api/v1/alerts/events?limit=` | What has fired, newest first, with the webhook's state |
+| `POST /api/v1/alerts/test` | Raise a condition through the same rule, cool-down and ceiling a real one meets: `{"condition":"disk.low"}`; answers `raised:false` when the rule is off, missing, or already raised |
+| `POST /api/v1/alerts/run` | Run one pass now instead of waiting for the minute |
+
+The walk-through, with signature-checking code in Python and JavaScript, is
+`hmailserver/docs/AlertsAndAuditTrail.md` in the repository.
+
+### 16.7b Who changed what: the audit trail
+
+*In the tree after 6.3.3, not yet released (schema 6043).*
+
+One row per administrative change in `hm_audit`: who (`Administrator` over COM,
+`administrator` or `key:<id>` over REST), over which interface (`COM`, `REST` or `Deck`),
+from which address (empty for COM, which cannot see one), what (object type and name,
+`created`, `updated` or `deleted`), and the detail — for a setting, the value it had and the
+value it was given. A value is recorded as `(changed)` rather than as itself when the name of
+its column or setting contains `password`, `passwd`, `secret`, `privatekey`, `apikey`,
+`token`, `totp`, `hash`, `salt`, `pepper`, `credential`, `keyfile` or `passphrase` — a name
+match, so a column called `key` alone is not hidden. The server's own writes —
+delivery, retention, greylisting, the index — are never recorded.
+
+Each row carries the SHA-256 of the row before it and of itself, so editing a row or deleting
+one breaks the chain where it happened. That makes tampering **detectable, not impossible**:
+whoever can write the table can recompute the whole chain.
+
+| Route (administrator password only; an API key of any scope gets 401) | Does |
+|---|---|
+| `GET /api/v1/audit?actor=&object_type=&action=&since=&until=&limit=&offset=` | Newest first; `actor` is a substring (`key:` finds every API key); `since`/`until` in seconds since the epoch; `limit` 1 to 1,000, default 100 |
+| `GET /api/v1/audit/verify` | `{"intact","rows_checked","first_broken_id","reason"}` — the reason says whether a row was edited or one before it removed |
+
+The Deck's **Audit trail** view reads both, with filters, paging and *Verify the chain*.
+`audit_trail_enabled` (on) and `audit_retention_days` (0, keep everything) are in the same
+settings group as the alerts; switching recording off is itself recorded.
+
+**What it does not record yet, checked against the code at `3233b0cc4`** — read this before
+relying on it for a compliance question:
+
+* **Changes to five collections are missed**, because the table names it watches are spelt
+  differently from the tables the server writes: domain aliases (`hm_domain_aliases`),
+  incoming relays (`hm_incoming_relays`), the anti-spam white list (`hm_whitelist`),
+  greylisting white addresses (`hm_greylisting_whiteaddresses`) and blocked senders
+  (`hm_blocked_senders`).
+* **Folder permissions** (`hm_acl`) and **remote domain policies**
+  (`hm_remotedomainpolicies`) are not watched at all.
+* **The 238 `[Settings]` keys** that moved into `hm_inisettings` at schema 6042 are not
+  recorded — only `hm_settings` values are.
+* **The twelve syslog properties over COM** carry no actor, so a change made to them from
+  the Control Panel is not recorded; the same change over REST is.
+* **Reads are not recorded**, only changes; and one save can be several rows (a rule and its
+  criteria each write their own).
+
+`build/check-audit-choke-point.py` reports the COM gaps (13 at that commit: the twelve
+syslog setters and `RemoteDomainPolicies.DeleteByDBID`), but no workflow runs it yet. The
+trail, the rules and the events are not in the built-in backup ([[Backup and Restore]]
+§15.3).
 
 ### 16.8 The Diagnostics self-test
 
@@ -582,6 +819,11 @@ For this page, three of their verbs matter:
 | `hmctl status` | What the server says about itself: version, state, the processed, spam and virus counters, the session counts, and what this build can do | `GET /api/v1/status` |
 | `hmctl log list` and `hmctl log tail <name> --lines N` | The log files on the server by name, size and time, then the last *N* lines of one — without a share to the log directory | `GET /api/v1/logs`, `GET /api/v1/logs/{name}` |
 | `hmctl backup status` and `hmctl backup start` | The backup settings as configured, and a backup run now | `GET /api/v1/backup`, `POST /api/v1/backup` |
+| `hmctl report sections`, `hmctl report <section> --from --to --domain --top --csv` | What can be reported and from what, then one section (§16.6a) as a table with its note, or as the server's own CSV | `GET /api/v1/reports`, `GET /api/v1/reports/{section}` |
+
+Neither client has verbs for the alerts or the audit trail (§16.7a, §16.7b); `hmctl api GET
+/api/v1/audit` reaches them with the administrator password, which is the only credential
+those routes accept.
 
 `--insecure` is refused anywhere but the loopback, so a check run from a monitoring host
 has to trust the certificate properly. Neither client replaces the metrics listener: for a
@@ -590,7 +832,8 @@ Prometheus scrape, use `/metrics` as this page describes it.
 The browser **Control Deck** at `/` reads the same things without a shell — the log list
 with any file's last 200 or 2,000 lines, the server-wide settings, the certificates and the
 rules — and since 15 September 2026 (in the tree, unreleased) it does so in twenty
-languages as well as English.
+languages as well as English. In the tree after 6.3.3 it also has the **Reports** and
+**Audit trail** views described above.
 
 ### 16.10 Verified against the code
 
@@ -627,5 +870,21 @@ otherwise fail silently: `HealthProbes.cs`, `MetricsSecurity.cs`, `MetricsReadin
 `PrometheusConventions.cs`, `MetricsHistory.cs`, `PerDomainMetrics.cs`,
 `DatabaseMetrics.cs`, `DeliveryMetrics.cs` and `MessageStoreConsistency.cs`, all under
 `test/RegressionTests/Infrastructure`.
+
+**The sections added for the tree after 6.3.3 were checked against commit `3233b0cc4` on
+15 September 2026.** The two store gauges and their cache are `MetricsServer::BuildMetricsBody_`
+and `Reports::CachedStoreTotals` (`StoreCacheSeconds = 3600`), sampled by `MetricsHistoryTask`.
+Syslog is `SyslogFormatter` and `SyslogSink` (`QueueLimit = 4096`, `UdpByteLimit = 1024`,
+`TcpByteLimit = 65000`, the journal chosen by `RunningUnderSystemd_`), its defaults the
+`EnsureLong` calls in `Configuration::EnsureSettingDefaults_`, its REST keys the `LoggingRows` table in
+`RestApiSettings.cpp`. The reports are `RestApiReports.cpp` (the `SECTIONS` table, the
+366-day window, `top` 1 to 200) over `Reports.cpp` (`MaxTraceRows = 100000`), refused to a
+domain-restricted key in `Authorize_`. The alerts are `AlertManager` (`WebhookBackoffMinutes`,
+`SaveRule`'s refusals, `SendMail_` needing a sender) with the six rules and nine settings
+seeded by `Upgrade6042to6043*.sql`; the audit trail is `AuditTrail` (the `AuditedTables` list
+whose five misspellings are named above, `IsSecretName`, the 1,000-row page cap), and every
+alert and audit route is administrator-only through `IsApiKeyRoute_` in `RestApiServer.cpp`.
+The Windows regression gate on that commit ran 2,410 tests: 2,402 passed, none failed,
+8 skipped. (Linux suite numbers pending.)
 
 ---

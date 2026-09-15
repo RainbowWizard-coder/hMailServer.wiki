@@ -118,7 +118,12 @@ inside hMailServer.
 ## 3. Health checks and readiness gating
 
 hMailServer exposes Kubernetes-style probes on the metrics listener. Enable it on
-**both** nodes:
+**both** nodes. On 6.3.3 these are lines of each node's `hMailServer.INI`, as shown
+(see section 4 for keeping the two files' `[Settings]` sections the same). In the tree
+after 6.3.3 and not yet released they are stored settings: set them once in the
+Control Panel, with `PUT /api/v1/settings/ini/{name}` or with `hmctl ini set`, and
+restart; both nodes read them from the shared database, and once they are stored, a value
+typed into a node's file is reported as HM5804 and put back at its next start.
 
 ```
 [Settings]
@@ -279,6 +284,20 @@ while ($true) {
   the shared database, B picks them up automatically when it becomes active. Keep
   the `hMailServer.INI` (which holds the database connection + local settings) in
   sync manually or via your configuration-management tooling.
+* *Wiki addition.* **What "configuration lives in the shared database" covers depends on
+  the release.** On 6.3.3 it covers what the COM `Settings` object stores (`hm_settings`),
+  domains, accounts and the rest - but not the `[Settings]` section of the INI. Its
+  mirror in `hm_inisettings` keeps one shared record of what "the file" last held, so B
+  starting with an older `[Settings]` section takes its own old values and writes them
+  over A's ([[Warm Standby]] has the mechanism): copy A's `[Settings]` section into B's
+  INI after every change to it. In the tree after 6.3.3 and not yet released, schema
+  6042 makes the database the store for those keys too, and B uses A's values on its
+  next start, reporting each key changed since B last ran as HM5804 while it rewrites
+  its own file. What stays per node, and must be kept the same by hand, is then
+  `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]`, `[LDAP]`,
+  `[SendingLimits]`, `[SendingLimitsOverrides]` and `PasswordPepper`; and neither node should carry a
+  `[SettingsOverride]` section, which forces its keys over the shared store on that
+  node alone (HM5807 at every start).
 
 ---
 
@@ -374,6 +393,17 @@ wait at all.
 5. When A is repaired, bring it back as the new passive node (service stopped)
    before any future failover.
 
+*Wiki addition.* **If A comes back as a new machine rather than a repaired one**, its
+`hMailServer.INI` is a fresh file, and what that file must hold before A's service
+first starts depends on the release. On 6.3.3, copy B's `[Settings]` section into it
+(and write its own `[Database]` and `[Directories]`): a fresh file with no `[Settings]`
+keys makes the mirror drop every agreeing row from the shared `hm_inisettings` and run
+on defaults. In the tree after 6.3.3 and not yet released, the `[Settings]` values come
+from the shared database and are written into the new file at that first start; what
+has to be written by hand is the per-node sections of section 4 and the
+`PasswordPepper` line, which no database and no backup holds - without it, every account
+whose password is hashed with Argon2id or scrypt is refused on A.
+
 > **Split-brain safety:** never let both nodes run the service against the shared
 > store at the same time. Always fence the failed node before starting the
 > standby. The shared database is the source of truth for message metadata; two
@@ -431,6 +461,9 @@ delete-after-download splits the mail arbitrarily between two stores.
       outage.
 * [ ] `ShutdownDrainSeconds` is set so planned failovers drain gracefully.
 * [ ] Passive node's service is stopped and set to Manual/Disabled.
+* [ ] *(Wiki addition.)* On 6.3.3, both nodes' `[Settings]` sections are identical. In the
+      tree after 6.3.3, both nodes carry the same `PasswordPepper` line (if any) and
+      neither carries a `[SettingsOverride]` section.
 * [ ] A documented fencing step exists for unplanned failover.
 * [ ] A test message sent through the VIP is delivered after a planned failover in
       both directions.
@@ -525,3 +558,10 @@ pair in both directions is `REQUIRED_DB_VERSION` in `Constants.h`, enforced by
 `Application::OnDatabaseConnected`. Further coverage:
 `test/RegressionTests/Infrastructure/MetricsReadiness.cs` and
 `test/RegressionTests/Infrastructure/ShutdownDrain.cs`.
+
+*Wiki addition, checked 15 September 2026.* What sections 3, 4, 6 and 7 say about the
+`[Settings]` section on two nodes is `IniSettingStore::Synchronize` in v6.3.3 (the three-way
+merge, whose `inisettingfilevalue` is one shared row, and its second pass, which drops an
+agreeing row whose key is missing from the file) and in the tree at `3233b0cc4` (the stored
+value wins, `IsFileOnlyName` keeps `PasswordPepper` in the file, and
+`IniFileSettings::LoadDatabaseSettings` applies `[SettingsOverride]`).

@@ -193,6 +193,99 @@ connection (`RoutesShouldConsolidateRecipients`), an alias may forward into a ro
 > (`SMTPConnection.cpp:3990-4020`). That is the classic dial-up/on-demand arrangement, and it
 > is the reason a route can be a *holding* destination rather than only a redirect.
 
+### 14.2a Remote domain policies: what this server will do for one remote domain
+
+*In the tree after 6.3.3, not yet released (schema 6045). 6.3.3 has no per-domain TLS
+requirement, size or rate limit, or recipient callout.*
+
+A **route** says *where* mail for a domain goes. A **remote domain policy** says what this
+server will and will not do when it talks to one domain it does not host — a partner, a
+bank, a provider — however that domain's server was found. A domain may have both, and a
+policy applies to a routed delivery exactly as it applies to an MX one.
+
+**Mail flow & delivery → Remote domains**, beside Routes, edits them; so do the Deck's
+**Remote domains** view, `/api/v1/remote-domains` (see [[APIs Reference]] §4) and COM
+`Settings.RemoteDomainPolicies`. All four write the same rows, and a saved policy is in
+force for the next message without a restart. It is server-administrator only: an API key
+restricted to named domains is refused, because a policy names somebody else's domain.
+
+| Field | Default | What it does |
+|---|---|---|
+| Domain | — | A name (`bank.example`) or a pattern (`*.example`, `*`). One record per name or pattern |
+| Active | on | An inactive record is **skipped**, and the next most specific active one governs |
+| Outbound TLS | `none` | `encrypted` (STARTTLS must succeed, certificate not judged), `verified` (the certificate must chain and name the host), `dane` (it must match a DNSSEC-validated TLSA record) — see [[Encryption and Certificates]] §9.6a |
+| Require TLS on mail from this domain | off | An unencrypted, unauthenticated session whose `MAIL FROM` is at the domain is answered `530 5.7.0` |
+| Largest message (KB) | 0, no limit | A larger message is never attempted: no connection, and an immediate bounce with `5.3.4` naming the policy and both sizes |
+| Simultaneous connections | 0, unlimited | Beyond it the delivery is deferred with `4.4.5` and retried on the usual schedule; the count covers every domain the pattern matches |
+| Messages a minute | 0, unlimited | Beyond it, deferred with `4.4.5`; independent of `MaxOutboundPerDestinationPerMinute`, and both apply |
+| Automatic replies may go to this domain | on | Off: no account or domain out-of-office reply is sent to an address there |
+| Mail may be forwarded to this domain | on | Off: an account's forward there, and a Sieve `redirect`, are not made; the message still reaches the mailbox |
+| Verify a recipient with the domain's own server | off | The backup-MX recipient callout, below |
+| Server to ask, port | empty (the domain's MX hosts), 25 | |
+| How long to wait | 10 s | At most 60; one deadline over the whole verification session |
+| How long an answer is remembered | 60 min | An answer that gave no verdict is remembered for one minute at most |
+| Verifications per minute to one remote | 10 | Beyond it, recipients are accepted without asking |
+
+**Which record governs.** The most specific **active** one: an exact name beats any pattern,
+a longer pattern beats a shorter one, and switching off the record for one domain beneath a
+`*` that requires TLS removes an exception rather than exempting that domain from the rule.
+`GET /api/v1/remote-domains/effective?domain=mail.bank.example` (or `PolicyForDomain` over
+COM) answers which record a delivery will use, before a message has to find out. When one
+connection carries recipients of several domains, the strictest combination applies: the
+highest TLS requirement and the smallest of each non-zero limit.
+
+**A refusal is a deferral.** A delivery a TLS requirement cannot satisfy is never sent in the
+clear: the recipient gets `4.7.0`, the message stays queued and is retried, and the log line —
+and the bounce, if the retries run out — names the rule:
+
+```text
+Delivery deferred: the remote domain policy for bank.example requires TLS with a
+certificate that verifies to this destination, and it could not be established.
+The message has NOT been sent in the clear.
+```
+
+**Inbound TLS has two exemptions**: an authenticated submission, and a connection from a
+configured **incoming relay** (§14.3) — behind a gateway, the hop the policy is about happened
+before that machine, so require TLS on the gateway. The envelope sender is whatever the
+connecting server claims: this is a transport rule for honest partners, not anti-spoofing.
+
+#### The recipient callout, for a domain this server is a backup MX for
+
+A backup MX accepts mail for every address at the domain it backs up, because the list of
+addresses is on the primary; while the primary is down, mail for addresses that do not exist
+is accepted, queued, refused later and bounced to a sender who, in a dictionary attack, is
+somebody else. With the callout on, this server asks the primary at `RCPT TO` time: `EHLO`,
+`MAIL FROM:<>`, `RCPT TO:<address>`, `QUIT`, with no message sent, to the configured server
+or else the domain's MX hosts in preference order — skipping any address and port this server
+itself listens on, and trying at most two.
+
+| The primary answers | This server |
+|---|---|
+| `2xx` to `RCPT TO` | accepts the recipient |
+| `5xx` to `RCPT TO` | refuses it: `550 5.1.1` (the enhanced code only in an ESMTP session) |
+| anything else — `4xx`, a refused null sender, no greeting, a timeout, no host to ask | **accepts**, exactly as without the policy |
+
+It asks only for an unauthenticated session, only after the relay decision, the DNS
+blacklists and greylisting have had their say, and never for a domain this server hosts.
+Two cautions, both from the operator's document: **a callout can enumerate a third party's
+addresses**, so turn it on only for a domain you back up, by agreement with whoever runs the
+primary; and some primaries refuse the null sender or accept every `RCPT TO`, against which
+verification gives no verdict — look for `gave no verdict` in the log after turning it on.
+When a primary that was refusing wrongly has been fixed, forget the remembered answers with
+the Deck's button, `POST /api/v1/remote-domains/verification-cache/clear` or
+`RemoteDomainPolicies.ClearVerificationCache()`.
+
+**What is not here:** Exchange's per-domain message format (rich text, character sets) — this
+server sends a message as it was written; a per-policy SMTP port or credential, which is a
+route's job; and a callout to a primary that is this server's own database, which the
+ordinary recipient check already answers.
+
+**Tested, and in no release yet.** The two regression fixtures
+(`API/RestApiRemoteDomains.cs`, `SMTP/RemoteDomainPolicyEnforcement.cs`) are part of the
+Windows regression suite that ran on `3233b0cc4` with none failing. Policies are carried
+by the built-in backup with **Back up settings** ([[Backup and Restore]] §15.3), and changes to
+them are not yet recorded by the audit trail ([[Monitoring and Health]] §16.7b).
+
 ### 14.3 Incoming relays
 
 **Mail flow & delivery → Incoming relays** lists servers that legitimately forward mail to
@@ -243,7 +336,17 @@ only from the addresses you list:
 | `SMTPXClientEnabled` | bool | `0` | The Postfix `XCLIENT` verb |
 | `SMTPXClientTrustedIPs` | comma-separated IP or CIDR list | empty | Peers allowed to use it |
 
-Both are edited in `Bin\hMailServer.INI` and are listed in the [[Settings Reference]].
+Both are edited in `Bin\hMailServer.INI` and are listed in the [[Settings Reference]]. In the
+tree after 6.3.3, not yet released, that stops being true once the server has stored them:
+from schema 6042 the `[Settings]` keys live in the database, a change made in the file to a
+stored key is put back and reported as HM5804, and the way to change them is the Control
+Panel, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`.
+
+> **A listed incoming relay changes two more things in the tree after 6.3.3.** A remote
+> domain policy's inbound TLS requirement (§14.2a) is not applied to a connection from it,
+> and a domain's external-sender tag (see [[Stopping Spam]] §10.7a) treats mail it hands over
+> as coming from inside — so a domain behind a filtering gateway listed here sees nothing
+> tagged at all.
 `XCLIENT` is advertised in the `EHLO` response **only** to a trusted peer — an untrusted one
 never learns the verb exists, and gets `550` if it tries anyway. The trust decision is always
 made against the real TCP peer address, never against anything the peer claims.
@@ -258,6 +361,7 @@ When mail goes somewhere unexpected, answer these in order:
 | Is there a **route** matching the recipient domain, including by wildcard? | **Mail flow & delivery → Routes** |
 | Does the **sending** domain have a relay host? | **Accounts & domains → Domains → Properties → Relay** |
 | Is a **server-wide relayer** set? | **Mail flow & delivery → Delivery of e-mail → Relayer** |
+| Did a **remote domain policy** defer, refuse or limit it? (tree after 6.3.3) | **Mail flow & delivery → Remote domains**, or `GET /api/v1/remote-domains/effective?domain=<domain>`; the deferral text names the policy (§14.2a) |
 | What does DNS actually say? | **Monitoring & troubleshooting → MX query** — check DNS before blaming the server |
 | What did the server do? | **Monitoring & troubleshooting → Live logs**. `Relaying to host X.` means a fixed target was used; its absence means MX lookup |
 

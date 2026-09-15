@@ -133,6 +133,15 @@ What the upgrade touches
   through the chain and a freshly created one agree about it afterwards. If you do
   find a table a fresh database does not have, it came from somewhere other than
   this chain.
+* **Not `hMailServer.ini` - with one change in the tree after 6.3.3.** DBUpdater
+  never reads or writes the file's settings. In the tree after 6.3.3, which is not yet
+  released, schema 6042 makes the database the store for the `[Settings]` section, and
+  the move itself is done by the server at its first start afterwards: every key in the
+  section that the database has never held is taken into it, and from then on the
+  section is a copy the server rewrites and an edit to it is undone (HM5804). A value
+  typed into the file after the old server last started, and never picked up by it, is
+  one of those undone edits - restart the old server once before upgrading. The rules are
+  in [[Settings Overview]].
 
 How a backend's own behaviour changes the failure mode
 ------------------------------------------------------
@@ -246,6 +255,11 @@ metadata row, and will be invisible.
 Which is the real argument for the backup: not fear of the upgrade, but the fact that
 rollback is only as good as the snapshot you took first.
 
+Rolling back across schema 6042 - from the tree after 6.3.3 to 6.3.3 or earlier - keeps the
+`hMailServer.ini` the newer server left: its `[Settings]` section is a full copy of the
+stored settings, and the older server reads the file as the truth, so settings changed
+after the upgrade survive. [[Upgrading hMailServer]] 18.6 has the detail.
+
 Special cases
 -------------
 
@@ -258,6 +272,17 @@ backup, a repoint and a restore, which is written up in
 database and the data directory, and confirm the data-directory path in the settings
 matches where you actually put it. Upgrade afterwards, as a separate step, so that if
 something goes wrong you know which of the two changes caused it.
+
+> **Where the `[Settings]` values come from on the new machine.** On 6.3.3 they belong to
+> `hMailServer.ini`: a built-in restore that includes settings writes them into the new
+> file as well as the database, but a database restored with its own tools does not, and a
+> new file with no `[Settings]` keys makes the mirror drop the restored rows at the first
+> start - copy the old file's `[Settings]` section across (never its `[Database]` password;
+> see below). In the tree after 6.3.3 and not yet released the database is the store, so
+> the values arrive with either kind of restore and are written into the new file at the
+> first start - **except `PasswordPepper`**, which that build keeps in the file only and
+> leaves out of every backup. Copy that one line from the old file by hand, or every
+> account whose password is hashed with Argon2id or scrypt is refused on the new machine.
 
 > **The database password does not travel with the file.** With
 > `ProtectStoredSecretsWithDPAPI=1`, which is the default, the `[Database] Password`
@@ -358,4 +383,8 @@ their error codes, verbatim), `hMailServerInnoExtension.iss` (`StopHMailServerSe
 follows it), `DBSetupQuick`'s `UpgradeDatabase` (which arguments are forwarded),
 `Authenticator.AuthenticateUser` (the silent-upgrade password dialog),
 `IniFileSettings::SetPassword` and `DataProtector` (the machine-scoped DPAPI
-envelope), and `build\check-schema-versions.ps1` and `build\check-db-scripts.ps1`.
+envelope), and `build\check-schema-versions.ps1` and `build\check-db-scripts.ps1`. The notes on
+`hMailServer.ini` marked *in the tree after 6.3.3* were checked on 15 September 2026 against
+commit `3233b0cc4`: `Upgrade6041to6042*.sql`, `IniSettingStore::Synchronize` and `XMLLoad`, and
+`IniSettingStore::IsFileOnlyName` for the pepper; the 6.3.3 behaviour on a new machine is the
+second pass of `Synchronize` in v6.3.3.

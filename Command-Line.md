@@ -1,7 +1,9 @@
 # Command line
 
-> In the tree since 15 September 2026, unreleased: both clients are in the repository and the Linux packages
-> install `hmctl`, but no published release carries them yet.
+> In the tree after 6.3.3, not yet released: both clients are in the repository and the Linux packages
+> install `hmctl`, but no published release carries them yet. The `report` and `config` verbs below, and
+> the PowerShell module's configuration cmdlets, arrived after the rest and were checked against the code
+> at commit `3233b0cc4`.
 
 > Source of truth: [hmailserver/docs/CommandLine.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here.
 
@@ -89,6 +91,8 @@ hmctl [--url URL] [--api-key KEY | --password PASSWORD | --password-file FILE]
 | `app-password` | list, create, delete | Under an account's address. |
 | `match` | *(a criterion and a value)* | What a rule criterion would decide, without a rule. |
 | `accounts` | import, export | A CSV file, with a dry run. |
+| `report` | *(a section)* | What happened on this server, per domain and per day. `sections` first: it says what can be reported and what cannot. |
+| `config` | export, diff, apply | The whole configuration as one document, below. |
 | `api` | *(method and path)* | The escape hatch, for a route newer than this file. |
 
 A few whole commands:
@@ -101,6 +105,9 @@ hmctl settings get antispam use_spf
 hmctl settings set antispam --set use_spf=true --set spam_mark_threshold=5
 hmctl queue list --json | jq '.[] | select(.retry_count > 3)'
 hmctl match contains viagra "cheap viagra here"
+hmctl report sections
+hmctl report traffic --from 2026-09-01 --to 2026-09-15 --domain example.com
+hmctl report mailboxes --top 25 --csv mailboxes.csv
 hmctl api POST /api/v1/server/reinitialize
 ```
 
@@ -113,6 +120,37 @@ Output is a table by default and the server's own JSON with `--json`. The exit
 code is 0 for success, 1 for an error, 2 for a usage mistake, 3 when the server
 refused the credential and 4 when what you named does not exist - so a script
 can tell "no such account" from "wrong password" without reading the text.
+
+Reports
+-------
+
+```bash
+hmctl report sections
+hmctl report summary --from 2026-09-01 --to 2026-09-15
+hmctl report senders --domain example.com --top 25
+hmctl report traffic --csv traffic.csv
+```
+
+The sections are `traffic`, `failures`, `senders`, `recipients`, `mailboxes`,
+`volume`, `storage` and `summary`. The window is `--from` and `--to` as
+`YYYY-MM-DD`, both inclusive, defaulting to the last thirty days ending today on
+the server; `--domain` narrows it to one domain the server hosts; `--top` is how
+many rows the sender, recipient and mailbox sections return (1 to 200, default 10).
+
+`--csv FILE` writes the table, and `--csv -` writes it to standard output. It is
+the **server's** CSV, fetched with `format=csv`, rather than one built here out of
+the JSON: two writers of the same table drift, and the file that ends up in a
+spreadsheet should be the one the route promises. `summary` is not one table and
+has no CSV.
+
+Without `--csv`, the section's own note is printed above the table. Read it. The
+four sections counted from the message trace are empty when the trace is switched
+off - which is the default - and "the message trace is switched off" is not the
+same statement as "nothing happened". `hmctl report sections` says which sources
+are recording, how long each is kept, and the two questions this server cannot
+answer at all: spam and virus counts per domain, and storage growth per domain.
+[[Monitoring and Health]] §16.6a is why. The PowerShell module has no report
+cmdlet; `Invoke-HmApi -Method GET -Path /api/v1/reports/summary` reaches the same route.
 
 Accounts from a spreadsheet
 ---------------------------
@@ -142,6 +180,84 @@ line by line.
 The export writes no password column, because the server does not have the
 passwords to give. A file exported and re-imported makes no accounts; it is for
 an inventory, not a round trip.
+
+The configuration as one file
+-----------------------------
+
+```bash
+hmctl config export server.json          # the whole configuration, as a document
+hmctl config diff server.json            # what would change; exit 1 if anything would
+hmctl config apply server.json           # the plan, and nothing else
+hmctl config apply server.json --force   # the plan, applied
+```
+
+The document holds the settings groups, the `hMailServer.ini` keys the server
+exposes, the domains and their accounts, aliases and distribution lists, the
+groups, the rules, the routes, the listeners and the IP ranges. It is sorted
+throughout and carries nothing the server allocated - no identifier, no count,
+no time - so **two exports of an unchanged server are the same bytes**. That is
+what makes it usable in a repository: a diff means a change, and nothing churns.
+`export` with no file name writes to standard output.
+
+`apply` is a plan unless you add `--force`, and a **deletion needs `--allow-delete`
+on top of that**. Without it, an entry the server has and the document does not
+is left alone and counted, because the common case is a document written from
+one server and applied to another that has things of its own. A step the server
+refuses is printed with its reason, the rest still apply, and the exit code is 1.
+
+What it does not carry, and why:
+
+* **Passwords.** The server does not give them out, so they are not in the
+  document. An account in the document that does not exist on the server is
+  refused with that reason rather than created with a password nobody chose;
+  add a `password` field for the accounts you mean to create.
+* **Certificates and the directories.** A certificate is files on the server's
+  own disk, and the directories are that machine's paths; copying either between
+  machines would describe a server that does not exist.
+* **What lives under an account** - application passwords, fetch accounts,
+  folder permissions - which are the account holder's rather than the
+  configuration's.
+* **Remote domain policies and alert rules**, which the tree after 6.3.3 added, are not
+  sections of the document: they have routes of their own ([[APIs Reference]] §4) that
+  `config` does not read. A domain's external-sender tag, first-contact note and
+  disclaimer settings *are* carried, because the domain listing the `domains` section is
+  read from includes them.
+
+> **Checked against the code at `3233b0cc4`: the `ini` section does not work against a
+> real server yet.** `config` reads it from `GET /api/v1/settings/ini`, which answers only
+> `{"names":[...]}` - the key names, without values - so an export made with the
+> administrator password writes an **empty** `ini` section, and a diff never finds a
+> difference there. And that route is the administrator password's alone: presented with an
+> API key it answers 401, which `hmctl config export`, `diff` and `apply` report as a refused
+> credential and stop on (exit 3): no document is written and no plan is made. `build/check-cli.py`
+> does not catch either, because its recorded server answers that route with names and
+> values. Until that is fixed, run `config` with the administrator password, and carry
+> `[Settings]` keys separately with `hmctl ini get` / `hmctl ini set`.
+
+### A repository that is the configuration
+
+There is no daemon; the loop is two commands and whatever runs them.
+
+```yaml
+# On a pull request: does the repository still match the server?
+- run: hmctl config diff server.json        # exit 1 fails the job
+
+# On merge: make the server match the repository.
+- run: hmctl config apply server.json --force
+```
+
+Keep the credential in the runner's secret store, and let the diff run on a schedule as
+well: a server that has drifted from its repository is worth knowing about before somebody
+needs the repository to be true. (The repository's copy of this page recommends an API key
+for the job; with the defect above, an API key stops the export at the `ini` section.)
+
+The PowerShell module speaks the same document: `Export-HmConfiguration` answers it as an
+object or writes it with `-Path`, `Compare-HmConfiguration -Path` answers one object per
+step (`Section`, `Verb`, `Key`, `Detail`), and `Import-HmConfiguration -Path` keeps the same
+rules - a plan unless `-Force`, deletions only with `-AllowDelete` as well, and `-WhatIf` and
+`-Confirm` on the whole thing. A document one client writes is one the other reads, which
+`build/check-cli.py` checks. The module swallows a refused route rather than stopping, so
+with either credential its `ini` section comes out empty.
 
 The PowerShell module
 ---------------------

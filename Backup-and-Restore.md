@@ -18,11 +18,14 @@
   everything it can before it deletes anything, and why you should rehearse it.
 * Since 6.2.25 a backup can run on a **schedule**, with **retention**, and each run
   is **verified** by extracting it again and reconciling it against the index.
-* **The XML index does not carry the webmail's or the DAV clients' per-account data** —
-  the address book, the account's webmail preferences, scheduled sends, file links, the
-  S/MIME key store, message labels, and (in the tree) calendars. Section 15.3a lists them,
-  and says what to do about it. This is not a warning about a future change: it is true of
-  6.3.2 and 6.3.3 today.
+* **Which release you run decides whether an account comes back whole.** In 6.3.3 and
+  every earlier release the XML index does **not** carry the webmail's or the DAV clients'
+  per-account data — the address book, the webmail preferences, scheduled sends, file
+  links, the S/MIME key store, the password history and message labels — and a restore
+  deletes them. **In the tree after 6.3.3, not yet released**, the index carries all of
+  them, the calendars and the first-contact memory as well, and the verified restore counts
+  their rows back. Section 15.1a says which is which, and what to do on 6.3.3 until a
+  release carries the fix.
 
 ### 15.1 What must be backed up
 
@@ -32,7 +35,7 @@
 | **Sieve scripts, vacation and duplicate state** | `<data directory>\Sieve\<domain>\<local part>\` | Yes — they live inside the data directory, so they travel with the messages |
 | **ACME certificates and keys** | `<data directory>\ACME` by default (`AcmeCertificateDirectory` overrides it) | Yes when they are under the data directory; **no** if you moved them elsewhere |
 | **Database** | Your database server, or `Database\hMailServer.sdf` for the built-in one | Its *contents* are exported to XML — see §15.3 for what is and is not exported |
-| **`hMailServer.INI`** | `Bin\hMailServer.INI` | `[Settings]` yes (mirrored into the database since schema 6011). `[Database]` and `[Directories]` **no**, deliberately |
+| **`hMailServer.INI`** | `Bin\hMailServer.INI` | `[Settings]` yes (mirrored into the database since schema 6011; in the tree after 6.3.3, schema 6042, the database *is* where those 238 keys are stored and the file is a copy). `[Database]` and `[Directories]` **no**, deliberately. **`PasswordPepper` no**, in the tree after 6.3.3: it is kept in the file only, so that a copy of the database or an archive is not enough to attack the password hashes — keep a copy of the file, or of that one value, beside your backups, because a restore onto another machine needs it to sign anybody in |
 | **Manually placed TLS certificates and private keys** | Wherever you put them | **No.** The database stores the *paths*, not the files. Copy the files yourself |
 | **Manually placed DKIM private keys** | Wherever you put them | **No.** Same reason: `hm_domains` stores the path |
 
@@ -42,33 +45,78 @@
 > signs nothing. Keep certificates and DKIM keys inside the data directory, or back
 > them up alongside it.
 
-### 15.1a What the built-in backup does *not* carry: the webmail's and DAV's per-account data
+### 15.1a Everything an account has: in the tree after 6.3.3, and in 6.3.3 and earlier
 
-Checked against the code on 15 September 2026 at commit `916dec6a1`, and true of every
-release that has these features. The backup's XML index is built by each business object's
-`XMLStore`, and an account's record carries its password and TOTP secret, its fetch
-accounts, its application passwords, its rules and — with **Back up messages** on — its
-folders and message rows. **Nothing writes the tables the webmail and the DAV services
-added.** No `XMLStore` anywhere reads them, so they are in no archive:
+The backup's XML index is built by each business object's `XMLStore`. An account's record
+has always carried its password hash and TOTP secret, its fetch accounts, its application
+passwords, its rules and — with **Back up messages** on — its folders and message rows.
+The tables the webmail and the DAV services added have no business object of their own,
+and until the change below nothing wrote them.
 
-| Table | What is in it | Which feature loses it |
+#### In the tree after 6.3.3, not yet released
+
+One declaration, `AccountStores` (`Server/Common/Application/AccountStores.cpp`), names
+every per-account table and the role of every column in it. The backup writes each
+account's rows through it, under the account's own element in the index, and the restore
+writes them back through the same declaration. Checked against the code at commit
+`3233b0cc4`:
+
+| Table | What is in it | Needs |
 |---|---|---|
-| `hm_contacts` | The account's address book, and since schema 6040 the vCard a CardDAV client stored | The webmail's Contacts page; every CardDAV client's address book |
-| `hm_accountprefs` | The account's webmail preferences: theme, density, reading-pane position, notifications, language and time zone, labels and their colours, saved searches, colour rules, swipe actions, snooze presets | Every setting a user chose in the webmail |
-| `hm_scheduled` | Send later, and snooze | Messages queued to send at a time, and messages snoozed to come back at one |
-| `hm_files` | Large attachments sent as expiring links | The links in mail already sent stop resolving |
-| `hm_smimekeys` | The account's S/MIME certificates and its wrapped private key | The browser can no longer decrypt what was encrypted to it |
-| `hm_calendars`, `hm_calendarobjects` | CalDAV calendars and their events and tasks (schema 6041 — **in the tree, unreleased**) | Every calendar a phone or desktop client synchronised |
-| `hm_messages.messagekeywords` | A message's IMAP keywords: the webmail's labels, the second and third stars (`$Star2`, `$Star3`), follow-up flags (`$FollowUp`, `$Due-YYYY-MM-DD`) | `Message::XMLStore` writes `Flags` but not `messagekeywords`, so labels and keyword flags do not survive a restore even though the message does |
+| `hm_contacts` | The address book, including the vCard a CardDAV client stored under the resource name it chose | **Back up domains** |
+| `hm_accountprefs` | The webmail preferences: theme, density, reading pane, notifications, language, labels and their colours, saved searches, swipe actions | **Back up domains** |
+| `hm_scheduled` | Send later, and snooze | **Back up domains**, and **Back up messages** for the draft it names (see below) |
+| `hm_files` | The record of each file sent as an expiring link — its name, owner and expiry. The bytes are a file under `<data directory>\Files\<token>`, copied with the rest of the data directory | **Back up domains** for the record, and **Back up messages** (not *metadata only*) for the file, or the restored link names bytes the archive does not hold |
+| `hm_smimekeys` | The account's S/MIME certificates and its wrapped private key | **Back up domains** |
+| `hm_passwordhistory` | The passwords the account may not reuse | **Back up domains** |
+| `hm_calendars`, `hm_calendarobjects` | CalDAV calendars with their events and tasks, deleted-object tombstones included so a client's next sync is answered correctly (schema 6041, itself in the tree only) | **Back up domains** |
+| `hm_knownsenders` | Who has written to the account before — the memory the domain's first-contact note is decided against (schema 6044) | **Back up domains** |
+| `hm_messages.messagekeywords` | A message's IMAP keywords: the webmail's labels, the second and third stars (`$Star2`, `$Star3`), follow-up flags, mute and pin — written as a `Keywords` attribute beside `Flags` | **Back up messages** |
 
-Worse than absent: a restore **deletes** them. Every one of those tables has a foreign key
-to `hm_accounts` with `ON DELETE CASCADE` (`hm_calendarobjects` cascades from
-`hm_calendars`, which cascades from the account), and a restore deletes every domain — and
-so every account — before it puts the backup's back. The accounts come back; their
-contacts, preferences, scheduled sends, file links, S/MIME keys, calendars and labels do
-not.
+Four things about how they travel, each of which you could otherwise trip on:
 
-What to do until the built-in backup covers them:
+* **Nothing identity-shaped is written.** A restore gives every row a new id, so a
+  scheduled send's draft and folder are carried as the folder's path and the message's UID
+  and resolved against the folders and messages the same restore has just put back. A
+  reference that does not resolve — the draft was deleted, or the archive is restored
+  without its messages — drops that one row, counts it and names the account in
+  `hmailserver_backup.log`.
+* **Text a client supplied cannot break the archive.** A value that is not safe as an XML
+  attribute (a vCard, an iCalendar object, a PEM block) is written as base64 of its UTF-8
+  under the column's name with `.base64` appended.
+* **The restored memory is as of the backup.** A sender who first wrote after it is
+  announced as a first contact once more; nothing is lost.
+* **An archive written by 6.3.3 or earlier restores exactly as it always did**, with none
+  of these rows, and gains nothing it never held by being restored onto a newer server.
+
+What is still left out, deliberately, and named in the same declaration: per-message and
+per-mailbox annotations (`hm_message_metadata`, RFC 5257, and `hm_imap_metadata`,
+RFC 5464), which are keyed on ids a restore reassigns; the expunge log a QRESYNC client is
+answered from, because restoring it would tell a client that messages the restore has just
+put back are gone; the full-text index, which the indexer rebuilds; and the recipients of
+mail still in the delivery queue.
+
+The list cannot quietly fall behind again. `build/check-account-stores.py`, run by the
+style workflow, reads the three `CREATE TABLE` scripts against the declaration and fails
+the build when a table that cascades from `hm_accounts`, or has an account-id column, is in
+neither list, when a column of a carried table is undeclared, or when a carried table has
+no test. At `3233b0cc4` it passes 84 checks: 9 tables carried and 16 declared exceptions
+account for all 23 per-account tables. `test/RegressionTests/Infrastructure/BackupAccountStores.cs`
+holds 10 tests: one for each of the eight stores (the calendar and its objects are one),
+one for the labels and one for the row count. Each makes the data through
+the surface that really writes it, takes a backup, deletes the whole domain, restores, and
+finds the data as it was.
+
+#### In 6.3.3 and every earlier release
+
+None of the tables in the table above is in the archive (the calendar tables and
+`hm_knownsenders` do not exist there at all), and `Message::XMLStore` writes a message's
+`Flags` but not its keywords. Worse than absent: every one of those tables has a foreign key
+to `hm_accounts` with `ON DELETE CASCADE`, and a restore deletes every domain — and so every
+account — before it puts the backup's back. The accounts come back; their contacts,
+preferences, scheduled sends, file links, S/MIME keys, password history and labels do not.
+
+What to do until you run a release that carries them:
 
 1. **Back up the database itself**, with your database server's own tool — `pg_dump`,
    `mysqldump`, SQL Server's backup, or a copy of `hMailServer.sdf` with the service
@@ -80,10 +128,6 @@ What to do until the built-in backup covers them:
    accounts and the message store between installations.
 3. If you must use the archive, know that a user will find their address book, labels and
    webmail settings gone, and tell them so before they find out themselves.
-
-This is recorded here because it is checkable and because nobody is told it anywhere else;
-it is not a claim about intent. `hmailserver/Roadmap.md` and `Roadmap2.md` are where any
-plan to close it would be written.
 
 ### 15.2 The built-in backup
 
@@ -153,12 +197,13 @@ puts it back; "not in" means it does not, whatever the run reported.
 |---|---|
 | Domains | Name, postmaster, AD domain, active flag, size and message-size limits, plus-addressing, per-domain anti-spam options, signatures, account/alias/list limits, DKIM selectors and key **paths**, domain vacation messages |
 | Accounts | Address, name, active flag, **password hash and its algorithm**, mailbox size limit, AD binding, vacation settings, admin level, forwarding, per-account spam thresholds, signature, last logon, **TOTP secret**, password-changed timestamp |
-| Per account | External fetch accounts (with their passwords), **app passwords** (hashes), account rules |
+| Per account | External fetch accounts (with their passwords), **app passwords** (hashes), account rules. **In the tree after 6.3.3, not yet released**, also the address book, webmail preferences, scheduled sends, file-link records, S/MIME keys, password history, calendars and the first-contact memory (§15.1a) |
 | Folders | Folder name, subscription state, create time, `UIDNEXT`, RFC 6154 SPECIAL-USE flags; sub-folders recursively; ACL permissions **for public folders** |
-| Messages | One row per message in a folder: file name, sender, state, size, retry count, IMAP flags, id and UID — plus the file itself when messages are included |
+| Messages | One row per message in a folder: file name, sender, state, size, retry count, IMAP flags, id and UID — plus the file itself when messages are included. In the tree after 6.3.3 the row also carries the message's IMAP keywords (labels, second and third stars, follow-up flags) |
 | Aliases, domain aliases, distribution lists and their recipients | All of them |
-| Server settings | The `hm_settings` property set, and the `[Settings]` mirror (`hm_inisettings`) |
-| Collections | Security ranges (IP ranges), global rules, TCP/IP ports, SSL certificate rows, blocked attachments, routes and route addresses, incoming relays, public folders, groups and members, SURBL servers, DNS black lists, the anti-spam white list, blocked senders, greylisting white addresses |
+| Server settings | The `hm_settings` property set, and the `[Settings]` mirror (`hm_inisettings`) — in the tree after 6.3.3 that table is the settings store itself, and `PasswordPepper` is left out of the archive on purpose (§15.1). The syslog, audit-trail and alert settings of the tree are `hm_settings` rows and travel with the rest |
+| Collections | Security ranges (IP ranges), global rules, TCP/IP ports, SSL certificate rows, blocked attachments, routes and route addresses, incoming relays, public folders, groups and members, SURBL servers, DNS black lists, the anti-spam white list, blocked senders, greylisting white addresses. In the tree after 6.3.3, also the remote domain policies ([[Routes and Relays]] §14.2a) |
+| Domain transforms | In the tree after 6.3.3: each domain's external-sender tag switches and text, its first-contact note switch and its disclaimer texts, carried on the domain's own element |
 | Secrets that must be presented | Route, external-fetch and SSL private-key passwords travel in the index in a portable encoding, so a restore onto different hardware keeps them (§15.8) |
 
 **Not in the archive**
@@ -174,7 +219,10 @@ puts it back; "not in" means it does not, whatever the run reported.
 | **Message trace** (`hm_messagetrace`) and **metric history** (`hm_metricsamples`) | History starts again |
 | **IMAP METADATA** (`hm_imap_metadata`) and **QRESYNC expunge records** (`hm_imapexpunged`) | Clients resynchronise from scratch; nothing is lost from mailboxes |
 | **Archive index** (`hm_archiveindex`) and the full-text index (`hm_messageindex*`) | Rebuilt by their own tasks |
-| **Password history** (`hm_passwordhistory`) | The reuse check starts again from the current password |
+| **Password history** (`hm_passwordhistory`) — 6.3.3 and earlier only; carried in the tree after 6.3.3 | The reuse check starts again from the current password |
+| **The webmail's and DAV's per-account data** — 6.3.3 and earlier only; carried in the tree after 6.3.3 | Deleted by the restore and not put back: §15.1a |
+| **Per-message and per-mailbox annotations** (`hm_message_metadata`, `hm_imap_metadata`) | Keyed on ids a restore reassigns, so not carried in any version |
+| **The audit trail** (`hm_audit`), **the alert rules and events** (`hm_alertrules`, `hm_alertevents`) — tables of the tree after 6.3.3 | No business object writes them into the archive. The trail and the fired events start again; a condition you changed goes back to its shipped rule on a fresh database. Back the database up with its own tool if you need them |
 | `[Database]` and `[Directories]` in `hMailServer.INI` | Per-machine on purpose. Never copy the primary's INI over another machine's |
 | Manually placed certificate, private-key and DKIM key **files** | The rows point at paths; the files are yours to copy |
 
@@ -241,6 +289,7 @@ Two checks, with different consequences.
 |---|---|---|
 | **Archive index** (always) | Opens the finished archive through *the same code a restore uses* and confirms the index says what this run put in it | The backup fails and the incomplete archive is deleted, so it cannot masquerade as the newest good backup |
 | **Verified restore** (`BackupVerifyRestore=1`, the default) | Extracts the message store to the temp directory through the restore path, and holds it to exactly the file count and byte count this run staged. Then checks every message row in the index for its file | A mismatch in files or bytes means a truncated archive: the backup fails and the archive is deleted. A store that could not be *checked* fails the backup but keeps the archive, saying so in the log |
+| **Per-account rows** (in the tree after 6.3.3, not yet released; part of the verified restore) | Before the files, counts per table what this run built — address books, preferences, scheduled sends, file links, S/MIME keys, password history, calendars, the first-contact memory — against what the archive's index reads back through the restorer's own copy | A table whose count differs means the index does not hold what was put in it: the backup fails and the archive is deleted. When there were rows the log says `Verified restore: N row(s) across M per-account store(s) ... read back from the archive exactly as they were written.` |
 
 Rows whose file is missing are **reported, never fatal**: the rows were read before
 the copy started and mail flow does not stop for a backup, so a small number is what
@@ -258,6 +307,13 @@ the staged size against free space in the temp directory first and skips the che
 with an explanation in the backup log — rather than failing a good backup on a small
 temp volume. `BackupVerifyRestore=0` skips it altogether, and the log says that too,
 so a missing verification is never something you have to infer from an absent line.
+
+**The row count rides on the same step, and so has the same conditions.** In the tree after
+6.3.3 it runs inside the verified restore, which runs only when the backup includes domains
+and messages with their files (not *Message metadata only*) and `BackupVerifyRestore` is 1,
+and which is skipped when the temp directory is too small. A backup of domains without
+messages, or one with verification off, writes the per-account rows but does not count
+them back — the archive index check in the first row is all it gets.
 
 ### 15.6 Scheduling and retention
 
@@ -277,6 +333,15 @@ release before 6.2.25 did.
 
 `ScheduledBackupTime` wins when both schedule modes are set. The service reads all of
 these at start, so restart it after changing them.
+
+> **In the tree after 6.3.3, not yet released, these are no longer changed by editing the
+> file.** From schema 6042 the `[Settings]` keys are stored in the database and
+> `hMailServer.INI` holds a copy. Set them on the Backup & restore page, with
+> `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`. A line added to the file for a key
+> the server has never stored is still taken in at the next start; a change to a key it
+> has stored is put back to the stored value and reported as HM5804 in the error log. A
+> `[SettingsOverride]` section in the same file is the deliberate way to make the file win,
+> and is reported as HM5807 at every start.
 
 **Retention has four rules, and each one is a way this could otherwise destroy data:**
 
@@ -531,5 +596,19 @@ is `UpdateCheckTask`'s `BackupBeforeApply_`. Every default in the tables is
 `IniFileSettings::LoadSettings`. Regression coverage: `BackupRestore.cs`,
 `BackupRestoreSafety.cs`, `BackupVerifiedRestore.cs` and `ScheduledBackup.cs` under
 `test/RegressionTests/Infrastructure`.
+
+**Re-checked on 15 September 2026 against commit `3233b0cc4`, the tree after 6.3.3.** The
+per-account stores and the reasons for what is left out are the `stores_`, `columns_` and
+`elsewhere_` arrays in `Common/Application/AccountStores.cpp`, called from `Account::XMLStore`
+and `Account::XMLLoad` (the load last, after the folders, so scheduled sends can be resolved);
+the dropped-reference line is `AccountStores::XMLLoad`. The keywords are the `Keywords`
+attribute in `Message::XMLStore`. The row count is `AccountStores::CountRows`, called from
+`BackupExecuter::VerifyRestore_`, which `StartBackup` calls only when domains and messages
+are included, messages are not metadata-only and `BackupVerifyRestore` is on. The pepper is
+`IniSettingStore::IsFileOnlyName`, honoured in `IniSettingStore::XMLStore` and `XMLLoad`.
+The domain transform fields are in `Domain::XMLStore`; the remote domain policies are
+`SMTPConfiguration::XMLStore`. The check is `build/check-account-stores.py` (84 checks
+passing at that commit) and the tests are `BackupAccountStores.cs` (10). No `XMLStore`
+exists for `hm_audit`, `hm_alertrules` or `hm_alertevents`.
 
 ---

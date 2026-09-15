@@ -13,9 +13,15 @@ Two things change during an upgrade:
 
 1. **Program files** in `C:\Program Files\hMailServer\Bin` are replaced.
 2. **The database schema** is upgraded by `DBUpdater`, which the installer runs
-   automatically. Current schema version: **6031**.
+   automatically. Schema version of 6.3.3, the current release: **6040**. The tree after
+   6.3.3, not yet released, requires **6045**.
 
-Your **data directory** (the messages) and **`hMailServer.INI`** are left alone.
+Your **data directory** (the messages) and **`hMailServer.INI`** are left alone by the
+installer. *In the tree after 6.3.3 and not yet released*, the first **start** of a server at
+schema 6042 or later does one thing to the INI's `[Settings]` section: the database becomes the
+settings store - keys the 6.3.3 mirror already held keep their stored values, any key the
+database never held is taken in from the file - and the section becomes a copy the server
+rewrites. Nothing has to be run by hand for that - but see 18.3 step 6.
 
 #### What the installer actually does, in order
 
@@ -71,7 +77,10 @@ flowchart LR
     F --> G["6012 - 6022<br/>the 6.2.22 pre-releases"]
     G --> H["6023 - 6025<br/>6.2.23-alpha1, 6.2.24"]
     H --> I["6026 - 6030<br/>6.2.25"]
-    I --> J["6031<br/>6.2.27, and 6.2.28 today"]
+    I --> J["6031<br/>6.2.27 to 6.3.1"]
+    J --> K["6032 - 6038<br/>6.3.2"]
+    K --> L["6039 - 6040<br/>6.3.3, the current release"]
+    L --> M["6041 - 6045<br/>in the tree after 6.3.3,<br/>not yet released"]
 ```
 
 DBUpdater walks every intermediate step for you, one at a time, in one
@@ -81,11 +90,13 @@ and refused rather than discovered halfway.
 
 | Coming from | Its schema | Path | Notes |
 |---|---|---|---|
-| **6.2.27** | 6031 | Run the current installer | No schema change at all |
-| **6.2.25 / 6.2.26** | 6030 | Run the current installer | One step, 6030 to 6031 |
-| **6.2.24** | 6025 | Run the current installer | Six steps. One of them reads every child table - see 18.2a |
-| **6.2.19 - 6.2.21** | 6011 | Run the current installer | Twenty steps |
-| **6.2.10 - 6.2.18** | 6005 | Run the current installer | Twenty-six steps |
+| **6.3.3** | 6040 | Nothing to do: it is the current release | The tree after 6.3.3 adds five steps, 6040 to 6045 |
+| **6.3.2** | 6038 | Run the current installer | Two steps, to 6040 |
+| **6.2.27 - 6.3.1** | 6031 | Run the current installer | Nine steps, to 6040. One of them adds a column to `hm_messages` - see 18.2a |
+| **6.2.25 / 6.2.26** | 6030 | Run the current installer | Ten steps |
+| **6.2.24** | 6025 | Run the current installer | Fifteen steps. One of them reads every child table - see 18.2a |
+| **6.2.19 - 6.2.21** | 6011 | Run the current installer | Twenty-nine steps |
+| **6.2.10 - 6.2.18** | 6005 | Run the current installer | Thirty-five steps |
 | **6.0 / 6.1** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically |
 | **5.6 / 5.7** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically. Read 18.5 - the GUI has changed |
 | **5.3 - 5.5** | read `hm_dbversion` | Run the current installer | As above. Very old installs: back up first and test the restore |
@@ -132,8 +143,23 @@ will it take and what should I watch".
 | 6028 to 6029 | 6.2.25 | New table `hm_archiveindex` | Instant; only copies made from then on are indexed |
 | 6029 to 6030 | 6.2.25 | **Seventeen `FOREIGN KEY ... ON DELETE CASCADE` constraints**, with orphan rows deleted first, children before parents; MySQL also gets `ENGINE=InnoDB` on every table involved | **Reads every child table once.** Plan for it the way you would plan an index build |
 | 6030 to 6031 | 6.2.27 | `hm_fetchaccounts.famirrorfolders` | Instant |
+| 6031 to 6032 | 6.3.2 | New table `hm_contacts` (the address book), cascading from `hm_accounts` | Instant |
+| 6032 to 6033 | 6.3.2 | New table `hm_accountprefs` (the webmail's remembered choices) | Instant |
+| 6033 to 6034 | 6.3.2 | New table `hm_scheduled` (messages put off to later) | Instant |
+| 6034 to 6035 | 6.3.2 | New table `hm_files` (files sent as links) | Instant |
+| 6035 to 6036 | 6.3.2 | `hm_messages.messagekeywords`, a `NOT NULL DEFAULT ''` column added to the message table on all four backends | **The one step here that touches `hm_messages`.** How long an added column with a default takes depends on the backend and its version; on a large store, time it on a copy first |
+| 6036 to 6037 | 6.3.2 | New table `hm_smimekeys` (S/MIME certificates and keys) | Instant |
+| 6037 to 6038 | 6.3.2 | `hm_surblservers.surblresult` | Instant |
+| 6038 to 6039 | 6.3.3 | Widens `hm_domains.domainrelaypassword` to 1024 | Fast; domains are few |
+| 6039 to 6040 | 6.3.3 | `hm_contacts.contacturi`, `contactuid`, `contactvcard` (CardDAV) | Fast; scales with the address books, not the message store |
+| 6040 to 6041 | *in the tree after 6.3.3* | New tables `hm_calendars`, `hm_calendarobjects` (CalDAV) | Instant |
+| 6041 to 6042 | *in the tree after 6.3.3* | `update hm_dbversion` and nothing else: the version is the fence that keeps a 6.3.3 server, which lets `hMailServer.INI` win, away from a database that is now the settings store | Instant. The move of the `[Settings]` keys into the database happens at the server's first start afterwards, not in DBUpdater - see [[Settings Overview]] |
+| 6042 to 6043 | *in the tree after 6.3.3* | New tables `hm_audit`, `hm_alertrules`, `hm_alertevents`; nine rows in `hm_settings` for alerts and the audit trail, each inserted only if absent | Instant |
+| 6043 to 6044 | *in the tree after 6.3.3* | Seven `hm_domains` columns for the external-sender tag, the first-contact note and the disclaimer; new table `hm_knownsenders` | Fast; domains are few |
+| 6044 to 6045 | *in the tree after 6.3.3* | New table `hm_remotedomainpolicies` | Instant |
 
-So: from 6.2.24 or later, the upgrade is quick whatever the size of your store.
+So: from 6.2.24 or later, the upgrade is quick whatever the size of your store, with
+the one caveat of 6036 on a very large `hm_messages`.
 From 6.2.21 or earlier it crosses 6012, 6014 and 6024, all three of which touch
 every message row - which is the reason to do it in a maintenance window rather
 than at lunchtime.
@@ -200,15 +226,24 @@ DBUpdater's exit codes, which is what a scripted install reads:
 4. **Pick a quiet time.** Senders retry, so nothing is lost, but users will notice.
 5. **Know your administrator password.** A silent upgrade needs it on the command
    line - see 18.4a.
+6. *(Upgrading 6.3.3 or earlier to the tree after 6.3.3, which is not yet released.)*
+   **Restart the service once after your last change to a `[Settings]` key, before you
+   upgrade.** The new build's first start adopts the file's values only for keys the
+   database has never held; for the rest it keeps the stored value, and a file line that
+   differs from what the old server last recorded is treated as an edit - reported as
+   HM5804 and put back. A 6.3.3 server records a change at its next start, and a 6.3.3
+   Control Panel running on the server writes the file directly, so a change made in the
+   file or on that Control Panel and never followed by a restart would be undone. If
+   HM5804 appears after the upgrade, set the named keys again in the Control Panel.
 
 ### 18.4 Doing it
 
-1. Download `hMailServer-6.2.28-x64.exe`.
+1. Download `hMailServer-6.3.3-x64.exe`.
 2. Run it **as administrator**.
 3. The installer detects the existing installation and offers to upgrade. Accept.
 4. Keep your existing database settings when asked.
 5. Let it finish, then confirm the service is running.
-6. Open the Control Panel and check **About** shows the version you just installed (**6.2.28** today).
+6. Open the Control Panel and check **About** shows the version you just installed (**6.3.3** today).
 7. Send a test message in and out, and read it back over IMAP or POP3. A service
    that starts is not the same as a server that delivers.
 8. Read the ERROR log for the window around the upgrade. An empty ERROR log is the
@@ -217,7 +252,7 @@ DBUpdater's exit codes, which is what a scripted install reads:
 #### 18.4a Unattended
 
 ```powershell
-$p = Start-Process -Wait -PassThru -FilePath .\hMailServer-6.2.28-x64.exe `
+$p = Start-Process -Wait -PassThru -FilePath .\hMailServer-6.3.3-x64.exe `
      -ArgumentList '/silent', '/SUPPRESSMSGBOXES', '/adminpassword=<password>'
 if ($p.ExitCode -ne 0) { throw "hMailServer upgrade failed with exit code $($p.ExitCode)" }
 ```
@@ -311,6 +346,16 @@ version" does not work on its own.
 3. **Restore the database from your backup.** This is the essential step.
 4. Restore `hMailServer.INI` if you changed it.
 
+*Rolling back from the tree after 6.3.3 (not yet released) to 6.3.3 or earlier:* the
+`[Settings]` section the newer server kept current is a complete copy of its stored
+settings, and an older server reads that file as the truth, so any setting changed after the
+upgrade survives the rollback through the file even though the restored database predates it -
+wherever the server could write that file, which a Linux package installation's unit does not
+allow ([[Installing on Linux]], step 7).
+The `[SettingsStore]` section the newer server added is ignored by older builds and can be
+deleted. A `[SettingsOverride]` section is ignored by older builds too, so a value only it
+was supplying is lost - move it into `[Settings]`.
+
 The data directory does not normally need restoring - message files are not
 rewritten by an upgrade - but note the consequence: mail that arrived **after**
 the backup exists on disk with no metadata row, and will be invisible. That is
@@ -344,6 +389,11 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   followed by the proxy's own status line. A value with no port is an error, and proxy
   credentials are not supported. The editor sits beside the feed URL on the **Updates**
   card.
+- *In the tree after 6.3.3 and not yet released*, `UpdateCheckEnabled`, `HttpProxy` and the
+  rest are stored in the database rather than read from `hMailServer.INI`: use the
+  **Updates** card, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`, and restart. A value
+  typed into the file for a key the database already holds is reported as HM5804 and put back at
+  the next start.
 
 For the mechanism behind all of this - what the chain does, why rollback is what
 it is, and how to move to a different machine or a different backend - see

@@ -176,7 +176,7 @@ skipped by the early-out in exactly the case the offset exists for.
 | HELO host | Do the A/AAAA records of the HELO name include the connecting IP? | The name resolves and none of its addresses match | An empty HELO, a connection from the loopback range, or a **DNS failure — which is read as "not spam"** |
 | PTR | Does the connecting IP have a PTR whose forward lookup comes back to it? | No PTR, or a PTR whose forward lookup does not include this IP | A DNS failure is read as "not spam" |
 | Sender MX | Does the envelope sender's domain publish MX records? | Neither the host nor its organizational domain has any MX | An empty envelope sender; a sender domain that is an IP literal; a failed DNS query |
-| SPF | Does the sender's SPF record authorise this IP? | A hard `Fail` only — `SoftFail`, `Neutral`, `None`, `TempError` and `PermError` score nothing | An originating IP of `0.0.0.0`/unset |
+| SPF | Does the sender's SPF record authorise this IP? | A hard `Fail` only — `SoftFail`, `Neutral`, `None`, `TempError` and `PermError` score nothing | An originating IP of `0.0.0.0`/unset. **In 6.3.3 also any client in `127.0.0.0/8` or `::1`**, which the old library passed before reading any policy; in the tree after 6.3.3 loopback gets no such pass (§10.7) |
 | SURBL | Is any domain in a body URL listed? | A listed domain, checked as `<domain>.<list host>` | No URLs; more than 15 URLs (the rest are skipped); 10 seconds elapsed; a failed lookup abandons the whole list |
 | DKIM | Does a signature verify? | `PermFail` only. `TempFail` and `Neutral` score nothing | No signature at all is `None`, not a failure |
 | ARC | Did a chain sealed by a **trusted** domain record a pass at its first hop? | It never fails — it can only subtract | An untrusted sealer, a chain that does not validate, a DNS temp error, more than one `From`, or DMARC not about to fail |
@@ -340,11 +340,26 @@ sequenceDiagram
 ```
 
 **SPF** (`AntiSpam.UseSPF`, off, score 3). Only a hard `Fail` scores. The evaluation is
-bounded at 10 DNS-querying terms (`SPFMAXLOOKUPS` in `RMSPF.cpp`) and, separately, at
-`SpfVoidLookupLimit` **void** lookups — terms whose query returns nothing at all — which
-defaults to **2**, the RFC 7208 §4.6.4 value. Raising it is safe; `0` switches that limit
-off. Whatever the score, the verdict is recorded for the `Received-SPF` and
-`Authentication-Results` headers when those are enabled.
+bounded at 10 DNS-querying terms and, separately, at `SpfVoidLookupLimit` **void** lookups
+— terms whose query returns nothing at all — which defaults to **2**, the RFC 7208 §4.6.4
+value. Raising it is safe; `0` switches that limit off. Whatever the score, the verdict is
+recorded for the `Received-SPF` and `Authentication-Results` headers when those are enabled.
+
+What decides the verdict depends on which build you run, and the difference matters more
+than the grammar:
+
+| | 6.3.3 and earlier | In the tree after 6.3.3, not yet released |
+|---|---|---|
+| Evaluator | RMSPF 1.10, vendored C written against RFC 4408 (`SPFMAXLOOKUPS` in `RMSPF.cpp`) | An implementation of RFC 7208 ported from upstream hMailServer (`Server/SMTP/SPF/SPFEvaluator.cpp` and its neighbours), with the 203 cases of the openspf.org RFC 7208 conformance suite passing inside the server's own self-test |
+| DNS | Its own lookups through `DnsQuery_A`, so `DNSServer`, the DNS cache and the query timeout were ignored on Windows | **The server's own resolver**: `DNSServer`, its cache and timeout apply, and a TXT answer passes the same DNSSEC gate as a DKIM key or a DMARC policy |
+| Linux | Every check was `TempError` (HM6406), so **DMARC lost its SPF half** and a domain that authenticates by SPF alone could not align | Works, and the Linux build runs the conformance suite as `spf-tests` |
+| Loopback clients | `127.0.0.0/8` and `::1` passed before any policy was read | No exemption: a local client is evaluated like any other, so a test or a relay on the same machine needs a policy that names it |
+| `Authentication-Results` | Everything but `pass` and `fail` was written as `neutral` — `softfail`, `temperror`, `permerror`, and `none` for a domain with no record; `none` appeared only for an empty envelope sender | Each of the seven RFC 7208 results under its own RFC 8601 keyword |
+
+Nothing is scored differently: a fail scores and a pass is recorded, as before. The one thing
+to check when upgrading is the loopback row — anything that sends through this server from
+the same machine as an unauthenticated SMTP client, and relies on an SPF pass (for example to
+align DMARC), now needs its address in the domain's SPF record.
 
 **DKIM** (`AntiSpam.DKIMVerificationEnabled`, off, score 5). Only `PermFail` scores; a
 message with no signature is `None` and costs nothing. RSA keys shorter than **1024 bits**
@@ -405,6 +420,60 @@ flowchart TD
 > perfectly; RFC 8617 §7.1 says a passing chain conveys no trust by itself. With the list
 > empty this test does nothing at all, deliberately. Matching is **exact**, so a suffix of
 > a trusted name is not trusted.
+
+### 10.7a Telling the reader: the external-sender tag and the first-contact note
+
+*In the tree after 6.3.3, not yet released (schema 6044).*
+
+Neither of these is a spam test — neither scores, and neither refuses anything. They put a
+warning in front of the person reading, which is where a phishing message is finally
+decided. Both are per domain, **off on every existing and every new domain**, and while off
+they cost nothing: no extra read of the message, no query. They are set on the domain in the
+Control Panel's domain dialog, tab **Tagging and disclaimer**; in the Deck's domain editor;
+or with `PUT /api/v1/domains/{name}` and the keys `external_tag_subject`,
+`external_tag_header`, `external_tag_text` and `first_contact_tip`. The switches belong to
+the **recipient's** domain and are applied to that account's own copy at local delivery,
+before its rules and Sieve script run — so both can match on the header.
+
+**Who counts as outside** is one rule (`MessageOrigin::IsExternalSender`). A message is
+*inside* only when the session authenticated (read from the topmost `Received` header this
+server wrote, never from `X-AuthUser`), or a configured incoming relay handed it over, or
+**both** the envelope sender and the `From` address are at domains this server hosts.
+Either address being outside is enough to be outside.
+
+| Switch | What the reader gets | Cost to know about |
+|---|---|---|
+| `external_tag_subject` | The domain's tag text at the front of the Subject — `external_tag_text`, at most 100 characters, `[EXTERNAL]` when empty; a subject that already starts with it gets no second copy | **Breaks the sender's DKIM signature over the Subject** for anyone who verifies downstream, exactly as the spam subject prefix does; the verdict this server reached is unaffected, because the tests ran during the conversation |
+| `external_tag_header` | `X-hMailServer-External: YES`, which the webmail shows as *This message came from outside your organisation.* above the message | None to the signature: prefer this wherever the reader's client can show it |
+| `first_contact_tip` | `X-hMailServer-First-Contact: YES` when an **outside** sender writes to an account that has had mail before but never from them; the webmail shows *You do not usually get mail from this sender.* | One indexed query per delivered copy, and an insert the first time an address writes to an account |
+
+Where the domain has turned a switch on, a copy of either header that a sender forged is
+removed from a message judged inside, so the field means what this server says.
+
+The first-contact memory is `hm_knownsenders`, one row per account and sender. An account
+that **signs in over SMTP and sends**, in a domain with the note on, records its recipients,
+so their replies are not announced; an unauthenticated session records nothing, because its
+envelope sender is only a claim. Mail sent **from the webmail or by send-later does not
+record its recipients** — that path does not pass through the SMTP session — so a reply to a
+message first sent that way can be announced once. Two
+limits are by design: a **cold start** — a new installation, or the day the switch is turned
+on, remembers nobody, so for a while most senders are announced (the very first message an
+account ever receives carries no note); and a **restore** brings the memory back as of the
+backup (see [[Backup and Restore]] §15.1a).
+
+Three things these do not do, said plainly:
+
+* **They are not anti-spoofing.** A message forging a hosted address in both its envelope and
+  its `From` is judged inside and is not tagged. DMARC with a policy on your own domain is
+  the control for that (§10.7).
+* **An inbound filtering gateway listed as an incoming relay turns the tag off** for everything
+  it hands over, because the relay list says that machine is your own edge ([[Routes and
+  Relays]] §14.3). Today the choice is between the tag and the relay declaration.
+* **The domain disclaimer beside them on the same tab is not a filter either**: it appends
+  the domain's legal footer to mail leaving the organisation, once per reply chain, never to a
+  signed or encrypted message, an automatic reply, a bounce or a list posting. It is added
+  only on the SMTP path, so **mail sent from the webmail or by send-later leaves without it**
+  (and without the domain signature, for the same reason).
 
 ---
 

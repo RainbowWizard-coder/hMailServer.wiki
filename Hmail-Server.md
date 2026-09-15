@@ -1,6 +1,6 @@
 # Hmail Server
 
-hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP and POP3, with the transport security, sender authentication and anti-abuse machinery a mail server needs in 2026. This wiki documents **hMailServer 6.3.1**, the modernised fork maintained by Christopher Holloway / [Progressive Robot Ltd](https://www.progressiverobot.com), licensed AGPL-3.0-or-later.
+hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP and POP3, with the transport security, sender authentication and anti-abuse machinery a mail server needs in 2026. This wiki documents **hMailServer 6.3.3**, the latest release, and the tree after it where a page says so — the modernised fork maintained by Christopher Holloway / [Progressive Robot Ltd](https://www.progressiverobot.com), licensed AGPL-3.0-or-later.
 
 **Download:** the [latest release](https://github.com/Progressiverobot/hmailserver/releases/latest) is a single x64 installer that upgrades any earlier hMailServer in place, and — new in 6.3.0 — a `.deb`, an `.rpm` and an AppImage for x86-64 and AArch64 Linux. **Source and issues:** the [repository](https://github.com/Progressiverobot/hmailserver). **What is planned:** [Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md).
 
@@ -9,14 +9,14 @@ hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP
 | | |
 |---|---|
 | **Current release** | 6.3.3, build 42, published 15 September 2026 |
-| **Database schema** | 6040 — two steps since 6.3.2 (6039 widens a domain's relay-password column, 6040 adds the CardDAV columns to the contacts table); the installer runs DBUpdater, which applies them. 6.3.2's DBUpdater could not upgrade a schema older than 6038 (issue #263); 6.3.3's can |
+| **Database schema** | 6040 in 6.3.3 — two steps since 6.3.2 (6039 widens a domain's relay-password column, 6040 adds the CardDAV columns to the contacts table); the installer runs DBUpdater, which applies them. 6.3.2's DBUpdater could not upgrade a schema older than 6038 (issue #263); 6.3.3's can. **6045 in the tree after 6.3.3, not yet released**: 6041 CalDAV calendars, 6042 the settings store, 6043 the audit trail and alerts, 6044 domain transforms, 6045 remote domain policies |
 | **Platform** | Windows x64 — a single Inno Setup installer, the service runs as a Windows service — and, **new in 6.3.0**, Linux on x86-64 and AArch64: a `.deb`, an `.rpm`, a `PKGBUILD` and an AppImage, with a systemd unit that runs the server as its own user. One source tree builds both |
 | **Licence** | AGPL-3.0-or-later, with an SPDX header on every source file |
 | **Protocols served** | SMTP (with ESMTP: SIZE, 8BITMIME, PIPELINING, CHUNKING, BINARYMIME, SMTPUTF8, ENHANCEDSTATUSCODES, DSN, STARTTLS, AUTH), IMAP4rev1 and IMAP4rev2, POP3, ManageSieve |
 | **Database backends** | SQL Server Compact (built in, no setup), Microsoft SQL Server, MySQL/MariaDB, PostgreSQL |
-| **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups; a REST API of 82 routes over 68 paths, which since 6.3.0 write as well as read; the Control Deck, an administration page in the browser at `/`; and a webmail for users at `/portal` |
-| **Regression suite** | 2,175 tests |
-| **This wiki** | 51 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
+| **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups (56 in the tree after 6.3.3); a REST API whose OpenAPI document names 137 paths and 202 path-and-method operations in 6.3.3 (158 and 229 in the tree after it), writing as well as reading since 6.3.0; the Control Deck, an administration page in the browser at `/` with 15 views (19 in the tree); a webmail for users at `/portal`; and, in the tree after 6.3.3, the `hmctl` and PowerShell command-line clients |
+| **Regression suite** | 2,410 Windows tests in the tree after 6.3.3 — the gate on commit `3233b0cc4` ran all 2,410: 2,402 passed, none failed, 8 skipped (7 explicit stress tests and 1 ignored). (Linux suite numbers pending.) |
+| **This wiki** | 53 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
 
 ## The system at a glance
 
@@ -246,7 +246,7 @@ before any of them: it names the log to open first, which is the step people ski
 
 ## Every page, by what you are trying to do
 
-The other 48 pages of this wiki, grouped exactly as the sidebar groups them.
+The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
 
 ### Start here
 
@@ -261,7 +261,9 @@ The other 48 pages of this wiki, grouped exactly as the sidebar groups them.
 |---|---|
 | [[Before You Install]] | The pre-flight list: hardware, a fixed address and its reverse DNS, the host name, the database choice and the certificate plan — decided before the installer runs, because two of them are awkward to change afterwards |
 | [[Installing hMailServer]] | The installer wizard screen by screen, the silent install, the administrator password, and what the first start creates |
-| [[The Control Panel]] | hMailCP: connecting to the service, the navigation tree of 55 pages in eight groups, the Ctrl+K search over every page and setting, the Welcome and Dashboard pages |
+| [[The Control Panel]] | hMailCP: connecting to the service, the navigation tree of 55 pages in eight groups (56 in the tree after 6.3.3), the Ctrl+K search over every page and setting, the Welcome and Dashboard pages, and the first-run tour of the tree |
+| [[Installing on Linux]] | The `.deb`, the `.rpm` and the AppImage for x86-64 and AArch64 (6.3.0 on), building from source, and exactly what is packaged and proven on Linux |
+| [[Running in a Container]] | The Linux server as a container image: what is in it and what is not, the environment variables that configure it, Compose and the Helm chart, volumes, upgrades and backups |
 | [[Your First Domain and Mailbox]] | Adding a domain and an account, and proving to yourself that delivery works before anyone else depends on it |
 | [[Connecting a Mail Client]] | Exactly what to give a user for Outlook, Thunderbird and phones; which port and which encryption; autoconfig and autodiscover so they need not be told at all |
 | [[DNS for Your Domain]] | MX, SPF, DKIM, DMARC, MTA-STS, TLSA and TLS-RPT, with the record text and the order to publish them in. The most consequential page in the wiki for whether your mail is delivered |
@@ -271,7 +273,7 @@ The other 48 pages of this wiki, grouped exactly as the sidebar groups them.
 | Page | What it answers |
 |---|---|
 | [[Encryption and Certificates]] | Getting a certificate — ACME automatically, or by hand — binding it to ports, the TLS versions and ciphers, DANE and MTA-STS, and what a client sees when it is wrong |
-| [[Stopping Spam]] | The filter layers in the order the server runs them, from connection checks to SpamAssassin, with greylisting, quarantine, and how to read the refusal the sender got |
+| [[Stopping Spam]] | The filter layers in the order the server runs them, from connection checks to SpamAssassin, with greylisting, quarantine, and how to read the refusal the sender got; SPF as RFC 7208 and the external-sender tag and first-contact note of the tree after 6.3.3 |
 | [[Stopping Viruses]] | Why the server scans nothing itself, how ClamAV and external scanners are wired in, blocked attachments, and what happens to mail when the scanner is unreachable |
 | [[Security Hardening]] | The checklist for a server about to face the internet: what to turn off, what to bind to loopback, what to rate-limit, what to log |
 | [[Security Policy]] | Which versions receive fixes, and how to report a vulnerability privately |
@@ -280,10 +282,11 @@ The other 48 pages of this wiki, grouped exactly as the sidebar groups them.
 
 | Page | What it answers |
 |---|---|
-| [[Monitoring and Health]] | The three things worth doing first, then the Dashboard, the logs, the Prometheus endpoint, the health probes and the OpenTelemetry exporters |
-| [[Backup and Restore]] | What a backup does and does not contain, scheduling one, the verified-restore check that runs on every backup by default, and restoring for real |
+| [[Monitoring and Health]] | The three things worth doing first, then the Dashboard, the logs, the Prometheus endpoint, the health probes and the OpenTelemetry exporters; in the tree after 6.3.3, syslog export, per-domain reports, alerts and the audit trail |
+| [[Backup and Restore]] | What a backup does and does not contain — including the per-account data 6.3.3 leaves out and the tree after it carries — scheduling one, the verified-restore check that runs on every backup by default, and restoring for real |
 | [[Troubleshooting]] | Symptom by symptom, from "I cannot receive mail from outside" to "the server will not start", plus what the server actually said and what it meant |
 | [[Diagnosing Stalled Mail]] | The case where nothing is broken and nothing moves: how the queue works, the retry schedule, and the log line that names the cause |
+| [[Relocating an Installation]] | Moving a configured installation to another directory or drive: what records the path, the order to change it in, and the diagnostic that proves it worked |
 | [[Upgrading hMailServer]] | The upgrade procedure, the cost of each step, and the decision tree for which path you are on |
 | [[Upgrading Guide]] | The mechanism underneath that procedure: what the database upgrade actually does, and why this is the one operation that can cost mail rather than time |
 | [[Migrating the Database Backend]] | Moving between SQL Server Compact, SQL Server, MySQL/MariaDB and PostgreSQL. There is no migration tool and none is needed: it is back up, repoint, restore |
@@ -297,11 +300,11 @@ The other 48 pages of this wiki, grouped exactly as the sidebar groups them.
 |---|---|
 | [[Rules and Sieve]] | Two independent filtering systems, both running during delivery: server and account rules, and Sieve scripts managed over ManageSieve |
 | [[Aliases Lists and Public Folders]] | Aliases, distribution lists with moderation and bounce handling, and public folders shared across accounts |
-| [[Routes and Relays]] | Smart hosts, per-domain routes, and which hosts may relay through you — the setting most often got wrong in a way that ends on a blocklist |
+| [[Routes and Relays]] | Smart hosts, per-domain routes, and which hosts may relay through you — the setting most often got wrong in a way that ends on a blocklist; and the remote domain policies of the tree after 6.3.3 (per-domain TLS, limits, recipient callout) |
 | [[The COM API and Scripting]] | The COM object model, and the event scripts that run inside delivery so you can change what happens to a message |
 | [[The REST API]] | The HTTP API and the self-service portal as an administrator meets them: turning the listener on, credentials, and what the routes are for |
-| [[Command Line]] | Administering the server from a shell or from PowerShell: `hmctl`, which the Linux packages install, and the `HmailServer` module, both over the REST API - the verbs, the credentials, and accounts imported from and exported to a CSV file |
-| [[APIs Reference]] | The exhaustive version: four HTTP listeners all off by default, 65 REST routes with authentication and source lines, the web services listener, the metrics listener, and the COM object model |
+| [[Command Line]] | Administering the server from a shell or from PowerShell: `hmctl`, which the Linux packages install, and the `HmailServer` module, both over the REST API - the verbs, the credentials, accounts imported from and exported to a CSV file, reports, and the whole configuration as one document |
+| [[APIs Reference]] | The exhaustive version: four HTTP listeners all off by default, a row for every REST route family with authentication and source lines, the web services listener, the metrics listener, and the COM object model |
 
 ### 5. Contribute to it
 
@@ -313,7 +316,7 @@ The other 48 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[Release Process]] | The ordered, gated release procedure. Every rule in it exists because breaking it cost a release cycle or nearly shipped a defect |
 | [[Governance]] | Who decides what, described as the project actually runs today rather than as an aspiration |
 | [[Assurance Case]] | What the project claims about its own security, the argument and evidence for each claim, and what it deliberately does not claim |
-| [[Regression Test Environment]] | What a machine must have to run the 2,127-test suite, which does not mock the server but drives a real one over SMTP, IMAP, POP3 and COM |
+| [[Regression Test Environment]] | What a machine must have to run the regression suite (2,410 Windows tests in the tree after 6.3.3), which does not mock the server but drives a real one over SMTP, IMAP, POP3 and COM |
 | [[Fuzzing]] | The parser fuzzing harness, and why a parser bug in this process is a mail outage rather than a failed request |
 | [[Regulatory Scope]] | The dated, reviewable position on whether the Cyber Resilience Act and the revised Product Liability Directive place obligations on this project |
 | [[Third-Party Binaries]] | The 40 committed binary files, what each one is and where it came from, and the CI job that fails the build when the record and the tree disagree |
@@ -328,7 +331,7 @@ The other 48 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[Control Panel Reference]] | All 55 Control Panel pages and their dialogs, field by field, with the setting or COM property behind each one |
 | [[Control Panel Pages]] | The same tree as the manual described it, page by page, with the screenshots |
 | [[Ports Reference]] | Every socket the server can open and every socket it can open towards something else, and which of the two places configures it |
-| [[Changes-Since-6210|Changes-Since-6210]] | Every user-visible change from 6.2.11 to 6.2.28, by release and by area, with the schema steps, the new INI keys and their defaults, and what changes on upgrade without a switch |
+| [[Changes-Since-6210|Changes-Since-6210]] | Every user-visible change from 6.2.11 to 6.3.3, and what is in the tree after it, by release and by area, with the schema steps, the new INI keys and their defaults, and what changes on upgrade without a switch |
 | [[Version-History-to-6210|Version-History-to-6210]] | The lineage before this fork |
 | [[Glossary]] | Each term: what it means, what it means *here*, and the Control Panel page, setting or wiki page to go to next |
 

@@ -52,13 +52,31 @@ The entrypoint writes `hMailServer.ini` from these on every start, so the
 environment is the truth and a stale file cannot disagree with it. Each is
 optional; what is not set is left as the packaged file has it.
 
+> **In the tree after 6.3.3 and not yet released, that is true of the database and the
+> administrator password and no longer of the four `HM_REST_*` variables.** Those four
+> write `[Settings]` keys, and from schema 6042 the database is the store for `[Settings]`:
+> the entrypoint still writes the lines on every start, but the server takes a line in only
+> while the database holds no value for its key - for `RestApiPort` and `RestApiBindAddress`,
+> which the packaged file already sets, that is the **first start against a given database**.
+> After that the stored value wins - a changed variable is named in the error log as HM5804 at
+> every start and has no effect. To change the
+> REST listener of an existing installation, store the new value over the API it already
+> serves (`PUT /api/v1/settings/ini/RestApiPort`, or `hmctl ini set` from outside the
+> container), restart the container, and then set the variable to the same value or remove
+> it, so that the line it writes agrees with what is stored. When the listener is not
+> reachable at all, put the keys in a `[SettingsOverride]` section of `hMailServer.ini` in
+> the `/etc/hmailserver` volume, which is applied over the store and named as HM5807 at
+> every start, store the values once the listener is up, and remove the section. The
+> entrypoint seeding the database from the environment instead, so that the environment wins
+> again, is a roadmap row (Roadmap2, *Configuration from the environment, for every setting*).
+
 | Variable | Writes | Notes |
 |---|---|---|
 | `HM_DB_TYPE` | `[Database] Type` | `PostgreSQL` or `MySQL` (MariaDB is `MySQL`). Setting this is what makes the section be written at all |
 | `HM_DB_HOST`, `HM_DB_PORT` | `Server`, `Port` | Defaults `db`, and the type's port (5432 or 3306) |
 | `HM_DB_NAME`, `HM_DB_USER`, `HM_DB_PASSWORD` | `Database`, `Username`, `Password` | Defaults `hmailserver`, `hmailserver`, empty. The user needs the right to create the database on first start |
 | `HM_ADMIN_PASSWORD` | `[Security] AdministratorPassword` | Through the server's own `--set-admin-password`: the file holds a PBKDF2 hash, never the password. **Without one the REST API refuses to start**, and the REST API is the only administration this build has |
-| `HM_REST_PORT` | `[Settings] RestApiPort` | The packaged file has 0, which is off. 8045 is the conventional port |
+| `HM_REST_PORT` | `[Settings] RestApiPort` | The packaged file has 0, which is off. 8045 is the conventional port. In the tree after 6.3.3, effective on the first start against a database only (above) |
 | `HM_REST_BIND_ADDRESS` | `RestApiBindAddress` | The packaged file has `127.0.0.1`, which inside a container is the container's own loopback - see the next section |
 | `HM_REST_CERTIFICATE_FILE`, `HM_REST_PRIVATE_KEY_FILE` | `RestApiCertificateFile`, `RestApiPrivateKeyFile` | Paths inside the container, readable by the `hmailserver` user |
 | `HM_DB_PASSWORD_FILE`, `HM_ADMIN_PASSWORD_FILE` | the same two secrets | Read from a file instead: a Docker or Compose secret. Setting both a variable and its `_FILE` is refused |
@@ -68,7 +86,13 @@ optional; what is not set is left as the packaged file has it.
 Anything the table does not cover - listeners, directories, LDAP, logging - is
 the packaged `hMailServer.ini` in the `/etc/hmailserver` volume, edited as on any
 Linux installation ([[Settings Reference]]); the entrypoint rewrites only the
-keys above and leaves the rest of the file as it finds it.
+keys above and leaves the rest of the file as it finds it. In the tree after 6.3.3
+and not yet released, that stays true for `[Directories]`, `[LDAP]`,
+`[SendingLimits]` and `PasswordPepper`; the other `[Settings]` keys are stored in the
+database and changed over the REST API or with `hmctl ini set`, as on any Linux
+installation of that build ([[Installing on Linux]]). The image's `/etc/hmailserver`
+is owned by the `hmailserver` user, so there the server does keep its copy of each
+stored value in the file.
 
 Reaching the API
 ----------------
@@ -162,6 +186,9 @@ Database hmailserver created on PostgreSQL at schema version 6031, from /usr/sha
 The database is at schema version 6031, which is what this build needs. Nothing to do.
 ```
 
+The schema version in that excerpt is from a build at 6031 (6.3.0 to 6.3.1); a 6.3.3 build reports
+6040, and one from the tree after 6.3.3, not yet released, reports 6045.
+
 Then the server is up, and the first domain is one request away, as on the
 Linux page:
 
@@ -179,7 +206,7 @@ for anything beyond a first look, use `HM_DB_PASSWORD_FILE` and
 Kubernetes, with the chart
 --------------------------
 
-> In the tree since 15 September 2026, unreleased: the chart is in the repository at
+> In the tree after 6.3.3 and not yet released (since 15 September 2026): the chart is in the repository at
 > `hmailserver/source/Server/platform/packaging/helm/hmailserver` and is linted and
 > rendered by a workflow on every change. It is not published to a chart repository;
 > install it from a checkout.
@@ -203,7 +230,7 @@ What the values do, in the order they matter:
 |---|---|
 | `database.host`, `.type`, `.name`, `.user` | The PostgreSQL or MariaDB the server uses. Required; there is no bundled database. `database.create` and `database.upgrade` make the schema on first start and move it forward on an upgrade, both no-ops once current. |
 | `database.password`, `administrator.password` | Go into a Secret the chart makes. Point `existingSecret` at a Secret you made instead and the chart writes none; its two keys are named by `existingSecretKeys`. The administrator password is never stored as itself - the entrypoint hands it to the server's own `--set-admin-password`, which keeps a PBKDF2 hash. |
-| `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. |
+| `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. They reach the server as the `HM_REST_*` variables, so with an image built from the tree after 6.3.3, changing them on an existing release takes effect only on the first start against a database - see *The environment is the configuration*. |
 | `service.type`, `.ports`, `.externalTrafficPolicy` | A LoadBalancer with the mail ports, and the REST port when the listener is on. `Local` keeps the client's address, which auto-ban, greylisting and the `Received` header all need; with one replica it costs nothing. |
 | `persistence.*` | The message store, the logs and the configuration, one claim each. |
 | Probes | Port 25, as the image's own health check is - or the metrics listener's `/livez` and `/readyz` when that listener is on. |
@@ -221,7 +248,7 @@ Volumes, ports and the health check
 |---|---|
 | `/var/lib/hmailserver` | The mail store, and `.hmailserver-secret-key`, the key under which the server protects stored secrets. **The key travels with this directory**: a database restored beside a fresh data volume cannot open the secrets it holds |
 | `/var/log/hmailserver` | The logs. Bind-mount it to a host path if fail2ban on the host is to read it |
-| `/etc/hmailserver` | `hMailServer.ini`. Owned by the `hmailserver` user in the image, so the entrypoint can write it |
+| `/etc/hmailserver` | `hMailServer.ini`. Owned by the `hmailserver` user in the image, so the entrypoint can write it. In the tree after 6.3.3, also the only home of `PasswordPepper`, which no database and no backup holds |
 
 The image exposes 25, 110, 143, 465, 587, 993, 995 (mail), 4190 (ManageSieve)
 and 8045 (the REST API and the Control Deck); publish the ones you serve. The
@@ -235,7 +262,12 @@ Upgrading
 Pull the new tag and recreate the container. The entrypoint runs
 `--upgrade-database` on every start, so a schema that is behind is brought
 forward before the server opens a port, and one that is current is reported as
-such and left alone. The upgrade is the same one the Linux package runs
+such and left alone. Moving to the tree after 6.3.3 (not yet released), the start that
+follows makes the database the settings store: keys a 6.3.3 server already mirrored keep
+their stored values, keys the table never held are taken in from the file, and from then
+on an `HM_REST_*` variable changed in the same breath as the upgrade is one of the edits
+the server reports and ignores - change the variables first, start the old image once with
+them, and change the tag after. The upgrade is the same one the Linux package runs
 ([[Upgrading hMailServer]]); take the backup first.
 
 Backups
@@ -243,7 +275,10 @@ Backups
 
 Three things, together: the database (its own tools), the `/var/lib/hmailserver`
 volume (the mail store and the secret key), and `/etc/hmailserver` if you edited
-it beyond what the environment writes. [[Backup and Restore]] applies; the
+it beyond what the environment writes. In the tree after 6.3.3 and not yet released,
+the `[Settings]` values are in the database and travel with it, but a `PasswordPepper`,
+if one is set, is only in `/etc/hmailserver/hMailServer.ini`: back that file up, or a
+restored database refuses the password of every account hashed with Argon2id or scrypt. [[Backup and Restore]] applies; the
 server's own backup writes into the data volume.
 
 Auto-ban in a container

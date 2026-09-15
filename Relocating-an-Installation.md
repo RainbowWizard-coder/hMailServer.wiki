@@ -1,7 +1,7 @@
 Relocating an installation
 ==========================
 
-*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes are in the tree after 6.2.28, not yet released. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same.*
+*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - step 4 and the `hm_inisettings` row of step 1 - is in the tree after 6.3.3 and not yet released. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same.*
 
 Moving a configured installation from one directory to another - `C:\Program
 Files (x86)\hMailServer` to `C:\Program Files\hMailServer`, or onto another
@@ -11,12 +11,24 @@ database columns that hold absolute file names an administrator typed. This is
 the ordered list of every one of them, what repairs each, and the two places
 where the honest answer is "there is no clean fix".
 
-It is written for 6.2.28. Every claim below was read out of the code; the file
+It is written for 6.3.0. Every claim below was read out of the code; the file
 and line references are there so you can check any of them.
 
 **Installing somewhere new is a different, solved problem.** `/DIR="<path>"` on
 the installer puts a *fresh* installation wherever you want. This document is
 about an installation that already has mail in it.
+
+**Moving to new hardware is not this runbook either**, but the settings half of it
+is worth one paragraph here. On 6.3.3 a built-in backup that includes settings puts the
+`[Settings]` values back into the new machine's `hMailServer.ini` as well as its
+database; a database copied with the backend's own tools does not, and a new machine
+whose file has no `[Settings]` keys makes the mirror drop those copied rows at its first
+start - so bring the old file's `[Settings]` section across. In the tree after 6.3.3 and not yet released the
+database is the store, so those settings arrive with the database (or with a
+built-in backup that includes settings) and are written into the new machine's file
+at its first start - except `PasswordPepper`, which is in no database and no backup
+and has to be copied from the old file by hand, or every password hashed with Argon2id
+or scrypt is refused.
 
 **The good news, first.** The mail store itself is already relocatable. Message
 rows hold a bare `{guid}.eml` with no directory (`Message::GenerateFileName`,
@@ -65,6 +77,10 @@ path; step 0 tells you whether yours does.
 
 Leave the `[Database]` connection keys alone. They name a server, not a path.
 
+The `[Settings]` rows of that table are in the file on 6.3.3. In the tree after 6.3.3 and not
+yet released they are stored in the database (the `hm_inisettings` row below) and the section
+in the file is a copy, which changes how step 4 treats them.
+
 ### In the registry
 
 | Value | Where | Repaired by |
@@ -94,7 +110,7 @@ anything, and there is no function that enumerates them.
 | `hm_settings` row `backupdestination` | Where backups are written |
 | `hm_settings` rows `avclamwinexec`, `avclamwindb` | ClamWin's scanner and database |
 | `hm_settings` row `customvirusscannerexecutable` | An external scanner command line |
-| `hm_inisettings` | The whole `[Settings]` section, mirrored since schema 6011 |
+| `hm_inisettings` | The whole `[Settings]` section, mirrored since schema 6011. In the tree after 6.3.3 and not yet released, the store itself from schema 6042, and therefore the copy that has to be corrected; the section in the INI is a cache the server rewrites from it at the next start |
 | `hm_archiveindex.archivepath` | One row per archived copy |
 | `hm_quarantine.quarantinefilename` | Held messages |
 | `hm_rule_actions.actionfilename` | A rule that runs a program or writes a file |
@@ -133,6 +149,33 @@ The file is read from the directory the running `hMailServer.exe` sits in when
 one is there, and otherwise from the registry (`Common/Util/Utilities.cpp:102`),
 so the copy you edit is the one the moved server will read.
 
+**On 6.3.3 that covers the `[Settings]` keys too**: the file wins over the
+`hm_inisettings` mirror when the file is what changed, so the moved server takes
+the new paths. **In the tree after 6.3.3 and not yet released it does not.** The
+database is the store for `[Settings]` from schema 6042, and a value edited into the
+file is reported as HM5804 and put back to the stored one at the next start - so
+`ArchiveDir`, `AcmeCertificateDirectory`, the certificate and key files and the
+other `[Settings]` rows of step 1 would come back pointing at the old tree. Edit
+`[Directories]` and `[Database]` in the file as above, and change the `[Settings]`
+paths in one of two ways:
+
+- **Before step 2**, while the old server is still running: store the new values in
+  the Control Panel, with `PUT /api/v1/settings/ini/{name}`, with `hmctl ini set` or
+  with COM `Settings.SetIniSetting`. They take effect at the next start, which is
+  the moved server's first one - so do not restart the old server in between. The
+  store also rewrites the old tree's file, which the copy in step 3 then carries,
+  and it leaves the database holding the new paths: going back to the old tree
+  means storing the old values again.
+- **Or at the first start**, if the service is already stopped: put the new values
+  in a `[SettingsOverride]` section of the new `hMailServer.ini`, which is applied
+  over the store and named in the error log as HM5807; then, with the moved server
+  running, store the same values as above (each is reported as HM5808, stored but
+  shadowed, until the override goes) and remove the section before the next
+  restart.
+
+`PasswordPepper` is the exception: it lives in the file only, is not a path, and
+must simply come across with the copied file.
+
 ---
 
 ## 5. Repoint the registry root
@@ -165,7 +208,9 @@ registers the path of the executable that runs it.
 
 ## 7. Start it, and check what it read
 
-Start the service and read the application log.
+Start the service and read the application log. In the tree after 6.3.3, also
+read the ERROR log: an HM5804 there names a `[Settings]` path that was edited in
+the file and not stored, and is still pointing at the old tree.
 
 **A server whose anchors are stale reports `Running` and serves an empty
 configuration.** That failure is silent, and it is the one this whole document

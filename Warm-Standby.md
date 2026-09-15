@@ -84,23 +84,68 @@ What is where
 | The delivery queue | the database (`hm_messages` rows) + spool files on disk | database + data-directory replication |
 | Greylisting triplets, auto-ban ranges, login-failure state | the database | sharing the database |
 | **Message files (.eml)** | the **data directory** on disk | **replication — see below** |
-| `[Settings]` section of hMailServer.INI | both — mirrored into `hm_inisettings` | the mirror, automatically (see below) |
+| `[Settings]` section of hMailServer.INI | both — mirrored into `hm_inisettings` (6.3.3). In the tree after 6.3.3 and not yet released: **the database** (`hm_inisettings`) from schema 6042, and the INI section is a cache | 6.3.3: **copying the section by hand** - the mirror does not do it (see below). In the tree after 6.3.3: sharing the database |
 | `[Directories]`, `[Database]` sections of the INI | each machine's own INI | configured per machine, deliberately |
+| `[Security]`, `[GUILanguages]` sections of the INI | each machine's own INI | configured per machine, as above |
+| `PasswordPepper` in `[Settings]` | 6.3.3: mirrored like the rest. In the tree after 6.3.3: **each machine's own INI only**, never in the database or a backup | 6.3.3: with the `[Settings]` section copy. In the tree after 6.3.3: **copied by hand, the same value on both machines** |
+| `[SettingsOverride]` section of the INI *(in the tree after 6.3.3)* | each machine's own INI, and nothing else | **not** shared — it is per-machine on purpose |
 | TLS certificates and private keys | **files on disk** — `hm_sslcertificates` stores *paths* (`sslcertificatefile`, `sslprivatekeyfile`) | replicate the files to the same paths |
 | DKIM signing keys | **files on disk** — `hm_domains` stores *paths* (`domaindkimprivatekeyfile`) | replicate the files to the same paths |
 | Route / external-fetch / per-domain-relay passwords | the database, **DPAPI-protected** | **they do not travel — see below** |
 
 Two rows in that table do more work than the rest:
 
-**The `[Settings]` mirror is what makes the standby's configuration stay
-current.** Every `[Settings]` key is mirrored into `hm_inisettings` and
-reconciled by a three-way merge at service start: a row changed while the local
-file was not is written back into the file. A standby that shares the database
-therefore *inherits the primary's server settings on its next start*, without
-anything copying INI files around. What the mirror deliberately does not carry
-is `[Directories]` and `[Database]` — the paths and the database connection are
-per-machine facts, and they are exactly what you want to differ or verify on
-the standby, not inherit.
+**On 6.3.3 the `[Settings]` mirror does not carry the primary's settings to the
+standby - copy that section.** *(Corrected 15 September 2026 against the v6.3.3
+code; this page used to say the opposite.)* Every `[Settings]` key is mirrored into
+`hm_inisettings` and reconciled by a three-way merge at service start, but the
+record of what "the file" last said (`inisettingfilevalue`) is one row in the shared
+database, not one per machine. A change on the primary - in its file, in its Control
+Panel, over COM or REST - writes the primary's file and records that value as the
+file's. When the standby starts, its own file still holds the old value, which
+differs from that record, so the merge reads it as *the file changed*: the standby's
+old value wins, is used, and is written over the primary's row. A standby whose INI
+has no `[Settings]` keys at all is worse: every agreeing row is taken for a key
+deleted from the file and dropped, and the standby runs on defaults
+(`IniSettingStore::Synchronize`, both passes, in v6.3.3). So on 6.3.3, **copy the
+`[Settings]` section of the active machine's INI - that section only - into the other
+machine's INI after every settings change**, with that machine's service stopped, and
+in the other direction before a failback. The mirror deliberately does not carry `[Directories]` and `[Database]` either — the paths and
+the database connection are per-machine facts, and they are exactly what you want
+to differ or verify on the standby, not inherit.
+
+**In the tree after 6.3.3 and not yet released, the settings store replaces the
+mirror, and a standby that shares the database does inherit the primary's server
+settings on its next start.** From schema 6042 those settings live in
+`hm_inisettings` and the `[Settings]` section of each machine's INI is a cache the
+server writes to match at every start. The stored value is used on whichever machine
+starts, and the standby's file is rewritten to it; nothing has to copy INI files
+around. Expect one thing in the standby's ERROR log on that start: because the record
+of what the file last held is still shared, each key whose value was changed on the
+primary since the standby last started is reported as **HM5804**, an edit to the
+standby's file, and put back - the right value, with a misleading name. A value
+genuinely edited into the standby's own file gets the same treatment rather than
+winning. What the store does not carry is `[Directories]`, `[Database]`, `[Security]`
+and `[GUILanguages]` - the paths, the database connection, the administrator
+credential and the language list - and two things new with it:
+
+* **`PasswordPepper` does not travel.** It is the one `[Settings]` key kept out of the
+  database, because a pepper stored beside the password hashes protects nothing. On
+  the tree's build each machine reads it from its own INI, so **both machines must
+  carry the same `PasswordPepper` line**, copied by hand; a standby without it, or with
+  a different one, refuses the password of every account hashed with Argon2id or
+  scrypt the moment it takes over. On 6.3.3 the pepper is one of the `[Settings]` lines
+  the section copy above carries, so the line may be there already - but the first start of
+  the new build on *either* machine writes the stored pepper into that machine's file - if the line there
+  is missing or holds a different value - and deletes its row from the shared database, after which the other
+  machine has nowhere to inherit it from. Check both files before that start, not after.
+* **`[SettingsOverride]` is the per-machine escape hatch, and it is a liability on a
+  standby.** A key written in that section of a machine's INI is applied over whatever
+  the database holds and named in that machine's error log (HM5807) at every start. It
+  exists for a support engineer whose database is unreachable or whose stored value
+  will not let the server start. Left behind on a standby it is exactly the silent
+  divergence this table exists to prevent, so treat "no `[SettingsOverride]` section on
+  either machine" as part of the standby check-list.
 
 **Certificate and key paths must resolve on both machines.** The database rows
 carry file paths, so if the primary says `C:\certs\mail.pem`, the standby needs
@@ -225,6 +270,11 @@ Building the standby
    relays) somewhere that survives the primary.
 5. Rehearse the failover below at least once before it is real. A standby that
    has never been started is a hope, not a topology.
+6. **Do this before the standby's first start in step 2.** On 6.3.3, copy the primary's
+   `[Settings]` section into the standby's INI (see *What is where*): a standby started
+   with none drops the shared settings rows. *In the tree after 6.3.3 and not yet
+   released*, copy only the primary's `[Settings] PasswordPepper` line, if it has one,
+   and confirm neither machine's INI has a `[SettingsOverride]` section.
 
 The commands for steps 2 to 4, so the build is repeatable:
 
@@ -364,6 +414,16 @@ the standby's service, replicate standby → primary once more for the final
 delta, start the primary, move the endpoint back, re-enter the DPAPI
 credentials on the primary, and re-establish primary → standby replication.
 
+**If the primary comes back as new hardware** rather than the machine that failed,
+build it as the standby was built, and mind what its fresh `hMailServer.INI` holds
+before its service first starts. On 6.3.3, copy the running machine's `[Settings]`
+section into it: a file with no `[Settings]` keys makes the mirror drop every agreeing
+row from `hm_inisettings` and start on defaults. In the tree after 6.3.3 and not yet
+released, the settings come from the shared database and are written into the new file
+at that first start; write `[Database]`, `[Directories]`, `[Security]` and
+`[GUILanguages]` by hand as for any new machine, and the `PasswordPepper` line, which is
+in no database and no backup. The DPAPI walk applies to it as to any other machine.
+
 Verify
 ------
 
@@ -407,7 +467,10 @@ foreach ($p in 25,110,143,465,587,993,995) {
 }
 
 # 6. Is the message store there, and do the rows agree with it? Set
-#    MessageStoreConsistencyCheck=1 and restart to have this answered hourly.
+#    MessageStoreConsistencyCheck=1 and restart to have this answered hourly
+#    (in the tree after 6.3.3, store it - Control Panel, PUT /api/v1/settings/ini,
+#    hmctl ini set - rather than typing it into the INI, which is undone once the
+#    key has a stored value).
 (Invoke-RestMethod http://127.0.0.1:9100/metrics) -split "`n" |
   Select-String '^hmailserver_messagestore_missing_files'
 ```
@@ -429,7 +492,10 @@ UnlockAll` in `ExternalFetchManager`. Queue selection is
 fixed description string, used for route, fetch-account, per-domain-relay and
 SSL-key passwords. The `[Settings]` mirror and its three-way merge are
 `IniSettingStore`, whose header documents the file-wins/row-wins rules quoted
-here. Certificate and DKIM key *paths* (not blobs) are `hm_sslcertificates.
+here. In the tree after 6.3.3 (checked at `3233b0cc4`) the same class holds the
+database-wins rules, `IniSettingStore::IsFileOnlyName` keeps `PasswordPepper` out
+of the table and out of `XMLStore`, and `IniFileSettings::LoadDatabaseSettings`
+applies `[SettingsOverride]`. Certificate and DKIM key *paths* (not blobs) are `hm_sslcertificates.
 sslcertificatefile`/`sslprivatekeyfile` and `hm_domains.domaindkimprivatekeyfile`
 in the create scripts. The schema pin is `REQUIRED_DB_VERSION` in `Constants.h`,
 enforced by `Application::OnDatabaseConnected` in both directions. The
