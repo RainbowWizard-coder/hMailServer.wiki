@@ -23,6 +23,7 @@ Contents
 * [The environment is the configuration](#the-environment-is-the-configuration)
 * [Reaching the API](#reaching-the-api)
 * [First start, with Compose](#first-start-with-compose)
+* [Kubernetes, with the chart](#kubernetes-with-the-chart)
 * [Volumes, ports and the health check](#volumes-ports-and-the-health-check)
 * [Upgrading](#upgrading)
 * [Backups](#backups)
@@ -91,6 +92,15 @@ none, since the image carries no client. Two ways out, and one is enough:
 
 First start, with Compose
 -------------------------
+
+> Since 15 September 2026 this file ships in the repository, at
+> `hmailserver/source/Server/platform/packaging/docker/docker-compose.yml`, and a
+> workflow resolves it with `docker compose config` on every change, so it is a file
+> that is known to parse rather than an example in a document. It differs from the
+> one below in two deliberate ways: the two passwords are Compose **secrets** read
+> from files rather than environment variables, and the REST certificate and key are
+> mounted in. Use it; the version below is kept because it is the shortest thing that
+> starts.
 
 ```yaml
 services:
@@ -165,6 +175,44 @@ curl -k -u Administrator -H 'Content-Type: application/json' \
 certificate is a real one. Passwords in a Compose file are passwords in a file:
 for anything beyond a first look, use `HM_DB_PASSWORD_FILE` and
 `HM_ADMIN_PASSWORD_FILE` with Compose secrets.
+
+Kubernetes, with the chart
+--------------------------
+
+> In the tree since 15 September 2026, unreleased: the chart is in the repository at
+> `hmailserver/source/Server/platform/packaging/helm/hmailserver` and is linted and
+> rendered by a workflow on every change. It is not published to a chart repository;
+> install it from a checkout.
+
+A **StatefulSet of one**, because a message store is not something two pods may share:
+the three volumes the image declares become claim templates, and the database is pointed
+at, never bundled - the chart refuses to render without `database.host`, rather than
+starting a server with nowhere to put the mail.
+
+```
+helm install mail ./hmailserver \
+  --set database.host=postgres.databases.svc.cluster.local \
+  --set database.password=... \
+  --set administrator.password=... \
+  --set rest.tlsSecretName=mail-tls
+```
+
+What the values do, in the order they matter:
+
+| Value | What it is |
+|---|---|
+| `database.host`, `.type`, `.name`, `.user` | The PostgreSQL or MariaDB the server uses. Required; there is no bundled database. `database.create` and `database.upgrade` make the schema on first start and move it forward on an upgrade, both no-ops once current. |
+| `database.password`, `administrator.password` | Go into a Secret the chart makes. Point `existingSecret` at a Secret you made instead and the chart writes none; its two keys are named by `existingSecretKeys`. The administrator password is never stored as itself - the entrypoint hands it to the server's own `--set-admin-password`, which keeps a PBKDF2 hash. |
+| `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. |
+| `service.type`, `.ports`, `.externalTrafficPolicy` | A LoadBalancer with the mail ports, and the REST port when the listener is on. `Local` keeps the client's address, which auto-ban, greylisting and the `Received` header all need; with one replica it costs nothing. |
+| `persistence.*` | The message store, the logs and the configuration, one claim each. |
+| Probes | Port 25, as the image's own health check is - or the metrics listener's `/livez` and `/readyz` when that listener is on. |
+
+Neither Helm nor Docker is on the bench that gates this server's code, so the chart is
+proven in CI instead: a workflow lints it, renders it with the values a real install
+needs, checks that it refuses to render without a database host and that it writes no
+Secret of its own beside an `existingSecret`, and resolves the Compose file - on every
+change to either.
 
 Volumes, ports and the health check
 -----------------------------------

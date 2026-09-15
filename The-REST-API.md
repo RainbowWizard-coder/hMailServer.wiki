@@ -332,6 +332,11 @@ route — is in [[APIs Reference]] section 4. This is the map.
 | `GET` | `/api/v1/metrics/history?metric=&range=24h\|7d\|30d` | admin, key | One metric's history |
 | `GET` / `POST` / `DELETE` | `/api/v1/apikeys[/<id>]` | administrator password only | Manage API keys |
 | `GET` | `/api/v1/openapi.json` | admin, key | The OpenAPI description |
+| `GET` / `POST` | `/api/v1/groups` | admin, full key for POST (never domain-restricted) | The account groups a folder permission can name as one principal / create one. *In the tree since 15 September 2026, unreleased.* |
+| `GET` / `PUT` / `DELETE` | `/api/v1/groups/<id>` | admin, full key | Read, rename, delete a group. *Unreleased.* |
+| `GET` / `POST` | `/api/v1/groups/<id>/members` | admin, full key | The group's accounts / add one by address or id. `DELETE .../members/<account>` removes one. A membership is a pair, so it is its own collection rather than a property of either side. *Unreleased.* |
+| `POST` | `/api/v1/accounts/<address>/messages/<id>/copy` | admin, key scoped to the address's domain | Copy the message into another folder of the same account (`folder_id` in the body): the file is copied, the row takes the destination's next UID, every session on that folder is told, and the source is left as it is. *Unreleased.* |
+| `POST` | `/api/v1/rules/match` | admin, key (never domain-restricted) | Try one rule criterion (`match_value`, `match_type`, `test_value`) and answer what the delivery path would decide. Nothing is read or written - the probe the Control Panel's rule editor needs. *Unreleased.* |
 
 New in 6.2.28: `GET /api/v1/update` and `POST /api/v1/update/check|download|install`
 (the live update), `GET /portal` (the self-service sign-in page) and the account's own

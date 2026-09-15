@@ -17,7 +17,7 @@ are the same shape of problem and are **not** done; see [What is not covered
 yet](#what-is-not-covered-yet) so nobody mistakes a clean MIME run for a clean
 parser story.
 
-The harness lives in [`fuzz\`](https://github.com/Progressiverobot/hmailserver/tree/master/fuzz) at the repository root.
+The harness lives in [`fuzz\`](../../fuzz/) at the repository root.
 
 Why this waited on the crash oracle
 -----------------------------------
@@ -81,63 +81,6 @@ traps before any handler runs anyway. The fuzz build is therefore strictly bette
 at surfacing memory errors than the shipped build is at surviving them — which is
 the right direction for a bug hunt, and another reason a finding here needs a
 regression test in the suite rather than only a corpus entry.
-
-### The two paths, side by side
-
-This is the whole argument in one picture. The same out-of-bounds write, in the
-shipped server and in the fuzz build:
-
-```mermaid
-flowchart TB
-    BUG["An out-of-bounds write<br/>in the MIME parser"]
-
-    subgraph prod["The shipped server - before the crash oracle"]
-        direction TB
-        P1["Access violation raised<br/>as a structured exception"]
-        P2["/EHa makes catch (...) in<br/>MimeBody::LoadFromFile catch it"]
-        P3["Message copied to<br/>'Problematic messages',<br/>ErrorManager line written,<br/>function returns SUCCESS"]
-        P4["Process carries on with<br/>corrupted memory belonging<br/>to something else"]
-        P5["Symptom appears later,<br/>somewhere unrelated:<br/>a corrupted mailbox, or a crash<br/>with a stack pointing at innocent code"]
-        P1 --> P2 --> P3 --> P4 --> P5
-    end
-
-    subgraph oracle["The shipped server - with CrashOracle"]
-        direction TB
-        O1["Vectored exception handler sees<br/>the FIRST-CHANCE exception,<br/>before any catch (...)"]
-        O2["Recorded"]
-        O3["The regression suite checks the<br/>oracle after every test, so the test<br/>that provoked it FAILS"]
-        O1 --> O2 --> O3
-    end
-
-    subgraph fuzzb["The fuzz build"]
-        direction TB
-        F1["ASan traps the FIRST<br/>out-of-bounds byte -<br/>reads as well as writes"]
-        F2["libFuzzer stops, prints the report,<br/>writes the input to fuzz artifacts,<br/>exits 77"]
-        F1 --> F2
-    end
-
-    BUG --> P1
-    BUG --> O1
-    BUG --> F1
-```
-
-Neither oracle replaces the other. ASan finds the bug in a target that runs the
-parser in isolation thousands of times a second; the crash oracle keeps the same
-class of bug visible in the real server, where the parser runs inside a `catch (...)`
-that would otherwise hide it. Building the fuzzer first would have produced findings
-nobody could confirm against a running server — which is why this item sat at "not
-started" while nine prerequisites went in ahead of it.
-
-| | Shipped Release build | Fuzz build |
-|---|---|---|
-| Exception model | `/EHa` (`ExceptionHandling=Async`) | `/EHsc` |
-| `catch (...)` catches access violations | **yes** — that is the problem | no |
-| CRT | dynamic (`/MD`) | static (`/MT`) — `/MD` cannot link against `clang_rt.fuzzer` at all |
-| Allocator under test | the DLL CRT's | the static CRT's — worth remembering when reading a finding |
-| `ASSERT` / `HM_ASSERT` | compiled out, unless built `-Asserts` (then reported as HM6364) | a no-op in the shim, matching Release, unless built `-Asserts` |
-| Memory-error oracle | `CrashOracle`, a vectored exception handler | AddressSanitizer |
-| What a finding looks like | a failed regression test naming the provoking test | exit code 77 plus the exact bytes |
-
 
 Building it
 -----------
@@ -257,46 +200,6 @@ touches the installed service, so it cannot disturb a regression run in progress
 `%hMailServerLibs%\boost_1_92_0` like the main build does, or from
 `-BoostInclude <dir>`. No Boost library is linked.
 
-### What `build-fuzz.ps1` actually compiles
-
-The harness is deliberately small: ten translation units and a shim, not the server.
-
-```mermaid
-flowchart LR
-    subgraph shim["fuzz/harness/shim"]
-        SH["stdafx.h - FIRST on the include path,<br/>so a server source's #include 'stdafx.h'<br/>finds this instead of the real one"]
-        WHY["The real header #imports the ADO type<br/>library, which clang rejects outright,<br/>and pulls in ATL. A parser needs neither.<br/>The shim also includes Util/StdString.h,<br/>because server sources use String and<br/>AnsiString relying on the real PCH"]
-    end
-    subgraph mime["Common/Mime - the code under test"]
-        M["Mime, MimeChar, MimeCode,<br/>MimeType, CodePages"]
-    end
-    subgraph util["Common/Util - what it needs"]
-        U["Charset, ByteBuffer, Unicode,<br/>RegularExpression, StringParser"]
-    end
-    BOOSTH["Boost, header-only:<br/>boost::regex in RegularExpression,<br/>boost::tokenizer and lexical_cast<br/>in StringParser. Nothing linked"]
-    CC["clang-cl<br/>-fsanitize=fuzzer-no-link,address"]
-    LNK["lld-link<br/>-fsanitize=fuzzer,address"]
-    T1["mime_message_fuzzer"]
-    T2["mime_header_fuzzer"]
-    T3["mime_decode_fuzzer"]
-    DLL["clang_rt.asan_dynamic-x86_64.dll<br/>copied beside them for BOTH CRT choices -<br/>a /MT target still imports it and still<br/>dies 0xc0000135 without it"]
-
-    SH --> CC
-    M --> CC
-    U --> CC
-    BOOSTH --> CC
-    CC --> LNK
-    LNK --> T1
-    LNK --> T2
-    LNK --> T3
-    DLL -.-> T1
-    DLL -.-> T2
-    DLL -.-> T3
-```
-
-It never builds `hMailServer.sln`, never runs its pre- or post-build events and never
-touches the installed service, so it cannot disturb a regression run in progress.
-
 Running it
 ----------
 
@@ -360,16 +263,6 @@ worth: the exact bytes.
 processes and do not touch the service, but a fuzz run will happily use every
 core it is given.
 
-### Budgets at a glance
-
-| When | Command | Why that long |
-|---|---|---|
-| After any change to `Common\Mime` or something it calls | `-Minutes 5`, each target | Re-runs the whole corpus and mutates around it. Fast enough to be habitual — the same reflex as running the suite |
-| Seconds, any time | `-Replay` | Replays the seed corpus and everything previous runs kept, then exits. This is what proves the committed regression inputs still do not crash |
-| First time a target is ever run, or after a structural change | a few hours | Watch libFuzzer's `cov:` counter. While it climbs, the run is still learning; flat for an hour means more of the same will not help |
-| Before a release that changed message handling | `-Minutes 480 -Jobs 4`, overnight | RELEASE.md step 8c requires 30 minutes per harness for a minor release; a message-handling release deserves more |
-| Before a long run, once the corpus is large | `-merge=1` into a fresh directory | Keeps only the inputs needed to hold the same coverage, so every later execution is cheaper |
-
 What to do with a finding
 -------------------------
 
@@ -378,40 +271,6 @@ that produced it to `fuzz\artifacts\<target>\crash-<sha1>` (or `timeout-`,
 `oom-`, `leak-`). `run-fuzz.ps1` prints the path and the reproduce command. The
 exit code is `77` for a finding; anything else non-zero means the target could
 not start or a flag was rejected.
-
-### The finding workflow, drawn
-
-```mermaid
-flowchart TD
-    RUN["run-fuzz.ps1 stops.<br/>Exit code 77 = a finding.<br/>Anything else non-zero = the target<br/>could not start or a flag was rejected"]
-    RUN --> REPRO["-Reproduce the artifact:<br/>one input, one execution,<br/>no mutation, no corpus"]
-    REPRO --> DOES{"Does it<br/>reproduce?"}
-    DOES -- no --> LEAK["State leaked between executions.<br/>That is itself a bug - in the harness<br/>or in the parser's static state.<br/>Chase it, do not shrug"]
-    DOES -- yes --> KIND{"What kind<br/>of finding?"}
-
-    KIND -- "heap-buffer-overflow READ,<br/>one or two bytes" --> READ["REAL. The easiest to dismiss,<br/>because in production the byte<br/>usually exists. Whether it faults<br/>depends on the allocator's mood,<br/>and the value read steers the parse"]
-    KIND -- "stack-overflow" --> STACK{"Which frames<br/>repeat?"}
-    STACK -- "MimeBody::Load" --> SREAL["REAL: the parser recurses once<br/>per nesting level with no depth limit"]
-    STACK -- "hm_fuzz::ExerciseBody" --> SHARN["The HARNESS ran out of stack on a<br/>tree the parser survived.<br/>Lower kMaxTraversalDepth, file nothing"]
-    KIND -- "timeout or oom" --> DOS["REAL, and for a mail server a<br/>remote denial of service rather than<br/>a performance note. Look for<br/>'budget goes non-positive,<br/>loop still appends'"]
-    KIND -- "assertion abort" --> ASRT["Only possible on an -Asserts build.<br/>A violated internal invariant,<br/>not a crash. Different investigation -<br/>and not fixed by adding a check<br/>at the assert"]
-
-    READ --> MIN
-    SREAL --> MIN
-    DOS --> MIN
-    ASRT --> MIN["-minimize_crash=1<br/>4 KB of mutated mail usually<br/>becomes a dozen bytes"]
-    MIN --> FIX["Fix it in Common/Mime"]
-    FIX --> REACH{"Reachable over<br/>a protocol?"}
-    REACH -- "yes - and most are" --> SUITE["Write a regression-suite test.<br/>A corpus entry only proves the process<br/>no longer dies, and only when somebody<br/>runs the fuzzer"]
-    REACH -- no --> KEEP
-    SUITE --> KEEP["Move the artifact into<br/>fuzz/regression/target/ and commit it.<br/>Byte-exact, marked binary -<br/>a reproducer whose line endings were<br/>normalised still looks like one and<br/>no longer reproduces anything"]
-```
-
-Three routes into the parser worth remembering when judging "reachable over a
-protocol", because they cover most findings: a header value reaches the RFC 2047
-decoder through IMAP `FETCH ENVELOPE`; a `Content-Disposition` filename reaches the
-parameter decoder through the attachment API; a nested multipart reaches the
-recursion through plain SMTP delivery.
 
 **1. Reproduce it, deterministically.**
 
@@ -480,7 +339,7 @@ the fuzzer does not.
 **5. Keep the input forever.** Move the artifact into
 `fuzz\regression\<target>\` with a name that says what it was, and commit it.
 Every run — including the seconds-long `-Replay` — re-executes it from then on.
-The rules are in [`fuzz\regression\README.md`](https://github.com/Progressiverobot/hmailserver/blob/master/fuzz/regression/README.md);
+The rules are in [`fuzz\regression\README.md`](../../fuzz/regression/README.md);
 the important one is that these files are byte-exact and marked binary in
 `fuzz\.gitattributes`, because a reproducer whose line endings got normalised
 still looks like a reproducer and no longer reproduces anything.
@@ -514,6 +373,23 @@ know why:
 
 If a change to the harness starts producing large numbers of findings at once,
 suspect one of these three before believing the parser suddenly got worse.
+
+The nightly job
+---------------
+
+Since 15 September 2026 `.github/workflows/fuzz-nightly.yml` runs the three
+harnesses every night at 02:10 UTC on a hosted Windows runner (and on demand,
+with the minutes per harness and the workers as inputs): the native
+dependencies restored from their caches, the harnesses built with the runner's
+clang-cl, every kept input and every committed reproducer replayed first, then
+each harness for forty minutes with two workers. The corpus is kept in the
+Actions cache under a key that carries the run id, so every night saves a new
+entry and the next night restores the newest - the corpus grows, which is the
+point of a job that never stops. A crash, a hang or a violated invariant fails
+the job and the reproducer lands as an artifact of the run (`fuzz-findings-<run
+id>`, kept thirty days); the section above says what to do with it. The release
+checklist's timed run on the release tree stays: it is the same harness, on a
+tree that has to be right that day.
 
 What is not covered yet
 -----------------------

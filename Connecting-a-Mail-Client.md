@@ -321,6 +321,28 @@ HTTP Basic as the account - the password, or an application password - over HTTP
 the IMAP logon's lockout and auto-ban apply. iOS, macOS Contacts, DAVx5 on Android and
 Thunderbird all speak it; the card a client sends is the card it reads back.
 
+### Calendars on the phone: CalDAV
+
+*In the tree since 15 September 2026, unreleased.* The same listener, the same discovery
+and the same credentials as CardDAV above, for calendars: CalDAV (RFC 4791), with
+`/.well-known/caldav` redirecting to `/dav/`, a principal that answers a calendar home, and
+one calendar per account at `/dav/calendars/<address>/calendar/`, made the first time it is
+asked for. Events and tasks both - the collection advertises `VEVENT` and `VTODO`, so a
+phone's calendar and its reminders list are the same collection.
+
+A repeating event is expanded by the server when the client asks it to be: an iCalendar
+module of this project's own reads RFC 5545, and a `RRULE` is expanded across daylight
+saving in any of the 592 zone names it knows. `calendar-query` with a time range,
+`calendar-multiget` and `sync-collection` are all answered, with ETags and `If-Match` as
+CardDAV has them.
+
+What is **not** there yet, said plainly because a calendar that silently drops an invitation
+is worse than one that never offered: **iMIP** - an invitation that arrives by mail is not
+turned into an event, and accepting one does not send a reply - free-busy queries, a
+per-calendar time zone, partial `calendar-data` (a client asking for a subset of an event's
+properties is given the whole event), and a time-range filter on a `VALARM`. iOS, macOS
+Calendar, DAVx5 and Thunderbird all sync what is there.
+
 ### Bringing contacts in, and taking them out
 
 *In the tree since 15 September 2026, unreleased.* The webmail's Contacts page
@@ -357,12 +379,26 @@ signatures and identities, an address book, S/MIME, offline reading, notificatio
 languages, and a phone layout that installs as an app - with nothing to configure on their
 device. See [[The REST API]] and, for the listener itself, [[Ports Reference]] §4.2.
 
-*(6.3.3, unreleased: the page is rebuilt to the shape of Gmail and Outlook.com - a reading
+*(New in 6.3.3: the page is rebuilt to the shape of Gmail and Outlook.com - a reading
 pane beside the list, a list with sender, subject, snippet and time, a compose window
 docked at the bottom right, tabs for Primary, Social, Promotions, Updates and Forums or a
 Focused inbox, mute, pin, block and sweep, drag-and-drop to folders, a right-click menu, and
 select-all across a whole folder. Contacts sync to phones and desktop clients over CardDAV
 from the same release.)*
+
+*(In the tree since 15 September 2026, unreleased - twelve more:* the page **installs as an
+app** with the unread count on its icon, takes a share from another app and opens `mailto:`
+links; **contacts import and export** as vCard or CSV (above); **saved searches** kept as
+folders in the navigation; the reader's **own time zone**, chosen from the zones the browser
+knows, so a message's time is the reader's time; **Undo** on three more actions - a label
+taken off, a signature change, a draft discarded; the blocked-tracker notice **counts what it
+kept out** and names the senders; **swipe actions and snooze presets** a reader chooses;
+**three stars** (a second in amber, a third in red) as `$Star2` and `$Star3`, which every IMAP
+client sees; **rows coloured by a rule**, Outlook's conditional formatting; **@mentions** in
+the text, completed from the address book, which add the person to the recipients; a
+**formatted signature** with bold, italic, a link and an image; and **Report phishing** beside
+Junk, which sends the message to the domain's postmaster, files it as junk and blocks the
+sender, all undoable.)*
 
 **What 6.3.0 added**, which is the difference between a page that reads mail and a webmail:
 it has addresses, so `#/f/<id>`, `#/m/<id>`, `#/search` and `#/compose` can be linked to,
