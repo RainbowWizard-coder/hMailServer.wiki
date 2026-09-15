@@ -8,8 +8,8 @@ hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP
 
 | | |
 |---|---|
-| **Current release** | 6.3.2, build 41, published 13 September 2026 |
-| **Database schema** | 6038 — seven steps since 6.3.1 (6032 to 6038: the webmail's tables and columns and the SURBL expected result); the installer runs DBUpdater, which applies them |
+| **Current release** | 6.3.3, build 42, published 15 September 2026 |
+| **Database schema** | 6040 — two steps since 6.3.2 (6039 widens a domain's relay-password column, 6040 adds the CardDAV columns to the contacts table); the installer runs DBUpdater, which applies them. 6.3.2's DBUpdater could not upgrade a schema older than 6038 (issue #263); 6.3.3's can |
 | **Platform** | Windows x64 — a single Inno Setup installer, the service runs as a Windows service — and, **new in 6.3.0**, Linux on x86-64 and AArch64: a `.deb`, an `.rpm`, a `PKGBUILD` and an AppImage, with a systemd unit that runs the server as its own user. One source tree builds both |
 | **Licence** | AGPL-3.0-or-later, with an SPDX header on every source file |
 | **Protocols served** | SMTP (with ESMTP: SIZE, 8BITMIME, PIPELINING, CHUNKING, BINARYMIME, SMTPUTF8, ENHANCEDSTATUSCODES, DSN, STARTTLS, AUTH), IMAP4rev1 and IMAP4rev2, POP3, ManageSieve |

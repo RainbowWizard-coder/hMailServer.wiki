@@ -312,7 +312,7 @@ directory account at all. They are also unaffected by password expiry, so enabli
 
 ### Contacts on the phone: CardDAV
 
-*In the tree since 14 September 2026, unreleased until 6.3.3.* The address book the
+*New in 6.3.3.* The address book the
 webmail keeps is served over CardDAV (RFC 6352) on the web-services listener, so a phone
 or a desktop client syncs it. A client given the mail address finds it by discovery:
 `/.well-known/carddav` redirects to `/dav/`, a PROPFIND there answers the principal, the
