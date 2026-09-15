@@ -885,6 +885,6 @@ seeded by `Upgrade6042to6043*.sql`; the audit trail is `AuditTrail` (the `Audite
 whose five misspellings are named above, `IsSecretName`, the 1,000-row page cap), and every
 alert and audit route is administrator-only through `IsApiKeyRoute_` in `RestApiServer.cpp`.
 The Windows regression gate on that commit ran 2,410 tests: 2,402 passed, none failed,
-8 skipped. (Linux suite numbers pending.)
+8 skipped. The Linux suite on `00bec4412`, the same server: 1,606 tests, 1,326 passed, 0 failed, 280 skipped.
 
 ---

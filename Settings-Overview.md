@@ -137,7 +137,7 @@ What that means for an administrator:
 
 The regression fixture for all of this is `IniSettingsMirror`, seven tests; they are in the full Windows gate
 of the tree at `3233b0cc4` - 2,410 tests, 2,402 passed, none failed, 8 skipped (7 explicit stress tests and
-1 ignored); (Linux suite numbers pending).
+1 ignored); Linux on `00bec4412`, the same server: 1,606 tests, 1,326 passed, 0 failed, 280 skipped.
 
 ## How the file is found, read and applied
 

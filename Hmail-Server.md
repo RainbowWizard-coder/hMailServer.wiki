@@ -15,7 +15,7 @@ hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP
 | **Protocols served** | SMTP (with ESMTP: SIZE, 8BITMIME, PIPELINING, CHUNKING, BINARYMIME, SMTPUTF8, ENHANCEDSTATUSCODES, DSN, STARTTLS, AUTH), IMAP4rev1 and IMAP4rev2, POP3, ManageSieve |
 | **Database backends** | SQL Server Compact (built in, no setup), Microsoft SQL Server, MySQL/MariaDB, PostgreSQL |
 | **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups (56 in the tree after 6.3.3); a REST API whose OpenAPI document names 137 paths and 202 path-and-method operations in 6.3.3 (158 and 229 in the tree after it), writing as well as reading since 6.3.0; the Control Deck, an administration page in the browser at `/` with 15 views (19 in the tree); a webmail for users at `/portal`; and, in the tree after 6.3.3, the `hmctl` and PowerShell command-line clients |
-| **Regression suite** | 2,410 Windows tests in the tree after 6.3.3 — the gate on commit `3233b0cc4` ran all 2,410: 2,402 passed, none failed, 8 skipped (7 explicit stress tests and 1 ignored). (Linux suite numbers pending.) |
+| **Regression suite** | 2,410 Windows tests in the tree after 6.3.3 — the gate on commit `3233b0cc4` ran all 2,410: 2,402 passed, none failed, 8 skipped (7 explicit stress tests and 1 ignored). The Linux suite on `00bec4412`, the same server: 1,606 tests, 1,326 passed, 0 failed, 280 skipped. |
 | **This wiki** | 53 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
 
 ## The system at a glance
