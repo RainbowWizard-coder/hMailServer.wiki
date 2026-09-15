@@ -40,6 +40,7 @@
 - [[Routes and Relays]]
 - [[The COM API and Scripting]]
 - [[The REST API]]
+- [[Command Line]]
 - [[APIs Reference]]
 
 **5. Contribute to it**

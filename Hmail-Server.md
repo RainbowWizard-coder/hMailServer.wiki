@@ -232,7 +232,7 @@ before any of them: it names the log to open first, which is the step people ski
 | Look up an hMailServer.INI key and its default | [[Settings Reference]] |
 | Find the Control Panel page behind a setting | [[Control Panel Reference]] |
 | Know which protocol keyword the server actually advertises | [[Capabilities and Configuration]] |
-| Script the server, or call it over HTTP | [[The COM API and Scripting]], [[APIs Reference]], [[The REST API]] |
+| Script the server, or call it over HTTP | [[The COM API and Scripting]], [[APIs Reference]], [[The REST API]], [[Command Line]] |
 | Back it up, or restore it | [[Backup and Restore]] |
 | Move from SQL CE to a real database server | [[Migrating the Database Backend]] |
 | Survive the loss of the machine | [[Warm Standby]], [[High Availability Runbook]] |
@@ -300,6 +300,7 @@ The other 48 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[Routes and Relays]] | Smart hosts, per-domain routes, and which hosts may relay through you — the setting most often got wrong in a way that ends on a blocklist |
 | [[The COM API and Scripting]] | The COM object model, and the event scripts that run inside delivery so you can change what happens to a message |
 | [[The REST API]] | The HTTP API and the self-service portal as an administrator meets them: turning the listener on, credentials, and what the routes are for |
+| [[Command Line]] | Administering the server from a shell or from PowerShell: `hmctl`, which the Linux packages install, and the `HmailServer` module, both over the REST API - the verbs, the credentials, and accounts imported from and exported to a CSV file |
 | [[APIs Reference]] | The exhaustive version: four HTTP listeners all off by default, 65 REST routes with authentication and source lines, the web services listener, the metrics listener, and the COM object model |
 
 ### 5. Contribute to it

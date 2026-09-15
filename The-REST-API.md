@@ -6,7 +6,7 @@
 A modern alternative to COM for automation, and the only option from a non-Windows
 machine. Everything on this page was read out of `Server/Common/Util/RestApiServer.cpp`
 and `Server/Common/Util/HttpServer.cpp`; the exhaustive route-by-route reference is
-[[APIs Reference]] section 4.
+[[APIs Reference]] section 4. Two command-line clients speak this API rather than COM - `hmctl` for any shell and a PowerShell module - and they are on [[Command Line]].
 
 ## 1. Turning it on
 
