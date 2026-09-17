@@ -270,7 +270,11 @@ A value stored over the API is in effect, but it is reported as HM5806 when it i
 and as HM5803 at every start until the key's line in the file is changed by hand to the
 same value.
 
-**8. Your first domain.**
+**8. Your first domain.** Open the Control Deck - `http://<host>:8045/` in a
+browser, in any of its twenty languages - sign in as `Administrator` with the
+password from step 3, and add the domain on its *Domains* view: the name, the
+postmaster, and everything else as the Control Panel would set it. The same over
+the API, for a script or a session with no browser:
 
 ```sh
 curl -u Administrator -H "Content-Type: application/json" \
@@ -382,9 +386,12 @@ There is no Control Panel and no COM here. These surfaces:
   writes - domains and accounts, lists, IP ranges, external accounts, rules, routes,
   certificates, listeners, server messages, the settings groups, the backup, the queue,
   the logs and DANE records; the gaps are account groups, folder permissions and
-  application passwords. In the tree after 6.3.3 and not yet released it has 19 views,
-  adding the audit trail, groups, remote-domain policies and per-domain reports, and
-  reaches 359 of 365. What it does **not** have in either is an editor for the
+  application passwords. In the tree after 6.3.3 and not yet released it has 25 views -
+  adding the audit trail, groups, roles, remote-domain policies, per-domain reports,
+  devices, webhooks, spam traps, the reputation watch and what changed from stock -
+  and reaches 382 of the 388 properties the desktop program writes: two settings of
+  the quarantine digest have no REST setter yet, and a folder permission's four
+  fields are writable over REST but no view reaches them. What it does **not** have in either is an editor for the
   `[Settings]` keys as such: its Settings view carries only four of them
   (`SmtpTarpitCount`, `SmtpTarpitDelaySeconds`, `UseLanguage`,
   `RewriteEnvelopeFromWhenForwarding`), so a listener, TLS, OAuth 2.0 or logging
@@ -508,7 +515,7 @@ section, which is where the current state lives.
 
 | Gap | What it means for you |
 |---|---|
-| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles 260 of the suite's files in place - not copies of them, the same text the Windows gate runs - and puts 1,405 of the suite's 2,175 tests against a Linux server. Measured for 6.3.0: **756 pass, 649 skip, 0 fail**, in about 40 minutes, and CI runs them on every push with no `continue-on-error`, so one failing test is a red job. A little of what skips genuinely cannot be asked over HTTP - the COM-only Sieve evaluation, the suite's fake DNS zone, public folders - but most of it is simply routes nobody has written yet: 299 skip sites across 83 reasons, the heaviest being the message object, distribution lists, fetch accounts and folder ACLs. A green job that skips nearly half of what it was handed is worth having; it is not yet the same thing as a suite that tests the Linux server |
+| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles 286 of the suite's files in place - not copies of them, the same text the Windows gate runs - and puts 1,606 of the suite's 2,794 tests against a Linux server. Measured on the tree of 16 September 2026 (`8741806f4`): **1,326 pass, 280 skip, 0 fail**, in about 76 minutes; from 17 September CI runs it as two halves of about 45 minutes each, on every push, with no `continue-on-error`, so one failing test is a red job. What skips is what cannot be asked over HTTP or has no route yet - the COM-only Sieve evaluation, the suite's fake DNS zone, the event-script engine, the message object as COM hands it - and every skip names its reason. A green job that skips a sixth of what it was handed is worth having; it is not yet the same thing as a suite that tests everything the Windows one does |
 | **AArch64 on hardware** | CI builds and installs the packages on an ARM runner; nobody has installed one on ARM hardware by hand yet |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |
