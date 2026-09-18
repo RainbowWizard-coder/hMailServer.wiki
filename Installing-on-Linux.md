@@ -443,10 +443,42 @@ stored values, and any `[Settings]` key of `/etc/hmailserver/hMailServer.ini` it
 held is taken in from the file. A `[Settings]` line edited after the old
 server last started is treated as an edit at that first start (HM5804) and not applied;
 restart the old server once after the last change before upgrading. The server's update
-checker, when enabled, looks for the package name its own platform would
-install and tells you; the *apply* step refuses on Linux, saying that the helper
-it needs is a Windows program, because an unattended package install is not
-something a mail server should do to itself.
+checker, when enabled, looks for the package name its own platform would install
+and tells you.
+
+*In the tree after 6.3.3 and not yet released*, it can also apply it. The server
+runs unprivileged and cannot install a package, so it writes a one-file request
+into `/run/hmailserver` and a root path unit the package enables,
+`hmailserver-update.path`, takes it and runs
+`/usr/lib/hmailserver/hmailserver-update`. That program checks every line of the
+request against root's own configuration rather than the request's word for it,
+stops the unit, **verifies the package again as root** against its Sigstore
+bundle - the same check the server made, made by a process the server could not
+have influenced - and refuses anything that is not a genuine upgrade: the
+version is read from the package itself and compared with what `dpkg` or `rpm`
+says is installed, so a signed but superseded release cannot be put back. Then
+it installs with `apt-get`/`dpkg` or `dnf`/`rpm` (an AppImage is swapped in
+place, the old one kept as `.previous`), starts the unit, waits for the server
+to stay up - and for `/readyz` when the metrics listener is on - reinstalls the
+previous version if it does not, and writes one line to
+`<DataFolder>/Updates/last-apply.txt` that the server reports at its next check
+and the Control Deck shows. A refused request is explained in
+`journalctl -u hmailserver-update` and nowhere else, on purpose: root writes
+nothing into the service user's directory while a process of theirs may still be
+running.
+
+Check that the machine can do it at all with
+
+```sh
+sudo /usr/lib/hmailserver/hmailserver-update check
+```
+
+which names the installer it would use, whether the path unit is active and
+whether the running unit has the runtime directory the request needs. The Debian
+and RPM packages enable and start the path unit for you; Arch does not enable
+units from a package, so there `sudo systemctl enable --now hmailserver-update.path`
+is yours to run. Nothing happens unless you turn the update check on and ask for
+the install, from the Control Deck or over the API.
 
 In a container
 --------------
