@@ -222,6 +222,25 @@ own settings.
 The domain the answer is built for is taken, in order, from an `autoconfig.` prefix on the
 `Host` header, then the `emailaddress` query parameter, then the configured client host name.
 
+#### Delegated mailboxes in the Autodiscover answer
+
+Since 22 September 2026 the Outlook answer also names, after its three `Protocol` blocks, one
+`AlternativeMailbox` element (Exchange calls this automapping) for every account that has opened
+a folder to the account asked about with a right it can read the folder with - the same owners
+the webmail lists under *Shared by*. Because who delegates to whom is not public, those elements
+are answered only to a request that carries HTTP Basic credentials, over HTTPS, for the very
+address it asks about, through the same account logon CardDAV and CalDAV use; a request with no
+credentials, or signed in as somebody else, gets the settings and nothing more, exactly as before,
+and a credential sent over plain HTTP is refused before it is looked at. Two things to know before
+expecting Outlook to act on it: Outlook reads `AlternativeMailbox` for an Exchange account and
+ignores it for an IMAP one, and it sends credentials with Autodiscover only after a 401, which
+this server never returns for an unauthenticated Autodiscover request - so an Outlook IMAP
+profile never sees the element. What puts a delegated mailbox into a client's folder tree is the
+IMAP side: the "Other Users" namespace (`#Users`) that NAMESPACE advertises and LIST fills with the
+owner's folders the client may look up, which an IMAP client that lists that namespace shows under
+the account. None of this has been measured in Thunderbird or Outlook; the element's shape and
+the rule of who may see it are pinned by the regression suite.
+
 ```mermaid
 sequenceDiagram
     autonumber
