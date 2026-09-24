@@ -239,7 +239,7 @@ before any of them: it names the log to open first, which is the step people ski
 | Watch it with Prometheus or an OpenTelemetry collector | [[Monitoring and Health]] |
 | Harden it before it goes public | [[Security Hardening]] |
 | Report a vulnerability | [[Security Policy]] |
-| Know what changed between two versions | [[Changes-Since-6210|Changes-Since-6210]] |
+| Know what changed between two versions | [[Changes-Since-6210]] |
 | Look up a term I do not know | [[Glossary]] |
 | Build it, test it, or send a patch | [[Project Handbook]], [[Contributing]] |
 | Decide whether to run this on the public internet | [[Assurance Case]] |
@@ -331,8 +331,8 @@ The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[Control Panel Reference]] | The Control Panel's pages - 55 in 6.3.3, 64 in the tree after it - and their dialogs, field by field, with the setting or COM property behind each one |
 | [[Control Panel Pages]] | The same tree as the manual described it, page by page, with the screenshots |
 | [[Ports Reference]] | Every socket the server can open and every socket it can open towards something else, and which of the two places configures it |
-| [[Changes-Since-6210|Changes-Since-6210]] | Every user-visible change from 6.2.11 to 6.3.3, and what is in the tree after it, by release and by area, with the schema steps, the new INI keys and their defaults, and what changes on upgrade without a switch |
-| [[Version-History-to-6210|Version-History-to-6210]] | The lineage before this fork |
+| [[Changes-Since-6210]] | Every user-visible change from 6.2.11 to 6.3.3, and what is in the tree after it, by release and by area, with the schema steps, the new INI keys and their defaults, and what changes on upgrade without a switch |
+| [[Version-History-to-6210]] | The lineage before this fork |
 | [[Glossary]] | Each term: what it means, what it means *here*, and the Control Panel page, setting or wiki page to go to next |
 
 ## About this wiki
