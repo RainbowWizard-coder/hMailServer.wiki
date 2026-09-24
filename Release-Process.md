@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [[Changes-Since-6210|Changes-Since-6210]]. Re-copied from master 540347500 on 24 September 2026; its status note at the top says why no release can be completed while the chain is on GitHub.
+> Source of truth: [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [[Changes-Since-6210|Changes-Since-6210]]. Re-copied from master 540347500 on 24 September 2026; its status note at the top says why no release can be completed while the chain is on GitHub, and the notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, repeating it where a reader of one step would otherwise miss it.
 
 
 The order below is not advisory. Each rule exists because violating it has
@@ -43,8 +43,8 @@ flowchart TB
     FUZZ --> GATE["9. Full regression suite on the<br/>STAMPED binary. Nothing skipped.<br/>Any later change voids it"]
     GATE --> NOTES["10. Release notes - every claim<br/>checked against the diff"]
     NOTES --> INST["11. ISCC on hMailServer64.iss.<br/>Never run the installer here"]
-    INST --> SHIP["12. Commit, PR, rebase-merge,<br/>signed annotated tag, draft release,<br/>SBOM, sign, publish"]
-    SHIP --> PM["13. The package managers,<br/>once the release is published"]
+    INST --> SHIP["12. Land on master, signed annotated tag;<br/>then draft release, SBOM, sign, publish -<br/>GitHub Releases and Actions,<br/>which cannot run now"]
+    SHIP --> PM["13. The package managers,<br/>once the release is published -<br/>a GitHub Actions workflow"]
     PM --> LOOP["14. Close the loop on every issue"]
 
     style F stroke-width:3px
@@ -237,6 +237,11 @@ flowchart TB
    At this point the Code Scanning and Dependabot alert pages show no open
    high or critical finding - the thresholds in `SECURITY.md` - or the
    release waits.
+
+   *Now:* those two pages are GitHub's and cannot be read while GitHub is
+   unavailable. Until an automated check runs again, the thresholds are
+   checked by hand, as [[Security Policy]] says under *Vulnerability
+   management policy*.
 10. **README release notes** — every claim checked against the diff. "Fixed"
    means reproduced-then-fixed or negative-control-tested; anything else is
    described as hardening or diagnostics. Unfixed known issues are named as
@@ -256,7 +261,20 @@ flowchart TB
    dispatched by hand: after the draft release exists and its installer asset
    is uploaded, `gh workflow run "Installer smoke test" -f release_tag=vX.Y.Z`,
    and it must be green **before** the release is published.
-12. **Commit** (as chrisholloway5, no co-author trailers - history has been
+
+   *Now:* the `build-inputs-1` release is on GitHub and unreachable, so a
+   machine that does not already hold those files cannot build the
+   installer, and the smoke test is a GitHub Actions workflow that cannot run.
+12. *Now:* this step is the chain as it ran on GitHub. Since 14 September 2026
+    no approval is required, and since 24 September 2026 commits are made as
+    Christopher Holloway, the identity of the GitLab account `Progressiverobot`;
+    a tree that has passed the gate lands on `master` by fast-forward, with no
+    pull request. The draft release, the Linux packages, the SBOMs, the
+    signing and the smoke test are GitHub Releases and GitHub Actions, and
+    cannot run until the chain moves, which is planned roadmap work and not
+    yet done.
+
+    **Commit** (as chrisholloway5, no co-author trailers - history has been
     rewritten once to remove them, and will be again). `master` is protected:
     changes arrive by pull request with an approving review from someone other
     than the last person to push, force-pushes and deletions are refused, and
@@ -404,6 +422,10 @@ flowchart TB
     signed installer is not the built installer: signing changes the bytes, and a
     package manager handing out a mismatched hash is a broken install for every
     user of it.
+
+    *Now:* the *Package managers* workflow is a GitHub Actions workflow and
+    cannot run, and the manifests' installer URL is a release asset on GitHub,
+    so neither half of this step can be done until the chain moves.
 14. **Close the loop**: answer every issue the release resolves (and close
     them), update the ones it does not resolve saying so plainly.
 
@@ -475,7 +497,10 @@ before publication rather than after somebody notices.
 
 ### Verifying what was published
 
-Anyone can check both halves without trusting this project's word for either:
+Anyone can check both halves without trusting this project's word for either. The
+releases are on [GitLab](https://gitlab.com/Progressiverobot/hmailserver/-/releases)
+now, carrying the same files, byte for byte, as when they were published on GitHub, so
+these checks work exactly as they did; nothing in them contacts GitHub:
 
 ```
 # the tag was signed by the key in .github/allowed_signers
@@ -489,11 +514,13 @@ cosign verify-blob \
   hMailServer-6.2.28-x64.exe
 ```
 
-Signing is keyless Sigstore through GitHub OIDC and is recorded in Rekor; there is no
-long-lived private key to steal. What it does **not** give you is a SmartScreen-quiet
-download: the installer is not Authenticode-signed, and Windows does not read Sigstore
-bundles. Azure Trusted Signing is the named route to fixing that and has not been
-taken yet.
+Every release up to 6.3.3 was signed keylessly, through GitHub's OIDC identity, and
+recorded in Rekor; there is no long-lived private key to steal. Only GitHub Actions can
+issue that identity, so no later release can carry it while GitHub is unavailable, and
+[[Security Policy]] will say which identity a later release carries when the chain
+moves. What Sigstore does **not** give you is a SmartScreen-quiet download, because
+Windows does not read Sigstore bundles; that is Authenticode, which the installer has
+carried since 6.3.1 (see *Authenticode* below).
 
 Two more things a reader can check for themselves:
 

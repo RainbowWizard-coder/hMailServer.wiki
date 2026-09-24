@@ -1,6 +1,6 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. Its status note says that where it describes the GitHub repository - the ruleset and its approvals, repository admin, private vulnerability reporting - it describes how the project ran there, but its body still says so in the present tense; this copy puts those passages in the past tense and says what happens now, from that status note and from CONTRIBUTING.md and SECURITY.md at the same commit. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
 
 
 Governance
@@ -51,8 +51,8 @@ on GitHub) and Zain Ul Abidin (`Zainulabidin90` on GitHub).**
 
 The maintainers are accountable for the project. In practice this means:
 
-- **Accepting changes.** Reviewing and merging pull requests, and deciding
-  what does and does not belong in the fork.
+- **Accepting changes.** Reviewing merge requests, landing changes on
+  `master`, and deciding what does and does not belong in the fork.
 - **Releasing.** Producing releases according to [Release Process](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md),
   including running the full regression suite against the exact binary being
   shipped, and signing every release asset.
@@ -74,32 +74,33 @@ Who holds which today:
 | Direction | Yes | Yes |
 | Infrastructure | Yes | No |
 
-Christopher Holloway holds admin rights on the GitHub repository and the
-signing and release path. Zain Ul Abidin holds write access to the
-repository, which is enough to review and merge pull requests and to run the
-release workflows. Two of the duties above need more than write access, and
-neither is in place yet:
+On GitHub, Christopher Holloway held admin rights on the repository and the
+signing and release path, and Zain Ul Abidin held write access, which was
+enough to review and merge pull requests and to run the release workflows.
+On GitLab the project is `Progressiverobot/hmailserver`, and `Progressiverobot`
+is Christopher Holloway's account; GOVERNANCE.md does not yet say what access
+Zain Ul Abidin holds there. Two of the duties above need more than write
+access, and neither is in place yet:
 
 1. **Releasing** needs Zain Ul Abidin's SSH signing key in
    [.github/allowed_signers](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/allowed_signers): the signing workflow
-   refuses a tag that does not verify against that file. A release also needs
+   refuses a tag that does not verify against that file (it is a GitHub Actions
+   workflow and cannot run now; see the status note above). A release also needs
    a machine set up to run [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md) steps 4 to 11 — the
    regression suite, the fuzz runs and the installer build. Until both are in
    place, releases are tagged by Christopher Holloway.
-2. **Security response** needs repository admin or the organisation's
-   security manager role. Reports arrive through GitHub's private
-   vulnerability reporting: GitHub notifies repository admins and security
-   managers of a new report and lets them, and organisation owners, see every
-   advisory, while anyone else sees a report only once added to it as a
-   collaborator, and cannot publish it. Until one of the roles is granted, Zain
-   Ul Abidin sees a report only if Christopher Holloway adds Zain Ul Abidin to
-   it, so security response rests on Christopher Holloway in practice. (The
-   security manager role is organisation-wide: it also gives read access to
-   every Progressiverobot repository.)
+2. **Security response** needs access to the private reports. They now
+   arrive as confidential issues on the GitLab project, by either route in
+   [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md),
+   and one maintainer, Christopher Holloway, receives them, so security
+   response rests on Christopher Holloway in practice. On GitHub the reports
+   came through private vulnerability reporting, which notified repository
+   admins and security managers only; Zain Ul Abidin held neither role and saw
+   a report only when Christopher Holloway added Zain Ul Abidin to it.
 
 ### Contributor
 
-Anyone who opens a merge request (a pull request, on GitHub). Contributors are expected to follow
+Anyone who opens a merge request (a pull request, when the project was on GitHub). Contributors are expected to follow
 [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md): keep changes focused, keep the
 regression suite green, add or update regression tests for behaviour changes,
 use parameterised SQL exclusively, and accept that contributions are licensed
@@ -119,38 +120,32 @@ Reporters are credited for security findings unless they ask not to be.
 How decisions are made
 ----------------------
 
-**Ordinary changes.** Either maintainer decides on a contributor's pull
-request; a maintainer's own pull request also needs the other's approval (see
-Review). The reasoning is recorded where the decision happens — in the pull
-request, in the issue, or in the release notes. The project's habit is to
+**Ordinary changes.** Either maintainer decides on a contributor's merge
+request; a maintainer's own change needs no other approval (see Review). The
+reasoning is recorded where the decision happens — in the merge request, in
+the issue, in the commit message, or in the release notes. The project's habit is to
 write down *why* rather than just *what*; the release notes are the clearest
 example of this and are the intended place to look for the reasoning behind a
 behavioural change.
 
-**Review.** A pull request authored by one maintainer, or opened by an agent
-on one maintainer's behalf, is approved by the other before it is merged. The
-master ruleset enforces this: a merge needs an approving review from someone
-other than the last person to push, so a reviewer suggests changes rather than
-pushing to the author's branch. A pull request Copilot opens under its own
-identity, rather than for one maintainer, needs both maintainers' approval: the
-ruleset adds one approval for those. The rule binds both maintainers: while
-either is unavailable, the other's own pull requests, release pull requests
-included, wait too. When waiting would hold up something urgent — a security
-fix inside its disclosure window, or a broken build on master — only an
-administrator on the ruleset's bypass list can merge first; Zain Ul Abidin's
-write access carries no bypass. A change merged that way is reviewed
-afterwards, and its pull request says that it was merged before review, and
-why. Reviews are recorded on the pull request rather than anywhere private,
-because that record is what shows that a second person has read the change.
+**Review.** A contributor's merge request is read by a maintainer, who may
+ask for changes on it and runs the full Windows regression gate on the bench
+before anything lands
+([CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md#merge-requests)).
+No approval rule is configured on GitLab. A maintainer's own change that has
+passed the gate lands on `master` by fast-forward, with no merge request, and
+its commit message records what was run; `master` is protected and its
+history is linear. On GitHub, until 14 September 2026, the master ruleset
+required a maintainer's own pull request to be approved by the other
+maintainer, and a pull request Copilot opened under its own identity to be
+approved by both, and those reviews were recorded on the pull request.
 
 **Disagreements.** Raise them on the issue in question. A maintainer will
 respond with a reason, not just a verdict. A closed issue is not a closed
 conversation — reopening it with new information (especially a reproduction)
 is welcome, and has changed outcomes before. If the maintainers disagree, both
 positions are written on the issue and Christopher Holloway decides, recording
-the reason there. When that decision is to merge a pull request the other
-maintainer has not approved, the other maintainer approves it and records the
-disagreement in the review.
+the reason there.
 
 **Scope.** Whether something belongs in the fork is decided against one
 question: does it serve people running this as a mail server in production?
@@ -161,10 +156,8 @@ not a preference — an upgrade must preserve configuration and mail.
 [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), not by consensus. They are the
 maintainers' to make, and either maintainer may decide alone when waiting for
 the other would miss that timetable. Until the second note under
-[Maintainers](#maintainers) is resolved, only Christopher Holloway is notified
-of a report and can publish an advisory, so in practice those decisions are
-Christopher Holloway's; and a fix authored by Zain Ul Abidin always needs
-Christopher Holloway's approval to merge (see Review).
+[Maintainers](#maintainers) is resolved, only Christopher Holloway receives a
+report, so in practice those decisions are Christopher Holloway's.
 
 Becoming a maintainer
 ---------------------
@@ -190,7 +183,7 @@ so that a successor knows what to look for:
 
 | Asset | What it is for |
 |---|---|
-| GitHub repository admin | Repository settings and rulesets, including who may bypass them, secrets and variables, private vulnerability reports and security advisories, and granting access |
+| Ownership of the GitLab project | The project's settings, the protected `master` branch, the confidential issues and the Service Desk address that security reports arrive by, and granting access. On GitHub this was repository admin: settings and rulesets, secrets and variables, private vulnerability reports and advisories |
 | Release signing path | Sigstore cosign keyless signing of release assets, and the SSH keys listed in `.github/allowed_signers` that sign release tags (one today, Christopher Holloway's) |
 | Code-signing material | Signing the Windows installer |
 | Build environment recipe | Visual Studio 2026 / v145 plus the external libraries under `hMailServerLibs` |
@@ -200,10 +193,12 @@ Everything needed to *build, test, release and verify* the product is
 committed to this repository and documented — in
 [README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/README.md), [Architecture](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md),
 [Release Process](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), the scripts under `build/`, and the workflows under
-`.github/workflows/`. Deliberately, nothing about producing a release depends
+`.github/workflows/` (GitHub Actions workflows, which do not run on GitLab; see
+the status note above). Deliberately, nothing about producing a release depends
 on knowledge that exists only in one maintainer's head.
 
-Note that release-asset signing is **keyless** (Sigstore, via GitHub OIDC), so
+Note that release-asset signing has been **keyless** (Sigstore, through
+GitHub's OIDC token service, for every release up to 6.3.3), so
 there is no private key behind it to inherit or to lose, which removes the
 single most common continuity failure for a small project. Release *tags* are
 signed with a maintainer's own SSH key, which must be listed in
@@ -219,13 +214,11 @@ person's.** Christopher Holloway keeps the critical credentials in a managed
 arrangement that a trusted person can reach if Christopher Holloway is
 confirmed unavailable, together with the legal authority to use them, so the
 project could create and close issues, accept changes and publish a release
-within days rather than being locked out. A second maintainer with write
-access means a contributor's pull request can be reviewed and merged without
-that arrangement. Zain Ul Abidin's own pull requests cannot: the master
-ruleset requires an approval from someone other than the last person to push,
-and GitHub does not let authors approve their own pull requests, so while
-Christopher Holloway is unavailable, those pull requests wait on the
-arrangement too.
+within days rather than being locked out. A second maintainer means a
+contributor's merge request can be reviewed without that arrangement. Until
+14 September 2026 Zain Ul Abidin's own pull requests could not be merged
+without it either, because the GitHub master ruleset required an approval from
+someone other than the last person to push; GitLab requires no approval.
 
 What remains true, stated as plainly as the single-maintainer position was:
 
@@ -239,8 +232,8 @@ What remains true, stated as plainly as the single-maintainer position was:
 - **Administration rests on one person.** Only Christopher Holloway holds
   repository admin and the credentials under
   [Critical assets](#critical-assets); while Christopher Holloway is
-  unavailable, settings, rulesets, access and security advisories wait on the
-  arrangement above.
+  unavailable, settings, the protected branch, access and security reports
+  wait on the arrangement above.
 - **Two of the duties need more than write access.** Releasing needs a second
   tag-signing key and a release machine, and security response needs access to
   private reports; see the notes under [Maintainers](#maintainers).

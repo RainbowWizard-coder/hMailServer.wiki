@@ -312,7 +312,7 @@ The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
 |---|---|
 | [[Project Handbook]] | Building each component, running the suite, the checks a change must pass, and cutting a release — the whole project in one page |
 | [[Architecture]] | A map of the codebase for someone about to change it: where a change goes, and the constraints that have already caused bugs here |
-| [[Contributing]] | The short build, the DCO sign-off, and the checks a pull request has to pass |
+| [[Contributing]] | The build, the DCO sign-off, the checks to run by hand before a merge request, and how a change reaches `master` |
 | [[Release Process]] | The ordered, gated release procedure. Every rule in it exists because breaking it cost a release cycle or nearly shipped a defect |
 | [[Governance]] | Who decides what, described as the project actually runs today rather than as an aspiration |
 | [[Assurance Case]] | What the project claims about its own security, the argument and evidence for each claim, and what it deliberately does not claim |

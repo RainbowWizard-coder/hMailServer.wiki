@@ -1,6 +1,6 @@
 # Project Handbook
 
-Building each component, running the tests, the contribution rules and required checks, the release process, verifying a release, the security policy, governance, the assurance case, the licence and the third-party components. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose. The build graph, the pre-flight table and the CI diagrams were added on 8 September 2026 and drawn from `build/`, `build/preflight-tests.ps1` and `.github/workflows/` as they stand in 6.2.28.
+Building each component, running the tests, the contribution rules and required checks, the release process, verifying a release, the security policy, governance, the assurance case, the licence and the third-party components. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose. The build graph, the pre-flight table and the CI diagrams were added on 8 September 2026 and drawn from `build/`, `build/preflight-tests.ps1` and `.github/workflows/` as they stood in 6.2.28.
 
 
 Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-wave, v6.2.24-5-gf13ac06fc) and the GitHub repository Progressiverobot/hmailserver via `gh api`. Paths are relative to the repository root unless stated. "(doc)" means the fact is what a document says and was not independently checkable from code; "(code)" means it was grepped/parsed; "(gh)" means it came from the GitHub API.
@@ -8,8 +8,9 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 > GitHub has been unavailable to the project since 18 September 2026, and its home is GitLab:
 > <https://gitlab.com/Progressiverobot/hmailserver>. What this page says about GitHub - its required
 > checks, rulesets, release workflows, `gh` commands and security advisories - is the project as it was
-> on 4 September 2026. The process now is in [[Contributing]], [[Security Policy]] and
-> [[Release Process]], which copy the repository's own documents.
+> on 4 September 2026. None of those checks or workflows runs on GitLab, which has no CI yet. The
+> process now is in [[Contributing]], [[Security Policy]], [[Governance]] and [[Release Process]],
+> which copy the repository's own documents, and sections 7 to 12 below say what has changed.
 
 ## 1. Identity and versions
 
@@ -43,7 +44,7 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 - .NET SDK pinned to 10.0.303, `rollForward latestFeature`, `allowPrerelease false` (source: global.json:3-6, code)
 - All ten .csproj under source/Tools target `net10.0-windows` (ControlPanel, ControlPanel.Core, ControlPanel.Tests, DataDirectorySynchronizer, DBSetup, DBSetupQuick, DBUpdater, ImportTool, ImportTool.Tests, Shared) (source: `grep TargetFramework hmailserver/source/Tools/*/*.csproj`, code)
 - Control Panel assembly name is `hMailCP` (WPF, WinExe) (source: hmailserver/source/Tools/ControlPanel/ControlPanel.csproj:4-15, code)
-- NuGet lock files are enforced: `RestorePackagesWithLockFile=true` and `EnableWindowsTargeting=true` for every Tools project (source: hmailserver/source/Tools/Directory.Build.props:17,33, code); CI restores with `--locked-mode` (source: .github/workflows/ci.yml:65,75,113)
+- NuGet lock files are enforced: `RestorePackagesWithLockFile=true` and `EnableWindowsTargeting=true` for every Tools project (source: hmailserver/source/Tools/Directory.Build.props:17,33, code); CI restored with `--locked-mode` on GitHub (source: .github/workflows/ci.yml:65,75,113), and [[Contributing]] has the same restore run by hand now
 - The regression suite targets .NET Framework 4.8.1 (`<TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>`) with NUnit 4.6.1, NUnit.ConsoleRunner 3.22.0, NUnit3TestAdapter 6.3.0 (source: hmailserver/test/RegressionTests/RegressionTests.csproj:38; hmailserver/test/RegressionTests/packages.config:31-33, code)
 - The .NET tools build against a checked-in TlbImp wrapper `hmailserver/source/Tools/Interop/Interop.hMailServer.dll`, so no registered typelib is needed for `dotnet build` (source: hmailserver/source/Tools/Interop/README.md:3-7; ci.yml:6-7)
 - Building on a machine with a production hMailServer: pass `/p:PreBuildEventUseInBuild=false /p:PostBuildEventUseInBuild=false` - build.ps1 already does (source: README.md:295; build/build.ps1:44-45, code)
@@ -152,7 +153,7 @@ Three traps this graph encodes:
 - Tests that provoke a reported error must clear it with `CustomAsserts.AssertReportedError(...)`; `PerformBasicSetup` calls `AssertNoReportedError` (source: ARCHITECTURE.md "Tests", doc)
 - Run elevated: the suite starts/stops the hMailServer and SpamAssassin services; unelevated those tests report inconclusive (source: README.md:519-520, doc)
 - Never `dotnet test` the RegressionTests project; it is .NET Framework/packages.config and is built with MSBuild (source: build-tests.ps1; RegressionTests.csproj:38, code)
-- Control Panel unit tests: `dotnet test hmailserver/source/Tools/ControlPanel.Tests/ControlPanel.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"` (cobertura) in CI; the coverage upload to GitHub is `fail-on-error: false` because the Code Quality repository setting is deliberately off (source: ci.yml:77-148, code)
+- Control Panel unit tests: `dotnet test hmailserver/source/Tools/ControlPanel.Tests/ControlPanel.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"` (cobertura) in CI on GitHub, where the coverage upload was `fail-on-error: false` because the Code Quality repository setting was deliberately off (source: ci.yml:77-148, code)
 - Import Tool unit tests: `dotnet test hmailserver/source/Tools/ImportTool.Tests/ImportTool.Tests.csproj -c Release --no-build` runs in the "Build .NET tools" job after the solution build (the Maildir reader: folders, messages, file-name flags, line endings) (source: ci.yml:118-126, code)
 - Other test projects under hmailserver/test (PerformanceTests, MemoryTests, StressTest, TestBedUI, TestInvalidConnections, VMTestRunner.Console, PerformanceTest, hMailServer.PerformanceTests, hMailServer.PerformanceTests.Console, hMailServer.Test.Infrastructure) exist but are built by nothing (source: `find hmailserver/test -name *.csproj`; no reference in build/ or .github/workflows, code)
 
@@ -199,6 +200,15 @@ builds a machine towards.
 
 ## 7. Contribution rules
 
+*Now:* a change is a GitLab merge request against `master`, from a fork. Nothing runs automatically
+on GitLab, so the checks are run by hand: by the contributor before opening the merge request, who
+says in it which were run, and by the maintainer, who runs the full Windows regression gate on the
+bench before the change lands on `master` by fast-forward. Nothing enforces the DCO sign-off; the
+maintainer checks it at review. A defect or a question is an issue with the Bug or Question template
+(GitLab has no Discussions), and a security report goes to a confidential issue or the Service Desk
+address. Since 24 September 2026 the maintainer's commits are made as Christopher Holloway. The
+bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is the current text.
+
 - Code of Conduct: Contributor Covenant (source: .github/CODE_OF_CONDUCT.md:1; CONTRIBUTING.md:5-6)
 - DCO sign-off: `git commit -s` adds `Signed-off-by:`; no CLA; fix is `git commit --amend -s` (source: .github/CONTRIBUTING.md:40-48)
 - The DCO check (`.github/workflows/dco.yml`, job "Signed-off-by on every commit") runs on `pull_request` to master only, requires the trailer to contain the commit AUTHOR's email, and is skipped entirely when the PR author is `dependabot[bot]` or has `author_association` OWNER or MEMBER (source: dco.yml:28-42,59-70, code)
@@ -217,6 +227,13 @@ builds a machine towards.
 - Contributions are licensed AGPLv3 (source: CONTRIBUTING.md:66-69)
 
 ## 8. CI workflows and required checks
+
+*Now:* none of these runs. They are GitHub Actions workflows, kept in `.github/workflows/` in case
+GitHub returns; GitLab reads none of them, and there is no CI on GitLab yet. What they checked is
+run by hand - the checkers listed in [[Contributing]] under *The checkers*, the server build with
+`/WX`, and the regression gate on the bench - and the rulesets and required checks below were the
+GitHub repository's: on GitLab `master` is protected, no approval is required, and changes land by
+fast-forward. This section is the GitHub repository as it stood on 4 September 2026.
 
 Twelve workflow files under `.github/workflows/` (names as declared, code):
 
@@ -242,10 +259,10 @@ Branch and tag protection (gh, ruleset API, 2026-09-04):
 - Ruleset "Protect release tags" (id 20539388, active) on `refs/tags/v*`: `deletion` and `non_fast_forward` blocked
 - Classic branch protection is not used (`/branches/master/protection` returns 404 "Branch not protected"); protection is entirely via rulesets
 
-### What a pull request has to pass
+### What a pull request had to pass
 
-Nine status checks are required on `master`. They come from six workflows; the other
-six workflows either do not run on pull requests at all, or run and are advisory. The
+Nine status checks were required on `master`. They came from six workflows; the other
+six workflows either did not run on pull requests at all, or ran and were advisory. The
 diagram is the PR path only — the schedule and release paths are in the table below.
 
 ```mermaid
@@ -350,13 +367,22 @@ Two structural facts about that table:
 - **Nothing in CI runs the regression suite.** The 2,127-test gate is a bench-only
   step (RELEASE.md 8b and 9), which is why "green CI" and "green gate" are different
   claims and the release notes report them separately.
-- **The two release workflows are dispatched by hand.** GitHub delivers no `release`
+- **The two release workflows were dispatched by hand.** GitHub delivers no `release`
   event for a *draft* release — measured here, not assumed — so the `release: created`
   trigger only covers a release published without a draft, which is the path that can
   no longer attach anything. See [[Release Process]].
 
 
 ## 9. Release process (outline)
+
+*Now:* no release can be completed. The draft release, the Linux packages, the SBOMs, the signing,
+the installer smoke test and the package managers are GitHub Releases and GitHub Actions, and the
+installer's fetched inputs come from the `build-inputs-1` GitHub release, so steps 11 and 12 cannot
+be finished until the chain moves, which is planned roadmap work and not yet done. Since 14 September
+2026 no approval is required, and since 24 September 2026 commits are made as Christopher Holloway;
+a tree that has passed the gate lands on `master` by fast-forward, with no pull request. [[Release
+Process]] copies RELEASE.md as it is now, status note and all; the outline below is RELEASE.md on
+4 September 2026.
 
 The thirteen ordered steps of RELEASE.md (source: RELEASE.md:6-153, doc, with script facts checked in code):
 
@@ -386,9 +412,16 @@ Mechanics that are facts rather than advice:
 
 ## 10. Verifying a release (what a user can check)
 
+*Now:* the releases are on [GitLab](https://gitlab.com/Progressiverobot/hmailserver/-/releases). Every
+release up to 6.3.3 was first published on GitHub, and GitLab's releases page carries the same files,
+byte for byte, with the same signatures and Sigstore bundles, so the checks below verify them exactly
+as they did. The signing identity names GitHub's workflow because that is where those files were
+signed; only GitHub Actions can issue it, so no later release can carry it while GitHub is
+unavailable ([[Security Policy]], *Verifying a release*).
+
 - Tag signature: `git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.24` (source: SECURITY.md:86-92; .github/allowed_signers:5)
 - Asset signature: `cosign verify-blob --bundle hMailServer-x.y.z-x64.exe.cosign.bundle --certificate-identity-regexp '^https://github\.com/Progressiverobot/hmailserver/' --certificate-oidc-issuer https://token.actions.githubusercontent.com hMailServer-x.y.z-x64.exe` (source: SECURITY.md:94-104; sign-release.yml:30-36)
-- Signing is keyless Sigstore via GitHub OIDC, recorded in Rekor; no long-lived key exists (source: sign-release.yml:18-22; GOVERNANCE.md:111,123-125)
+- Signing was keyless Sigstore via GitHub OIDC, recorded in Rekor; no long-lived key exists (source: sign-release.yml:18-22; GOVERNANCE.md:111,123-125)
 - Reproducible binary hash for v6.2.28: `9E89C1E3ABF4DD36560B0B5F3515BDA3DAB8B96F00EF35DA5376A9B60176BD15` (hMailServer.exe 6.2.28.38) with the v145 toolset and the README library layout; the v6.2.27 hash was `8CD745C49657A2E02989A8A86E9290C0AA49D317466B860C3749C757C129410F` (6.2.27.37, identical across three clean Release builds) and the v6.2.24 hash `64406163b1a3a8a865e34d74883b5e2a05a5a1c476b500b26745cde67d8a989b` (source: release notes' verification sections, gh)
 - The installer is Authenticode-signed from 6.3.1 (11 September 2026) with Azure Artifact Signing, countersigned; SmartScreen still warns on reputation and Sigstore remains the provenance check for every asset; releases before 6.3.1 are unsigned and immutable (source: v6.3.1 body; sign-release.yml authenticode job)
 - SBOMs: SPDX 2.3 JSON and CycloneDX JSON, produced by Syft plus the native-dependency merge (source: sbom.yml:55-85; build/merge-native-dependencies-into-sbom.ps1:4-9)
@@ -398,13 +431,20 @@ Mechanics that are facts rather than advice:
 - Supported: 6.3.x yes; < 6.3 no (source: SECURITY.md:5-8 at master 540347500; it said 6.2.x when this page was written)
 - Report privately through a GitLab confidential issue, <https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded)
 - Targets: acknowledgement 5 working days; initial assessment 10 working days; fix for a confirmed vulnerability 90 days from acknowledgement; single maintainer, not contractual (source: SECURITY.md:26-34)
-- Coordinated disclosure on a 90-day timetable; advisory published at fix or 90 days, whichever first; reporter credited unless they decline; no NDA, no bounties; CVE requested through GitHub (source: SECURITY.md:36-47)
+- Coordinated disclosure on a 90-day timetable; the vulnerability published at fix or 90 days, whichever first; reporter credited unless they decline; no NDA, no bounties; a CVE ID requested through GitLab, a CVE Numbering Authority for projects on GitLab.com, from the report's confidential issue (source: SECURITY.md at master 540347500, *Coordinated disclosure*; this page first recorded advisories and CVEs through GitHub)
 - In scope: RCE/memory corruption in protocol handlers; auth/authz bypass; TLS/crypto (DANE, MTA-STS, DKIM/ARC, certificates); SQL injection; privilege escalation via the service or COM API (source: SECURITY.md:49-58)
 - Out of scope: findings requiring an existing administrator account; missing hardening on a listener deliberately exposed without TLS; scanner output with no demonstrated impact (banners, TLS grades); third-party dependency vulnerabilities with no path from hMailServer (source: SECURITY.md:60-75)
 - Supply chain: SBOM (SPDX + CycloneDX) covering .NET and native deps on every release; committed binaries inventoried, checksummed and verified on every build (source: SECURITY.md:77-82)
-- Issue template routes "Security vulnerability" to the advisory URL (source: .github/ISSUE_TEMPLATE/config.yml:3-5)
+- On GitHub the issue template chooser routed "Security vulnerability" to the advisory URL (source: .github/ISSUE_TEMPLATE/config.yml:3-5); on GitLab a report uses the **Security** template on a confidential issue (source: SECURITY.md at master 540347500; `.gitlab/`)
 
 ## 12. Governance
+
+*Now:* GOVERNANCE.md at master 540347500 names two maintainers, Christopher Holloway and Zain Ul
+Abidin, and its status note says that where it describes the GitHub repository - the ruleset and its
+approvals, repository admin, private vulnerability reporting - it describes how the project ran
+there; on GitLab no approval is required, `master` is protected, and a change that has passed the
+gate lands by fast-forward. [[Governance]] copies it. The bullets below are GOVERNANCE.md on
+4 September 2026.
 
 - Single-maintainer project stewarded by Progressive Robot Ltd; Christopher Holloway (`@chrisholloway5` on GitHub) holds every role; decisions made in the open on the issue tracker (source: GOVERNANCE.md:13-15,29)
 - Maintainer duties: accepting changes, releasing per RELEASE.md (full suite on the exact shipped binary, signing every asset), security response per SECURITY.md, direction via Roadmap.md, infrastructure/credentials (source: GOVERNANCE.md:31-47)
@@ -412,11 +452,11 @@ Mechanics that are facts rather than advice:
 - Reporter: SUPPORT.md for defects, SECURITY.md for security; credited unless they decline (source: GOVERNANCE.md:59-66)
 - Decisions: maintainer decides with reasons recorded in the PR/issue/release notes; disagreements on the issue, reopening with a reproduction welcome; scope test is "does it serve people running this as a mail server in production"; compatibility with existing deployments is a standing constraint; security decisions are the maintainer's alone (source: GOVERNANCE.md:71-89)
 - Becoming a maintainer: demonstrated sustained judgement plus willingness to take release and security duties; say so on an issue (source: GOVERNANCE.md:94-100)
-- Critical assets: GitHub repo admin; release signing path (Sigstore keyless, no private key held); "code-signing material - signing the Windows installer"; build environment recipe (VS 2026/v145 + hMailServerLibs); test environment recipe (source: GOVERNANCE.md:108-114). NOTE: the installer is not Authenticode-signed today (SECURITY.md:107), so the "code-signing material" row describes an asset the project does not currently hold - see section 17.
+- Critical assets: GitHub repo admin; release signing path (Sigstore keyless, no private key held); "code-signing material - signing the Windows installer"; build environment recipe (VS 2026/v145 + hMailServerLibs); test environment recipe (source: GOVERNANCE.md:108-114). NOTE: when this was written the installer was not Authenticode-signed (SECURITY.md:107), so the "code-signing material" row described an asset the project did not then hold; it has been signed since 6.3.1 - see sections 10 and 17.
 - Continuity: knowledge bus factor 1; access continuity arranged (credentials in a managed arrangement a trusted person can reach); mitigations: everything scripted and committed, keyless signing, AGPLv3 permits a fork (source: GOVERNANCE.md:130-151)
 - Changing GOVERNANCE.md: by pull request, maintainer decides with a reason (source: GOVERNANCE.md:156-158)
 - Regulatory position: "out of scope as a manufacturer" under the EU Cyber Resilience Act and revised Product Liability Directive, reviewed 12 August 2026, self-assessment not legal advice; premises: AGPLv3, no paid edition/support/hosting, no telemetry, one individual (source: hmailserver/docs/RegulatoryScope.md:1-26, doc)
-- Scorecard is measured and published to the OpenSSF API (`publish_results: true`, since 5 September 2026); Branch-Protection and Code-Review checks are expected to fail on a single-maintainer repo (source: scorecard.yml:9-15,74-86)
+- Scorecard was measured and published to the OpenSSF API (`publish_results: true`, since 5 September 2026) by a GitHub Actions workflow, which has not run since 18 September 2026; Branch-Protection and Code-Review checks were expected to fail on a single-maintainer repo (source: scorecard.yml:9-15,74-86)
 
 ## 13. Assurance case: claims and how each is backed
 
@@ -445,7 +485,7 @@ Backing, as claimed and as checked in code:
 - Session ceiling: `GetClientSessionCeiling()` (source: IniFileSettings.h:209, code); `DatabaseUnavailableMarker.cpp` exists under Common/SQL and is used by DatabaseConnectionManager.cpp, BackupExecuter.cpp, IniFileSettings.cpp (code)
 - Compiler hygiene: /WX, CFG, /GS-DEP-ASLR (see section 4; PE header verified)
 - SMTP smuggling rule (CVE-2023-51764): bare-LF accepted only with "Allow incorrect line endings", and only at buffer end (source: ASSURANCE-CASE.md section 6, doc - not re-verified here; protocol readers should confirm the setting name)
-- Static analysis: "CodeQL runs on every push and pull request" is exactly true for C# only. The C++ job "Analyze (c-cpp)" runs on every push to master, weekly and on dispatch, but not on pull requests (codeql.yml:163); since it moved to the hosted `windows-2025-vs2026` image on 5 September 2026 it completes - e.g. run 34179895726 (push, 2026-09-08) "Analyze (c-cpp) (windows-2025-vs2026): success" (source: `gh run view <id> --json jobs`, gh; Roadmap.md:1368). Before that, every scheduled run since the job was added on 2026-08-13 had been cancelled waiting for a self-hosted runner that was never registered.
+- Static analysis: "CodeQL runs on every push and pull request" is exactly true for C# only. The C++ job "Analyze (c-cpp)" runs on every push to master, weekly and on dispatch, but not on pull requests (codeql.yml:163); since it moved to the hosted `windows-2025-vs2026` image on 5 September 2026 it completes - e.g. run 34179895726 (push, 2026-09-08) "Analyze (c-cpp) (windows-2025-vs2026): success" (source: `gh run view <id> --json jobs`, gh; Roadmap.md:1368). Before that, every scheduled run since the job was added on 2026-08-13 had been cancelled waiting for a self-hosted runner that was never registered. CodeQL is a GitHub Actions workflow and has not run since 18 September 2026; nothing runs it on GitLab yet.
 - Fuzzing: libFuzzer harnesses under `fuzz/` for MIME only; HTML/iCalendar/vCard not done; the corpus is generated by `make-corpus.ps1`, not committed (source: fuzz/README.md:4-6,47; hmailserver/docs/Fuzzing.md:10-13). The /EHa + `catch (...)` crash-oracle problem is documented (Fuzzing.md "Why this waited on the crash oracle").
 - Supply chain (C7): sign-release.yml, verify-binary-provenance.yml, sbom.yml, Dependabot, dependency-review (see section 8)
 - Evidence table names: `fuzz/`, CodeQL workflow, `/WX` in hMailServer.vcxproj, regression suite; `Server/Common/BO/`; `HashCreator.cpp`, `IniFileSettings.cpp`; `TCPConnection.cpp`, `SslContextInitializer.cpp`; CONTRIBUTING.md SQL rule; `.github/workflows/sign-release.yml`, `verify-binary-provenance.yml`, `sbom.yml` (source: ASSURANCE-CASE.md section 7)
