@@ -13,7 +13,8 @@ this project's.
 ```mermaid
 flowchart LR
     UP["Original hMailServer<br/>32-bit, unmaintained"] --> V600["6.0.0<br/>the toolchain and crypto rebuild:<br/>VS 2026, OpenSSL 4.0, Boost 1.91,<br/>PostgreSQL 18, 64-bit only"]
-    V600 --> V620["6.2.0 - 6.2.4<br/>the administration rebuild:<br/>Control Panel replaces the<br/>classic Administrator"]
+    V600 --> V610["6.1.0<br/>the first web Control Deck;<br/>themes and Ctrl+K in the<br/>classic Administrator"]
+    V610 --> V620["6.2.0 - 6.2.4<br/>the administration rebuild:<br/>Control Panel replaces the<br/>classic Administrator"]
     V620 --> V625["6.2.5 - 6.2.9<br/>fixing what the rebuild broke,<br/>plus IMAP4rev2 and the first<br/>Control Panel tests"]
     V625 --> V6210["6.2.10<br/>the first security-audit release:<br/>C++ CodeQL run by hand,<br/>WebAdmin removed"]
     V6210 --> LATER["6.2.11 onwards -<br/>see Changes Since 6.2.10"]
@@ -30,6 +31,7 @@ flowchart LR
 | **6.2.6** | Protocol and looks | IMAP4rev2 (RFC 9051) as an opt-in session mode; visual redesign; a real QR code for 2FA |
 | **6.2.5** | Fresh-install fixes | DPAPI database-password truncation, and create-table scripts stamping the wrong schema version — both broke *default* fresh installs |
 | **6.2.0 – 6.2.4** | The administration rebuild | Control Panel replaces the classic Administrator; SCRAM-SHA-256(-PLUS), Argon2id, OAuth2 bearer; Sieve and ManageSieve; SMTPUTF8, PIPELINING, ENHANCEDSTATUSCODES, DSN, SRS, CHUNKING/BDAT, BATV; Prometheus metrics, JSON logging, slow-query log; AD account pickers |
+| **6.1.0** | UI and UX | The first Web Control Deck on the REST listener - a dashboard, domains and accounts, queue retry and delete, TLSA records - and light and dark themes and a Ctrl+K palette in the classic Administrator. Server core unchanged from 6.0.0 build 4; schema 6001 |
 | **6.0.0** | The toolchain and crypto rebuild | VS 2026, OpenSSL 4.0, Boost 1.91, PostgreSQL 18, 64-bit only; PBKDF2-HMAC-SHA256; TLS 1.2/1.3 defaults; MTA-STS, DANE with in-process DNSSEC validation, TLS-RPT; DMARC, ARC, Ed25519 DKIM; ACME v2; REST API; web services; IMAP MOVE, ID, SPECIAL-USE; SMTP 8BITMIME |
 
 Two patterns run through that table and are still true of the releases after it:
@@ -96,7 +98,19 @@ Two patterns run through that table and are still true of the releases after it:
 - Prometheus metrics and health probes; JSON logging; slow-query log.
 - Active Directory account pickers.
 
+### 6.1.0
+
+- The **Web Control Deck**, served by the REST API listener (`RestApiPort`): a live dashboard, domain and
+  account management, queue retry and delete, and the DANE TLSA records to publish.
+- The classic Administrator gains light and dark themes, a Ctrl+K command palette and a modernised dashboard.
+- The installer's wizard is rebranded and ships the web page.
+- The server core is 6.0.0 build 4's, apart from the endpoint that serves the page; schema 6001.
+
 ### 6.0.0
+
+- The `v6.0.0` tag points at build 2, while the published release carried the build 4 installer
+  (`hMailServer-6.0.0-B4-x64.exe`); build 3 fixed database creation on MySQL and MariaDB, and build 4 the
+  service crash at startup that build 3's bundled runtime DLLs caused on fresh installations.
 
 - Visual Studio 2026 toolchain, OpenSSL 4.0, Boost 1.91, PostgreSQL 18, 64-bit only.
 - PBKDF2-HMAC-SHA256 password hashing; TLS 1.2/1.3 defaults.
