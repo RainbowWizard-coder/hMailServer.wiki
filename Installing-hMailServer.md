@@ -38,7 +38,11 @@ Each release also carries:
 repository's GitHub Actions identity through OIDC and recorded in the public Rekor
 transparency log, so there is no key for anyone to leak. Every release up to 6.3.3 was
 signed there, so the identity and issuer below are facts about those files wherever they
-are hosted, and the check contacts nothing at GitHub. With
+are hosted, and the check contacts nothing at GitHub. The server's own update verification
+pins the same identity and issuer (`SigstoreVerifier.cpp`, in 6.3.3 and in the tree after
+it), so a release signed anywhere else is refused by the update check unless
+`UpdateSigningIdentity`, `UpdateSigningIssuer` and `UpdateSourceRepository` are changed - and the feed that check reads by default is GitHub's,
+which has answered 404 since 18 September 2026 ([[Upgrading hMailServer]] §18.7). With
 [cosign](https://github.com/sigstore/cosign) installed:
 
 ```bash
