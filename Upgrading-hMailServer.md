@@ -1,6 +1,6 @@
 # Upgrading hMailServer
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to the tree after 6.3.3 (master 540347500) on 24 September 2026.
 
 
 ### 18.1 How upgrades work
@@ -14,7 +14,7 @@ Two things change during an upgrade:
 1. **Program files** in `C:\Program Files\hMailServer\Bin` are replaced.
 2. **The database schema** is upgraded by `DBUpdater`, which the installer runs
    automatically. Schema version of 6.3.3, the current release: **6040**. The tree after
-   6.3.3, not yet released, requires **6045**.
+   6.3.3, not yet released, requires **6096** (master 540347500).
 
 Your **data directory** (the messages) and **`hMailServer.INI`** are left alone by the
 installer. *In the tree after 6.3.3 and not yet released*, the first **start** of a server at
@@ -80,7 +80,7 @@ flowchart LR
     I --> J["6031<br/>6.2.27 to 6.3.1"]
     J --> K["6032 - 6038<br/>6.3.2"]
     K --> L["6039 - 6040<br/>6.3.3, the current release"]
-    L --> M["6041 - 6045<br/>in the tree after 6.3.3,<br/>not yet released"]
+    L --> M["6041 - 6096<br/>in the tree after 6.3.3,<br/>not yet released"]
 ```
 
 DBUpdater walks every intermediate step for you, one at a time, in one
@@ -90,7 +90,7 @@ and refused rather than discovered halfway.
 
 | Coming from | Its schema | Path | Notes |
 |---|---|---|---|
-| **6.3.3** | 6040 | Nothing to do: it is the current release | The tree after 6.3.3 adds five steps, 6040 to 6045 |
+| **6.3.3** | 6040 | Nothing to do: it is the current release | The tree after 6.3.3 adds fifty-six steps, 6040 to 6096 |
 | **6.3.2** | 6038 | Run the current installer | Two steps, to 6040 |
 | **6.2.27 - 6.3.1** | 6031 | Run the current installer | Nine steps, to 6040. One of them adds a column to `hm_messages` - see 18.2a |
 | **6.2.25 / 6.2.26** | 6030 | Run the current installer | Ten steps |
@@ -157,9 +157,11 @@ will it take and what should I watch".
 | 6042 to 6043 | *in the tree after 6.3.3* | New tables `hm_audit`, `hm_alertrules`, `hm_alertevents`; nine rows in `hm_settings` for alerts and the audit trail, each inserted only if absent | Instant |
 | 6043 to 6044 | *in the tree after 6.3.3* | Seven `hm_domains` columns for the external-sender tag, the first-contact note and the disclaimer; new table `hm_knownsenders` | Fast; domains are few |
 | 6044 to 6045 | *in the tree after 6.3.3* | New table `hm_remotedomainpolicies` | Instant |
+| 6045 to 6096 | *in the tree after 6.3.3* | Fifty-one more steps, one per feature: new tables and columns for sender lists, roles, DKIM rotation, bounces, OpenPGP, webhooks, country blocking, devices, Web Push, complaints, mailbox moves, reputation, spam traps, out-of-office, quota policy, mail flow rules, calendars and their sharing, send-as, masked addresses, recoverable items, expiring messages, DMARC reports, compromised accounts, greylisting, the domain policy list, lists, journaling, recovery, passkeys, the directory, address books, zero-access, restricted delivery, recall, impersonation, setting levels, the send API, migrations, the sandbox, IP warm-up, gateway encryption, the S/MIME authority and SCIM. Each is listed in [[Changes-Since-6210\|Changes Since 6.2.10]] section 2 | **None touches `hm_messages`.** 6071 to 6072 widens the greylisting triplet table's two address columns and indexes it, which scales with that table; every other step adds tables, or columns to small tables |
 
 So: from 6.2.24 or later, the upgrade is quick whatever the size of your store, with
-the one caveat of 6036 on a very large `hm_messages`.
+the one caveat of 6036 on a very large `hm_messages` - and, in the tree after 6.3.3, 6072
+on a very large greylisting table.
 From 6.2.21 or earlier it crosses 6012, 6014 and 6024, all three of which touch
 every message row - which is the reason to do it in a maintenance window rather
 than at lunchtime.
@@ -280,6 +282,39 @@ if ($p.ExitCode -ne 0) { throw "hMailServer upgrade failed with exit code $($p.E
   close the Control Panel, run the installer - and live updates work from then
   on.)*
 
+#### 18.4b An upgrade without a window (in the tree after 6.3.3)
+
+*Not yet released (since 23 September 2026).* Three things change how an upgrade of that
+tree feels:
+
+- **The server drains before it stops.** The SMTP, IMAP, POP3 and ManageSieve listeners
+  are closed at the socket - a connection attempted then is refused, which every sending
+  server treats as *try again later* - and the delivery queue is paused, so what is in
+  flight finishes and nothing new is accepted only to be cut. The webmail, CalDAV and
+  CardDAV, the REST API and the metrics listener stay up; `/readyz` answers
+  `503 not ready: draining`. The live update drains first by itself; for maintenance of your
+  own, `POST /api/v1/server/drain` enters the state, `GET` reports it and `DELETE` leaves it.
+  Set `ShutdownDrainSeconds` (30 is a reasonable figure) so that the stop waits for what is
+  still in flight.
+- **The service can bring its own schema forward.** With the new bootstrap key
+  `[Database] UpgradeOnStart=1` in `hMailServer.ini`, a service that finds the database older
+  than its binary applies the upgrade chain itself as it starts - the same code as
+  `hmailserver --upgrade-database`, one log line per step - and then carries on starting.
+  It is for binaries replaced by something other than this installer (a deployment tool, a
+  container, the second node of a pair). It is **off by default**, it backs nothing up first,
+  and it belongs on one node at a time: set it on the node you start first. It is in the file,
+  not the settings store, because it has to be read before the database is at a version the
+  binary can open.
+- **A rolled-back update says so.** When the live update's helper had to reinstall the
+  previous version, the outcome is reported when the service comes back - in the log, on the
+  status page and in `GET /api/v1/update` - rather than only in the helper's file. On Linux
+  the live update now applies too, through a root path unit that verifies the package again
+  before installing ([[Installing on Linux]]).
+
+What a single node still cannot promise is written in the repository's
+[Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window):
+a restart is still a restart, and the listeners are closed while the binary is replaced.
+
 ### 18.5 Things that changed, and what to do about them
 
 **Coming from 5.x or early 6.x, the administration GUI is different.**
@@ -395,9 +430,10 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   card.
 - *In the tree after 6.3.3 and not yet released*, `UpdateCheckEnabled`, `HttpProxy` and the
   rest are stored in the database rather than read from `hMailServer.INI`: use the
-  **Updates** card, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`, and restart. A value
-  typed into the file for a key the database already holds is reported as HM5804 and put back at
-  the next start.
+  **Updates** card, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`. Since 23 September
+  2026 such a save **applies when it is saved** - the update check reads its hours, window and
+  channel when it runs - and the field says so. A value typed into the file for a key the
+  database already holds is reported as HM5804 and put back at the next start.
 
 For the mechanism behind all of this - what the chain does, why rollback is what
 it is, and how to move to a different machine or a different backend - see

@@ -58,8 +58,25 @@ and until the change below nothing wrote them.
 One declaration, `AccountStores` (`Server/Common/Application/AccountStores.cpp`), names
 every per-account table and the role of every column in it. The backup writes each
 account's rows through it, under the account's own element in the index, and the restore
-writes them back through the same declaration. Checked against the code at commit
-`3233b0cc4`:
+writes them back through the same declaration.
+
+> **At master 540347500** the declaration names **57 per-account tables** (9 carried and 16 exceptions at `3233b0cc4`):
+> **21 carried** through it - the address books, the contacts, the directory entry, the webmail
+> preferences, scheduled sends, sent-file records, the S/MIME keys, the OpenPGP public keys and
+> the in-page key ring, the zero-access key, the password history, verified send-as addresses,
+> masked addresses, the recovery address and codes, the calendars and their objects, the
+> first-contact memory, the quarantine digest's position, Web Push subscriptions and role
+> assignments - and **36 declared exceptions**, each with its reason in the code. Some are
+> carried another way: the folders, messages, rules, app passwords and fetch accounts by the
+> account's own record, journal rules under the domain, and the certificates a domain's S/MIME
+> authority issued beside the authority. The rest are left out on purpose: **passkeys** (a
+> credential is bound to this server's name and cannot be used on another host - enrol the
+> device again), **calendar and address-book shares** (they name other accounts by an id a
+> restore reassigns - share again), expiring and password-protected messages, deleted items
+> still in their recovery window, recall records, sign-ins and devices, migration jobs, the
+> compromised-account state (an exemption has to be set again after a restore), and the
+> out-of-office memory. `build/check-account-stores.py` holds the list to the create scripts.
+> The table below is the account stores as they were at commit `3233b0cc4`:
 
 | Table | What is in it | Needs |
 |---|---|---|
@@ -133,6 +150,16 @@ What to do until you run a release that carries them:
 
 **Maintenance → Backup & restore** configures the destination, chooses what goes in,
 starts a run by hand, and sets the schedule and retention.
+
+> **An encrypted archive** - *in the tree after 6.3.3, not yet released.* Set a passphrase
+> (Control Panel **Backup & restore → Encryption**, the Deck's Backup view,
+> `encryption_passphrase` in `PUT /api/v1/settings/backup`, or `hmctl backup passphrase set`)
+> and every archive is written as **7-Zip AES-256 with its headers encrypted**, so an archive
+> without the passphrase cannot even be listed. The passphrase is kept in the database under
+> the machine's secret store and is **never written into the archive**, never on a command
+> line or in a log, and never read back - only whether one is set. 12 to 256 printable ASCII
+> characters. **If it is lost, everything in every archive written with it is lost**; keep it
+> somewhere other than beside the backups, because a restore asks for it.
 
 ![The Backup & restore page on a 6.2.10-era build, subtitled "Back up domains, messages and settings to a folder; restore from a previous backup." A Backup card holds a "Destination folder (on the server)" box with a browse button, four checkboxes - Back up domains (accounts, aliases, lists) ticked, Back up messages unticked, Back up settings ticked, Compress destination files (zip) ticked - and the buttons Save settings and Start backup now. Below it a Restore card takes a "Backup file — HMBackup .xml on the server" path and offers Restore domains, Restore messages and Restore settings, all unticked](images/cp-backup-restore.png)
 
@@ -393,7 +420,23 @@ Two warnings fire before anything breaks, at most once a day:
 
 ### 15.7 Restoring
 
-A restore deletes every domain, every account, every public folder and the whole
+> **One mailbox, or one message** - *in the tree after 6.3.3, since 22 September 2026, not
+> yet released.* An archive in the backup destination can give back one account's mailbox -
+> every folder and message it held when the backup was taken - or one message of it, and
+> touch nothing else: not the account's settings, rules, contacts or calendars, and no other
+> account. **Merge** adds each archived message whose file is not in the live mailbox, so
+> merging twice adds nothing; **Replace** empties the account's folders first so the mailbox
+> is the archive's, and mail that arrived since is gone (kept only for `RecoverDeletedDays`,
+> off by default). One message goes back into its folder or a named one. The archive must
+> have been taken with domains and messages, an encrypted one needs its passphrase, and it is
+> named from the destination's listing, never by an arbitrary path. On the Control Panel's
+> and the Deck's Backup pages (*Restore a mailbox*, *Restore one message*), over REST
+> (`GET /api/v1/backup/archives`, `POST /api/v1/backup/{archive}/mailboxes/{address}/restore`),
+> over COM (`BackupManager.RestoreMailbox`, `RestoreMessage`) and with
+> `hmctl backup restore-mailbox`. It runs in the backup manager's one slot, so it never
+> overlaps a backup or a whole restore.
+
+A whole restore deletes every domain, every account, every public folder and the whole
 message store on purpose, and **nothing can undo it**. So it runs in two phases, and
 the first one touches nothing:
 
@@ -482,6 +525,20 @@ What that means in practice depends entirely on how you move the data:
 `ProtectStoredSecretsWithDPAPI=0` keeps the older, portable encoding instead: weaker
 at rest, movable between machines. That is a real trade-off rather than a wrong
 answer, but make it deliberately.
+
+*In the tree after 6.3.3, not yet released,* three more things travel differently:
+
+- **A zero-access mailbox** is encrypted to the account's own OpenPGP key after the filters
+  run. The backup carries the ciphertext and the account's public key, never a way to read it:
+  a restored zero-access mailbox is exactly as readable as the original - by the person, with
+  their passphrase, and by nobody else ([[Encryption for People]]).
+- **A domain's S/MIME certificate authority** - its root, the certificates it issued and the
+  root's private key - is in the configuration backup, but the key travels **as the envelope
+  it is stored in**, unlike the passwords above: restored on the machine that made it (on
+  Linux, wherever the key file is), the authority works; restored anywhere else it signs
+  nothing, the Deck says so, and it **must be rotated** there. A copied database behaves the
+  same. Guard the archive as you guard the server.
+- **Passkeys** are not in the backup at all (§15.1a): enrol the device again.
 
 The `[Database]` password in each machine's own INI is DPAPI-protected too, per
 machine, and is never replicated. It causes no restore work; it is mentioned so

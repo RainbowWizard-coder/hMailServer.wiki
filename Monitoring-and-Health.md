@@ -1,6 +1,6 @@
 # Monitoring and Health
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The parts about the tree after 6.3.3 were brought up to master 540347500 on 24 September 2026: the new metric families, eleven alert conditions, the audit trail's put-back and roles, per-domain spam and storage in the reports, and the places mail can now wait (§16.1a).
 
 
 ### 16.0 If you do only three things
@@ -33,6 +33,27 @@ what the server thinks right now, not what a log said earlier.
 | **Live logs** | A real-time, colour-coded tail of what the server is writing | You are reproducing a problem right now |
 | **Diagnostics** | The built-in self-test (§16.8) | Anything is broken and you do not yet know what |
 | **MX query** | An MX lookup through the server's own resolver | You suspect DNS rather than mail |
+| **Suppression list**, **Journaling and dual delivery**, **Audit trail** | *In the tree after 6.3.3, not yet released:* addresses a domain no longer sends to because they bounced (removable by hand); the journal rules; every administrative change, with *Put back* (§16.7b) | "Why is mail to this address refused?", "who changed that?" |
+
+*In the tree after 6.3.3, not yet released,* the Control Deck's **Logs** page can also
+**follow one connection live**: it lists every connection the server has open now - the SMTP,
+POP3 and IMAP sessions it answers and the ones it opens itself - and the last ones that ended,
+each with the id its log lines carry, and *Follow* shows every line logged for that one as it
+is written (`GET /api/v1/logs/sessions`, `/api/v1/logs/sessions/{id}?after=&wait=`). The server
+keeps the last 4,096 log entries in memory for it; nothing survives a restart.
+
+#### 16.1a Where mail can wait now (in the tree after 6.3.3)
+
+*Not yet released.* Besides the delivery queue and the quarantine, a message can be waiting in
+one of these, each with its own place to look:
+
+| Where it waits | Why | Where to look |
+|---|---|---|
+| **Held for review** | Compromised-account detection in `enforce` kept an account's submission out of the queue | The Deck's *Held for review*, `/api/v1/review` ([[Security Hardening]]) |
+| **Held for the sandbox** | An attachment from outside is being opened by the sandbox service | The Deck's queue page, `GET /api/v1/sandbox/held` ([[Stopping Viruses]]) |
+| **A destination's back-off window**, or a connection or tenant ceiling | The destination asked this server to slow down, or the per-destination or per-tenant share is full | The Deck's queue page, `GET /api/v1/queue/shaping` ([[Outbound Shaping]]) |
+| **An IP warm-up ceiling** | A new outbound address has reached today's ceiling for a large provider | The Deck's queue page, `/api/v1/warmup/{id}/history` ([[Outbound Shaping]]) |
+| **A drain** | The server is draining for maintenance or an update: listeners closed, the queue paused | `GET /api/v1/server/drain`; `/readyz` answers `503 not ready: draining` ([[Upgrading hMailServer]]) |
 
 ![The Server status page: version, state, uptime, database type and schema version, the live statistics, and the computed warnings list](images/cp-server-status.png)
 
@@ -93,7 +114,9 @@ The settings that govern all of this:
 > put back and reported as HM5804. Change them on the Control Panel page named beside each,
 > with `PUT /api/v1/settings/ini/{name}`, or with `hmctl ini set`; a `[SettingsOverride]`
 > section is the deliberate way to make the file win (reported as HM5807 at every start).
-> They still take effect at the next service start.
+> Since 23 September 2026 a save in the tree takes effect **when it is saved** for most keys;
+> a listener's port, bind address and certificate files (the metrics listener's among them)
+> wait for a reinitialise, and each field says which.
 
 ### 16.2a Sending the log to syslog, or to the journal
 
@@ -141,9 +164,9 @@ What arrives, and what to rely on:
   `journalctl -u hmailserver HMAILSERVER_SESSION=41` follows one conversation.
 * **Not sent:** the AWStats log, the backup log and the event-script log.
 
-The start of the sink is itself logged: `Syslog: sending RFC 5424 log entries to
-<host>:<port> over UDP, facility 2.` or `Syslog: writing log entries to the systemd
-journal.` A server that logs neither has the feature off. Over COM the same twelve settings
+The start of the sink is itself logged:
+`Syslog: sending RFC 5424 log entries to <host>:<port> over UDP, facility 2.` or
+`Syslog: writing log entries to the systemd journal.` A server that logs neither has the feature off. Over COM the same twelve settings
 are properties of `Settings.Logging`; a change made that way is not recorded in the audit
 trail (§16.7b), because those twelve setters install no actor — `build/check-audit-choke-point.py`
 names all twelve. The repository's `hmailserver/docs/Syslog.md` has working rsyslog
@@ -276,8 +299,10 @@ recorded anywhere.
 
 ### 16.4 Every metric the listener exposes
 
-Thirty metric families in 6.3.3, and thirty-two in the tree after it (the two message-store
-gauges below), counted as the `# TYPE` lines `MetricsServer::BuildMetricsBody_` writes.
+Thirty metric families in 6.3.3, and thirty-eight in the tree after it at master 540347500
+(the two message-store gauges below, and the six country-blocking, complaint and spam-trap
+families in the table at the end of this section), counted as the `# TYPE` lines the server
+writes.
 Counters are monotonic **since server start** — a restart resets them, which is what the
 start timestamp is for.
 
@@ -297,6 +322,18 @@ start timestamp is for.
 | `hmailserver_store_messages` | gauge | **In the tree after 6.3.3.** Number of rows in `hm_messages` — every message in every folder, plus the delivery queue — recomputed with the gauge above |
 | `hmailserver_domain_messages_received_total{domain}` | counter | Per locally hosted domain, counted once per message per domain rather than per recipient. **Only present when `MetricsPerDomainEnabled=1`** |
 | `hmailserver_domain_messages_sent_total{domain}` | counter | As above, for mail accepted *from* each hosted domain |
+
+**Added in the tree after 6.3.3, not yet released** - each emitted only once its feature is in
+use:
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `hmailserver_country_blocked_total` | counter | Connections and sign-ins refused by a country policy since the server started |
+| `hmailserver_country_blocked_by_country_total{country}` | counter | The same, by ISO country code |
+| `hmailserver_domain_complaint_rate{domain}` | gauge | A hosted domain's complaint rate over the feedback loops' seven-day window, in parts per million |
+| `hmailserver_domain_complaint_window_messages{domain}` | gauge | The messages the rate is measured against |
+| `hmailserver_domain_complaints{domain}` | gauge | The complaints in the window |
+| `hmailserver_spam_trap_hits_total` | counter | Messages addressed to a declared spam trap |
 
 Only domains this server hosts are ever labelled, so no amount of inbound mail from
 strangers can mint time series. The pair is still opt-in, because an installation
@@ -483,16 +520,17 @@ cannot answer. `GET /api/v1/reports/{section}` answers one section. The Deck has
 | `failures` | the message trace | Failures grouped by the SMTP status code the attempt ended with |
 | `senders`, `recipients` | the message trace | The addresses that sent or received the most, with their failures |
 | `mailboxes` | `hm_messages` | The largest mailboxes **as they are now** — a size, not a history |
-| `volume` | the metric history | Processed, delivered, deferred, bounced, spam and viruses per day. **Server-wide** |
-| `storage` | the metric history | The message store's size per day and its growth over the window. **Server-wide**; the series begins when the server first samples `store_bytes` (§16.6) |
+| `volume` | the metric history, and since schema 6062 the daily per-domain sample | Processed, delivered, deferred, bounced, spam and viruses per day, server-wide, with `by_domain` rows of spam and viruses per domain; named a domain, the per-domain rows alone |
+| `storage` | the metric history, and the daily per-domain sample | The message store's size per day and its growth over the window, with `by_domain` rows of each domain's size; the series begins when the server first samples `store_bytes` (§16.6) |
+| `quota` | the store | Every mailbox with a limit, nearest its limit first, as a share of it, with where it is warned and where it stops sending ([[Your First Domain and Mailbox]]) |
 | `summary` | all of the above | Every section a credential may see, in one answer; the ones it may not are listed as omitted, with the reason |
 
 Query parameters: `from` and `to` as `YYYY-MM-DD`, both inclusive, defaulting to the last
 30 days and never more than 366; `domain`, one domain this server hosts; `top`, 1 to 200
 rows for the three ranked sections (default 10); `format=csv` for the same table as
 `text/csv` (refused for `summary`). Every section is a read, so a read-only key is enough;
-a key restricted to named domains sees only its own domains, is refused 403 for another,
-and is refused `volume` and `storage` outright, because those counters carry no domain.
+a key restricted to named domains sees only its own domains and is refused 403 for another;
+since schema 6062 it gets the per-domain rows of `volume` and `storage` for its own domains.
 
 Three things decide whether a report means anything, and the answer says each one in its
 `note`:
@@ -501,11 +539,17 @@ Three things decide whether a report means anything, and the answer says each on
   four sections counted from it are empty — which is not the same as nothing having
   happened. It records only deliveries and failures: a message refused at `RCPT` appears
   as a failure, one still queued not at all, and there is no spam or virus event in it.
-* **Spam and virus counts, and storage growth, cannot be given per domain.** They come
-  from server-wide counters; a per-domain daily sample would need a table this server does
-  not have. The index lists both as unanswerable rather than inventing an attribution.
+* **Processed, delivered, deferred and bounced cannot be given per domain.** Those four
+  counters carry no domain; the `traffic` section, from the message trace, is the per-domain
+  count of deliveries. Spam and virus counts and storage growth *can* be, since schema 6062
+  added a daily per-domain sample (`hm_domainsamples`), which starts the day it was first
+  taken.
 * **Only hosted domains are counted.** The other end of each conversation is somebody
   else's domain and is never reported as one of yours.
+
+*In the tree after 6.3.3,* the reports a domain **receives** - the DMARC aggregate and
+TLS-RPT reports other servers send about it - are a different thing, read from the domain's
+report mailbox and charted on the Deck's DMARC page ([[DNS for Your Domain]] §8.6).
 
 A report makes at most three grouped queries; the trace query is capped at 100,000 grouped
 rows and the answer says `truncated` when it reaches the cap. A cell starting with `=`, `+`,
@@ -535,7 +579,8 @@ enabled. The histograms and the database and queue gauges are scrape-only.
 *In the tree after 6.3.3, not yet released (schema 6043). 6.3.3 has no alerting of its own:
 use the Prometheus rules in §16.9.*
 
-Six conditions the server already notices are rows in `hm_alertrules`. Once a minute
+Eleven conditions the server already notices are rows in `hm_alertrules` at master
+540347500 (six when alerting arrived; the five added since are the last rows of the table). Once a minute
 `AlertTask` evaluates the scheduled ones and sends what is waiting; whatever noticed a
 condition only writes an event row, so an alert about the delivery queue is never itself
 submitted into the stuck queue.
@@ -548,6 +593,11 @@ submitted into the stuck queue.
 | `queue.stalled` | no | a work queue whose every thread has been in the same task past `AsyncQueueStallThreshold` | — |
 | `autoban.storm` | no | auto-bans in the last hour | 25 |
 | `minidump.written` | no | a crash dump newer than the last one recorded, in the log directory | — |
+| `complaints.rate.high` | **yes** | a hosted domain's complaint rate over the feedback loops' seven-day window (inert while complaint processing is off; a domain that sent fewer than 100 messages is not judged) | 1,000 per million |
+| `dkim.rotation.stalled` | **yes** | a DKIM rotation whose next key's record has not been seen for the threshold, or a rotation that is stuck | 7 days |
+| `account.compromised` | **yes** | compromised-account detection, at submission - in `watch` mode it says what enforcing would have done | — |
+| `account.password-reset` | **yes** | a password reset completed through an account's recovery address | — |
+| `reputation.listed` | **yes** | the reputation watch finding an outbound address of this server on a blocklist | — |
 
 **Nothing is mailed until two settings are set**: `alert_sender_address` (a rule with no
 sender sends nothing) and a recipient — the rule's own `address`, or `alert_recipient` for
@@ -568,8 +618,8 @@ themselves**, and `hmctl` has no alert verbs (`hmctl api` reaches the routes).
 
 Four things stop it flapping: a state condition already raised is not raised again; an
 occurrence (a failed backup, a dump) inside the rule's cool-down is recorded but held for the
-digest; the hourly ceiling above; and the digest itself — five of the six shipped rules are
-marked for it, `backup.failed` being the one that is sent at once.
+digest; the hourly ceiling above; and the digest itself — five of the first six shipped rules
+are marked for it, `backup.failed` being the one that is sent at once.
 
 **Webhooks.** A rule whose `actions` is 2 (webhook) or 3 (mail and webhook) POSTs one JSON
 object per event, with `X-hMailServer-Timestamp`, `X-hMailServer-Signature: sha256=<hex>`
@@ -582,7 +632,7 @@ five attempts span about twenty-two minutes — and 60 minutes apart after that 
 the maximum. After the last attempt the event is **dead-lettered**: kept, no longer retried,
 and reported in the error log as HM6543.
 
-| Route (administrator password only; an API key of any scope gets 401) | Does |
+| Route (the administrator password, or in the tree an account whose role holds the permission; an API key of any scope gets 401) | Does |
 |---|---|
 | `GET /api/v1/alerts/rules` | Every rule |
 | `PUT /api/v1/alerts/rules/{condition}` | Change a rule, or create one for a condition nothing ships (201); a field left out keeps its value |
@@ -611,17 +661,30 @@ Each row carries the SHA-256 of the row before it and of itself, so editing a ro
 one breaks the chain where it happened. That makes tampering **detectable, not impossible**:
 whoever can write the table can recompute the whole chain.
 
-| Route (administrator password only; an API key of any scope gets 401) | Does |
+| Route (the administrator password, or in the tree an account whose role holds `view_audit` - the `auditor` role - and reaches every domain; an API key of any scope gets 401) | Does |
 |---|---|
 | `GET /api/v1/audit?actor=&object_type=&action=&since=&until=&limit=&offset=` | Newest first; `actor` is a substring (`key:` finds every API key); `since`/`until` in seconds since the epoch; `limit` 1 to 1,000, default 100 |
 | `GET /api/v1/audit/verify` | `{"intact","rows_checked","first_broken_id","reason"}` — the reason says whether a row was edited or one before it removed |
+| `POST /api/v1/audit/{id}/revert` | *Tree after 6.3.3, since 17 September 2026.* **Put a setting's change back**: the old value is written through the same setter, so the put-back is itself a row. Refused (409) for a row that is not a setting's change, a secret's row, a value the trail cut at 120 characters, and a setting this version no longer has; needs `manage_settings` |
 
-The Deck's **Audit trail** view reads both, with filters, paging and *Verify the chain*.
+The Deck's **Audit trail** view reads both, with filters, paging and *Verify the chain*, and
+*Put back* on every row that qualifies. *In the tree after 6.3.3* the Control Panel has the
+same page, **Monitoring & troubleshooting → Audit trail**, over `Utilities.GetAuditTrail`,
+`VerifyAuditTrail` and `RevertAuditedChange`. When a change was made under a role, the row's
+detail ends `[role: <name>]`.
 `audit_trail_enabled` (on) and `audit_retention_days` (0, keep everything) are in the same
 settings group as the alerts; switching recording off is itself recorded.
 
-**What it does not record yet, checked against the code at `3233b0cc4`** — read this before
-relying on it for a compliance question:
+**At master 540347500 most of the gaps below are closed**: domain aliases, incoming relays,
+both white lists, blocked senders, folder permissions and remote domain policies are recorded
+tables, and so are roles, sender lists, spam traps, setting levels, the S/MIME authorities,
+migrations and warm-up schedules; the `[Settings]` keys are recorded where every route to them
+ends (`IniSettingStore::WriteSetting`), with the value they had. What the repository's
+`AlertsAndAuditTrail.md` still lists as **not recorded**: reads; a restore's contents (the
+request is one row); creating or revoking a REST API key; releasing or deleting a quarantined
+message; creating, renaming or deleting a public folder; the server's own writes; and a change
+nobody made through an interface. **The list as it stood at `3233b0cc4`, which is what a
+6.3.3-era reader of this page was told**, follows:
 
 * **Changes to five collections are missed**, because the table names it watches are spelt
   differently from the tables the server writes: domain aliases (`hm_domain_aliases`),
@@ -886,5 +949,14 @@ whose five misspellings are named above, `IsSecretName`, the 1,000-row page cap)
 alert and audit route is administrator-only through `IsApiKeyRoute_` in `RestApiServer.cpp`.
 The Windows regression gate on that commit ran 2,410 tests: 2,402 passed, none failed,
 8 skipped. The Linux suite on `00bec4412`, the same server: 1,606 tests, 1,326 passed, 0 failed, 280 skipped.
+
+**Re-read for the tree at master `540347500` on 24 September 2026** for the six metric
+families added since (listed in §16.4, emitted beside the others), the eleven alert rules
+(`CreateTables*.sql` seeds them), the audit trail's put-back and role access
+(`AlertsAndAuditTrail.md`, `Roles.md`) and the per-domain report sample (`Reports.md`,
+schema 6062). The suite there has 3,390 `[Test]` attributes (2,302 at 6.3.3); the Linux suite
+last ran on the tree of 17 September (1,725 results, 1,439 passed, 286 skipped, none failed)
+and has not run since its CI host became unavailable on 18 September. The rest of this page
+was not re-read line by line.
 
 ---

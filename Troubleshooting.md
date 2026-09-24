@@ -320,6 +320,24 @@ C:\Program Files\hMailServer\
 | The backup log says "Verified restore skipped" | Either `BackupVerifyRestore=0`, or the temp volume could not hold a second copy of the store. The line says which |
 | *(In the tree after 6.3.3.)* A value typed into `hMailServer.INI` `[Settings]` is back to what it was after a restart, and the ERROR log has HM5804 naming it | The database is the settings store from schema 6042. Change the setting in the Control Panel, with `PUT /api/v1/settings/ini/{name}`, `hmctl ini set` or COM `Settings.SetIniSetting`; the file is rewritten to match. `PasswordPepper` is the one key still set in the file |
 | *(In the tree after 6.3.3.)* HM5807 in the ERROR log at every start | A `[SettingsOverride]` section in `hMailServer.INI` is forcing the keys it names over the stored values. It is meant for a database that is unreachable or holds a value the server will not start on; remove it once the stored value is right |
+| The update check says **"The update feed answered HTTP 404."** | The default feed of every release with an update check (6.2.28 onward) is GitHub's release API (`api.github.com/repos/Progressiverobot/hmailserver/...`), and the project's GitHub account has been unavailable since 18 September 2026. Nothing is wrong with the server. Releases are on [GitLab](https://gitlab.com/Progressiverobot/hmailserver/-/releases); `UpdateFeedUrl` points the check at another feed, and turning `UpdateCheckEnabled` off stops the message |
+| *(In the tree after 6.3.3.)* A saved setting shows **After reinitialize** and a bar says settings wait | The key is bound into a listener, a TLS context or a queue built at start. **Apply now** (a reinitialise) takes it; a key marked **After a restart** waits for the service to restart ([[Settings Overview]]) |
+| *(In the tree after 6.3.3.)* A setting cannot be changed, and says it is **set by this server's environment** | An `HM_SETTING_`/`HM_PROPERTY_` variable names it, and the next start would undo a change. Change the variable and restart, or unset it and restart to manage it here ([[Running in a Container]]) |
+
+#### 19.11a Where a message waits in the tree after 6.3.3
+
+*Not yet released.* A message that is neither delivered nor in the delivery queue's list may
+be waiting somewhere new. Each is on purpose, and each says so:
+
+| Symptom | Where it is | What to do |
+|---|---|---|
+| A message from outside with an attachment has not arrived, and is not in the quarantine | **Held for the sandbox** while it opens the attachment ([[Stopping Viruses]]) | `GET /api/v1/sandbox/held`, the Deck's queue page; release or discard there. It is decided within `SandboxTimeoutMinutes` (15) |
+| A user's sent mail is not going out, and their account is locked | **Held for review**: compromised-account detection in `enforce` judged the submission a takeover ([[Security Hardening]]) | The Deck's *Held for review*, `/api/v1/review`: release or discard, then unlock the account |
+| Mail to one destination sits in the queue, its last error `Delivery deferred by this server's own shaping, not by a remote server.` | The destination answered a slow-down reply and is in a **back-off window**, or its connection ceiling or the tenant's share is full ([[Outbound Shaping]]) | `GET /api/v1/queue/shaping`; `DELETE` one window to end it early. A deferral this server chose does not spend the message's retries |
+| Mail from a new outbound address to Gmail or Outlook waits until tomorrow | An **IP warm-up** schedule has reached today's ceiling for that provider ([[Outbound Shaping]]) | The Deck's queue page; the schedule's history. It is the plan working |
+| A sender reports `550 5.7.1 Too many delivery attempts before the greylisting delay had passed` | Greylisting's **abuse lock**: the triplet was retried too soon too often ([[Stopping Spam]] §10.4a) | Nothing, for a real server: the lock lifts after `GreyListingAbuseLockMinutes`. For a bulk sender that delivers many messages at once, raise or clear `GreyListingAbuseThreshold` |
+| Every listener refuses connections, `/readyz` says `draining`, the webmail still works | The server is **drained** for maintenance or an update ([[Upgrading hMailServer]]) | `GET /api/v1/server/drain`; `DELETE` it, or **Apply now**, to leave |
+| A message to a partner domain bounced with `5.7.10` | **Gateway encryption** could not encrypt it - the partner's key expired - and the policy's fallback is `refuse` ([[Encryption and Certificates]] §9.6b) | Paste the partner's new key; the sender was told it was not sent in the clear |
 
 ### 19.12 Getting help
 
@@ -366,6 +384,10 @@ mismatch is `REQUIRED_DB_VERSION` in `Constants.h`, enforced by
 `IniFeatureStore` in the Control Panel sources. The notes marked *in the tree after 6.3.3*
 were checked on 15 September 2026 against commit `3233b0cc4`: `IniSettingStore::Synchronize`
 (HM5803, HM5804), `IniFileSettings::LoadDatabaseSettings` (HM5807) and the tree's
-`IniFeatureStore`, whose refusal without a session is quoted in §19.5.
+`IniFeatureStore`, whose refusal without a session is quoted in §19.5. The update-feed row
+and §19.11a were added on 24 September 2026 against master 540347500: the feed's default and
+its refusal sentence are `UpdateChecker.cpp` (`STABLE_FEED`, `The update feed answered HTTP
+{0}.`), and the holding places are the repository's `Sandbox.md`, `CompromisedAccounts.md`,
+`OutboundShaping.md`, `IpWarmup.md`, `Greylisting.md`, `Upgrading.md` and `RemoteDomains.md`.
 
 ---
