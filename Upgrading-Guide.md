@@ -1,6 +1,8 @@
 Upgrading
 =========
 
+> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
+
 How to move an existing hMailServer installation to this fork, or from one release
 of it to the next, and what the database upgrade actually does. Written because the
 upgrade is the one operation where an unpleasant surprise costs you mail rather than
@@ -183,15 +185,154 @@ Doing it
 5. **Send a message to yourself**, end to end, and read it back over IMAP or POP3.
    A service that starts is not the same as a server that delivers.
 
+An upgrade without a window
+---------------------------
+
+*Everything in this section is in the tree after 6.3.3 and not yet released.*
+
+Since 23 September 2026 an upgrade no longer needs a booked window: the server
+drains before it stops, and it can bring its own schema forward when it starts.
+What a single node can and cannot promise is written down at the end of this
+section, because the difference matters when you plan.
+
+**The sequence.** Whether the live update runs it (`POST /api/v1/update/install`,
+`Status.InstallUpdate`, or the unattended window) or you do:
+
+1. **Drain.** The SMTP, IMAP, POP3 and ManageSieve listeners are closed and the
+   delivery queue is paused. A connection attempted from now on is *refused at the
+   socket* - not accepted and then cut - which every MTA on the internet treats as
+   "try again later" and retries on its own schedule, so no mail is lost and no
+   sender sees a bounce. The sessions already open finish at their own pace; a
+   delivery already talking to a remote finishes, and a queued message not yet
+   started stays in the queue, unlocked. `/readyz` answers `503 not ready:
+   draining`; the metrics listener, the REST API and the web services stay up, so
+   the Deck, a load balancer's probe and the update helper can all still see the
+   server. The application log says `Drain: listeners closed; N session(s) and M
+   delivery(ies) in flight; ...`.
+
+   What a person sees, from the code: a mail client's IMAP, POP3 and SMTP
+   submission are refused and retried by the client, and so is a Sieve client on
+   ManageSieve; the **webmail keeps working** - it reads mail over the REST
+   listener in-process, and its send (`POST /api/v1/me/messages`) writes the
+   message into the delivery queue rather than opening an SMTP session, so a
+   message sent from it during the drain is accepted and waits, unlocked, in the
+   queue until the drain ends; **CalDAV and CardDAV** are served by the web-services
+   listener and keep answering; the Deck and every `/api/v1` route keep answering.
+2. **Stop.** The service stop finds the doors already closed and waits up to
+   `ShutdownDrainSeconds` for what is still in flight (nothing, usually, by now:
+   *a stop after a drain does not wait again for what has already drained*), then
+   tears the servers down. With `ShutdownDrainSeconds` at its default of `0` the
+   doors still close first, but nothing is waited for - **set it on a production
+   server** (30 is a reasonable figure; the HA runbook says the same), or a session
+   mid-DATA at the moment of the stop is cut.
+3. **Install.** The binaries are replaced. The Windows installer runs DBUpdater as
+   it always has; the `.deb` and `.rpm` run `hmailserver --upgrade-database` in
+   their post-install step; the container's entrypoint runs it at every start.
+4. **The schema step, in the service's own start.** When the database is older
+   than the binary and `[Database]` in `hMailServer.ini` carries
+   `UpgradeOnStart=1`, the service applies the upgrade chain itself as it starts -
+   the same code `hmailserver --upgrade-database` runs, one step at a time, one
+   log line per step (`Schema: 6086 -> 6087 (Upgrade6086to6087MSSQLCE.sql)`), each
+   step in a transaction where the backend has one - and then continues the start.
+   Without it, or when a step fails, the start is refused with `HM5011` as before,
+   and the message names the failing step and the version the database is at; the
+   steps before it have been applied and a second start resumes there. The key is
+   in the file, not the settings store, by necessity: it has to be read before the
+   database is at a version this build can open. It is off by default. Nothing is
+   backed up first - *Take a backup* above is the rule, and this is the step that
+   makes it matter. **One node at a time:** set it on the node you start first; a
+   second node that starts against the same database reads the new version and
+   does nothing. Two nodes that do start together are serialised on the version
+   row - each step locks it (`select ... for update` on PostgreSQL and MySQL,
+   `with (updlock, holdlock)` on SQL Server) for the length of its transaction,
+   so the second blocks, then finds the step done and moves on - but that is the
+   net, not the plan.
+5. **Start.** `/readyz` answers 200 again once the database probe agrees, and the
+   load balancer routes to the node again.
+
+**What is refused, and for how long.** From the drain to the moment the new
+version is listening: the length of the install plus the service's start, which is
+seconds to a couple of minutes on a single node, spent as *refused connections*,
+which senders retry. That is the honest limit of a single node. A rolling restart
+with no refusal at all needs a second node (section 7 of Roadmap2, the HA runbook's
+planned failover), and the drain is what that failover now uses.
+
+**Maintenance mode without an upgrade.** The drain is a state of its own, with
+three routes, all server-wide (`manage_server` to enter and leave, `view_configuration`
+to read; refused to a domain-restricted or read-only key; recorded on the audit
+trail as `server` / `drain` / `entered` and `left`):
+
+```
+POST   /api/v1/server/drain     enter: listeners closed, queue paused, /readyz 503 "draining"
+GET    /api/v1/server/drain     {"draining":true,"since":"2026-09-23 10:15:02","sessions":1,"deliveries":0,"drained":false}
+DELETE /api/v1/server/drain     leave: listeners reopened on the same ports, queue resumed, /readyz 200
+```
+
+`POST` while draining, or when the server is not running, answers `409` with the
+reason; so does `DELETE` when nothing is draining. `drained` is true once nothing
+is in flight, which is when a stop would be instantaneous. If a port cannot be
+reopened on `DELETE` - something else took it while the listeners were closed -
+the answer names it in `not_reopened`, the error log carries `HM7150`, and the rest
+are open; a restart tries every port again. If none could be reopened because the
+io threads did not answer, the state stays `draining` and `DELETE` answers `500`
+with the same document and `error: the listeners could not be reopened`, so that
+a `running` is never declared over closed ports; try again, or restart. The state
+shows as `draining` in `/healthz`, `hmailserver_state`, the Deck's dashboard and
+its update view (which carries **Drain** and **Resume** buttons), the Control
+Panel's status page and `Application.ServerState` (`hStateDraining`, 5). A live
+update refuses to apply while somebody else's drain is in progress ("already
+draining"): leave it, or wait for it to end, and apply again. **The update's own
+drain is watched.** The helper is meant to stop the service, after which the
+outcome it writes is read at the next start. The helper writes it only once it
+has seen the service running again, and the service says it is running before
+it has loaded anything, so the first thing a start does is look: when the
+helper's log in the Updates directory (`apply-<version>.log`, or on Linux the
+`apply.XXXXXX` it writes until it exits) is newer than the last outcome
+reported and there is no outcome yet, the start-up update task looks for it
+every second, for `UpdateServiceWaitSeconds` plus two minutes, and reports it
+as soon as it is there rather than at the quarter-hour run after. A helper that finishes without
+stopping it - an installer that failed while the service stayed up, or one that
+did nothing - or that never gets that far would otherwise leave the server
+drained for ever. So after the helper is started the server polls for its
+outcome every five seconds, for up to **ten minutes** (a constant,
+`UPDATE_APPLY_DRAIN_MINUTES` in `UpdateInstaller.cpp`, not a setting): an outcome
+written while the service is still running, or the ten minutes passing with no
+stop, and the server leaves the drain itself, records `left` on the audit trail
+as `server`, logs why, and reports the outcome then rather than at the next start
+(`HM7151` when the helper wrote nothing at all). **A reinitialise
+ends maintenance mode**: SIGHUP, the Control Panel's Reinitialize, `POST
+/api/v1/server/reinitialize`, a backup restore and an ACME deployment all stop
+and restart the servers in place, and the restarted servers accept again; the
+server records the `left` event itself (actor `server`), so the trail pairs your
+`entered` with what ended it. **Apply now**, on the Control Panel's pending bar
+and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)), is a
+reinitialise too: while the server is draining its question says the drain ends,
+and `POST /api/v1/server/reinitialize` answers `drained: true` when it did.
+
+**On Windows, `hMailServer.exe --upgrade-database`** now runs the same chain from
+the command line, for all four backends, without DBUpdater's window or the
+administrator password; it attaches to the prompt it was started from and exits
+0 (done, or nothing to do), 1 (failed; the output names the step) or 2 (no
+`[Database]` configured). Stop the service first. On Linux the option is what it
+was; it now runs the backend's prerequisites script before the chain, as
+DBUpdater always has.
+
+**What is thinner than a window-free upgrade.** A single node refuses
+connections for the length of the install; there is no rolling restart without a
+second node; the in-process schema step does not run DBUpdater's after-the-fact
+schema probes (`SchemaVerification.cs`), which the installer's path keeps; and the
+drain's state is per process, so a warm-standby pair drains one node at a time.
+
 If the upgrade fails
 --------------------
 
 The installer checks both that the database tool launched *and* its exit code, and
 **a non-zero exit code now fails the installation**: the specific dialog naming the
-exit code is shown, the service start is still attempted, and then setup raises and
+exit code, and telling you to re-run `DBSetupQuick.exe`, is shown, the service start is still attempted, and then setup raises and
 finishes with a non-zero exit code of its own. A scripted deployment can therefore
 tell, which it could not in earlier releases - the dialog used to be the only
-signal and the wizard still reported success.
+signal and the wizard still reported success. If you script installs, treat a non-zero exit code, or a `hm_dbversion` that is still on
+the old value afterwards, as the failure; do not treat "the installer finished" as success.
 
 Two other things the installer refuses to do, both of which produce a failed
 install rather than a broken one:
@@ -364,6 +505,10 @@ page were wrong and have been corrected:
   SQL CE "but not on PostgreSQL", and offered that as an example of an upgraded
   database differing from a fresh one. `Upgrade5004to5005PGSQL.sql` drops it too, via
   `hm_drop_table`, so the example was not real. What is true is recorded above.
+
+The repository text was re-copied from master 540347500 on 24 September 2026, which brought
+*An upgrade without a window*; this page keeps its correction of the `hm_adsynchronization`
+example, which the repository document does not yet have.
 
 The earlier note stands and is worth keeping: the step count and target version had
 gone stale a fourth time - the page said 73 steps to 6022 while the tree had moved

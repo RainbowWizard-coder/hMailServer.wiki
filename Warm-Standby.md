@@ -8,7 +8,8 @@ the shape of the whole thing. Everything here was verified against the code on
 against the code* section at the end says where. This wiki copy of
 [hmailserver/docs/WarmStandby.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/WarmStandby.md)
 adds the diagrams, the worked commands and the recovery-window table; everything
-else is the repository document verbatim.
+else is the repository document verbatim. Re-copied from master 540347500 on 24 September 2026; the settings store it now
+describes is schema 6042, in the tree after 6.3.3 and not yet released, and where 6.3.3 differs the page says so.
 
 The one-sentence version: **share the database, replicate the data directory,
 keep the standby's service stopped, and know that DPAPI-protected passwords do
@@ -90,7 +91,8 @@ What is where
 | `PasswordPepper` in `[Settings]` | 6.3.3: mirrored like the rest. In the tree after 6.3.3: **each machine's own INI only**, never in the database or a backup | 6.3.3: with the `[Settings]` section copy. In the tree after 6.3.3: **copied by hand, the same value on both machines** |
 | `[SettingsOverride]` section of the INI *(in the tree after 6.3.3)* | each machine's own INI, and nothing else | **not** shared — it is per-machine on purpose |
 | TLS certificates and private keys | **files on disk** — `hm_sslcertificates` stores *paths* (`sslcertificatefile`, `sslprivatekeyfile`) | replicate the files to the same paths |
-| DKIM signing keys | **files on disk** — `hm_domains` stores *paths* (`domaindkimprivatekeyfile`) | replicate the files to the same paths |
+| DKIM signing keys | **files on disk** — `hm_domains` stores *paths* (`domaindkimprivatekeyfile`); keys the DKIM key rotation generates are in `<DataDirectory>\DKIM` | replicate the files to the same paths — the `DKIM` folder with the rest of the data directory |
+| DKIM key rotation state | the database (`hm_dkimrotations`) | sharing the database |
 | Route / external-fetch / per-domain-relay passwords | the database, **DPAPI-protected** | **they do not travel — see below** |
 
 Two rows in that table do more work than the rest:
@@ -114,38 +116,53 @@ in the other direction before a failback. The mirror deliberately does not carry
 the database connection are per-machine facts, and they are exactly what you want
 to differ or verify on the standby, not inherit.
 
-**In the tree after 6.3.3 and not yet released, the settings store replaces the
-mirror, and a standby that shares the database does inherit the primary's server
-settings on its next start.** From schema 6042 those settings live in
-`hm_inisettings` and the `[Settings]` section of each machine's INI is a cache the
-server writes to match at every start. The stored value is used on whichever machine
-starts, and the standby's file is rewritten to it; nothing has to copy INI files
-around. Expect one thing in the standby's ERROR log on that start: because the record
-of what the file last held is still shared, each key whose value was changed on the
-primary since the standby last started is reported as **HM5804**, an edit to the
-standby's file, and put back - the right value, with a misleading name. A value
-genuinely edited into the standby's own file gets the same treatment rather than
-winning. What the store does not carry is `[Directories]`, `[Database]`, `[Security]`
-and `[GUILanguages]` - the paths, the database connection, the administrator
-credential and the language list - and two things new with it:
+*In the tree after 6.3.3 and not yet released:* **The settings store is what makes the standby's configuration stay
+current.** From schema 6042 those settings live in `hm_inisettings` and the
+`[Settings]` section of each machine's INI is a cache the server writes to match
+at every start. A standby that shares the database therefore *inherits the
+primary's server settings on its next start*, without anything copying INI files
+around — and a value edited into the standby's own file is reported by name and
+put back, rather than quietly diverging. What the store deliberately does not
+carry is `[Directories]`, `[Database]`, `[Security]` and `[GUILanguages]` — the
+paths, the database connection, the administrator credential and the language
+list are per-machine facts, and they are exactly what you want to differ or
+verify on the standby, not inherit — and `PasswordPepper`, which is kept out
+of the database on purpose and is yours to copy (the row above).
 
-* **`PasswordPepper` does not travel.** It is the one `[Settings]` key kept out of the
-  database, because a pepper stored beside the password hashes protects nothing. On
-  the tree's build each machine reads it from its own INI, so **both machines must
-  carry the same `PasswordPepper` line**, copied by hand; a standby without it, or with
-  a different one, refuses the password of every account hashed with Argon2id or
-  scrypt the moment it takes over. On 6.3.3 the pepper is one of the `[Settings]` lines
-  the section copy above carries, so the line may be there already - but the first start of
-  the new build on *either* machine writes the stored pepper into that machine's file - if the line there
-  is missing or holds a different value - and deletes its row from the shared database, after which the other
-  machine has nowhere to inherit it from. Check both files before that start, not after.
-* **`[SettingsOverride]` is the per-machine escape hatch, and it is a liability on a
-  standby.** A key written in that section of a machine's INI is applied over whatever
-  the database holds and named in that machine's error log (HM5807) at every start. It
-  exists for a support engineer whose database is unreachable or whose stored value
-  will not let the server start. Left behind on a standby it is exactly the silent
-  divergence this table exists to prevent, so treat "no `[SettingsOverride]` section on
-  either machine" as part of the standby check-list.
+**What a standby start does with a file older than the store** — which the
+standby's file usually is, because a setting is written into the copy of the
+machine that stored it and no other. Every stored value is used. Each setting the
+primary changed since the standby's file was written is named in the standby's
+error log as `HM5804`, as if the file had been edited, and its line is rewritten:
+that report is the standby's copy catching up, not a fault, and it appears once.
+A setting the primary added in that time has no line to disagree with, and is
+written in with a note in the application log instead. Two things a
+stale file *can* do are worth knowing before a failover rather than during
+one. A setting **deleted** on the primary — returned to its default with
+`DeleteIniSetting`, `DELETE /api/v1/settings/ini/{name}` or the Control Panel,
+which drops the row — whose line the standby's file still carries is adopted
+back into the shared store when the standby starts, because a line with no row
+is a new setting; so delete it from the standby's file as well, or expect it
+back on both machines. And a `[Settings]` key the standby's file holds that the
+primary never had is adopted the same way. Neither is a reason to copy the
+primary's INI over the standby's — see the DPAPI section for why that breaks
+the standby's database connection outright.
+
+*Wiki addition.* **Moving from 6.3.3 to the tree's build, check `PasswordPepper` on both
+machines first.** On 6.3.3 the pepper is one of the `[Settings]` lines the section copy above
+carries, so the line may be there already - but the first start of the new build on *either*
+machine writes the stored pepper into that machine's file, if the line there is missing or
+holds a different value, and deletes its row from the shared database, after which the other
+machine has nowhere to inherit it from. Check both files before that start, not after.
+
+**`[SettingsOverride]` is the per-machine escape hatch, and it is a liability on
+a standby.** A key written in that section of a machine's INI is applied over
+whatever the database holds and named in that machine's error log at every
+start. It exists for a support engineer whose database is unreachable or whose
+stored value will not let the server start. Left behind on a standby it is
+exactly the silent divergence this table exists to prevent, so treat "no
+`[SettingsOverride]` section on either machine" as part of the standby
+check-list.
 
 **Certificate and key paths must resolve on both machines.** The database rows
 carry file paths, so if the primary says `C:\certs\mail.pem`, the standby needs
@@ -153,6 +170,13 @@ that file at that path. Keep certificates and DKIM keys inside a replicated
 directory and use the same drive letter and layout on both machines — a
 standby whose paths differ from the primary's rows serves no TLS the moment it
 matters most.
+
+**A rotated DKIM key is a file the standby must have before the switch.** The
+key rotation ([DkimKeyRotation.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DkimKeyRotation.md)) writes each new key into
+`<DataDirectory>\DKIM` and records its path in the shared database. A node whose
+copy of that folder has not caught up reports the next key as unreadable and does
+not switch to it; a standby promoted with an out-of-date copy signs with a key file
+it does not have. Replicate the folder as promptly as the message store.
 
 The DPAPI constraint — the one thing that genuinely does not travel
 -------------------------------------------------------------------
@@ -268,13 +292,21 @@ Building the standby
    store, certificates and DKIM keys.
 4. Record the DPAPI credential list (routes, fetch accounts, per-domain
    relays) somewhere that survives the primary.
-5. Rehearse the failover below at least once before it is real. A standby that
-   has never been started is a hope, not a topology.
-6. **Do this before the standby's first start in step 2.** On 6.3.3, copy the primary's
-   `[Settings]` section into the standby's INI (see *What is where*): a standby started
-   with none drops the shared settings rows. *In the tree after 6.3.3 and not yet
-   released*, copy only the primary's `[Settings] PasswordPepper` line, if it has one,
-   and confirm neither machine's INI has a `[SettingsOverride]` section.
+5. Set the administrator password on the standby as well (the Control Panel on
+   Windows, `sudo hmailserver --set-admin-password` on Linux). It lives in
+   `hMailServer.ini` and not in the database, so it does not travel; without it
+   the standby has no REST API and no COM authentication when you most need
+   both. Found by the rehearsal below, where the standby came up mute. Copy
+   `PasswordPepper` from the primary's `[Settings]` into the standby's file at
+   the same time, if the primary has one: it is the one `[Settings]` key that
+   lives in the file only, and with a different value - or none - no account
+   whose password is an Argon2id or scrypt hash signs in on the standby.
+6. Rehearse the failover below at least once before it is real. A standby that
+   has never been started is a hope, not a topology. One rehearsal is recorded
+   below.
+7. *On 6.3.3*, before the standby's first start in step 2, copy the primary's `[Settings]`
+   section into the standby's INI (see *What is where*): a standby started with none drops the
+   shared settings rows.
 
 The commands for steps 2 to 4, so the build is repeatable:
 
@@ -479,6 +511,74 @@ Then send a message in from outside and read it back, and send one out through e
 credentialed route. Those two are the only checks that exercise the whole path, and
 they are the ones people skip.
 
+The rehearsal, 9 September 2026
+-------------------------------
+
+Everything above was argued from the code. This is what happened when it was
+done, on two machines, with one database between them.
+
+**The pair.** The primary was a Linux server on the development machine; the
+standby was a second machine (`linix`, Ubuntu 26.04, a separate host with its
+own filesystem and network stack) running the same build. Both were configured
+against one PostgreSQL 18 database. The standby reached it over an SSH tunnel,
+which is this lab's stand-in for a LAN route and changes nothing about the
+topology: two servers, one database, two message stores.
+
+That is not a Windows pair, and three things below therefore stand as arguments
+rather than measurements: DPAPI itself (the Linux server seals secrets with a
+key file instead), a Windows file-replication tool, and the service manager. The
+rest is now measured, and the parts that are measured are the parts this
+document's shape depends on.
+
+**Exactly one service may run against the database - measured.** With the
+primary running and holding a queued message (`hm_messages.messagelocked = 1`,
+which is what a delivery in flight looks like), the standby was started on the
+second machine. Two things happened at once. It bound the same ports - 2700,
+1300, 1400 - because the listeners are rows in `hm_tcpipports` and both servers
+read the same rows; and the lock went to 0. The message the primary was
+delivering became a message anybody could deliver, which is the sentence at the
+top of this document turned into an observation. Nothing warned, on either side.
+
+**The store is replicated, not shared - and the failover works.** The primary
+was stopped, its `Data` directory copied to the second machine, and the standby
+started. A message delivered before the failover was readable over IMAP on the
+standby; a message sent after it arrived and was read the same way. Two messages
+in the mailbox, one from each side of the failure.
+
+**What travelled, and what did not.** The standby inherited from the database
+everything the `hm_settings` and `hm_inisettings` mirrors carry: the host name
+(`pair.standby.test`) and the connection limit set on the primary, the domain,
+the account, and the SMTP route with its host, port, authentication flag and
+user name. Two things did not travel, and both are worth knowing before a real
+failover rather than during one:
+
+* **The administrator password.** It lives in `hMailServer.ini`, not in the
+  database. Until the Control Panel (or `hmailserver --set-admin-password` on
+  Linux) sets it on the standby, the standby has no REST API and no COM authentication - the API
+  refuses to start at all with an empty administrator password. The failover
+  checklist above now says so.
+* **The route's relay password.** The route arrived; its password did not. The
+  standby reported `HM6412` from `DataProtector::Unprotect` - the stored-secret
+  key file does not exist here - every time it tried to use the route, and the
+  delivery attempt went out unauthenticated. This is the DPAPI constraint in its
+  Linux form, and it behaves exactly as the Windows one is argued to: the
+  secrets are sealed to the installation, not to the database.
+
+  There is one difference from DPAPI worth stating plainly. On Windows the
+  secret is sealed by the machine and **cannot** be copied. On Linux it is
+  sealed by `<DataFolder>/.hmailserver-secret-key`, which is a file - and a
+  replication that copies the data directory wholesale will copy it too, and
+  the standby will then read every secret the primary could. Decide which you
+  want: exclude the key file and re-enter the passwords after a failover, as on
+  Windows, or replicate it deliberately and accept that the standby holds the
+  primary's secrets. The rehearsal excluded it.
+
+**What is still not rehearsed.** A Windows-to-Windows pair; DPAPI itself; a
+file-replication product rather than a copy at the moment of failure; DNS or IP
+takeover; and failback. The failover procedure below has been walked end to end
+once, on two machines, and the three constraints it is built around have been
+observed rather than reasoned about.
+
 Verified against the code
 -------------------------
 
@@ -490,12 +590,14 @@ UnlockAll` in `ExternalFetchManager`. Queue selection is
 (`where messagelocked = 0 and messagenexttrytime <= now`). DPAPI protection is
 `DataProtector`/`Crypt::ProtectSecret` with `CRYPTPROTECT_LOCAL_MACHINE` and a
 fixed description string, used for route, fetch-account, per-domain-relay and
-SSL-key passwords. The `[Settings]` mirror and its three-way merge are
-`IniSettingStore`, whose header documents the file-wins/row-wins rules quoted
-here. In the tree after 6.3.3 (checked at `3233b0cc4`) the same class holds the
-database-wins rules, `IniSettingStore::IsFileOnlyName` keeps `PasswordPepper` out
-of the table and out of `XMLStore`, and `IniFileSettings::LoadDatabaseSettings`
-applies `[SettingsOverride]`. Certificate and DKIM key *paths* (not blobs) are `hm_sslcertificates.
+SSL-key passwords. The settings store and the reconciliation that keeps each
+machine's INI matching it are `IniSettingStore`, whose header documents the
+database-wins rules quoted here, and `IniFileSettings::LoadDatabaseSettings`,
+which applies `[SettingsOverride]`. The `HM5804` report for a stale line and the
+adoption of a line with no row are both `IniSettingStore::Synchronize`;
+`IniSettingStore::IsFileOnlyName` is what keeps `PasswordPepper` out of the store,
+and `XMLStore` skips it for the same reason. On 6.3.3 the `[Settings]` mirror and its
+three-way merge are the same class, whose header there documents the file-wins/row-wins rules. Certificate and DKIM key *paths* (not blobs) are `hm_sslcertificates.
 sslcertificatefile`/`sslprivatekeyfile` and `hm_domains.domaindkimprivatekeyfile`
 in the create scripts. The schema pin is `REQUIRED_DB_VERSION` in `Constants.h`,
 enforced by `Application::OnDatabaseConnected` in both directions. The

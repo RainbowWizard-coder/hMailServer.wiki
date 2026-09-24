@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Checked against master 540347500 on 24 September 2026: the repository document has not changed since this copy. The nightly job it names is a GitHub Actions workflow, and nothing has run automatically since GitHub became unavailable on 18 September 2026.
 
 
 Fuzzing the parsers

@@ -1,6 +1,8 @@
 Third-party binaries
 ====================
 
+> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. **Its count of committed binaries is out of date, in the repository document too:** no third-party binary has been in git since 11 September 2026 (none is tracked at master 540347500), and `third-party-binaries.json` lists 35 artifacts and 3 build inputs that the build fetches or gathers, as the rows below marked "not in git" say. The sections on where the forty live and on their dispositions describe the tree before that.
+
 This repository contains 40 committed binary files — DLLs, two MSIs, an EXE and
 two type libraries. A committed binary is a file nobody can review. It arrives
 in a pull request as `Binary files differ`, and from that point on the only
@@ -48,9 +50,9 @@ it is the model the rest of this list should be judged against.
 One native dependency is in the tree by design: zlib 1.3.1 is vendored as source
 under `hmailserver/source/Server/zlib` (its own LICENSE beside it, the text also
 under `docs/Licenses/`) and compiled straight into `hMailServer.exe` for IMAP
-COMPRESS=DEFLATE, new in 6.2.28. Source, not a binary, so it is outside this
-inventory; it is not yet listed by `build/native-dependencies.ps1`, so the SBOM
-does not name it either.
+COMPRESS=DEFLATE - new in 6.2.28.
+Source, not a binary, so it is outside this inventory; it is not yet listed by
+`build/native-dependencies.ps1`, so the SBOM does not name it either.
 
 It is worth being precise about one thing. The three scripts that build those
 libraries - `libraries/build-openssl.ps1`, `build-boost.ps1` and
@@ -111,9 +113,11 @@ files cannot carry an Authenticode signature at all — a type library is not a
 signable image format — so their entry is a hash and nothing else by necessity.
 
 For the twelve that *are* signed, a signature check is stronger than a hash pin
-and survives a legitimate vendor patch bump. The CI job here does not do it,
-because it runs on Linux in seconds and `Get-AuthenticodeSignature` is
-Windows-only; see "Not yet done" below.
+and survives a legitimate vendor patch bump. The Linux CI job here does not do
+it, because `Get-AuthenticodeSignature` is Windows-only; since 12 September 2026
+a Windows job of the same workflow checks every *fetched* signed file against
+the signer the manifest records, and the gathered MSVC runtime files stay a
+hash and a recorded signer - see "Not yet done" below.
 
 Where the forty live
 --------------------
@@ -249,7 +253,7 @@ Grouped by component. Per-file hashes are in
 
 | Component | Files | Finding |
 |---|---|---|
-| `installation/System Files/dnsapi.dll` | 1 | Windows 2000 DNS Client API, file version 5.00.2195.6680. No `.iss` file references it and no build step copies it. `RMSPF.cpp` line 415 calls `LoadLibrary("DNSAPI.DLL")`, which resolves against System32 and never loads this copy. A 23-year-old OS DLL, committed, shipped nowhere — and a DLL-planting hazard the day someone "helpfully" copies it next to the executable. |
+| `installation/System Files/dnsapi.dll` | 1 | Windows 2000 DNS Client API, file version 5.00.2195.6680. No `.iss` file references it and no build step copies it. It was there for `RMSPF.cpp`, the vendored SPF library, which called `LoadLibrary("DNSAPI.DLL")` — that resolved against System32 and never loaded this copy anyway, and since 15 September 2026 there is no such call at all: the RFC 7208 evaluator that replaced the library resolves through this server's own `DNSResolver` and RMSPF is deleted. A 23-year-old OS DLL, committed, shipped nowhere, and now not even nominally anyone's — and a DLL-planting hazard the day someone "helpfully" copies it next to the executable. |
 | `installation/isxdl.dll` | 1 | ISX Download DLL 5.1.5.0. `hMailServerInnoExtension.iss` lines 97–119 declare all eight of its exports; **not one is called**. It is still packed into the installer. Deleting it removes an unsigned, unmaintained HTTP downloader from a payload that runs with installer privileges. |
 | `installation/SQLCE/SSCERuntime_x86-ENU.msi` | 1 | Microsoft SQL Server Compact 4.0 SP1 (x86). The installer is x64-only, and the comment at `hMailServerInnoExtension.iss` line 839 records that the x86 branch was removed. Never staged, never executed. 8.7 MB. |
 
@@ -264,7 +268,7 @@ Grouped by component. Per-file hashes are in
 | Component | Files | Why it stays |
 |---|---|---|
 | MariaDB Connector/C 3.4.9 (`libraries/mariadb-connector-c-3.4.9/`) | 10 | The MySQL/MariaDB client. `MySQLInterface.cpp` builds a path beside the running executable and loads `libmysql.dll` from there at runtime, together with the nine authentication plugins found through `MYSQL_PLUGIN_DIR`. Without the full plugin set, common MySQL 8 and MariaDB account types cannot authenticate. This *could* be fetched from the vendor at build time with a hash check; the argument against is that it would put a network dependency in the path of every build for a file that changes once a year. Recorded provenance is the better trade. |
-| ADO 2.8 type libraries (`libraries/msado28/`) | 2 | `#import`ed at compile time by `stdafx.h` lines 47 and 51 to generate the ADO wrappers the server compiles against. Importing the host's copy instead would make the generated wrappers vary with the build machine's Windows version — pinning them is the point. Both are PE images despite the `.tlb` extension, which is why an extension-only scan misses them. |
+| ADO 2.8 type libraries (`libraries/msado28/`) | 0 | `#import`ed at compile time by `stdafx.h` to generate the ADO wrappers the server compiles against. Not in git since 11 September 2026: they are Windows' own files, and `build/get-installer-binaries.ps1` copies them from `%CommonProgramFiles%\System\ado` (the manifest's `system` kind; `-SystemOnly` is what the hosted server build runs). The copy varies with the Windows build, so the manifest records a hash for reference and the regression suite is the proof. Nothing of them is redistributed: no ADO type library is in git or in the installer (the only `.tlb` the installer carries is the server's own `hMailServer.tlb`), and what the server carries is the interface definitions `#import` generated from the build machine's own copy of a Windows component, as any program built against ADO does. |
 | SQL Server Compact 4.0 SP1 x64 (`installation/SQLCE/`) | 1 | The built-in database backend. Identity read from the MSI itself: "Microsoft SQL Server Compact 4.0 SP1 x64 ENU", Microsoft Corporation, built 2012-04-06, validly signed. **Microsoft has withdrawn the download**, so this copy is the archive of record — there is no upstream left to fetch it from. This is the clearest case in the list for a committed binary. |
 
 ### Required today, but review them
@@ -280,7 +284,7 @@ Grouped by component. Per-file hashes are in
 
 | Component | Files | Note |
 |---|---|---|
-| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. Committed deliberately so the .NET tools build with a plain `dotnet build` and no registered typelib; the reasoning and the regeneration command are in [Interop/README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Tools/Interop/README.md). It is in the manifest because Scorecard cannot tell our binary from anyone else's, and because "it's ours" is a claim that deserves to be written down and hashed like any other. |
+| `source/Tools/Interop/Interop.hMailServer.dll` | 0 | TlbImp output from *this project's* own `hMailServer.idl`. Not in git since 11 September 2026: `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL, and `build.ps1`, `build-tools.ps1` and the CI workflows all run it. It stays in the manifest as `generated` so the provenance check refuses it if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Tools/Interop/README.md). |
 
 What CI checks
 --------------
@@ -338,24 +342,46 @@ deletion, and the tooling would stop mentioning them. The annotation becomes
 true — and should be added — once the `remove-unused` and `remove-duplicate`
 entries above are gone.
 
+Provenance established for the Connector/C files
+------------------------------------------------
+
+On 12 September 2026 the ten files in `build-inputs-1/mariadb-connector-c-3.4.9-win64-client.zip`
+were traced to the archive MariaDB published. They are not from the Connector/C
+3.4.9 Windows installer (`mariadb-connector-c-3.4.9-win64.msi`, SHA-256
+`9e1f530a34f2c2f3a2fc963ffe9d38f2399791ed3ff559fbbc815d92bd9b79b3`), whose
+`libmariadb.dll` and plugins are a different, statically linked build. They are
+the client files of **MariaDB Server 12.3.2 for Windows x64**:
+
+- Archive: <https://dlm.mariadb.com/4716004/MariaDB/mariadb-12.3.2/winx64-packages/mariadb-12.3.2-winx64.zip>
+  (103,730,527 bytes), SHA-256
+  `67347c129eb9c5923d002ea34fbfa27c60eb95d36dd73b85af2651cdeceecac5`, which is
+  the value MariaDB publishes beside it in
+  <https://dlm.mariadb.com/4716014/MariaDB/mariadb-12.3.2/winx64-packages/sha256sums.txt>
+  (the archive also carries a detached `.asc` signature there).
+- `libmysql.dll` is that archive's `lib/libmariadb.dll`, byte for byte (SHA-256
+  `fba94855d8b5373eb63772aca9473bb201d772bb286fd2be9b910d8a51057f76`); its
+  version resource says so too (OriginalFilename `libmariadb.dll`, product
+  MariaDB Connector/C 3.4.9). It is renamed because `MySQLInterface.cpp` loads
+  `libmysql.dll` beside the executable on Windows, as it always has.
+- The nine `plugin/*.dll` are that archive's `lib/plugin/` files of the same
+  names, byte for byte; `authentication_windows_client.dll` carries the server's
+  own version (12.3.2.0), the eight others the connector's (3.4.9).
+
+So the chain of custody now starts at the archive MariaDB published, checked
+against MariaDB's own checksum file, and every hash in
+`third-party-binaries.json` follows from it. The LGPL-2.1 text the connector's
+licence requires to accompany a distribution is in
+`Licenses/License - MariaDB Connector C.txt`.
+
 Not yet done
 ------------
 
 Honest list of what this document does not cover.
 
-- **No LGPL text for MariaDB Connector/C.** Twenty committed files and the
-  shipped installer include it, `hmailserver/docs/Licenses/` has texts for
-  7-Zip, SQL CE, OpenSSL, Boost and others — and nothing for Connector/C, whose
-  licence requires the text to accompany the distribution. This is a licence
-  compliance gap, not a security one, and it needs the real LGPL-2.1 text
-  added rather than a summary.
-- **`msado28*.tlb` redistribution terms are not established.** They are
-  Windows operating-system components copied out of `%CommonProgramFiles%`.
-  Committing them is normal industry practice and has been done here since the
-  upstream project; whether it is *licensed* has not been checked.
-- **The MariaDB Connector/C 3.4.9 upstream archive URL is not pinned.** The
-  vendor's browse page is recorded; the exact Windows archive filename and its
-  hash were not confirmed. Until they are, the chain of custody starts at "the
-  files in this tree" rather than at "the archive MariaDB published".
-- **CI does not re-verify Authenticode signatures**, only hashes. Doing it
-  needs a Windows runner and belongs in the release workflow.
+- **CI re-verifies Authenticode only for the fetched files.** The Binary
+  provenance workflow's Windows job downloads the build inputs, checks their
+  hashes, and for every fetched file the manifest records as signed (the SQL
+  CE runtime) checks that the signature is valid and the signer is the one
+  recorded. The ten MSVC runtime files are gathered from the build machine's
+  own Visual Studio, which a hosted runner does not have at the tree's
+  version, so their signer is recorded in the manifest and checked there.

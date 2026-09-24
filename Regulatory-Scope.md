@@ -1,6 +1,8 @@
 Regulatory scope determination
 ==============================
 
+> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. **Four things it says are out of date, in the repository document too:** the Windows installer has been Authenticode-signed since 6.3.1, so the two places that call that signing outstanding are wrong; the releases have been re-published on GitLab, under their original dates, since GitHub suspended the project's account on 18 September 2026; no third-party binary has been in git since 11 September 2026, so the inventory of forty committed files describes the tree before that; and the release feed the server reads by default is GitHub's, which has answered 404 since 18 September. `.github/SECURITY.md` is now the root `SECURITY.md`.
+
 **Status: out of scope as a manufacturer. Reviewed 12 August 2026.**
 
 This is a dated, reviewable position on whether two pieces of EU legislation —
@@ -236,15 +238,21 @@ changed:
 * A documented security policy and private disclosure route
   ([Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md)), plus a machine-readable `security.txt`
   (RFC 9116) served at `/.well-known/security.txt` by the web services listener.
+  The same listener serves the other well-known paths this server answers:
+  `/.well-known/acme-challenge/`, `/.well-known/mta-sts.txt`,
+  `/.well-known/caldav` and `/.well-known/carddav`, and
+  `/.well-known/openpgpkey/` - the OpenPGP Web Key Directory, which publishes
+  public keys only and is off until an administrator, a domain and an account
+  each say otherwise ([OpenPGP.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OpenPGP.md)).
 * Static analysis, CodeQL and OpenSSF Scorecard in CI; a full regression suite
   gating every release.
 * Release notes that name unfixed known issues rather than omitting them.
-* Security-update distribution with integrity verification, new in 6.2.28: the
-  server can check the release feed, fetch a newer installer with its Sigstore
-  bundle, verify the bundle in-process against the repository's release-workflow
-  identity, and apply it inside a configured window after a backup. The Roadmap's
-  Product Liability Directive row was closed on 7 September 2026 against this
-  document's determination.
+* Security-update distribution with integrity verification, shipped in 6.2.28
+  (8 September 2026): the server can check the release feed,
+  fetch a newer installer with its Sigstore bundle, verify the bundle in-process
+  against the repository's release-workflow identity, and apply it inside a
+  configured window after a backup. The Roadmap's Product Liability Directive row
+  was closed on 7 September 2026 against this document's determination.
 
 Still outstanding, and tracked in [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md): **Authenticode**
 signing of the installer. Cosign and Authenticode are complementary rather than

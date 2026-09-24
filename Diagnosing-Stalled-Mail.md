@@ -1,6 +1,8 @@
 Diagnosing slow or stalled mail
 ===============================
 
+> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026; the additions this copy makes are listed at the end.
+
 This guide covers the case where mail is not moving and the server appears
 healthy: no crash, no error, the service is running, and the logs seem to stop
 mid-transaction. It exists because that exact shape of problem took three
@@ -161,6 +163,21 @@ Common causes, in the order they actually occur:
 > with `DNS_QUERY_BYPASS_CACHE`, so setting `DNSServer` still means every lookup
 > pays full price. Leave it empty unless you need a specific resolver.
 
+> **SPF did not honour `DNSServer` at all until 15 September 2026, and could not
+> be evaluated on Linux.** The SPF evaluator was a vendored library that resolved
+> names itself, through the Windows DNS client, rather than through this server's
+> resolver. So on Windows an SPF check went to the system resolvers whatever
+> `DNSServer` said — a server pointed at an internal resolver was asking the
+> outside world about its senders — and on Linux there was no Windows DNS client
+> to ask, so every SPF check returned a temporary error and said so in the error
+> log once per process (`HM6406`). Because `SpamTestDMARC` evaluates SPF, DMARC on
+> that platform lost its SPF half with it: a domain that authenticates by SPF
+> alone could not align. The RFC 7208 evaluator that replaced the library resolves
+> through the same `DNSResolver` as every other lookup, so `DNSServer`, the DNS
+> cache setting, the query timeout and DNSSEC validation all apply to SPF now as
+> they always did to everything else. If you run 6.3.3 or earlier on Linux, an SPF
+> or DMARC verdict from it is not a verdict.
+
 Since 6.2.17 acceptance is also bounded: if it exceeds `FinalizationTimeout`
 (240 seconds by default) the server answers `451` and the sender retries, rather
 than leaving it waiting for a reply that never comes. If you see `451 4.3.1`
@@ -309,6 +326,17 @@ thread:
   (`ClientSessionCeiling`, 30 minutes by default), armed once and never re-armed.
 * **A custom virus scanner or external tool that hangs** — bounded by
   `ExternalProcessTimeout`.
+* **A message held for a sandbox's verdict** *(in the tree after 6.3.3, not yet released)*. With `SandboxEnabled` on, a message
+  none of your own signed-in users submitted, whose attachment is of a submitted
+  type, waits for the sandbox you named to open the file — up to
+  `SandboxTimeoutMinutes`, 15 by default — and while it waits it is in no
+  mailbox, not in the quarantine and not the delivery queue's to retry: its
+  Retry and Delete answer 409, naming the sandbox's routes. It is listed by
+  `GET /api/v1/sandbox/held`, by `GET /api/v1/queue` marked `held: sandbox` (the
+  `held` column of `hmctl queue list`), and in the Deck's queue page under
+  *Held for a sandbox*, where it can be delivered without the verdict or
+  discarded. The application log says when it was submitted and what the sandbox
+  answered. See [Sandbox.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Sandbox.md).
 * **The database.** Check for errors mentioning the connection pool.
 
 Check the delivery queue in the Control Panel, and the SMTP log for the
@@ -403,15 +431,15 @@ for ($i = 0; $i -lt $t.Count; $i++) {
 Settings that bound each stage
 ------------------------------
 
-On 6.3.3 all are in `hMailServer.ini` under `[Settings]`, and all are in seconds. *In
-the tree after 6.3.3, not yet released,* all are stored in the database (`hm_inisettings`,
-from schema 6042): change one in the Control Panel, over the REST API at
-`PUT /api/v1/settings/ini/{name}`, with `hmctl ini set`, or with COM
-`Settings.SetIniSetting`, and restart the service; each is read once at start. They also
-appear in the `[Settings]` section of `hMailServer.ini`, which since schema 6042 is a copy
-the server keeps current rather than the place they are set — editing one there is
-reported as HM5804 in `hMailServer_ERROR.log` and put back at the next start. Defaults
-are chosen to be well inside a typical sending server's timeout.
+On 6.3.3 all are in `hMailServer.ini` under `[Settings]`, and all are in seconds. *In the
+tree after 6.3.3, not yet released,* all are stored in the database: change one in the Control
+Panel, over the REST API at `/api/v1/settings/ini/<name>`, or with `hmctl`; the
+save applies it, because each is read where it is used ([SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)).
+They also appear in the `[Settings]`
+section of `hMailServer.ini`, which since schema 6042 is a copy the server keeps
+current rather than the place they are set — editing one there is named in
+`hMailServer_ERROR.log` and put back at the next start. Defaults are chosen to be
+well inside a typical sending server's timeout.
 
 | Setting | Default | Bounds | `0` means |
 |---|---|---|---|
@@ -467,9 +495,10 @@ and its own ten-second escalation); `WorkQueue::ExecuteTask` and
 `TimeoutCalculator::Calculate` (the `0` exceptions); `SpamAssassinClient`'s
 `SetSessionCeiling(GetSAMaxTimeout() + 30)`; `SMTPConnection::ProtocolRCPT_`'s two
 `DatabaseUnavailableMarker::Scope` blocks (`451 4.3.2` rather than `550`);
-`DNSResolverWinApi::Query` (the `DNSServer` regression and the cache bypass); and
-`Logger`'s `ERROR_hmailserver_%s.log`. If you change one of those, this page is
-the second place to look.
+`DNSResolverWinApi::Query` (the `DNSServer` regression and the cache bypass);
+`SPFDnsResolver` and `DNSResolver::GetRecordsOfType` (SPF reaching the configured
+resolver at all); and `Logger`'s `ERROR_hmailserver_%s.log`. If you change one of
+those, this page is the second place to look.
 
 The queue mechanics, the diagrams and the commands were added to this wiki copy on
 8 September 2026 against 6.2.28, and come from: `SMTPDeliveryManager::DoWork`,
@@ -490,4 +519,6 @@ create scripts; the `smtpnoofretries` (4) and `smtpminutesbetweenretries` (60)
 defaults from the same scripts; and `ServerStatus::GetUnsortedMessageStatus` for the
 field order of `Status.UndeliveredMessages`. The wiki copy of this page differs from
 [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md)
-only in these additions and in the link above to SUPPORT.md.
+only in these additions, in its links, which point at GitLab, and in the labels that say
+what is in the tree after 6.3.3 and not yet released. The repository text was re-copied from master 540347500 on
+24 September 2026.

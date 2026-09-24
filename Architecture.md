@@ -1,6 +1,6 @@
 # Architecture
 
-> Source of truth: [ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md), kept in the repository and copied here. This copy was corrected against master 40ae9491d on 8 September 2026 (the optional-listener paragraphs, the `ExternalFetcher/` and `Util/` rows, the scheduled tasks) and extended on the same date with the diagrams, the thread-pool table and the pipeline walk-throughs, all drawn from the code cited beside them; the repository file has not yet had the same corrections. Items marked "new in 6.2.28" ship for the first time in 6.2.28, published on 8 September 2026.
+> Source of truth: [ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md), kept in the repository and copied here. This copy was corrected against master 40ae9491d on 8 September 2026 (the optional-listener paragraphs, the `ExternalFetcher/` and `Util/` rows, the scheduled tasks) and extended on the same date with the diagrams, the thread-pool table and the pipeline walk-throughs, all drawn from the code cited beside them; the repository file has not yet had the same corrections. Items marked "new in 6.2.28" ship for the first time in 6.2.28, published on 8 September 2026. The repository text was re-copied from master 540347500 on 24 September 2026. What it describes that arrived after 6.3.3 - SPF as an RFC 7208 implementation, the Linux update helper, the settings store in the database and a save that publishes a setting, the rule that a new setting goes in `hm_settings`, and the locked copies of shared collections - is in the tree after 6.3.3 and not yet released.
 
 
 Architecture
@@ -180,7 +180,10 @@ Server/
   hMailServer/       Windows service shell (WinMain, service control)
   hMailServer.Minidump/  Crash-dump helper
   hMailServer.Updater/   The live-update apply helper: runs a verified installer,
-                     waits for the service, rolls back (new in 6.2.28)
+                     waits for the service, rolls back (new in 6.2.28). Its Linux
+                     counterpart is `platform/packaging/hmailserver-update`, a
+                     shell script run as root by `hmailserver-update.path` and
+                     `.service` when the server writes its request
   zlib/              Vendored zlib 1.3.1 for IMAP COMPRESS=DEFLATE (new in 6.2.28)
   IMAP/              IMAP
   POP3/              POP3
@@ -218,7 +221,9 @@ The most complex module: reception, relay decisions, the disk-backed delivery qu
 bounces, DKIM signing, and outbound delivery. Outbound transport security lives here
 too — `TlsPolicy` implements MTA-STS discovery/caching and DANE TLSA lookups,
 `ExternalDelivery` applies the per-host requirements, `TlsRptReporterTask` sends the
-daily RFC 8460 reports. The vendored SPF implementation is `SPF/RMSPF.cpp`.
+daily RFC 8460 reports. SPF is `SPF/`, an implementation of RFC 7208 with a README of
+its own; it reaches DNS only through `SPFDnsLookup`, which is what lets the conformance
+suite beside it answer 203 cases without a network.
 
 ### `Server/IMAP/` and `Server/POP3/`
 
@@ -609,15 +614,27 @@ need something they do not express, that is a design conversation, not a place t
 special-case.
 
 **The schema is pinned, one way.** `REQUIRED_DB_VERSION` in
-`Common/Application/Constants.h` (6031 today) must equal `hm_dbversion.value`; the
-server refuses to start on an older *or* newer database (error 5011; 5010 when the
-version cannot be read). A schema change is four
+`Common/Application/Constants.h` (6037 on 12 September 2026) must equal
+`hm_dbversion.value`; the server refuses to start on an older *or* newer database
+(error 5011; 5010 when the version cannot be read). The refused database stays open
+for `hMailServer.Database`, which is how DBUpdater brings it up to date; every other
+object `hMailServer.Application` hands out - `Settings`, `Domains`, `Rules`, `Links`,
+`BackupManager`, `GlobalObjects`, `Diagnostics` - is refused with the 5011 text until
+a `Reinitialize` or a restart succeeds, because the configuration they read was never
+loaded (`Application::IsInitialized`; before 12 September 2026 a call into `Settings`
+on such a server was an access violation inside the COM call). A schema change is four
 `DBScripts/Upgrade<from>to<to><backend>.sql` files, a `new UpgradeScript(from, to)` row
 in `Tools/DBUpdater/formMain.cs`, a probe statement DBUpdater runs after the step, and
 the bump in `Constants.h`; `build/check-schema-versions.ps1` reconciles them and
 `build/check-db-scripts.ps1` builds a database from the create script and executes
 every probe through the SQL Server Compact provider, with a negative control — a probe
-the provider could not run took the service down with it once (GitHub issue 114, 6.2.26).
+the provider could not run took the service down with it once (GitHub issue 114, 6.2.26). One rule
+of the scripts' text: `SQLScriptParser` splits a script into commands on a *blank line*
+and sends each command as one query, and MySQL refuses a command holding two
+statements, so every statement in a MySQL script is followed by a blank line -
+`build/check-sql-separators.py` enforces it on every push, after two `CREATE INDEX`
+lines written together left the MySQL create script unable to run from 12 September
+2026's tenth webmail wave until the Linux build's database gate said so the same day.
 
 Four files, one row, one probe, one constant — and a check for each:
 
@@ -648,14 +665,40 @@ flowchart LR
     S2 --> C2
 ```
 
-**Server-wide optional features are INI settings, not database settings.** MTA-STS,
-DANE, ARC, TLS-RPT, ACME, the REST API, web services, metrics and JSON logging are
-all `hMailServer.ini` `[Settings]` keys read by `IniFileSettings`. The pattern for a
-new one: a getter in `IniFileSettings.h`, the default on the member declaration, a
-`ReadIniSetting*_` call in `IniFileSettings.cpp`, and a control in the Control
-Panel's `FeatureSettingsView`. Per-account and per-domain settings go in the database
-instead. `build/check-ini-coverage.py` fails the build for an INI key the server reads
-and the Control Panel cannot edit, so the last step is not optional.
+**The database is the settings store; hMailServer.ini is the bootstrap.** Since
+schema 6042 the 241 keys the `[Settings]` section used to hold are read from
+`hm_inisettings` and written to it, and the section in the file is a CACHE the server
+keeps current - because a handful of readers cannot go to the database, and one of
+them never can: `hMailServer.exe /Register` reads `ServiceAccountName` before there
+is a database to read. A value edited into the file is named in the error log and put
+back at the next start; a key in a `[SettingsOverride]` section IS honoured, over
+everything, and announced at every start, which is the door for a database that is
+unreachable or holds a value the server will not start on. `IniSettingStore` is where
+all of that lives and its header is the reference. The file keeps `[Directories]`,
+`[Database]`, `[Security]` and `[GUILanguages]`: how the database is reached, how an
+administrator is let in without one, and the language list that is read before it is
+open.
+
+**A save of a setting publishes it.** Since 22 September 2026 the values those keys
+are read into are one immutable block (`IniFileSettings::Values`) swapped atomically,
+and a write to the store reloads and publishes it: a key marked `now` in
+`build/ini-settings-baseline.txt` is in effect when the save returns, one marked
+`reinitialize` (a listener, a TLS context, a work queue's size) waits for a
+reinitialise, one marked `restart` for the service to start again, and the server
+lists what waits (`GET /api/v1/server/settings/pending`). A subsystem that copies a
+value when the servers start subscribes and re-latches it
+(`IniFileSettings::Subscribe`). A new getter returns a copy, never a reference into
+the block. `docs/SettingsApply.md` has the marks, the inventory and the reasons.
+
+**A new server-wide setting goes in `hm_settings`, not in the file.** That is the
+rule from 15 September 2026, written in [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md) and held by
+`build/check-ini-coverage.py` against the committed baseline
+`build/ini-settings-baseline.txt`: a key that appears in `[Settings]` and is not in
+the baseline fails the check. The existing 241 keep the shape they have - a getter in
+`IniFileSettings.h`, the default on the member declaration, a `ReadIniSetting*_` call
+in `IniFileSettings.cpp` and a control in the Control Panel's `FeatureSettingsView` -
+they are simply read from the database now. Per-account and per-domain settings go in
+the database as they always did.
 
 **Two of the optional listeners are now Boost.Asio, two are not.** `RestApiServer` and
 `WebServicesServer` are hosted on `Common/Util/HttpServer` — an HTTP/1.1 server on
@@ -663,10 +706,10 @@ Boost.Asio with its own `io_context` (separate from the mail listeners', so a re
 storm cannot starve SMTP accept), a bounded worker pool (4 threads), a connection cap
 (64) and absolute per-request (30 s) and per-connection (300 s) deadlines; a handler
 runs on a worker and may block. This is new in 6.2.28; before it, both were raw
-sockets and `std::thread` like the other two. `MetricsServer` and
-`ManageSieveServer` remain raw sockets and `std::thread`, outside the `TCPIP/`
-stack. All four are started from `Application::StartServers` only when their port
-is non-zero. Two things to know, both of which have bitten the raw-socket pair:
+sockets and `std::thread` like the other two. `MetricsServer` and `ManageSieveServer` remain raw sockets and `std::thread`,
+outside the `TCPIP/` stack. All four are started from `Application::StartServers`
+only when their port is non-zero. Two things to know, both of which have bitten the
+raw-socket pair:
 
 * **A thread of their own has no exception barrier by default.** An exception
   escaping the top of a raw listener thread is `std::terminate` — the whole mail
@@ -732,7 +775,7 @@ These are the ones that cost real releases. They are not stylistic.
 pools — a 15-thread async queue that also sends the SMTP `250`, a 10-thread delivery
 queue. A dependency that stops responding consumes threads until none are left, and
 then the server accepts mail and never replies. That was
-GitHub discussion 18, and
+GitHub discussion 18, on the project's former GitHub home, and
 once found the same shape turned up in DNS, virus scanning, event scripts, external
 processes and outbound delivery. Every one of those now has a bound, and a new one
 must arrive with one.
@@ -816,12 +859,122 @@ Three rules that are not style preferences:
   ERROR log would carry two entries per login for one root cause.
 
 
+**A collection another thread can change is iterated as a locked copy.**
+`Collection<T,P>` (`Common/BO/Collection.h`) keeps its items in one vector behind a
+mutex that `GetCount`, `GetItem`, `AddItem`, the deletes and the refresh all take.
+`GetVector()` and `GetConstVector()` hand out the vector itself and take nothing, so a
+range-for over them - or a copy of them - while another thread refreshes the
+collection (a swap, and the old buffer freed), adds to it (a reallocating
+`push_back`) or erases from it is a read of freed memory. That was the
+heap-corruption abort of 15, 22 and 23 September 2026: the IMAP special-use pass
+walking an account's shared folder tree while other sessions created and deleted
+folders. An index walk - `GetCount()` and `GetItem(i)` - over such a collection is
+memory-safe, since each call locks, but a refresh between two `GetItem` calls
+re-indexes the collection under it and an item is skipped or visited twice, so it
+counts too. Anything another thread can reach - a cache, a singleton, a
+configuration object, a folder tree - is iterated through `GetSnapshot()`, the locked
+copy, taken once, or by a member of the collection that holds the mutex. The one
+deliberate exception is `DomainAliases::ApplyAliasesOnAddress`, which walks
+ObjectCache's domain aliases unlocked: that object is built and refreshed under
+ObjectCache's mutex before it is published, and a reload replaces it rather than
+changing it, so its readers read a vector nobody writes - on the path every `RCPT TO`
+and every logon takes, where a copy per call is a cost for nothing. A collection
+loaded by the function, a message's own recipients, and a collection a getter builds
+new for every caller may keep `GetVector()`, with `// owned by this call` and the
+reason as the comment on the call's line or as the whole of the line before: one
+marker to one call, none inside a `#define`, and a marker on a forwarding accessor -
+a function that hands `GetVector()` on to its callers - is refused in review, since
+it would exempt every caller. `build/check-collection-iteration.py` fails on any call
+of either that breaks this; it does not see index walks.
+
+A locked copy protects the vector, not its elements. A session holding a route or a
+relay out of a snapshot reads its fields while whoever changes it writes them, and a
+string assigned under a reader frees the buffer the reader is copying - the same
+use-after-free, one level down. So a change to an element of a shared configuration
+collection is written onto a new object, which is saved, and the collection is then
+refreshed, swapping in new elements under its lock while readers keep the ones they
+hold. REST does that for a route (`PUT /api/v1/routes/{id}`), a DNS black list or
+SURBL server and an incoming relay. COM does not yet: the `put_*` methods of
+`InterfaceRoute`, `InterfaceIncomingRelay`, `InterfaceDNSBlackList` and
+`InterfaceSURBLServer` write the live shared object, which is Roadmap2's row "A COM
+change to a shared configuration object is written onto a copy". An element's own
+children are loaded before it is published - `PersistentRule::ReadObject` loads a
+rule's criteria and actions, and `PersistentRoute::ReadObject` a route's addresses,
+inside the refresh that builds the collection - and `Route::GetAddresses`' lazy path,
+left for a route built in memory, is locked. A reader that takes the mutex waits for
+a concurrent refresh to finish its database read, since `DBLoad_` holds the mutex
+across it; the relay check and the route lookup now do, as `GetItemByName` always has.
+
+`Stress/SharedCollections.cs` races two of these from outside for thirty seconds
+each, in the Windows suite (the Linux project lists its stress sources by name and
+does not carry it): ObjectCache's domain and account rules, created and deleted over
+REST while three accounts submit through the webmail's send route and delivery
+applies them, and SMTPConfiguration's routes, appended to, refreshed and erased from
+over REST while the send route resolves an unhosted address past forty standing
+routes. Both are survival smoke tests, not seen to catch the old code: against a build
+with `HasRejectAction` and `WouldReject` put back to `GetVector()` and `ApplyRules` to
+its index walk, the rules race passed three times in three, and the routes race has
+not been run against it. The relay lock, the route-address lock and the alias snapshot
+have no test and are proven by reading.
+
+Swept on 24 September 2026: every call of `GetVector()` and `GetConstVector()` - on
+master there were 87, and two classes of their own that declare an accessor of the
+name, and three comments that mention it - and, after the review, the two index walks
+over ObjectCache's rules. Index walks elsewhere were not swept; among those seen are
+IMAP `SELECT`/`EXAMINE` collecting the keywords of an account's cached messages and
+the REST listing and the alert check walking the shared SSL certificates.
+
+| File | Sites | Verdict | Why |
+|---|---|---|---|
+| `SMTP/RuleApplier.cpp` | `HasRejectAction`, `WouldReject` | shared: `GetSnapshot()` | ObjectCache's global and domain rules, which `RejectedBySubmissionRules` hands them for every message accepted over SMTP and every webmail send; a domain's are refreshed in place by `GetDomainRules` on whichever thread asks first after a save, the global ones by a restore |
+| | `ApplyRules` (an index walk) | shared: `GetSnapshot()`, taken once | the account, domain and global rules delivery applies; an account's and a domain's are refreshed in place by `GetAccountRules`/`GetDomainRules` |
+| | `SendPolicyNotice_`, `RejectedBySubmissionRules`, `ApplyAction_Copy`, the recipient-list criterion | owned | the recipients of the message the delivery or the submission holds |
+| `Common/Util/RestApiServer.cpp` | `HandleListRules_` (an index walk) | shared: `GetSnapshot()` | the same cached rules, listed |
+| `Common/Util/ImpersonationCheck.cpp` | `HostedDomains_` | cached, to a snapshot defensively | ObjectCache's domain aliases, replaced on reload and never changed, so nothing writes them today; off the hot path, unlike `ApplyAliasesOnAddress` |
+| `Common/BO/IncomingRelays.cpp` | `IsIncomingRelay` (a member, on `vecObjects`) | shared: now locked | SMTPConfiguration's relays, asked by every session and changed in place by COM and REST |
+| `Common/BO/Routes.cpp` | `GetItemByNameWithWildcardMatch` (member) | shared: now locked | SMTPConfiguration's routes; `InterfaceRoutes` holds this very object |
+| `Common/BO/RouteAddresses.cpp` | `DeleteByAddress` (member) | shared: now locked | a shared route's addresses, erased by COM while sessions ask `GetItemByName` |
+| `SMTP/SMTPConnection.cpp` | 12 | owned | the session's own message's recipients (two take the count before and after the parser appends to them) |
+| `SMTP/SMTPDeliverer.cpp`, `LocalDelivery.cpp`, `BounceTracker.cpp`, `ComplaintTracker.cpp`, `DistributionListSender.cpp`, `ServerTargetResolver.cpp`, `MirrorMessage.cpp` | 4, 2, 3, 2, 2, 2, 3 | owned | the recipients of the message the delivery holds (`LocalDelivery::Perform` and `BounceTracker::ApplyAtDelivery` erase through the reference on purpose; one `MirrorMessage` site is the copy it made) |
+| `SMTP/RecipientParser.cpp` | 5 | owned | three the recipient list the parser is building (two read after a recursion appended to it), two `DistributionList::GetMembers()`, which loads a new collection for every caller |
+| `SMTP/SMTPMessageHeaderCreator.cpp` | 1 | owned | the session's message |
+| `SMTP/SMTPVacationMessageCreator.cpp`, `DeliveryQueue.cpp` | 1, 1 | owned | a local collection loaded above |
+| `COM/InterfaceRecipients.cpp` | 2 | owned | the COM message's recipients; the object is apartment-threaded |
+| `Common/AntiSpam/BlockedSenderCache.cpp`, `GreyListingBypass.cpp`, `SenderListCache.cpp`, `WhiteListCache.cpp` | 1 each | owned | copied FROM the local collection just loaded; the cache's own vector is guarded by the cache's `shared_mutex` |
+| `Common/AntiSpam/QuarantineStore.cpp`, `SpamTestFilterHook.cpp`, `SpamTestSpamAssassin.cpp`, `DKIM/DKIMSigner.cpp` | 1, 1, 1, 2 | owned | the recipients of the message under test or being signed |
+| `Common/AntiSpam/DKIM/DkimRotation.cpp` | 2 | owned | local collections |
+| `Common/AntiVirus/VirusScanner.cpp` | 1 | owned | the attachments this scan parsed; `Attachments::GetVector` returns a copy |
+| `Common/Application/ACLManager.cpp` | 1 | owned | `GetPermissionsSetOnFolder` loads the permissions new for every question |
+| `Common/Application/DomainSamples.cpp`, `SampleDomain.cpp`, `ScheduledMailTask.cpp` | 1 each | owned | the caller's message; a message the loop read; the message the task built |
+| `Common/Diagnostics/TestIPRanges.cpp` | 1 | owned | a local collection |
+| `Common/Persistence/PersistentDomain.cpp` | 1 | owned | the caller's own `Domain` (a REST local, or a COM object on its apartment), never the cache's |
+| `Common/Persistence/PersistentMessage.cpp` | 1 | owned | the message its owner is saving |
+| `Common/Sieve/ManageSieveServer.cpp`, `Common/Util/AutoBanFirewall.cpp` (`ListeningPorts`), `RestApiServer.cpp` (`HandleSrv_`), `WebServicesServer.cpp` | 1 each | owned | `Configuration::GetTCPIPPorts()` loads a new collection for every caller - the configuration keeps none |
+| `Common/Util/AutoBanFirewall.cpp` (`ActiveBans_`), `SetupChecklist.cpp`, `EmailAllUsers.cpp`, `PasswordValidator.cpp`, `RestApiAppPasswords.cpp` | 1, 2, 1, 1, 1 | owned | local collections |
+| `Common/Util/DistributionListMembership.cpp` | 2 | owned | `GetMembers()` loads new |
+| `Common/Util/CompromiseDetector.cpp`, `ContentPolicy.cpp`, `DisclaimerAdder.cpp`, `DomainReports.cpp`, `Journaling.cpp`, `MailerDaemonAddressDeterminer.cpp`, `MessageRecall.cpp`, `SignatureAdder.cpp` | 1 each | owned | a message's own recipients |
+| `ExternalFetcher/ExternalFetchManager.cpp` | 1 | owned | `fetch_accounts_` is made, refreshed and walked by the manager's thread alone; tasks get accounts, not the list |
+| `Common/BO/MessageRecipients.h`, `Attachments.h` | declarations | not calls | classes of their own with no lock, each held by one message or one `MessageData` |
+| `Common/BO/Messages.h`, `IMAP/IMAPSpecialUse.cpp`, `IMAP/MessagesContainer.cpp` | comments | not calls | |
+
+The members of the `Collection` subclasses that touch `vecObjects` themselves:
+`IMAPFolders` and `Messages` (the shared folder tree and message cache) take the
+mutex in every one; `IncomingRelays`, `Routes` and `RouteAddresses` did not and now
+do. `ACLPermissions`, `AppPasswords`, `DistributionLists`, `Domains`,
+`FetchAccountUIDs`, `GroupMembers`, `RuleActions`, `Rules` (the move and sort-order
+members, which COM calls on its own collections, never ObjectCache's) and
+`TCPIPPorts` are only ever used by the call or the COM object that loaded them, and
+`DomainAliases::ApplyAliasesOnAddress` is the exception above. Nothing outside a
+collection reaches into its `vecObjects`.
+
 Tests
 -----
 
 `test/RegressionTests/` is NUnit driving a **real running server** over real sockets,
-with live SpamAssassin and ClamAV, DMARC against live DNS, and real TLS handshakes.
-Nothing is mocked. 2,127 tests at 6.2.28. Two things to know before adding a test:
+with live SpamAssassin and ClamAV, SPF, DKIM and DMARC evaluated against the suite's
+own DNS zone (`Shared/SuiteDns.cs` — one fake resolver the server is pointed at for
+the whole run), and real TLS handshakes. Nothing but DNS is mocked. Two things to
+know before adding a test:
 
 * **`RegressionTests.csproj` lists every source file explicitly — there is no glob.**
   A test file nobody adds to it is not merely unrun, it is invisible, and a green
@@ -867,11 +1020,11 @@ Where to start
 |---|---|---|
 | A new SMTP behaviour | `SMTP/SMTPConnection.cpp` (reception) or `SMTP/ExternalDelivery.cpp` (sending) | `SendEHLOKeywords_` if it is advertised |
 | A new IMAP command | a new `IMAP/IMAPCommand*.{h,cpp}` plus the dispatch table and `IMAPCommandCapability.cpp` | `RegressionTests.csproj` for the test file |
-| A server-wide setting | `Common/Application/IniFileSettings.{h,cpp}` and the Control Panel's feature settings | `build/check-ini-coverage.py` will fail without the editor |
+| A server-wide setting | `hm_settings`, never a new `[Settings]` key: a `PROPERTY_*` name in `Common/Application/Constants.h`, its default row from `Configuration::EnsureSettingDefaults_` or an upgrade script, and a Control Panel editor (CONTRIBUTING.md, "A new setting goes in the database"). The 241 keys already in `Common/Application/IniFileSettings.{h,cpp}` are frozen | `build/check-ini-coverage.py` fails a new `[Settings]` key that is not in the baseline |
 | A per-account or per-domain setting | `Common/BO/`, `Common/Persistence/`, the COM interface, the schema, and the upgrade chain | four SQL files, DBUpdater, a probe, `Constants.h` |
 | A new anti-spam test | `Common/AntiSpam/` and the score pipeline | the per-account override path in `LocalDelivery` |
 | Something exposed to scripts | `Common/Scripting/` and the COM layer | the seven places in the COM/IDL checklist |
-| A new REST route or portal page | `Common/Util/RestApiServer.cpp` (dispatch, authorisation through `ACLManager`, the served `openapi.json`); the transport is `Common/Util/HttpServer` — new in 6.2.28 | `build/check-authz-choke-point.py` keeps folder-access decisions in `ACLManager` |
+| A new REST route or portal page | `Common/Util/RestApiServer.cpp` (dispatch, authorisation through `RoleManager` - `ACLManager` decides folder access only - and the served `openapi.json`); the transport is `Common/Util/HttpServer` — new in 6.2.28 | `build/check-authz-choke-point.py` keeps folder-access decisions in `ACLManager` |
 | A new periodic sweep | a `ScheduledTask` subclass registered in `Application::CreateScheduledTasks_`, startup-plus-periodic | |
 | A new Control Panel caption | the view, plus `L("_Caption")` marking | `check-mnemonics.py`, `check-localisation.py --write`, and all 17 catalogues |
 

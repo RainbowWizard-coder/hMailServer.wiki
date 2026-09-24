@@ -1,34 +1,46 @@
 # Security Policy
 
-> Source of truth: [.github/SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here.
+> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026, when the file moved from `.github/` to the root and its reporting routes moved to GitLab. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
 
-
-## Supported Versions
+## Supported versions
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 6.2.x   | :white_check_mark: |
-| < 6.2   | :x:                |
+| 6.3.x   | :white_check_mark: |
+| < 6.3   | :x:                |
 
-## Reporting a Vulnerability
+The 6.3 line is the one that receives security fixes. Its latest release is 6.3.3, published on 15 September
+2026. A fix for a confirmed vulnerability ships in the next release; it is not back-ported to 6.2 or anything
+older, because there are no maintenance branches. That is less of a burden than it sounds: an upgrade in place
+keeps the configuration and the mail, and the database upgrade chain runs from every earlier hMailServer version,
+so the answer to a vulnerability in an older version is to upgrade.
 
-Report security vulnerabilities privately, through a GitLab confidential issue:
+## Reporting a vulnerability
 
-<https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true>
+Report it privately, by either route:
 
-Do **not** open a public issue, discussion or pull request for a security
-problem, and do not post it to the hMailServer forum. A public report starts
-the clock for everyone running the server, not just for us.
+- **A confidential issue on GitLab:**
+  <https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true>. The link ticks
+  *This issue is confidential* for you; check that it is still ticked before you submit, and choose the
+  **Security** template. A confidential issue is visible only to you and the project's maintainers.
+- **Email** to the project's Service Desk address:
+  [contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com](mailto:contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com).
+  GitLab files the message as a confidential issue, and the maintainers' replies reach you by email, so no
+  GitLab account is needed.
 
-If you cannot use GitHub Security Advisories, open a normal issue that says
-only that you have a security report and asks for a private channel — no
-technical detail — and we will open an advisory and invite you to it.
+Do **not** open a public issue or merge request, or edit the wiki, for a security problem, and do not post it to
+the hMailServer forum. A public report starts the clock for everyone running the server, not just for us. If a
+report was made public by mistake, say so by either route above and the maintainer makes it confidential.
+
+This file used to send reports to GitHub Security Advisories. GitHub has been unavailable to the project since
+18 September 2026, so if you reported something there and had no answer, send it again by one of the routes
+above.
 
 ## Is this a security report, or an issue?
 
 Use this before writing anything. The wrong channel is not a formality: a public
 issue about a real vulnerability starts the clock for everyone running the server,
-and a private advisory about a scanner banner wastes the one maintainer's week.
+and a private report about a scanner banner costs a maintainer the time a real one needs.
 
 ```mermaid
 flowchart TD
@@ -41,12 +53,36 @@ flowchart TD
     Q3 -- no --> Q4{"Is it a third-party dependency<br/>with no path from hMailServer<br/>to the affected code?"}
     Q4 -- yes --> OUT4["Report it upstream.<br/>Tell us too if we ship a vulnerable<br/>version - see Third-Party Binaries"]
     Q4 -- no --> Q5{"Remote code execution, memory<br/>corruption, auth or authz bypass,<br/>TLS or crypto weakness,<br/>SQL injection, privilege escalation?"}
-    Q5 -- yes --> ADV["Open a private advisory.<br/>Never a public issue,<br/>discussion, PR or forum post"]
-    Q5 -- "not sure" --> ADV
-    Q5 -- "no, it is a plain defect" --> ISS["Open a normal issue.<br/>Questions go to Discussions"]
-    ADV --> NOGH{"Cannot use GitHub<br/>Security Advisories?"}
-    NOGH -- yes --> BARE["Open a normal issue saying only<br/>that you have a security report and<br/>asking for a private channel.<br/>No technical detail"]
+    Q5 -- yes --> PRIV["Report it privately: a confidential<br/>GitLab issue, or mail to the<br/>Service Desk address, which needs<br/>no GitLab account. Never a public<br/>issue, merge request, wiki edit<br/>or forum post"]
+    Q5 -- "not sure" --> PRIV
+    Q5 -- "no, it is a plain defect" --> ISS["Open an issue with the Bug template.<br/>A question is an issue with<br/>the Question template"]
 ```
+
+## What to include
+
+- The version (the Control Panel shows it; on Linux, `hmailserver --version`), the platform (Windows, a Linux
+  distribution, or a container image) and the database backend.
+- What is affected - SMTP, IMAP, POP3, the REST API, the webmail, the Control Deck, the COM API, the installer or
+  the update path - and whether an attacker needs an account, and which kind.
+- How to reproduce it: the steps, a proof of concept if you have one, and the log lines around it.
+- What an attacker gains.
+- Whether and when you intend to disclose, and how you would like to be credited.
+
+Redact real passwords, keys and addresses from anything you send.
+
+## What makes a report easy to act on
+
+None of this is required — a vague report of a real bug still beats no report — but
+each line below removes a round trip.
+
+| Include | Why it matters here |
+|---|---|
+| The exact version, from Server status or `hMailServer.exe` file properties | Releases come quickly: six shipped in the first eight days of September 2026 |
+| Which listener, and whether it was TLS or plaintext | The four mail listeners, the metrics listener, the ManageSieve listener and the two on `HttpServer` have different code paths |
+| Whether the connection was authenticated, and as what | The boundary between actor A1 and A4 in the [[Assurance Case]] is the single biggest factor in severity |
+| A byte-exact reproducer where the input is a message or a command | Line endings matter: this tree is CRLF on purpose, and a reproducer normalised to LF often stops reproducing |
+| The relevant ERROR log entry, with its HM number | The number identifies the reporting site exactly |
+| What you expected instead | A refusal that should have been a deferral, or the reverse, is a real defect class here — see the `451` versus `550` argument in [[Architecture]] |
 
 ## What to expect
 
@@ -56,9 +92,18 @@ flowchart TD
 | Initial assessment: reproduced or more information requested | 10 working days |
 | Fix released for a confirmed vulnerability | 90 days from the acknowledgement |
 
-This is a small project — a single maintainer, not a staffed security team.
-Those are the targets we hold ourselves to, not a contractual commitment. If a
-deadline is going to slip, you will be told before it slips rather than after.
+This is a small project, not a staffed security team: it has two maintainers, and one of them currently receives
+private reports (see [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md#maintainers)). Those are the targets we hold ourselves to,
+not a contractual commitment. If a deadline is going to slip, you will be told before it slips rather than after.
+
+A confirmed vulnerability is fixed the way any defect here is: with a regression test that fails against the
+build before the fix, and the full regression suite on the binary that ships. When the fix ships, the release
+notes describe the vulnerability and credit you, and the issue is made public.
+
+One known risk to the third target: the chain that signs and publishes a release ran on GitHub Actions, so while
+GitHub is unavailable a fix can be written and tested but not released. Moving that chain off GitHub is
+planned roadmap work and not yet done. If it holds a fix past 90 days, that is a slip like any other, and you
+will be told before the target passes.
 
 ## What happens after you report
 
@@ -66,45 +111,41 @@ deadline is going to slip, you will be told before it slips rather than after.
 sequenceDiagram
     autonumber
     participant R as Reporter
-    participant M as Maintainer
+    participant M as Maintainers
     participant P as Public
 
-    R->>M: Private advisory
+    R->>M: A confidential issue, or mail<br/>to the Service Desk address
     Note over M: Target: 5 working days
     M-->>R: Acknowledgement
     Note over M: Target: 10 working days
     M-->>R: Reproduced, or more information requested
     Note over M,R: If you plan to disclose sooner than 90 days,<br/>say so in the report so it can be planned around
-    M->>M: Fix, with a negative-control test<br/>that fails on the pre-fix binary
-    M->>M: Full regression gate on the stamped binary
-    M->>P: Release, signed tag, signed assets
+    M->>M: Fix, with a regression test that<br/>fails against the build before the fix
+    M->>M: The full regression suite on the binary that ships
+    M->>M: A CVE ID, requested through GitLab<br/>from the confidential issue
+    M->>P: Release, with notes that describe it,<br/>quote the CVE ID and credit you
     Note over M: Target: fix within 90 days<br/>of the acknowledgement
-    M->>P: Advisory published - at the fix<br/>or at 90 days, whichever is first
-    M->>P: CVE requested through GitHub
+    M->>P: The issue made public - at the fix<br/>or at 90 days, whichever is first
     Note over R,P: You keep credit unless you ask not to be named.<br/>Nothing to sign. No bounties.
 ```
 
-If a deadline is going to slip, you will be told **before** it slips rather than
-after. This is one maintainer, not a staffed security team; the table above is what
-the project holds itself to, not a contract.
-
 ## Coordinated disclosure
 
-We follow coordinated disclosure on a **90 day** timetable. The advisory is
-published when a fix ships, or at 90 days, whichever comes first. If you intend
-to disclose sooner than that, say so in the report so we can plan around it
-rather than discover it.
+We follow coordinated disclosure on a **90 day** timetable. The vulnerability is published when a fix ships, or
+at 90 days, whichever comes first. If you intend to disclose sooner than that, say so in the report so we can
+plan around it rather than discover it.
 
-You keep credit for the finding unless you ask us not to name you. We will not
-ask you to sign anything, and we do not pay bounties.
+You keep credit for the finding unless you ask us not to name you. We will not ask you to sign anything, and we
+do not pay bounties.
 
-Once a fix is available it ships as a new build and the advisory is published
-with a CVE requested through GitHub.
+**CVE IDs.** GitLab is a CVE Numbering Authority for public projects hosted on GitLab.com. A CVE ID is requested
+from the vulnerability's confidential issue, through GitLab's *Create CVE ID Request*, and quoted in the release
+notes.
 
 ## Scope
 
-hMailServer is a network-facing mail server (SMTP/IMAP/POP3 plus optional REST
-API, metrics and web-services listeners). Reports of particular interest:
+hMailServer is a network-facing mail server (SMTP/IMAP/POP3 plus optional REST API, metrics and web-services
+listeners). Reports of particular interest:
 
 - Remote code execution or memory corruption in protocol handlers
 - Authentication or authorization bypass
@@ -114,34 +155,18 @@ API, metrics and web-services listeners). Reports of particular interest:
 
 ### Out of scope
 
-These are known properties of the design rather than vulnerabilities, and a
-report about them will be closed with a pointer back here:
+These are known properties of the design rather than vulnerabilities, and a report about them will be closed with
+a pointer back here:
 
-- Findings that require an account that is already a server administrator.
-  Administrators can run scripts and change the configuration by design.
-- Missing hardening on a listener the operator deliberately exposed without
-  TLS. The server lets you do that; it warns you first.
-- Output from an automated scanner with no demonstrated impact, including
-  version-banner findings and TLS-configuration grades.
-- Vulnerabilities in a third-party dependency with no path from hMailServer
-  to the affected code. Report those upstream; tell us as well if we ship a
-  vulnerable version, and see
-  [Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md) for what
-  we ship and where it came from.
-
-## What makes a report easy to act on
-
-None of this is required — a vague report of a real bug still beats no report — but
-each line below removes a round trip.
-
-| Include | Why it matters here |
-|---|---|
-| The exact version, from Server status or `hMailServer.exe` file properties | 6.2.x moves quickly; six releases shipped in the first eight days of September 2026 |
-| Which listener, and whether it was TLS or plaintext | The four mail listeners, the metrics listener, the ManageSieve listener and the two on `HttpServer` have different code paths |
-| Whether the connection was authenticated, and as what | The boundary between actor A1 and A4 in the [[Assurance Case]] is the single biggest factor in severity |
-| A byte-exact reproducer where the input is a message or a command | Line endings matter: this tree is CRLF on purpose, and a reproducer normalised to LF often stops reproducing |
-| The relevant ERROR log entry, with its HM number | The number identifies the reporting site exactly |
-| What you expected instead | A refusal that should have been a deferral, or the reverse, is a real defect class here — see the `451` versus `550` argument in [[Architecture]] |
+- Findings that require an account that is already a server administrator. Administrators can run scripts and
+  change the configuration by design.
+- Missing hardening on a listener the operator deliberately exposed without TLS. The server lets you do that; it
+  warns you first.
+- Output from an automated scanner with no demonstrated impact, including version-banner findings and
+  TLS-configuration grades.
+- Vulnerabilities in a third-party dependency with no path from hMailServer to the affected code. Report those
+  upstream; tell us as well if we ship a vulnerable version, and see
+  [ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md) for what we ship and where it came from.
 
 ## What the project already does about each class
 
@@ -150,33 +175,34 @@ news. The full argument is the [[Assurance Case]].
 
 | Class | Standing controls |
 |---|---|
-| Memory corruption in a parser | `/WX`, `/guard:cf`, ASan-backed libFuzzer harnesses for MIME, `CrashOracle` so a swallowed access violation fails a regression test, CodeQL `security-extended` on the C++ |
+| Memory corruption in a parser | `/WX`, `/guard:cf`, ASan-backed libFuzzer harnesses for MIME, `CrashOracle` so a swallowed access violation fails a regression test; CodeQL `security-extended` on the C++ while CI ran on GitHub, which it does not on GitLab yet |
 | SQL injection | Parameterised statements exclusively; DDL only through the macro expanders; the rule is in `CONTRIBUTING.md` and enforced at review |
 | Authentication and authorisation | SCRAM-SHA-256 with optional channel binding, PBKDF2 by default with Argon2id and scrypt available, an optional pepper, per-account lockout, app passwords, TOTP, and a build check that keeps every folder-access decision inside `ACLManager` |
 | TLS and certificate handling | `verify_peer` with `verify_fail_if_no_peer_cert`, DANE with in-process DNSSEC validation, MTA-STS, a TLS 1.2 floor on the REST listener, one shared `SslContextInitializer` so all listeners get the same policy |
 | Resource exhaustion | Bounded thread pools, absolute session ceilings rather than idle timeouts, absolute per-request and per-connection deadlines on `HttpServer`, tarpits, per-IP submission limits |
-| Supply chain | Signed annotated tags, keyless Sigstore signatures in Rekor, SPDX and CycloneDX SBOMs, a manifest of every committed binary verified on every build, and a reproducible binary hash |
+| Supply chain | Signed annotated tags, keyless Sigstore signatures in Rekor, SPDX and CycloneDX SBOMs, every third-party binary the build fetches checked against its recorded SHA-256, and a reproducible binary hash |
 
-## Supply chain
+## Verifying a release
 
-Every release ships an SBOM (SPDX and CycloneDX) covering both the .NET and
-the native dependencies. Third-party binaries committed to this repository are
-inventoried, checksummed and verified on every build — see
-[Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md).
+Releases are at <https://gitlab.com/Progressiverobot/hmailserver/-/releases>. Every release up to and including
+6.3.3 was first published on GitHub. Where GitLab's releases page carries a file from one of them, it is the same
+file, byte for byte, with the same signatures and Sigstore bundle, so everything below verifies it exactly as it
+verified the original.
 
-Two things on a release can be verified independently of GitHub:
-
-- **The release tag** (from `v6.2.23-alpha2` on) is an annotated tag signed
-  with the maintainer's SSH key. The allow list is in the repository, so a
-  clone can check it without trusting anything else:
+- **The release tag** (from `v6.2.23-alpha2` on) is an annotated tag signed with a maintainer's SSH key listed in
+  `.github/allowed_signers`. That allow list is in the repository, so a clone can check it without trusting
+  anything else:
 
   ```
   git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.23-alpha2
   ```
 
-- **Every asset** carries a Sigstore bundle (`<asset>.cosign.bundle`), keyless,
-  bound to this repository's workflow identity and recorded in the public
-  Rekor log. With [cosign](https://github.com/sigstore/cosign) installed:
+- **The assets of every release from 6.2.19 on** (the withdrawn 6.2.22-pre4 and the superseded -pre5 aside) carry
+  Sigstore bundles (`<asset>.cosign.bundle`), keyless and recorded in the public Rekor log. For the releases up to
+  6.3.3 the signing certificate names this repository's GitHub workflow, because that is where they were signed, so
+  the identity and the issuer below are facts about those files and stay right for them wherever they are hosted.
+  The bundle carries the certificate and the log's proof, and nothing in the check contacts GitHub. With
+  [cosign](https://github.com/sigstore/cosign) installed:
 
   ```
   cosign verify-blob \
@@ -186,5 +212,100 @@ Two things on a release can be verified independently of GitHub:
     hMailServer-x.y.z-x64.exe
   ```
 
-Neither replaces Authenticode: Windows SmartScreen and the UAC prompt do not
-read either signature, and the installer is not Authenticode-signed today.
+  Only GitHub Actions can issue that identity, so while GitHub is unavailable no later release can carry it. The
+  identity a later release does carry will be written here when the release chain moves.
+
+- **Authenticode.** Since 6.3.1 the Windows installer is also Authenticode-signed; the Linux packages are not.
+  Neither signature above replaces it: Windows SmartScreen and the UAC prompt read only Authenticode. In
+  PowerShell, `Get-AuthenticodeSignature .\hMailServer-x.y.z-x64.exe` shows it.
+
+## Supply chain
+
+The third-party executables and libraries the build uses are not committed to this repository. They are
+inventoried in [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md): those fetched
+from the project's `build-inputs-1` release are checked against a recorded SHA-256 whenever
+`build/get-installer-binaries.ps1` places them, the MSVC runtime is checked by version, and the ADO type
+libraries, which are Windows' own files, are checked only for presence, with their hash reported. The
+`build-inputs-1` release was published on GitHub and is unreachable while GitHub is
+([CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md#prerequisites) says what that means for a new build machine).
+
+OpenSSL, Boost and libpq are built from source by `libraries/build-*.ps1`, at the versions `hMailServer.vcxproj`
+pins, and each script checks the SHA-256 of the source archive it downloads.
+
+Releases from 6.2.3 on carry an SBOM, in SPDX and in CycloneDX (the withdrawn pre-release 6.2.22-pre4, and -pre5,
+which -pre6 superseded, aside). They were made by `.github/workflows/sbom.yml`, which adds the native libraries to
+the .NET dependency graph (`build/merge-native-dependencies-into-sbom.ps1`).
+
+## Vulnerability management policy
+
+What is checked, on what, and what happens when it finds something. On GitHub these checks were automatic and
+blocking. GitHub has been unavailable since 18 September 2026 and no CI runs on GitLab yet, so for now the
+thresholds below are held by hand, and what actually runs is stated under each heading. A finding that is not
+fixed is suppressed only with a written reason.
+
+### Dependencies (software composition analysis)
+
+- **What runs now.** Nothing automatic. What holds without it: the NuGet lock files (`packages.lock.json`) are
+  committed and the .NET projects are restored with `--locked-mode`, so a package cannot change under a build
+  without a reviewed commit; the native libraries are pinned by version and by source hash, as above; and every
+  third-party binary is checked against `hmailserver/docs/third-party-binaries.json`.
+- **What ran on GitHub.** GitHub's dependency review (`.github/workflows/dependency-review.yml`) compared every
+  pull request's dependency graph against the GitHub Advisory Database, including its malware advisories, as a
+  required check: a change that added a dependency with a known vulnerability of severity high or critical, or a
+  package flagged as malicious, could not be merged. Dependabot (`.github/dependabot.yml`) opened a pull request
+  for every advisory touching a dependency in use, and for every new version of a GitHub Action the workflows pin.
+  Neither runs on GitLab.
+- **Remediation thresholds.** A high or critical advisory in a dependency is fixed, or the dependency replaced,
+  **before the next release** and within 14 days of the advisory; moderate within 30 days; low within 90 days or
+  with the next dependency refresh. A licence finding (a dependency whose licence is not compatible with
+  AGPL-3.0-or-later) is treated as high.
+- **Before a release.** A release is not cut while a known advisory of high or critical severity against a
+  shipped dependency is open. Until an automated check runs again, that is checked by hand against the
+  components the release's SBOM lists (`hmailserver.spdx.json`, `hmailserver.cyclonedx.json`), which are also
+  what a reader checks the shipped versions against.
+- **Not affected.** A finding in a component that does not affect this project - the vulnerable code is not
+  reached, the feature is not built, the platform is not one the server runs on - is recorded as a statement in
+  the project's VEX document, [`.github/hmailserver.openvex.json`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/hmailserver.openvex.json) (OpenVEX),
+  with the reason, when it is dismissed. An empty statement list means every advisory raised against a component
+  has been fixed rather than dismissed.
+
+### Source code (static analysis)
+
+- **What runs now.** The C++ server is compiled with the toolchain's warnings as errors (`/WX`), the regression
+  suite runs the server under its crash oracle before every release, first on a build that keeps every internal
+  assertion (RELEASE.md step 8b), and the fuzz harnesses under `fuzz/` run for a set time on the release source
+  of every minor release (step 8c). `build\analyze.ps1` runs MSVC's `/analyze` by hand.
+- **What ran on GitHub.** CodeQL (`.github/workflows/codeql.yml`, configured in `.github/codeql/`) analysed the
+  repository on every pull request and every push to `master`, and the `master` ruleset required its results. It
+  does not run on GitLab.
+- **Remediation thresholds.** An error-level finding, or a security finding of high or critical severity, is
+  fixed before merge. A medium finding is fixed within 30 days; a low or note-level one with the next change to
+  that file, or dismissed with a reason. A release is not cut with an open error-level finding.
+- **Suppressions.** A finding is dismissed only with a reason that says why it is a false positive or not
+  exploitable, recorded beside the finding.
+
+### Secrets and credentials
+
+- The repository holds no credential that opens anything: no token, no password, no signing key. The
+  certificates and private keys under `hmailserver/test/SSL examples` are throwaway fixtures the regression suite
+  uses to exercise TLS, trusted by nothing outside it.
+- On GitHub, secret scanning with push protection refused a push that carried a real secret. Nothing scans pushes
+  to GitLab yet.
+- The one credential the release automation needed, for the Azure identity that Authenticode-signs the
+  installer, was held in GitHub Actions' secrets; the identity itself is in Azure. Release signatures are keyless
+  (Sigstore, bound to the workflow's own identity), so there is no signing key to protect. Release tags are signed
+  with a maintainer's SSH key, whose public half is in `.github/allowed_signers`.
+- A secret is rotated when a maintainer leaves, when the pipeline that uses it changes hands, or on any suspicion
+  of exposure; the Azure identity's secret has an expiry and is replaced before it.
+- Test environments use throwaway credentials that the suite creates and destroys; none of them is a real
+  account.
+
+### Branch and tag names in the pipelines
+
+The GitHub workflows under `.github/workflows/` do not run on GitLab; they are kept in case GitHub returns. In
+them, `sign-release.yml` takes the tag through an environment variable and refuses a tag that is lightweight, or
+not signed by a key in `.github/allowed_signers`, before it signs anything, and `package-managers.yml` writes the
+tag into a command only after checking that it names a three-number version. `installer-smoke.yml` writes its
+`release_tag` input into a PowerShell command directly; only someone with write access to the repository can
+dispatch it. Whatever replaces them on GitLab passes every branch and tag name through the environment, never
+into the text of a command.

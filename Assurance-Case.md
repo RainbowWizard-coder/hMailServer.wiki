@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here.
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026.
 
 
 Assurance case
@@ -14,6 +14,18 @@ decision.
 It is deliberately *not* a marketing document. Where a claim is limited, the
 limit is stated. Where a risk is accepted rather than eliminated, it is named
 in [Residual risk](#8-residual-risk).
+
+**Status since 18 September 2026.** GitHub has been unavailable to the project
+since 18 September 2026, and its home has been
+[GitLab](https://gitlab.com/Progressiverobot/hmailserver) since 22 September
+2026. Claim C7 rests on the release chain in `.github/workflows/`
+(`sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml`), which runs on
+GitHub Actions. It holds for the releases that chain signed, 6.2.19 to 6.3.3,
+whose Sigstore bundles verify without GitHub, and it cannot be made for a later
+release until that chain moves, which is planned roadmap work and not yet done.
+Likewise the CodeQL, Dependabot and dependency-review checks cited below ran on
+GitHub and do not run on GitLab yet; [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) says what runs
+instead.
 
 Contents:
 
@@ -427,9 +439,13 @@ credible.
   variance of the suite. The executable grew by about 97 KB of guard tables.
   CFG is a mitigation, not a boundary: a defect that overwrites data rather
   than a pointer is unaffected.
-- **Bus factor is 1.** A single maintainer performs security triage and
-  releases. See [Governance](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md) — a slow security response is a
-  realistic failure mode.
+- **Bus factor is still effectively 1.** Since September 2026 the project has
+  two maintainers, both at Progressive Robot Ltd, but until the second has
+  access to private vulnerability reports and a key in
+  `.github/allowed_signers`, security triage and release tagging rest on one
+  person, and so far only one person has a record of changes to the codebase —
+  see [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md#continuity). A slow security response
+  remains a realistic failure mode.
 - **Administrators are inside the boundary.** Anyone who can administer the
   server can run code on it. Operators must treat administrative credentials
   as equivalent to host credentials.
@@ -442,5 +458,5 @@ Reviewing this document
 This assurance case should be revisited whenever the threat model changes — a
 new listener, a new external integration, a new authentication mechanism — and
 at minimum reviewed against the codebase once a year. Corrections are welcome
-through the normal pull-request process described in
-[Contributing](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md).
+through the normal merge-request process described in
+[CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md).

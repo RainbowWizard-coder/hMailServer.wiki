@@ -1,6 +1,6 @@
 # High Availability Runbook
 
-> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026.
+> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 540347500 on 24 September 2026; what it now says about stored settings, the drain and `UpgradeOnStart` is in the tree after 6.3.3 and not yet released, and the page says what 6.3.3 does instead.
 
 
 This runbook describes a supported, operationally simple **active/passive**
@@ -97,7 +97,7 @@ inside hMailServer.
   `DataDirectory`; that is the name of the accessor in the code). Both nodes must see
   the **same** directory on shared storage (SAN/NAS/clustered file system, or a cloud
   file share). Note that this key lives in the per-node ini file, not in the shared
-  database, so it is one of the values the "keep the INI in sync" step below is for.
+  database, so it is one of the per-node values section 4 leaves you to keep in step.
   The database row for each message references its on-disk path; the database and the
   message store must therefore stay consistent with each other, so keep them on the
   same failover boundary.
@@ -120,10 +120,15 @@ inside hMailServer.
 hMailServer exposes Kubernetes-style probes on the metrics listener. Enable it on
 **both** nodes. On 6.3.3 these are lines of each node's `hMailServer.INI`, as shown
 (see section 4 for keeping the two files' `[Settings]` sections the same). In the tree
-after 6.3.3 and not yet released they are stored settings: set them once in the
-Control Panel, with `PUT /api/v1/settings/ini/{name}` or with `hmctl ini set`, and
-restart; both nodes read them from the shared database, and once they are stored, a value
-typed into a node's file is reported as HM5804 and put back at its next start.
+after 6.3.3 and not yet released they are stored settings: set them in the Control Panel, over
+`/api/v1/settings/ini`, with `hmctl`, or on a Linux node whose REST listener is
+not yet on with `hmailserver --set-setting NAME=VALUE`, then reinitialise the server (the
+Control Panel's or the Deck's **Apply now**, or `POST /api/v1/server/reinitialize`) or restart
+the service: the listener's port and address are bound when it starts, so they wait for one
+of those ([SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)). They are shown
+below in the `[Settings]` shape they have always been written in, and that section of
+each node's `hMailServer.ini` still holds a copy — but since schema 6042 it is a copy
+the server maintains, not the place to change them.
 
 ```
 [Settings]
@@ -169,7 +174,8 @@ Probes (HTTP):
 | Path       | Meaning                                                                 | Use for                          |
 |------------|-------------------------------------------------------------------------|----------------------------------|
 | `/livez`   | Process is alive (200 whenever the listener is up).                     | Liveness restarts.               |
-| `/readyz`  | 200 only when the server is `Running` **and** the database is connected. Returns **503** while the server is stopping or draining, or if the database connection is lost. During *startup* it is not 503 but **refused**: this listener is brought up only after the state has already gone to `Running` (it is the first of the optional listeners started, ahead of the REST API and web services), so there is nothing listening until the server is ready. Both read as unhealthy to a load balancer, which is all that matters here. | **VIP / load-balancer routing.** |
+| `/readyz`  | 200 only when the server is `Running` **and** the database is connected. Returns **503** while the server is stopping (`not ready: server not in running state`), while it is **draining** (`not ready: draining` - maintenance mode, entered with `POST /api/v1/server/drain` and by the live update before it stops the service, in which the SMTP, IMAP and POP3 listeners are closed and the delivery queue paused while what is in flight finishes; this listener stays up), or if the database connection is lost. During *startup* it is not 503 but **refused**: this listener is brought up only after the state has already gone to `Running` (it is the first of the optional listeners started, ahead of the REST API and web services), so there is nothing listening until the server is ready. All three read as unhealthy to a load balancer, which is all that matters here. | **VIP / load-balancer routing.** |
+| `/api/v1/server/drain` (REST listener) | `GET` answers `{"draining","since","sessions","deliveries","drained"}`; `POST` enters the drain and `DELETE` leaves it, reopening the listeners on the same ports. `drained` is true once nothing is in flight, which is when a stop would be instantaneous. | **Planned failover, section 5.** |
 | `/healthz` | JSON: `status` (`ok`/`unavailable`), `state`, `database` (`up`/`down`) and `uptime_seconds`. 200 when running with the database up, 503 otherwise. Per-protocol session counts are not in it — they are `hmailserver_sessions` on `/metrics`, behind its credential. | Dashboards / debugging.          |
 
 **Configure the VIP/load balancer health check against `/readyz`.** Because the
@@ -278,43 +284,83 @@ while ($true) {
 
 * **Active node (A):** hMailServer service set to *Automatic* and **running**.
 * **Passive node (B):** hMailServer service set to *Manual* (or *Disabled*) and
-  **stopped**. Keep the binaries and `hMailServer.INI` in sync with A (same
-  version, same settings, same database + data directory).
-* Apply configuration changes on the active node; because configuration lives in
-  the shared database, B picks them up automatically when it becomes active. Keep
-  the `hMailServer.INI` (which holds the database connection + local settings) in
-  sync manually or via your configuration-management tooling.
-* *Wiki addition.* **What "configuration lives in the shared database" covers depends on
-  the release.** On 6.3.3 it covers what the COM `Settings` object stores (`hm_settings`),
-  domains, accounts and the rest - but not the `[Settings]` section of the INI. Its
-  mirror in `hm_inisettings` keeps one shared record of what "the file" last held, so B
-  starting with an older `[Settings]` section takes its own old values and writes them
-  over A's ([[Warm Standby]] has the mechanism): copy A's `[Settings]` section into B's
-  INI after every change to it. In the tree after 6.3.3 and not yet released, schema
-  6042 makes the database the store for those keys too, and B uses A's values on its
-  next start, reporting each key changed since B last ran as HM5804 while it rewrites
-  its own file. What stays per node, and must be kept the same by hand, is then
-  `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]`, `[LDAP]`,
-  `[SendingLimits]`, `[SendingLimitsOverrides]` and `PasswordPepper`; and neither node should carry a
-  `[SettingsOverride]` section, which forces its keys over the shared store on that
-  node alone (HM5807 at every start).
+  **stopped**. Keep the binaries in sync with A (same version - the schema pin
+  refuses a mismatch in both directions) and point it at the same database and
+  data directory.
+* Apply configuration changes on the active node. The configuration lives in the
+  shared database - since schema 6042 that includes the server settings that
+  were the `[Settings]` section of `hMailServer.INI`, which are rows of
+  `hm_inisettings` - and B reads it when it starts. The `[Settings]` section of
+  B's own INI is only the server's copy: B brings it up to date at that start,
+  naming each setting changed since as `HM5804` in its error log, which is the
+  copy catching up rather than a fault (a setting added since is written in with
+  an application-log note). Do not edit `[Settings]` on B to make
+  it match; the edit would be undone, and a line B has for a setting A has
+  deleted is adopted back into the shared store when B starts.
+* What *is* per node, and is yours to keep in step by hand or with your
+  configuration-management tooling: `[Directories]`, `[Database]` and
+  `[Security]` in each node's INI (the paths, the connection, the administrator
+  password and its second factor); `PasswordPepper`, the one `[Settings]` key
+  that lives in the file only and must be identical on both nodes or no
+  account whose password is an Argon2id or scrypt hash signs in on B; and the
+  certificate and DKIM key files at the paths the database names. Do not copy
+  A's INI over B's wholesale - on Windows `[Database] Password` is normally
+  sealed with the machine's own DPAPI key, and a `[SettingsOverride]` section, if
+  A has one, is per node on purpose.
+* *Wiki addition.* **On 6.3.3 the `[Settings]` section is not in the shared database.**
+  What the database shares there is what the COM `Settings` object stores (`hm_settings`),
+  the domains, the accounts and the rest; the `[Settings]` section is each node's file,
+  mirrored in `hm_inisettings` as one shared record of what "the file" last held, so B
+  starting with an older section takes its own old values and writes them over A's
+  ([[Warm Standby]] has the mechanism). On 6.3.3, copy A's `[Settings]` section into B's
+  INI after every change to it. The store in the database is schema 6042, in the tree after 6.3.3 and not yet released;
+  with it too, `[LDAP]`, `[SendingLimits]` and `[SendingLimitsOverrides]` stay in each node's
+  file, because the store has not taken them over (RelocatingAnInstallation.md, step 4), so
+  keep them the same on both nodes by hand.
 
 ---
 
 ## 5. Planned failover (maintenance)
 
-1. **Drain A:** stop the hMailServer service on A. With `ShutdownDrainSeconds`
-   set, A first reports `/readyz` = 503 (the load balancer stops sending new
-   connections) and waits up to the drain window for active SMTP/IMAP/POP
-   sessions to finish before shutting down.
-2. **Verify A is down:** `/readyz` on A is refused.
-3. **Move the VIP** to B (or let the load balancer health check do it).
-4. **Start B:** start the hMailServer service on B. Wait until `/readyz` on B
-   returns 200.
-5. **Confirm:** send a test message through the VIP and confirm delivery; check
+*The drain as a state of its own (step 1) and `UpgradeOnStart` (step 5) are in the tree after 6.3.3 and not yet released.
+On 6.3.3, step 1 is a plain stop of A with `ShutdownDrainSeconds` set: A reports `/readyz` =
+503 and waits up to the drain window for the sessions in flight before it shuts down.*
+
+1. **Drain A:** `POST /api/v1/server/drain` on A (`manage_server`; the Deck's
+   session - its update view has a **Drain** button - or the administrator
+   password). A closes its SMTP, IMAP, POP3 and ManageSieve listeners - a new
+   connection is refused at the socket, which every MTA retries on its own -
+   pauses its delivery queue, and reports `/readyz` = 503 `draining`, so the
+   load balancer stops sending it anything. The sessions and deliveries in
+   flight finish at their own pace; A's REST, metrics and web-services listeners
+   stay up throughout (the Deck, the webmail, CalDAV and CardDAV keep answering;
+   see [Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window) for what a
+   person sees), so you can watch: `GET /api/v1/server/drain` until `drained` is
+   true. Nothing is cut, and nothing is accepted only to be cut, which is what a
+   plain stop with `ShutdownDrainSeconds` used to do.
+2. **Stop A:** stop the hMailServer service on A. It finds the doors already
+   closed and, with `ShutdownDrainSeconds` set, waits up to the window for anything
+   still in flight - nothing, if `drained` was true - before shutting down. A
+   stop after a drain does not wait again for what has already drained.
+3. **Verify A is down:** `/readyz` on A is refused.
+4. **Move the VIP** to B (or let the load balancer health check do it).
+5. **Start B:** start the hMailServer service on B. Wait until `/readyz` on B
+   returns 200. If this is an upgrade and B's binaries are newer than the shared
+   schema, B refuses to start (`HM5011`) unless its `hMailServer.ini` says
+   `[Database] UpgradeOnStart=1`, in which case B applies the chain at its own
+   start - see [Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window). Take the
+   database backup before this step, not after. **One node at a time:** start B
+   and let it finish the chain before A's binaries are replaced and A is
+   started again; A then reads the new version and does nothing. Two nodes that
+   start together are serialised on the version row and the second finds each
+   step done, but a warm-standby pair should never need that.
+6. **Confirm:** send a test message through the VIP and confirm delivery; check
    `/healthz` reports `database: up` and `state: running`.
 
-Reverse the steps to fail back.
+Reverse the steps to fail back. To take A off the air for a moment without a
+failover at all - a certificate on disk to swap, a disk to grow - step 1, then
+`DELETE /api/v1/server/drain` to reopen the same ports: that is maintenance mode,
+and nothing was stopped.
 
 *Wiki addition.* The same five steps as a timeline, with what each participant sees:
 
@@ -460,6 +506,8 @@ delete-after-download splits the mail arbitrarily between two stores.
       failover still work, so this fails quietly as *missing dashboards*, not as an
       outage.
 * [ ] `ShutdownDrainSeconds` is set so planned failovers drain gracefully.
+* [ ] `PasswordPepper` is identical in both nodes' `hMailServer.INI` (or absent
+      from both), and neither node has a `[SettingsOverride]` section.
 * [ ] Passive node's service is stopped and set to Manual/Disabled.
 * [ ] *(Wiki addition.)* On 6.3.3, both nodes' `[Settings]` sections are identical. In the
       tree after 6.3.3, both nodes carry the same `PasswordPepper` line (if any) and
@@ -532,14 +580,21 @@ configuration here does not change when a credential is added. `/metrics` closin
 with 503 rather than 401 on a non-loopback bind with no credential is
 `MetricsServer::Start` plus `BuildMetricsUnavailableResponse_`; the loopback test is
 `IsLoopbackAddress_`, which accepts the whole of `127.0.0.0/8`. The drain order —
-state to `Stopping` first, so `/readyz` is already 503, then the bounded wait, then
-the listeners come down — is `Application::StopServers`. The `/healthz` body is
+state to `Stopping` first, so `/readyz` is already 503, then, since 23 September
+2026, the doors closed (`IOService::StopAccepting`, `SMTPDeliveryManager::Pause`)
+before the bounded wait, which now waits for the deliveries in flight as well as
+the sessions, then the listeners come down — is `Application::StopServers`.
+Maintenance mode is `Application::EnterDrain` / `LeaveDrain` behind
+`RestApiServer::HandleServerDrain_`, and `StateDraining` in `ServerStatus`; the
+`draining` reason is `MetricsServer::IsReady_`. The `/healthz` body is
 `BuildHealthBody_`. The bind-address parsing and the request/response deadlines are
 in `MetricsServer::Start`, `ReadRequest_` and `Send_`.
 
 There is regression coverage for the parts that would fail silently:
-`test/RegressionTests/Infrastructure/HealthProbes.cs` and
-`test/RegressionTests/Infrastructure/MetricsSecurity.cs`.
+`test/RegressionTests/Infrastructure/HealthProbes.cs`,
+`test/RegressionTests/Infrastructure/MetricsSecurity.cs`, and for the drain
+`test/RegressionTests/Infrastructure/DrainAndUpgrade.cs` beside
+`ShutdownDrain.cs`.
 
 *Wiki addition, checked 8 September 2026 against 6.2.28.* The probe-lifecycle table
 in §3.1 comes from `MetricsServer::IsReady_` and `IsDatabaseAnswering_` (the three

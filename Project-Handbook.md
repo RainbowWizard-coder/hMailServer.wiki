@@ -59,7 +59,7 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 - Tests: `build\build-tests.ps1` (default Debug) first restores the parent `hmailserver\test\hMailServer Tests.sln` (`/t:Restore /p:RestorePackagesConfig=true`) then MSBuilds `hmailserver\test\RegressionTests\RegressionTests.sln` x64, log to `logs\build-tests.log` (source: build/build-tests.ps1:18-64, code)
 - Installer: ISCC on `hmailserver\installation\hMailServer64.iss` (Inno Setup 6) (source: README.md:292-293; RELEASE.md:88). ISCC on this machine: `C:\Users\chris\AppData\Local\Programs\Inno Setup 6\ISCC.exe` (local, code). `hMailServer64.iss` reads `hMailServerLibs` and defines `DOTNET_MAJOR "10"`, `DOTNET_CHANNEL "10.0"`, `DOTNET_RUNTIME_FILE "windowsdesktop-runtime-10.0-win-x64.exe"` (source: hmailserver/installation/hMailServer64.iss:1-19, code)
 - Bundled .NET runtime: `build\get-dotnet-runtime.ps1` (default `-Channel 10.0`) downloads `https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe` to `hmailserver\installation\DotNet\` (gitignored, 55+ MB) and rejects files under 40 MB (source: build/get-dotnet-runtime.ps1:16-38, code)
-- COM wrapper regeneration after any `hMailServer.idl` change and after a Release server build: `build\regenerate-interop.ps1` runs `TlbImp.exe hMailServer.tlb /out:Interop.hMailServer.dll /namespace:hMailServer /machine:X64 /silent` AND rewrites the wrapper's SHA-256/size in `hmailserver/docs/third-party-binaries.json` (source: build/regenerate-interop.ps1:30-130, code). TlbImp default path `C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8.1 Tools\x64\TlbImp.exe` (source: build/regenerate-interop.ps1:31)
+- COM wrapper: `build\generate-com-wrapper.ps1` makes `Interop.hMailServer.dll` with TlbImp from the server build's `hMailServer.tlb`, or from `hMailServer.idl` alone through MIDL (`-FromIdl`), and writes it only when the type library it is made from has changed (it records that type library's SHA-256 beside the wrapper); `build.ps1` and `build-tools.ps1` run it themselves. The wrapper has not been in git since 11 September 2026, so there is no manifest hash to update. It replaced `build\regenerate-interop.ps1`, which this line described when the page was written (source: build/generate-com-wrapper.ps1:5-33 and CONTRIBUTING.md:211 at master 540347500, code)
 - COM re-registration for a NEW interface (elevated): `build\register-com.ps1` (`/RegisterTypeLib`, or `/Register` with `-IncludeService`) (source: build/register-com.ps1:39-93, code)
 - Fuzzing (separate, clang-cl): `.\fuzz\build-fuzz.ps1` then `.\fuzz\run-fuzz.ps1 -Target mime_message_fuzzer -Minutes 5`; needs "C++ Clang tools for Windows"; never touches hMailServer.sln or the service (source: fuzz/README.md:16-26, doc). Harnesses: mime_message_fuzzer, mime_header_fuzzer, mime_decode_fuzzer; dict `fuzz/dict/mime.dict`; `fuzz/regression/` committed; `corpus/`, `build/`, `bin/`, `artifacts/` are generated not committed (source: fuzz/README.md:32-45; `ls fuzz/harness fuzz/dict fuzz/regression`, code)
 
@@ -81,8 +81,8 @@ flowchart TB
     SLN["hMailServer.sln<br/>C++, v145, x64"]
     EXE["hMailServer.exe<br/>+ hMailServer.tlb"]
     POSTB["build/post-build.ps1 - elevated<br/>stops the service, copies OpenSSL,<br/>libpq and MariaDB Connector/C DLLs,<br/>hMailServer.exe /Register"]
-    TLBIMP["build/regenerate-interop.ps1<br/>TlbImp + rewrites the SHA-256<br/>in docs/third-party-binaries.json"]
-    INTEROP["Interop.hMailServer.dll<br/>committed under source/Tools/Interop"]
+    TLBIMP["build/generate-com-wrapper.ps1<br/>TlbImp over the type library,<br/>only when it has changed"]
+    INTEROP["Interop.hMailServer.dll<br/>generated under source/Tools/Interop,<br/>not in git since 11 September 2026"]
     TOOLS["hMailServer Tools.sln<br/>DBSetup, DBSetupQuick, DBUpdater,<br/>DataDirectorySynchronizer, ImportTool"]
     CP["ControlPanel.sln<br/>hMailCP - published separately"]
     TESTS["RegressionTests.sln<br/>net481, x64 only"]
@@ -111,7 +111,7 @@ flowchart TB
 |---|---|---|---|
 | `hMailServer.exe` | `build\build.ps1` | Debug (pass `-Configuration Release`) | `hmailserver\source\Server\hMailServer\x64\<cfg>\` |
 | Registered service + runtime DLLs | `build\post-build.ps1` | Release when told | beside the exe; **elevates via UAC** |
-| `Interop.hMailServer.dll` | `build\regenerate-interop.ps1` | — | `hmailserver\source\Tools\Interop\` (committed) |
+| `Interop.hMailServer.dll` | `build\generate-com-wrapper.ps1` | — | `hmailserver\source\Tools\Interop\` (generated; not in git since 11 September 2026) |
 | The five admin tools | `build\build-tools.ps1` | Release | each project's own `publish\` |
 | `hMailCP` (Control Panel) | `dotnet publish ControlPanel.csproj -c Release -o publish` | — | `ControlPanel\publish\` — **not covered by build-tools.ps1** |
 | `RegressionTests.dll` | `build\build-tests.ps1` | Debug | `hmailserver\test\RegressionTests\bin\x64\Debug\` |
@@ -509,7 +509,7 @@ Backing, as claimed and as checked in code:
 - `native-dependencies.ps1` - emit the native dependencies as JSON, versions parsed from hMailServer.vcxproj include paths
 - `post-build.ps1` - elevated wrapper for post-build.bat: copy runtime DLLs and the .tlb, register the COM server/service
 - `preflight-tests.ps1` - verify the machine is in the known-good state for the regression suite; `-Clean` removes a stale ERROR log
-- `regenerate-interop.ps1` - TlbImp the Release type library into Interop.hMailServer.dll and update its manifest hash/size
+- `generate-com-wrapper.ps1` - TlbImp the server's type library, or MIDL over the IDL with `-FromIdl`, into Interop.hMailServer.dll, only when the type library has changed; it replaced `regenerate-interop.ps1` on 11 September 2026
 - `register-com.ps1` - elevated re-registration of the type library and interfaces (needed only when the IDL adds a NEW interface)
 - `run-tests.ps1` - run the NUnit regression suite against the live service (`-StopOnError`, `-Where`)
 - `upgrade-test-database.ps1` - apply pending schema upgrade scripts to the bench database through the running service's COM API
@@ -517,7 +517,7 @@ Backing, as claimed and as checked in code:
 
 ## 17. Contradictions between documents and code (found while checking)
 
-- RELEASE.md line 59 and hmailserver/source/Tools/Interop/README.md line 15 contain a raw carriage-return byte where a backslash should be: the bytes are `build<CR>egenerate-interop.ps1`, and RELEASE.md line 60 has `hmailserver\docs<TAB>hird-party-binaries.json` with a raw TAB. `grep -rF 'build\regenerate-interop' --include=*.md` finds nothing. The intended text is `build\regenerate-interop.ps1` and `hmailserver\docs\third-party-binaries.json` (source: byte inspection of both files, code)
+- RELEASE.md line 59 and hmailserver/source/Tools/Interop/README.md line 15 contain a raw carriage-return byte where a backslash should be: the bytes are `build<CR>egenerate-interop.ps1`, and RELEASE.md line 60 has `hmailserver\docs<TAB>hird-party-binaries.json` with a raw TAB. `grep -rF 'build\regenerate-interop' --include=*.md` finds nothing. The intended text is `build\regenerate-interop.ps1` and `hmailserver\docs\third-party-binaries.json` (source: byte inspection of both files, code). Both lines have since been rewritten: the script is `build\generate-com-wrapper.ps1` from 11 September 2026, and RELEASE.md no longer asks for it by hand
 - README.md:110 says "Schema | Database version 6027"; the code requires 6031 (Constants.h:173)
 - Dated test-count comment: run-tests.ps1:9 names "1361" and adds "(the count then; over 2,000 now)"; the actual `[Test]` count is 2,127 at v6.2.28 and the v6.2.28 gate was 2,127 tests, 2,119 passed, 8 skipped (the old ci.yml and server-build.yml comments have been removed)
 - GOVERNANCE.md:112 lists "Code-signing material - Signing the Windows installer" as a critical asset; since 6.3.1 that is the Azure Artifact Signing account, its identity validation and the app registration CI signs through, not a certificate file (there is none to hold)
