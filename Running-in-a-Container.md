@@ -1,14 +1,22 @@
 Running in a Container
 ======================
 
-> In the tree since 11 September 2026; the first image is published by the 6.3.2
-> release's own workflow, and the page describes that image. Until then there is
-> nothing at the registry address below.
+> **Where an image comes from now.** The image has been in the tree since 11 September
+> 2026, and the release workflow on GitHub was written to push it to
+> `ghcr.io/progressiverobot/hmailserver:<version>` on every release tag from 6.3.2. That
+> registry belongs to the project's GitHub organisation, which has been unavailable to
+> the project since 18 September 2026, so this wiki cannot say whether an image can
+> still be pulled from it, and **GitLab's container registry holds no image yet**. The
+> `.deb` the image is made from is on every GitLab release
+> ([latest](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb)),
+> so until an image is published on GitLab, build it yourself - see
+> [Building the image yourself](#building-the-image-yourself) - and put your own tag
+> wherever this page, the Compose file and the chart say `ghcr.io/...`.
 
 The Linux server ([[Installing on Linux]]) as a container image:
-`ghcr.io/progressiverobot/hmailserver:<version>`, and `:latest` for a stable
-release only, so `latest` never points at an alpha. It is the x86-64 `.deb` the
-release's workflow built, installed on Ubuntu 24.04 (the distribution release the
+`ghcr.io/progressiverobot/hmailserver:<version>` as the release workflow named it,
+and `:latest` for a stable release only, so `latest` never points at an alpha. It is
+the x86-64 `.deb` the release's workflow built, installed on Ubuntu 24.04 (the distribution release the
 package was built on; since Boost is linked statically the package also installs on
 later releases, but the image stays on the release it was built for), run as the
 `hmailserver` user the package creates, with one capability on the binary so that
@@ -29,6 +37,7 @@ Contents
 * [Backups](#backups)
 * [Auto-ban in a container](#auto-ban-in-a-container)
 * [How the image is built and proven](#how-the-image-is-built-and-proven)
+* [Building the image yourself](#building-the-image-yourself)
 
 What is in the image, and what is not
 -------------------------------------
@@ -48,27 +57,71 @@ is behind. Also not in: `curl`, an editor, or a shell of any consequence beyond
 The environment is the configuration
 ------------------------------------
 
-The entrypoint writes `hMailServer.ini` from these on every start, so the
-environment is the truth and a stale file cannot disagree with it. Each is
-optional; what is not set is left as the packaged file has it.
+There are two generations of this, and which one you have depends on the image.
 
-> **In the tree after 6.3.3 and not yet released, that is true of the database and the
-> administrator password and no longer of the four `HM_REST_*` variables.** Those four
-> write `[Settings]` keys, and from schema 6042 the database is the store for `[Settings]`:
-> the entrypoint still writes the lines on every start, but the server takes a line in only
-> while the database holds no value for its key - for `RestApiPort` and `RestApiBindAddress`,
-> which the packaged file already sets, that is the **first start against a given database**.
-> After that the stored value wins - a changed variable is named in the error log as HM5804 at
-> every start and has no effect. To change the
-> REST listener of an existing installation, store the new value over the API it already
-> serves (`PUT /api/v1/settings/ini/RestApiPort`, or `hmctl ini set` from outside the
-> container), restart the container, and then set the variable to the same value or remove
-> it, so that the line it writes agrees with what is stored. When the listener is not
-> reachable at all, put the keys in a `[SettingsOverride]` section of `hMailServer.ini` in
-> the `/etc/hmailserver` volume, which is applied over the store and named as HM5807 at
-> every start, store the values once the listener is up, and remove the section. The
-> entrypoint seeding the database from the environment instead, so that the environment wins
-> again, is a roadmap row (Roadmap2, *Configuration from the environment, for every setting*).
+**In 6.3.3, the latest release**, the entrypoint takes the sixteen variables in the
+table below and writes `hMailServer.ini` from them on every start, so the
+environment is the truth for those and a stale file cannot disagree with it. Each is
+optional; what is not set is left as the packaged file has it. Every other setting is
+the file in the `/etc/hmailserver` volume.
+
+**In the tree after 6.3.3, not yet released, every setting has a name in the
+environment** (since 23 September 2026;
+[EnvironmentConfiguration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EnvironmentConfiguration.md)
+is the full account). The database is the settings store from schema 6042 on, so the
+entrypoint no longer relies on a line in the file: after it has created or upgraded
+the database it runs the server's own verb, `hmailserver --apply-environment`, which
+**stores what the environment says into the database**, and it does so at every
+start, so the environment wins:
+
+| Variable | Sets |
+|---|---|
+| `HM_SETTING_<key>` | the `[Settings]` key `<key>` - any of the 241 the server reads. `HM_SETTING_MaxSubmissionsPerIPPerMinute=30` |
+| `HM_PROPERTY_<name>` | the database setting (`hm_settings` row) `<name>` - any of the 250 the server reads. `HM_PROPERTY_maxmessagesize=20480` |
+| `HM_SETTING_<key>_FILE`, `HM_PROPERTY_<name>_FILE` | the same, read from the file the variable names - a Docker or Compose secret, or a Kubernetes Secret mounted as a file. Trailing line breaks are stripped; at most 64 KB of UTF-8 text |
+
+The prefixes and `_FILE` are written in capitals; the name after the prefix is matched
+without regard to case. What follows from that:
+
+- **Everything is checked before anything is stored.** A name that is not a setting of
+  the store its prefix names is refused with the nearest real name and the variable
+  that sets it (`HM_SETTING_MaxMessageSize` is refused naming
+  `HM_PROPERTY_maxmessagesize`); a misspelt prefix such as `HM_SETTINGS_` is refused
+  naming the right one; a value the setting would refuse over the REST API is refused
+  in the REST API's words; a `_FILE` that names a directory, a missing file or more
+  than 64 KB is refused naming the path. When anything is refused, nothing is stored
+  and **the container does not start**; `docker compose logs` or `kubectl logs` says
+  which variable and why.
+- **A setting the environment names cannot be changed by an administrator.** The next
+  start would undo the change, so the REST API answers 409, the Control Deck shows the
+  setting as *Set by the environment* with no control, and COM refuses it, each with a
+  sentence naming the variable. Unset the variable and restart to manage the setting
+  in the Deck again.
+- **A value from a file stays secret**: the verb prints *the value is not shown*, and
+  no REST answer, log line or command line carries it.
+- **The environment sets the server's value only.** A domain's or an account's own
+  value of one of the 27 settings that have levels is not an environment setting
+  ([[Profiles and Environment]]).
+- **Every setting but the two `[SendingLimits]` keys** can come from the environment;
+  those two are neither a `[Settings]` key nor a database setting, and stay in the file
+  with `[LDAP]` and the bootstrap sections (`[Database]`, which the `HM_DB_*` variables
+  below write, `[Directories]` and `[Security]`).
+- **`HM_PROFILE`** names one of the four setting profiles - `office`, `gateway`, `relay`
+  or `sender` - which the entrypoint applies once, after the environment's settings and
+  before the server starts; `HM_PROFILE=none` records that none is wanted. A profile
+  that closes a listener, trusts an address range or weakens a check needs
+  `HM_PROFILE_CONFIRM=yes`, and without it the container does not start. See
+  [[Profiles and Environment]].
+
+> **Not yet run in a container.** The repository's own account says so: the verb has
+> been run as `hMailServer.exe --apply-environment` on Windows, its Linux half has been
+> compiled, and the entrypoint, the chart and the Compose file have been read and not
+> executed. Try it on a scratch database first.
+
+The sixteen variables the image has always taken keep their names and meanings in
+both generations. In the tree after 6.3.3 the four `HM_REST_*` ones become aliases
+of `HM_SETTING_RestApiPort` and its three neighbours, stored like any other setting
+rather than written into the file:
 
 | Variable | Writes | Notes |
 |---|---|---|
@@ -76,21 +129,23 @@ optional; what is not set is left as the packaged file has it.
 | `HM_DB_HOST`, `HM_DB_PORT` | `Server`, `Port` | Defaults `db`, and the type's port (5432 or 3306) |
 | `HM_DB_NAME`, `HM_DB_USER`, `HM_DB_PASSWORD` | `Database`, `Username`, `Password` | Defaults `hmailserver`, `hmailserver`, empty. The user needs the right to create the database on first start |
 | `HM_ADMIN_PASSWORD` | `[Security] AdministratorPassword` | Through the server's own `--set-admin-password`: the file holds a PBKDF2 hash, never the password. **Without one the REST API refuses to start**, and the REST API is the only administration this build has |
-| `HM_REST_PORT` | `[Settings] RestApiPort` | The packaged file has 0, which is off. 8045 is the conventional port. In the tree after 6.3.3, effective on the first start against a database only (above) |
+| `HM_REST_PORT` | `[Settings] RestApiPort` | The packaged file has 0, which is off. 8045 is the conventional port. In the tree after 6.3.3, an alias of `HM_SETTING_RestApiPort`, stored at every start |
 | `HM_REST_BIND_ADDRESS` | `RestApiBindAddress` | The packaged file has `127.0.0.1`, which inside a container is the container's own loopback - see the next section |
 | `HM_REST_CERTIFICATE_FILE`, `HM_REST_PRIVATE_KEY_FILE` | `RestApiCertificateFile`, `RestApiPrivateKeyFile` | Paths inside the container, readable by the `hmailserver` user |
 | `HM_DB_PASSWORD_FILE`, `HM_ADMIN_PASSWORD_FILE` | the same two secrets | Read from a file instead: a Docker or Compose secret. Setting both a variable and its `_FILE` is refused |
 | `HM_CREATE_DATABASE`, `HM_UPGRADE_DATABASE` | nothing | `0` skips `--create-database` or `--upgrade-database` at start. Both are no-ops when there is nothing to do, so the default of 1 is right for almost everyone |
 | `HM_INI` | which file all of this is written to | Default `/etc/hmailserver/hMailServer.ini` |
+| `HM_PROFILE`, `HM_PROFILE_CONFIRM` | nothing | In the tree after 6.3.3 only: the setting profile applied once at the first start, and its confirmation (above) |
 
-Anything the table does not cover - listeners, directories, LDAP, logging - is
-the packaged `hMailServer.ini` in the `/etc/hmailserver` volume, edited as on any
-Linux installation ([[Settings Reference]]); the entrypoint rewrites only the
-keys above and leaves the rest of the file as it finds it. In the tree after 6.3.3
-and not yet released, that stays true for `[Directories]`, `[LDAP]`,
-`[SendingLimits]` and `PasswordPepper`; the other `[Settings]` keys are stored in the
-database and changed over the REST API or with `hmctl ini set`, as on any Linux
-installation of that build ([[Installing on Linux]]). The image's `/etc/hmailserver`
+On 6.3.3, anything the table does not cover - listeners, directories, LDAP, logging -
+is the packaged `hMailServer.ini` in the `/etc/hmailserver` volume, edited as on any
+Linux installation ([[Settings Reference]]); the entrypoint rewrites only the keys
+above and leaves the rest of the file as it finds it. In the tree after 6.3.3, a
+setting is either named in the environment or changed over the REST API, in the
+Control Deck or with `hmctl`, as on any Linux installation of that build
+([[Installing on Linux]]), and a save takes effect at once for most keys - 211 of
+the 241, with 28 waiting for a reinitialise and 2 for a restart. `[Directories]`,
+`[LDAP]` and the bootstrap sections stay in the file. The image's `/etc/hmailserver`
 is owned by the `hmailserver` user, so there the server does keep its copy of each
 stored value in the file.
 
@@ -187,7 +242,9 @@ The database is at schema version 6031, which is what this build needs. Nothing 
 ```
 
 The schema version in that excerpt is from a build at 6031 (6.3.0 to 6.3.1); a 6.3.3 build reports
-6040, and one from the tree after 6.3.3, not yet released, reports 6045.
+6040, and one from the tree after 6.3.3, not yet released, reports 6096. That build also
+prints one line per `HM_SETTING_`/`HM_PROPERTY_` variable it stored, and the profile's
+lines when `HM_PROFILE` is set.
 
 Then the server is up, and the first domain is one request away, as on the
 Linux page:
@@ -230,7 +287,8 @@ What the values do, in the order they matter:
 |---|---|
 | `database.host`, `.type`, `.name`, `.user` | The PostgreSQL or MariaDB the server uses. Required; there is no bundled database. `database.create` and `database.upgrade` make the schema on first start and move it forward on an upgrade, both no-ops once current. |
 | `database.password`, `administrator.password` | Go into a Secret the chart makes. Point `existingSecret` at a Secret you made instead and the chart writes none; its two keys are named by `existingSecretKeys`. The administrator password is never stored as itself - the entrypoint hands it to the server's own `--set-admin-password`, which keeps a PBKDF2 hash. |
-| `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. They reach the server as the `HM_REST_*` variables, so with an image built from the tree after 6.3.3, changing them on an existing release takes effect only on the first start against a database - see *The environment is the configuration*. |
+| `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. They reach the server as the `HM_REST_*` variables, which an image built from the tree after 6.3.3 stores at every start like any other environment setting. |
+| `settings`, `properties`, `settingsFrom` | In the tree after 6.3.3, not yet released: any `[Settings]` key (`settings:`, rendered as `HM_SETTING_<key>`), any database setting (`properties:`, as `HM_PROPERTY_<name>`), and a key of a Secret you made, mounted as a file and named through `_FILE` (`settingsFrom:`), so a secret value is in no environment variable, rendered manifest or log line. A wrong value keeps the pod from starting, and `kubectl logs` says why. |
 | `service.type`, `.ports`, `.externalTrafficPolicy` | A LoadBalancer with the mail ports, and the REST port when the listener is on. `Local` keeps the client's address, which auto-ban, greylisting and the `Received` header all need; with one replica it costs nothing. |
 | `persistence.*` | The message store, the logs and the configuration, one claim each. |
 | Probes | Port 25, as the image's own health check is - or the metrics listener's `/livez` and `/readyz` when that listener is on. |
@@ -264,11 +322,10 @@ Pull the new tag and recreate the container. The entrypoint runs
 forward before the server opens a port, and one that is current is reported as
 such and left alone. Moving to the tree after 6.3.3 (not yet released), the start that
 follows makes the database the settings store: keys a 6.3.3 server already mirrored keep
-their stored values, keys the table never held are taken in from the file, and from then
-on an `HM_REST_*` variable changed in the same breath as the upgrade is one of the edits
-the server reports and ignores - change the variables first, start the old image once with
-them, and change the tag after. The upgrade is the same one the Linux package runs
-([[Upgrading hMailServer]]); take the backup first.
+their stored values and keys the table never held are taken in from the file. The
+entrypoint then stores whatever the environment names, so the `HM_REST_*` variables and
+any `HM_SETTING_`/`HM_PROPERTY_` you add are in effect from that first start. The upgrade
+is the same one the Linux package runs ([[Upgrading hMailServer]]); take the backup first.
 
 Backups
 -------
@@ -309,3 +366,32 @@ namespace, the SMTP banner through the published port is the server's
 password and 201 to a domain created through it, and the administrator password
 appears in no file in clear. A tag whose image fails any of that is a release
 without an image, not a release with a broken one.
+
+That job is a GitHub Actions workflow (`.github/workflows/linux-build.yml`), and nothing
+has run it since GitHub became unavailable to the project on 18 September 2026; no
+pipeline runs on GitLab yet.
+
+Building the image yourself
+---------------------------
+
+The image is the release's `.deb` on Ubuntu 24.04 and an entrypoint, so a local build is
+short. Use the `docker` directory of the **same tag** as the package - the entrypoint of
+the tree after 6.3.3 runs verbs a 6.3.3 binary does not have:
+
+```sh
+git clone https://gitlab.com/Progressiverobot/hmailserver.git
+cd hmailserver
+git checkout v6.3.3
+cd hmailserver/source/Server/platform/packaging/docker
+mkdir packages
+curl -L -o packages/hmailserver_6.3.3_amd64.deb \
+  https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hmailserver_amd64.deb
+docker build -t hmailserver:6.3.3 .
+```
+
+The Dockerfile copies `packages/hmailserver_*_amd64.deb` (the `HM_DEB` build argument
+names another path) and pins its Ubuntu base by digest. Check the package against its
+signature before you build, as [[Installing on Linux]] describes. Then use
+`hmailserver:6.3.3` wherever this page, the Compose file or the chart's
+`image.repository` names `ghcr.io/progressiverobot/hmailserver`. The image is x86-64
+only: the Dockerfile takes the amd64 package.

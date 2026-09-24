@@ -1,6 +1,6 @@
 # Connecting a Mail Client
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The CardDAV, CalDAV, webmail and sign-in sections were brought up to the tree after 6.3.3 (master 540347500) on 24 September 2026.
 
 
 ### 7.1 The settings your users need
@@ -329,25 +329,63 @@ directory account at all. They are also unaffected by password expiry, so enabli
 
 ![Enrolling a second factor: the TOTP secret and its QR code](images/cp-totp-setup.png)
 
+#### Passkeys and single sign-on do not reach a mail client
+
+*In the tree after 6.3.3, not yet released.* A passkey, and single sign-on through the
+organisation's OpenID Connect or SAML identity provider, sign a person in to the **webmail
+and the Control Deck** and nothing else. IMAP, POP3, SMTP submission, CalDAV and CardDAV
+still take the account's password, or an app password, exactly as above. Minting an app
+password on the webmail's Security page asks for the account's own password again, so an
+account that single sign-on or SCIM made - whose password is random and was never told to
+anybody - needs a password set by an administrator (or through the recovery address)
+before its person can make an app password for a phone. A **recovery
+code**, set on the same page, stands in for the authenticator's one-time code at the
+webmail's sign-in and when minting an app password; it is not a mail-client credential
+either. See [[Sign-in and Identity]].
+
 ### Contacts on the phone: CardDAV
 
 *New in 6.3.3.* The address book the
 webmail keeps is served over CardDAV (RFC 6352) on the web-services listener, so a phone
 or a desktop client syncs it. A client given the mail address finds it by discovery:
 `/.well-known/carddav` redirects to `/dav/`, a PROPFIND there answers the principal, the
-principal answers the address-book home, and the home holds one address book, `Contacts`.
-HTTP Basic as the account - the password, or an application password - over HTTPS only;
-the IMAP logon's lockout and auto-ban apply. iOS, macOS Contacts, DAVx5 on Android and
-Thunderbird all speak it; the card a client sends is the card it reads back.
+principal answers the address-book home, and in 6.3.3 the home holds one address book,
+`Contacts`. HTTP Basic as the account - the password, or an application password - over
+HTTPS only; the IMAP logon's lockout and auto-ban apply. iOS, macOS Contacts, DAVx5 on
+Android and Thunderbird all speak it; the card a client sends is the card it reads back.
+
+*In the tree after 6.3.3, not yet released,* the home holds **one collection per address
+book the account can see**, and a phone lists each as a book of its own:
+
+| Collection | What it is |
+|---|---|
+| `/dav/addressbooks/<address>/contacts/` | The default book - where a client that has synced since 6.3.3 still finds it |
+| `/dav/addressbooks/<address>/book-<id>/` | Another book of the account's own, made in the webmail (schema 6079) |
+| `/dav/addressbooks/<address>/shared-<id>/` | A book another account shares with this one, or with the whole domain - read-only or writable as the share says. A read-only one says so in `current-user-privilege-set` and answers 403 to a change; deleting the collection gives the share back and deletes nobody's contacts |
+| `/dav/addressbooks/<address>/directory/` | The organisation's directory: every active account and list of the domain that has not opted out, with title, department, phones and photo. Read-only (schema 6078) |
+
+**Contact groups** travel too: a card of kind group (`KIND:group` in vCard 4.0,
+`X-ADDRESSBOOKSERVER-KIND:group` in 3.0) is kept and served like any other, so a group
+made on the phone appears in the webmail and the reverse. The webmail's side of all this
+is on [[The Webmail]].
 
 ### Calendars on the phone: CalDAV
 
-*In the tree since 15 September 2026, unreleased.* The same listener, the same discovery
-and the same credentials as CardDAV above, for calendars: CalDAV (RFC 4791), with
-`/.well-known/caldav` redirecting to `/dav/`, a principal that answers a calendar home, and
-one calendar per account at `/dav/calendars/<address>/calendar/`, made the first time it is
-asked for. Events and tasks both - the collection advertises `VEVENT` and `VTODO`, so a
-phone's calendar and its reminders list are the same collection.
+*In the tree after 6.3.3, not yet released (since 15 September 2026).* The same listener,
+the same discovery and the same credentials as CardDAV above, for calendars: CalDAV
+(RFC 4791), with `/.well-known/caldav` redirecting to `/dav/` and a principal that answers
+a calendar home. Events and tasks both - each collection advertises `VEVENT` and `VTODO`,
+so a phone's calendar and its reminders list are the same collection.
+
+**Several calendars, and shared ones.** Every account starts with one, `Calendar`, at
+`/dav/calendars/<address>/calendar/`, made the first time it is asked for. Since 17
+September 2026 (schema 6064) an account can have more, each with a name and a colour -
+made in the webmail or with `MKCALENDAR` from the phone, at
+`/dav/calendars/<address>/<name>/`, with the colour carried as Apple's `calendar-color` so
+the phone shows the same one. A calendar the owner shares with another account - or,
+since 22 September (schema 6086), with a group - appears in that account's home as
+`shared-<id>/`, read-only or read-write as the share says; a share can also make the other
+account a **delegate**, who answers the owner's invitations on the owner's behalf.
 
 A repeating event is expanded by the server when the client asks it to be: an iCalendar
 module of this project's own reads RFC 5545, and a `RRULE` is expanded across daylight
@@ -355,12 +393,28 @@ saving in any of the 592 zone names it knows. `calendar-query` with a time range
 `calendar-multiget` and `sync-collection` are all answered, with ETags and `If-Match` as
 CardDAV has them.
 
-What is **not** there yet, said plainly because a calendar that silently drops an invitation
-is worse than one that never offered: **iMIP** - an invitation that arrives by mail is not
-turned into an event, and accepting one does not send a reply - free-busy queries, a
-per-calendar time zone, partial `calendar-data` (a client asking for a subset of an event's
-properties is given the whole event), and a time-range filter on a `VALARM`. iOS, macOS
-Calendar, DAVx5 and Thunderbird all sync what is there.
+**Invitations by mail (iMIP)** are there (since 17 September). An event saved with guests
+in the webmail mails each of them an RFC 6047 invitation that Outlook, Gmail and Apple Mail
+turn into their own invitation card; an update steps the sequence and a deletion mails a
+cancellation. An invitation that arrives is filed into the guest's default calendar as not
+yet answered (when it names the account as a guest and was not flagged as spam), a reply
+that arrives is filed into the organiser's event, and a cancellation marks the guest's
+copy - so a phone syncing either calendar sees the answers without anybody opening the mail.
+
+**Free-busy** is there (since 22 September): the `free-busy-query` report on a calendar the
+account may read answers a bare `VFREEBUSY` over at most 62 days, and the webmail draws an
+availability strip for the guests of a meeting from the same computation. Only colleagues
+of the same domain are answered, only the busy times - no title, no place - and a person
+can choose in the webmail's settings that nobody sees theirs.
+
+What is **not** there, said plainly because a calendar that silently drops something is
+worse than one that never offered it: RFC 6638 scheduling (no `schedule-inbox` or
+`schedule-outbox`, so a client that schedules through them rather than by mail is not
+served), free-busy of a calendar on another server, a per-calendar time zone
+(`calendar-timezone` is not kept), partial `calendar-data` (a client asking for a subset of
+an event's properties is given the whole event), and a time-range filter on a `VALARM`.
+iOS, macOS Calendar, DAVx5 and Thunderbird all sync what is there. The webmail's calendar
+and task pages are on [[The Webmail]].
 
 ### Bringing contacts in, and taking them out
 
@@ -419,6 +473,18 @@ the text, completed from the address book, which add the person to the recipient
 Junk, which sends the message to the domain's postmaster, files it as junk and blocks the
 sender, all undoable.)*
 
+*(In the tree after 6.3.3, not yet released - added between 17 and 24 September 2026:* a
+**calendar and task list** with several calendars, sharing and invitations by mail; **a
+second account** open beside the first in the same page; the last N days kept **offline**
+in the browser; **OpenPGP** and **S/MIME** in the page, **password-protected messages** to
+anybody and a **message that expires**; **masked addresses**, **send-as** an address
+proved by a code, **other accounts fetched** from Gmail or Outlook.com with OAuth;
+**recover deleted items** and **recall** an unread message sent within the server;
+**Subscriptions**, **brand logos**, **Important** and inbox sections, **emoji, pictures and
+tables** in compose; the organisation's **directory** and **shared address books**; and
+passkeys, a recovery address and codes on the Security page. Every one of them is on
+[[The Webmail]], with what it does not do.)*
+
 **What 6.3.0 added**, which is the difference between a page that reads mail and a webmail:
 it has addresses, so `#/f/<id>`, `#/m/<id>`, `#/search` and `#/compose` can be linked to,
 Back and Forward work, and a half-written reply survives a reload. It notices new mail by
@@ -466,7 +532,7 @@ Server status** (which listeners are actually up).
 | **Outlook (desktop)** | Uses autodiscover; a stale `autodiscover.<domain>` record pointing at a previous host is the usual cause of it insisting on the wrong server. It will not use SCRAM — it needs `LOGIN` or `PLAIN`. |
 | **Apple Mail, iOS** | Wants `\Sent`, `\Drafts`, `\Trash` and `\Junk` designated; without them it keeps local copies. `CREATE-SPECIAL-USE` lets it designate them itself. |
 | **Anything mobile** | Prefers IMAP `IDLE` — on by default here — over polling. Battery life depends on it. |
-| **Migration and import tools** | `MULTIAPPEND`, `LITERAL-`, `BINARY` and `APPENDLIMIT` are all advertised; see `hmailserver/docs/Migration.md` for the routes in and out. |
+| **Migration and import tools** | `MULTIAPPEND`, `LITERAL-`, `BINARY` and `APPENDLIMIT` are all advertised; see [[Migration]] for the routes in and out, and the migration jobs of the tree after 6.3.3. |
 | **Old clients that only do `AUTH PLAIN`** | Turn on *Allow plain text authentication*, and require TLS on the port so the credential is never in the clear. |
 
 ---
