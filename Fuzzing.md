@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Checked against master 540347500 on 24 September 2026: the repository document has not changed since this copy. The nightly job it names is a GitHub Actions workflow, and nothing has run automatically since GitHub became unavailable on 18 September 2026.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Checked against master 540347500 on 24 September 2026: the repository document has not changed since this copy. The nightly job it names is a GitHub Actions workflow, and nothing has run automatically since GitHub became unavailable on 18 September 2026; the note marked *Now* under *The nightly job* is this wiki's, repeating it there.
 
 
 Fuzzing the parsers
@@ -390,6 +390,10 @@ the job and the reproducer lands as an artifact of the run (`fuzz-findings-<run
 id>`, kept thirty days); the section above says what to do with it. The release
 checklist's timed run on the release tree stays: it is the same harness, on a
 tree that has to be right that day.
+
+*Now:* the nightly job is a GitHub Actions workflow and has not run since GitHub became
+unavailable on 18 September 2026, and nothing runs it on GitLab yet. The fuzzing that still
+runs is the release checklist's timed run on the release source (step 8c), and any run by hand.
 
 What is not covered yet
 -----------------------

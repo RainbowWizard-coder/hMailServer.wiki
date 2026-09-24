@@ -289,6 +289,9 @@ Grouped by component. Per-file hashes are in
 What CI checks
 --------------
 
+*Now:* this workflow is a GitHub Actions workflow and has not run since 18 September 2026;
+the note at the top says what checks the files instead.
+
 The `Binary provenance` workflow runs on every push and pull request to master
 and answers two questions:
 
