@@ -9,16 +9,22 @@
 - [[Installing hMailServer]]
 - [[Installing on Linux]]
 - [[Running in a Container]]
+- [[Profiles and Environment]]
 - [[The Control Panel]]
+- [[The Control Deck]]
 - [[Your First Domain and Mailbox]]
 - [[Connecting a Mail Client]]
+- [[The Webmail]]
 - [[DNS for Your Domain]]
+- [[Migration]]
 
 **2. Secure it**
 - [[Encryption and Certificates]]
+- [[Encryption for People]]
 - [[Stopping Spam]]
 - [[Stopping Viruses]]
 - [[Security Hardening]]
+- [[Sign-in and Identity]]
 - [[Security Policy]]
 
 **3. Operate it**
@@ -37,7 +43,9 @@
 **4. Extend it**
 - [[Rules and Sieve]]
 - [[Aliases Lists and Public Folders]]
+- [[Mailing Lists]]
 - [[Routes and Relays]]
+- [[Outbound Shaping]]
 - [[The COM API and Scripting]]
 - [[The REST API]]
 - [[Command Line]]
