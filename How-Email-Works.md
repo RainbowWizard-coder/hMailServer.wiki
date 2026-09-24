@@ -1,6 +1,6 @@
 # How Email Works
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The protocol walk-through is the same today; the places the tree after 6.3.3 adds to the SMTP session were added against master 540347500 on 24 September 2026.
 
 
 Skip this chapter if you already know it. If you do not, the rest of this wiki will
@@ -129,6 +129,31 @@ their queue or is destroyed, which is why a full mailbox is `452` and not `550`.
 Everything numbered 2 to 13 happens **before a single byte of the message crosses the wire**.
 That is deliberate: refusing early costs the sender nothing and costs you nothing, and it
 generates no bounce to an address the spammer only claimed to be.
+
+#### What the tree after 6.3.3 adds to the same session
+
+*In the tree after 6.3.3, not yet released.* The same order, with more places to say no -
+each of them **off until an administrator sets it**, so a server that sets nothing answers
+exactly as the table above:
+
+| Stage | What is checked | Reply when it fails | Where it is set |
+|---|---|---|---|
+| Connection accepted | The country the address is in, against a policy per listener family - only with a geographic database you supply | the connection is refused before the greeting | [[Security Hardening]] |
+| `MAIL FROM` | The **domain white and black list**, by envelope domain or HELO name: black stops the transaction before anything else runs | `550 5.7.1 Mail from <name> is refused by this server's policy.` | [[Stopping Spam]] |
+| `MAIL FROM` | An authenticated account over its quota's **send-stop** share | `552 5.2.2` with the reason | [[Your First Domain and Mailbox]] |
+| `MAIL FROM` / `RCPT TO` | An **SPF TempError** answered as a deferral rather than scored, when `SPFTempErrorDefer` is on | `451 4.4.3` | [[Stopping Spam]] |
+| `RCPT TO` | **Restricted delivery**: a mailbox, or a whole domain, that may exchange mail only with named domains - in both directions | `550 5.7.1 <address>: this mailbox accepts mail from named domains only.` (or *may send to named domains only*) | [[Routes and Relays]] |
+| `RCPT TO` | A **null sender naming a second recipient** (a delivery report has one), when `RejectMultiRcptNullSender` is on | `550 5.7.1`, and the `DATA` refused too | [[Stopping Spam]] |
+| `RCPT TO` | Greylisting's **abuse lock**: a sender that retries too soon too often | `550 5.7.1 Too many delivery attempts before the greylisting delay had passed. ...` | [[Stopping Spam]] |
+| end of data | A **mail flow rule** whose action is to reject with a text, or an **outbound content policy** (a card number, an IBAN, an attachment type) that blocks | `550 5.7.1` with the rule's text, or naming the rule | [[Rules and Sieve]] |
+
+And three that accept the message and then hold it rather than refuse it, because the
+sender is no longer there to be told: an attachment from outside **held until a sandbox
+service** has opened it ([[Stopping Viruses]]); a message from a signed-in account that
+looks like a **takeover**, kept out of the queue for review when compromised-account
+detection is set to enforce ([[Security Hardening]]); and a message **impersonating** a
+colleague or a partner domain, flagged for the webmail's warning bar or held in the
+quarantine ([[Stopping Spam]]).
 
 ### Who may send through you
 

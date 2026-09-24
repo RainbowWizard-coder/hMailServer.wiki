@@ -11,9 +11,10 @@ Installing on Linux
 > hMailServer runs on Linux, on x86-64 and AArch64, since the work of 8 September 2026.
 > This page says exactly how far that goes: what is packaged, what is proven, what is not
 > there yet, and how a Linux installation is administered without a Control Panel. Every
-> claim on it was checked against the tree that day; the [Linux and AArch64 section of the
-> roadmap](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md#linux-and-aarch64)
-> is the running record of the rows still open, and the
+> claim on it was checked against the tree that day, and the parts about the tree after
+> 6.3.3 were brought up to master 540347500 on 24 September 2026; section 5 of
+> [Roadmap2](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md#5-the-linux-port-beyond-compiling),
+> *The Linux port beyond compiling*, is the running record of the rows still open, and the
 > [packaging README](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Server/platform/packaging/README.md)
 > is the file this page is drawn from.
 
@@ -75,8 +76,8 @@ On 8 September 2026, against a live PostgreSQL 18:
 
 The schema version in the first row is the one the binary of 8 September carried: 6.3.0
 and 6.3.1 shipped 6031, 6.3.2 6038 and 6.3.3 - the current release - 6040, and the tree
-after 6.3.3 is at 6045 ([[Changes-Since-6210|Changes-Since-6210]] section 2), so a
-database created by 6.3.3 is stamped 6040 and one created from the tree 6045.
+after 6.3.3 is at 6096 ([[Changes-Since-6210|Changes-Since-6210]] section 2), so a
+database created by 6.3.3 is stamped 6040 and one created from the tree 6096.
 
 Both architectures compile every one of the 496 core translation units (x86-64
 natively, AArch64 cross-compiled); the `.deb` was installed on a machine, created
@@ -96,6 +97,13 @@ One release carries every platform's artefact at one version. For a tag
 | Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` |
 | RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` |
 | RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` |
+| AppImage | any x86-64 or AArch64 distribution, from 6.3.2 | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` |
+
+On GitLab each also has a version-less address that always fetches the latest release's
+file, `https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/`
+followed by `hmailserver_amd64.deb`, `hmailserver_arm64.deb`, `hmailserver.x86_64.rpm`,
+`hmailserver.aarch64.rpm`, `hMailServer-x86_64.AppImage` or `hMailServer-aarch64.AppImage`;
+the server's own update checker still looks for the versioned names above.
 
 Each has a Sigstore `.cosign.bundle` beside it, signed by the same workflow that
 signs the installer; verify one the same way ([[Installing hMailServer]] has the
@@ -103,12 +111,13 @@ signs the installer; verify one the same way ([[Installing hMailServer]] has the
 checker builds the name its own package manager and architecture would install
 and looks for exactly that on the release page.
 
-Two more things exist and are **not** release assets. A `PKGBUILD` for Arch is in
-the tree (`hmailserver/source/Server/platform/packaging/PKGBUILD`); it builds
-from the tag on your own machine, which is what Arch asks for. And
-`build-appimage.sh` wraps a built tree as an AppImage - a try-it-out artefact
-for a daemon that is not meant to run out of a home directory, and labelled as
-such on its way out.
+One more thing exists and is **not** a release asset: a `PKGBUILD` for Arch in the
+tree (`hmailserver/source/Server/platform/packaging/PKGBUILD`), which builds from the
+tag on your own machine, which is what Arch asks for. Its `source` line still fetches
+the tag from the GitHub repository, unavailable since 18 September 2026, so until it is
+changed point it at `https://gitlab.com/Progressiverobot/hmailserver.git`. The AppImage
+(`build-appimage.sh` makes one from a built tree) is a try-it-out artefact for a daemon
+that is not meant to run out of a home directory, and is labelled as such on its way out.
 
 Installing the package
 ----------------------
@@ -183,7 +192,7 @@ listener of step 7 - `[Settings] RestApiPort` and `RestApiBindAddress`, and the
 certificate and key if you bind anything but loopback - because every `[Settings]` key
 the file holds at the server's first start is taken into the database then, the packaged
 `RestApiPort=0` among them, and a later edit to a key the database holds is not applied
-(step 7 says what to do then).
+(step 7 has the command for that case).
 
 **3. Set the administrator password.** It is read from standard input with echo
 off, hashed with PBKDF2 exactly as the Control Panel hashes it on Windows, and
@@ -243,8 +252,22 @@ yet released it works only if those lines were in the file before step 6.** From
 6042 the database is the settings store: the first start took the packaged
 `RestApiPort=0` into it, and a value edited into the file afterwards is reported in the
 error log as HM5804 and the stored value is used, so the reload brings up no listener.
-With the listener off, nothing that speaks the API can change it either. The way through
-is the file's `[SettingsOverride]` section, which is applied over the store:
+With the listener off, nothing that speaks the API can change it either. The server's own
+command is the door:
+
+```sh
+sudo hmailserver --set-setting RestApiPort=8045
+sudo hmailserver --set-setting RestApiBindAddress=127.0.0.1
+sudo systemctl restart hmailserver
+```
+
+`--set-setting` stores the value the way the REST API stores one, writes the server's copy
+into the file (it runs as root because the file is root's, and keeps its owner and mode),
+and prints what it stored. It refuses a name the server does not read, a port that is not
+0 to 65535 and a bind address that is not an IP address or `localhost`; a secret's value -
+`SRSSecret`, `PasswordPepper` and the like - is refused on the command line, and is typed
+at a prompt instead with the name alone (`sudo hmailserver --set-setting SRSSecret`).
+The file's `[SettingsOverride]` section, applied over the store, is the other way through:
 
 ```ini
 [SettingsOverride]
@@ -306,6 +329,11 @@ The server's command line
 | `--set-admin-password` | Read a new administrator password from standard input (echo off), hash it with PBKDF2, write it to the configuration, exit |
 | `--create-database` | Create the database `[Database]` names on the server it names, and run the create script for its type |
 | `--upgrade-database` | Run every upgrade script from the database's version to this build's, in order. Refuses a database from a newer build; stops rather than loops if a script runs and the version does not move |
+| `--set-setting NAME=VALUE`, `--set-setting NAME` | *In the tree after 6.3.3, not yet released.* Store one `[Settings]` value in the database and write the server's copy into the file - for the settings the server needs before its REST API can be reached, `RestApiPort` above all (step 7). With the name alone the value is read from standard input, and a secret's value is refused on the command line. Run as root |
+| `--apply-environment` | *In the tree after 6.3.3.* Store every setting the environment names - `HM_SETTING_<key>`, `HM_PROPERTY_<name>`, their `_FILE` forms and the container's `HM_REST_*` - each checked first, nothing stored if one is refused; an administrator's change to a setting it names is then refused until a run without it ([[Running in a Container]], [[Profiles and Environment]]). Run as the service user |
+| `--apply-profile NAME [--confirm] [--once] [--if-new]`, `--revert-profile` | *In the tree after 6.3.3.* Apply one of the four setting profiles, or put back what the last one changed ([[Profiles and Environment]]). `--confirm` is needed where an entry closes a listener, trusts an address range, weakens a check or shortens a window; `--if-new` does nothing on a server with ten accounts or more. Run with the server stopped, as the service user |
+| `--sample-domain create`, `--sample-domain remove` | *In the tree after 6.3.3.* Make, or take away again, the throwaway `example.test` with three mailboxes, a list, a rule and eight delivered messages ([[Your First Domain and Mailbox]]). Remove it before the server takes real mail: its password is in the documentation |
+| `--verify-update <file>` | *In the tree after 6.3.3.* Check a downloaded package or AppImage against the Sigstore bundle beside it, the way the server does before applying one; exit 0 when it is the release workflow's file |
 | `--version`, `--help` | |
 
 Signals: `SIGTERM` and `SIGINT` stop the server; `SIGHUP` re-reads the
@@ -360,8 +388,13 @@ There is no Control Panel and no COM here. These surfaces:
   start, a value is taken in from the file; after it, a value is changed over the REST
   API (`PUT /api/v1/settings/ini/{name}`) or with `hmctl ini set`, and an edit to the
   file for a key the database holds is reported as HM5804 and not applied
-  ([[Settings Overview]]). Either way a change applies at the next start or
-  `systemctl reload`. `WindowsEventLogEnabled=1` is a Windows inheritance in
+  ([[Settings Overview]]). On 6.3.3 a change applies at the next start or
+  `systemctl reload`; in the tree after 6.3.3, since 23 September 2026, a value
+  stored over the API applies when it is saved for 211 of the 241 keys, and the rest
+  wait for a reinitialise (28, a listener's port or TLS among them) or a restart (2).
+  Every setting can also come from the environment (`hmailserver
+  --apply-environment`), and a setting profile sets the thirty or so that make a
+  server the kind it is ([[Profiles and Environment]]). `WindowsEventLogEnabled=1` is a Windows inheritance in
   name only - on Linux it means *syslog*, and the operational events (database
   down, a listener that could not bind, a failed backup, the disk floor) reach
   the journal through it.
@@ -386,20 +419,30 @@ There is no Control Panel and no COM here. These surfaces:
   writes - domains and accounts, lists, IP ranges, external accounts, rules, routes,
   certificates, listeners, server messages, the settings groups, the backup, the queue,
   the logs and DANE records; the gaps are account groups, folder permissions and
-  application passwords. In the tree after 6.3.3 and not yet released it has 25 views -
-  adding the audit trail, groups, roles, remote-domain policies, per-domain reports,
-  devices, webhooks, spam traps, the reputation watch and what changed from stock -
-  and reaches 382 of the 388 properties the desktop program writes: two settings of
-  the quarantine digest have no REST setter yet, and a folder permission's four
-  fields are writable over REST but no view reaches them. What it does **not** have in either is an editor for the
-  `[Settings]` keys as such: its Settings view carries only four of them
-  (`SmtpTarpitCount`, `SmtpTarpitDelaySeconds`, `UseLanguage`,
-  `RewriteEnvelopeFromWhenForwarding`), so a listener, TLS, OAuth 2.0 or logging
-  key is the file on 6.3.3 and the API or `hmctl` in the tree after 6.3.3.
+  application passwords. In the tree after 6.3.3 and not yet released
+  (master 540347500) it has **38 views** - adding, among others, the audit trail, groups,
+  roles, remote-domain policies, reports, devices, webhooks, spam traps, the reputation
+  watch, what changed from stock, the first-hour checklist with the setting profiles,
+  the API keys, the quarantine, the archive and its holds, the update, the DNS records to
+  publish, folder permissions, migrations and the DMARC reports received - and the
+  census counts **464** properties the desktop program writes, **456** of them writable
+  over REST and all 456 reached from a view. The eight left are an account's directory
+  fields (title, department, phones, photo), which `PUT
+  /api/v1/accounts/{address}/directory` carries under names the census does not match,
+  so read DeckParity's *What the heuristic gets wrong* before calling them a gap. On
+  6.3.3 its Settings view carries only four `[Settings]` keys (`SmtpTarpitCount`,
+  `SmtpTarpitDelaySeconds`, `UseLanguage`, `RewriteEnvelopeFromWhenForwarding`), so a
+  listener, TLS, OAuth 2.0 or logging key is the file there. In the tree after 6.3.3 the
+  settings groups the view draws carry more rows kept as `[Settings]` keys, each with a
+  badge saying when a save applies; a key no group carries is the API or `hmctl`.
+  [[The Control Deck]] is the walk through it.
 * **`hmctl`** *(in the tree after 6.3.3 and not yet released)*, installed by the
   packages as `/usr/bin/hmctl`: the same API from a shell, with `hmctl ini set`,
-  `get`, `list` and `delete` for the `[Settings]` keys and `hmctl config export`,
-  `diff` and `apply` for the configuration as one document ([[Command Line]]).
+  `get`, `list` and `delete` for the `[Settings]` keys, `hmctl config export`,
+  `diff` and `apply` for the configuration as one document, `hmctl config changed`
+  for what differs from stock, `hmctl settings profiles` and `apply-profile` for the
+  setting profiles and `hmctl sample-domain` for the throwaway domain
+  ([[Command Line]]).
 
 Logs and the journal
 --------------------
@@ -436,15 +479,22 @@ sudo -u hmailserver hmailserver --upgrade-database    # safe to run by hand; "no
 ```
 
 The configuration is a conffile and is never overwritten. *Upgrading to the tree
-after 6.3.3, not yet released:* `--upgrade-database` moves the schema to 6042 and beyond,
-and the server's next start - the maintainer script's `try-restart`, if it was running -
+after 6.3.3, not yet released:* `--upgrade-database` moves the schema to 6042 and beyond
+(6096 at master 540347500), and the server's next start - the maintainer script's `try-restart`, if it was running -
 makes the database the settings store: keys the 6.3.3 mirror already held keep their
 stored values, and any `[Settings]` key of `/etc/hmailserver/hMailServer.ini` it never
 held is taken in from the file. A `[Settings]` line edited after the old
 server last started is treated as an edit at that first start (HM5804) and not applied;
-restart the old server once after the last change before upgrading. The server's update
+restart the old server once after the last change before upgrading. Before it stops, a
+server of that tree **drains** - the SMTP, IMAP, POP3 and ManageSieve listeners close at
+the socket, so senders retry, and the queue pauses - and `ShutdownDrainSeconds` (30 is a
+reasonable figure) lets what is in flight finish; `POST /api/v1/server/drain` does the same
+on its own for maintenance. The package's post-install step still runs the schema upgrade,
+so the new bootstrap key `[Database] UpgradeOnStart` is not needed here
+([[Upgrading hMailServer]]). The server's update
 checker, when enabled, looks for the package name its own platform would install
-and tells you.
+and tells you - though the release feed it reads by default is GitHub's, which answers
+404 since 18 September 2026 (`UpdateFeedUrl` points it elsewhere).
 
 *In the tree after 6.3.3 and not yet released*, it can also apply it. The server
 runs unprivileged and cannot install a package, so it writes a one-file request
@@ -483,11 +533,13 @@ the install, from the Control Deck or over the API.
 In a container
 --------------
 
-> In the tree since 11 September 2026; the first image is published with 6.3.2.
+> In the tree since 11 September 2026; the release workflow on GitHub pushed the image to
+> `ghcr.io/progressiverobot/hmailserver` from 6.3.2, and GitLab's registry holds none yet,
+> so for now the image is built from the release's `.deb` ([[Running in a Container]]).
 
-The same package as a container image, `ghcr.io/progressiverobot/hmailserver`,
-with the database, the REST listener and the administrator password written from
-the environment on start: [[Running in a Container]]. Everything on this page
+The same package as a container image, with the database, the REST listener and the
+administrator password written from the environment on start - and, in the tree after
+6.3.3, every other setting too: [[Running in a Container]]. Everything on this page
 about what the server is, how it is administered and where things are applies
 to the container too; that page says what differs, which is mostly how the API
 is reached.
@@ -547,7 +599,7 @@ section, which is where the current state lives.
 
 | Gap | What it means for you |
 |---|---|
-| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles 286 of the suite's files in place - not copies of them, the same text the Windows gate runs - and puts 1,606 of the suite's 2,794 tests against a Linux server. Measured on the tree of 16 September 2026 (`8741806f4`): **1,326 pass, 280 skip, 0 fail**, in about 76 minutes; from 17 September CI runs it as two halves of about 45 minutes each, on every push, with no `continue-on-error`, so one failing test is a red job. What skips is what cannot be asked over HTTP or has no route yet - the COM-only Sieve evaluation, the suite's fake DNS zone, the event-script engine, the message object as COM hands it - and every skip names its reason. A green job that skips a sixth of what it was handed is worth having; it is not yet the same thing as a suite that tests everything the Windows one does |
+| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error` - but that CI was GitHub Actions, and **it has not run since GitHub became unavailable to the project on 18 September 2026**; no pipeline runs on GitLab yet. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the event-script engine, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,390 tests in the tree after 6.3.3 (2,302 in 6.3.3) |
 | **AArch64 on hardware** | CI builds and installs the packages on an ARM runner; nobody has installed one on ARM hardware by hand yet |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |

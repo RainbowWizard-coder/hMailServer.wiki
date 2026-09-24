@@ -5,10 +5,22 @@
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
-> [[Settings Reference]], which is generated from the code, the reference is right.
+> [[Settings Reference]], which is generated from the code, the reference is right. The
+> notes on the tree after 6.3.3 were added against master 540347500 on 24 September 2026.
 
 
 This is the chapter where you get working email.
+
+> **Just learning? Make a sample domain first.** *In the tree after 6.3.3, not yet
+> released.* One button - on the Control Panel's Welcome page, and on the Control Deck's
+> Checklist view - or one command (`hmctl sample-domain create`, `hmailserver
+> --sample-domain create` on Linux, `POST /api/v1/setup/sample-domain`) makes a throwaway
+> `example.test`: three mailboxes with one documented password, a distribution list of the
+> three, one rule and eight delivered messages, so every page of the Control Panel, the
+> Deck and the webmail has something in it. The same button or `... remove` takes all of it
+> away and says what it removed, and a domain called `example.test` that it did not make is
+> never touched. **Remove it before the server takes real mail** - its password is in the
+> documentation. Then come back here for your own domain.
 
 ### 6.1 Add your domain
 
@@ -27,7 +39,10 @@ Then select it and press **Properties** to open the domain editor.
 
 *Five tabs in this 6.2.10-era shot. Current builds have seven — **Relay** and **Out of
 office** were added since — and the General tab now also carries the domain name itself, so
-renaming a domain is done here.*
+renaming a domain is done here. In the tree after 6.3.3, not yet released, there are
+fourteen: **Tagging and disclaimer**, **Impersonation protection**, **Allow and block
+list**, **Quarantine digest**, **Reports received**, **Restricted delivery** and **Levels**
+are added. Each is off, or empty, on every domain until set.*
 
 #### The domain editor, tab by tab
 
@@ -41,6 +56,7 @@ renaming a domain is done here.*
 | **Limits** | Maximum domain size (MB) | `0` | `0` = unlimited; otherwise a cap on the whole domain | Reached: delivery to the domain's mailboxes fails |
 | | Maximum message size (KB) | `0` | Per-message cap for this domain | `0` falls back to the server-wide `maxmessagesize`, seeded at 20480 KB |
 | | Maximum size for accounts created in this domain (MB) | `0` | The quota new accounts get | Only applies at creation; existing accounts keep theirs |
+| | Quota policy *(in the tree after 6.3.3, not yet released)* | the server's | Three points around each mailbox's limit: the share at which the owner is **warned** (once, in the domain's own subject and words), a **grace** past the limit for mail other people send, and the share at which the account **stops sending** (`552 5.2.2` with the reason) before it stops receiving | Server-wide values beside them; `GET /api/v1/reports/quota` and the Deck's *Near their quota* report say who is closest |
 | | Delete messages older than (days) | `0` | Retention policy for the domain's mailboxes | `0` = no policy. An account's own value overrides it |
 | | Limit number of accounts / aliases / distribution lists | off | Tenant caps | |
 | | Enable plus addressing + character | off, `+` | `alice+invoices@` delivers to `alice@` — see §6.3 | Off: `alice+invoices@` is an unknown recipient and falls through to the catch-all, or is refused |
@@ -48,6 +64,8 @@ renaming a domain is done here.*
 | **Signature** | Add signature to outgoing messages, method, plain-text and HTML text | off | Domain-wide signature. Method is *use only if the account has none*, *overwrite the account signature*, or *append to it* | |
 | **Relay** | Relay host, port, connection security, credentials | empty | Where mail **from** this domain leaves through. Empty = the server-wide relayer applies | This is *not* a route. A route decides where mail addressed **to** a domain goes, and beats this. See [[Routes and Relays]] |
 | **Out of office** | Domain-wide reply, subject, message, separate text for local senders | off | Answers only for accounts with no vacation message of their own | The sender's address is forgeable, so the "local senders" text is a courtesy, never a place for anything confidential |
+| | *In the tree after 6.3.3, not yet released:* a window in days | 0 | The same sender is answered again once the window has passed (0 is once per absence), remembered in the database so a restart repeats nothing | RFC 3834 decides what is never answered - bulk, lists, null senders, `Auto-Submitted` |
+| **Tagging and disclaimer** *(in the tree after 6.3.3)* | External-sender tag, first-contact note, disclaimer | off | Marks mail from outside the organisation, notes a sender who has never written before, and puts a legal footer on what leaves | Off on every domain until set |
 | **DKIM** | Enable signing, selector, private key file, canonicalisation, algorithm, key rotation | off | DKIM signing for this domain, with a guided key rotation | Enabling before the DNS TXT record is live makes every message fail DKIM at the receiver. The dialog generates the record and checks it for you |
 
 > **The one that surprises people: Postmaster is the catch-all.** In
@@ -65,7 +83,13 @@ and press **Create account**. Then press **Edit** to open the full editor.
 ![The account editor for chris@example.com on its General tab: Account enabled, Administration level "Normal user", Quota 5000 MB, first and last name, a "New password (leave empty to keep current)" box, a "Generate strong password" button, and Last logon](images/cp-account-dialog.png)
 
 *Seven tabs in this 6.2.10-era shot; current builds have twelve — **Spam**, **App
-passwords**, **Two-factor**, **Folders** and **Directory** were added since.*
+passwords**, **Two-factor**, **Folders** and **Directory** were added since. In the tree
+after 6.3.3, not yet released, it has fifteen: **Recovery** (whether the person has set a
+recovery address and codes, and buttons to clear them), **Directory entry** (title,
+department, phones and photo for the organisation's directory - the Active Directory tab
+is now **Windows directory**) and **Levels** (this account's own value of a setting that
+has levels) are added, and the General tab gains restricted delivery and shows, read-only,
+whether the person has turned zero-access encryption on.*
 
 | Field | Value to use | Notes |
 |---|---|---|
@@ -77,7 +101,8 @@ passwords**, **Two-factor**, **Folders** and **Directory** were added since.*
 | **Account enabled** | ticked | Unticked: `550 Account is not active.` at `RCPT TO`, and the account cannot log in |
 
 The remaining tabs: **Forwarding**, **Auto-reply** (out-of-office, with start and expiry
-dates), **Spam** (per-account threshold overrides), **Signature**, **Sieve**
+dates - and, in the tree after 6.3.3, a days window, a text for colleagues and a
+colleagues-only switch), **Spam** (per-account threshold overrides), **Signature**, **Sieve**
 ([[Rules and Sieve]]), **External** (collect mail from a POP3 or IMAP account elsewhere),
 **App passwords**, **Two-factor**, **Rules**, **Folders** (the mailbox's IMAP folders, plus
 *Empty mailbox* and *Unlock mailbox*) and **Directory** (Active Directory linking).
@@ -94,6 +119,20 @@ Create at least these two:
 
 - `postmaster@yourcompany.com` — required by the email standards
 - `you@yourcompany.com` — your actual mailbox
+
+**Many accounts at once.** *In the tree after 6.3.3, not yet released,* accounts can be
+imported from a spreadsheet (CSV) and exported to one - over REST, with `hmctl` and with
+the PowerShell module - with a dry run that changes nothing, a refusal that names the row
+and the column, and an address that already exists left alone rather than overwritten
+([[Command Line]]). An organisation whose people live in Entra ID or Okta can instead
+have its identity provider make, rename, suspend and remove them over SCIM, *in the tree
+after 6.3.3, not yet released* ([[Sign-in and Identity]]).
+
+**What the person can do for themselves.** Once the webmail is reachable (the REST
+listener, [[The Webmail]]), the account holder sets their own out-of-office reply,
+signature, filters, app passwords and - in the tree after 6.3.3 - a passkey, a recovery
+address and ten one-time recovery codes, so that a forgotten password is a link to their
+other mailbox rather than a ticket for you.
 
 ### 6.3 How an address is resolved
 

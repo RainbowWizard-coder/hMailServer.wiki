@@ -5,7 +5,9 @@
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
-> [[Settings Reference]], which is generated from the code, the reference is right.
+> [[Settings Reference]], which is generated from the code, the reference is right. The
+> profile page, the first-hour checklist and the upgrade notes were added against the tree
+> after 6.3.3 (master 540347500) on 24 September 2026, and are labelled as not yet released.
 
 Everything on this page is drawn from the installer script itself — `hmailserver/installation/`,
 an Inno Setup project whose logic lives in `hMailServerInnoExtension.iss`. Where a claim
@@ -70,7 +72,11 @@ those bytes, because signing changes the bytes and a hash copied by hand between
 windows is eventually wrong. Neither identifier is in the public repositories yet:
 `winget install hMailServer` and `choco install hmailserver` will not work until a person
 at Microsoft and a person at Chocolatey have reviewed a first submission, which is by hand.
-Until then, download the installer. The full account is in
+Until then, download the installer. Both are also still wired to GitHub: the manifests
+name the installer by its GitHub release address (`build/make-package-manifests.ps1`),
+and the workflow that renders and submits them is a GitHub Actions workflow, which has not
+run since GitHub became unavailable to the project on 18 September 2026 - so nothing can be
+submitted until both point at the GitLab release. The full account is in
 [PackageManagers.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
 note that an unattended install through either **deliberately leaves the administrator
 password unset**, and you must set one before the server is reachable from anywhere but the
@@ -342,6 +348,7 @@ and one is used by the server's own update helper.
 | `/useinternaldbms=true\|false` | `true` (the default) uses the bundled SQL Server Compact database; `false` when pointing at an existing MySQL, MariaDB, PostgreSQL or MS SQL server | Read in `InitializeWizard` |
 | `/adminpassword=<password>` | Sets the administrator password the wizard page would have asked for | At least five characters, or setup refuses to start. Without it the key is left out of the ini entirely |
 | `/upgradetoken=<token>` | The single-use token the server issues to its own update helper, forwarded to the database tool as `password:token:<token>` | Not something you pass by hand. It is **never** written to the ini |
+| `/profile=<name>` | *In the tree after 6.3.3, not yet released.* The setting profile a **new** installation starts in: `office`, `gateway`, `relay`, `sender`, or `none` for the shipped settings (below) | Ignored on an upgrade and on a database that is already in service. A profile that could not be applied is said in the log, and the installation still succeeds with the shipped settings |
 
 ```bat
 hMailServer-6.3.3-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /LOG="C:\Temp\hmail-install.log" ^
@@ -373,6 +380,35 @@ successful install. The tools' own codes, which end up in the log:
 > there to answer, and hung the install indefinitely. Both paths forward it now, and the
 > shared `Authenticator` *fails* rather than prompting under `/silent`, so the worst case is
 > a reported exit code instead of a wait with no end.
+
+#### The setting profile page (in the tree after 6.3.3)
+
+*Not yet released.* On a new installation only - one with no database yet - the last page
+before the installation offers the four **setting profiles**, one sentence each, with
+**None** chosen until another is: `office` (a small office's own mail server), `gateway`
+(behind a filtering gateway), `relay` (an outbound relay that holds no mailbox) and
+`sender` (a high-volume sender). The sentence names the listener, the filter or the trust
+the profile changes, and choosing it is the confirmation. After the database step the
+installer stops the service the database tools started and runs
+`hMailServer.exe --apply-profile NAME --once --if-new --confirm` before starting it again;
+`--if-new` leaves alone a database that already holds ten accounts or more. Every failure is
+said, naming the profile as not applied, and the installation succeeds with the shipped
+settings. The page has been written and read but has not yet been run in a built installer;
+the same four profiles, each with its difference from this server shown first, are on the
+Control Panel's **Setting profiles** page and in the Control Deck's checklist.
+[[Profiles and Environment]] has what each one sets.
+
+#### The first hour after it (in the tree after 6.3.3)
+
+*Not yet released.* The server judges its own first hour: a profile, a domain, an account,
+TLS on the submission port, SPF, DKIM, DMARC, a backup destination and a second factor for
+the administrator, each `done`, `action needed` or `cannot tell` with a sentence saying what
+it found. It is the Control Deck's *Checklist* view, the head of the Control Panel's
+*External setup* page and its dashboard's "needs attention" card, `GET /api/v1/setup/checklist`
+and COM's `Utilities.GetSetupChecklist`. Beside it, a button on the Deck's checklist and on
+the Control Panel's Welcome page makes a throwaway **sample domain**, `example.test`, with
+three mailboxes, a list, a rule and some delivered mail to learn on, and a second button
+removes it again ([[Your First Domain and Mailbox]]).
 
 ### 4.6 What the installer actually wrote
 
@@ -503,13 +539,22 @@ Three things follow from that picture:
   That ordering is why setup refuses to proceed when the service will not stop: the old
   binary left in place against a new schema makes the server refuse to start at all
   (*"The database is too new for this version of hMailServer"*).
-- **The schema version for 6.3.3 is 6040** (and 6045 in the tree after 6.3.3, not yet
+- **The schema version for 6.3.3 is 6040** (and 6096 in the tree after 6.3.3, not yet
   released). `DBUpdater` compares
   `Database.CurrentVersion` with `Database.RequiredVersion` and exits `0` immediately when
   they match, so re-running the installer over an up-to-date installation costs nothing.
 - **Back up first.** See [[Backup and Restore]] and [[Upgrading hMailServer]] for the full
   procedure; nothing on this page replaces taking a copy of `Data\`, `Database\` and
   `Bin\hMailServer.INI` before you start.
+
+*In the tree after 6.3.3, not yet released,* two things change around this picture. The
+service **drains** before it stops - the SMTP, IMAP, POP3 and ManageSieve listeners are
+closed at the socket and the queue paused, so senders retry rather than being cut off - and
+`ShutdownDrainSeconds` (30 is a reasonable figure) lets what is in flight finish. And a new
+bootstrap key, `[Database] UpgradeOnStart=1`, lets the **service itself** apply the schema
+chain as it starts, for an installation whose binaries are replaced by something other than
+this installer; it is off by default, backs nothing up first, and belongs on one node at a
+time. [[Upgrading hMailServer]] has both.
 
 ### 4.8 When it does not work
 

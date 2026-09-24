@@ -1,6 +1,6 @@
 # What hMailServer Is and Is Not
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to the tree after 6.3.3 (master 540347500) on 24 September 2026; what is in that tree and in no release yet says so.
 
 
 hMailServer is a **mail server** — the software that owns an email domain. When someone
@@ -49,7 +49,7 @@ flowchart LR
     end
     subgraph users["Your users"]
         CLIENT["Outlook, Thunderbird,<br/>Apple Mail, a phone"]
-        PORTAL["Or /portal - the built-in<br/>self-service page,<br/>new in 6.2.28"]
+        PORTAL["Or the webmail at /portal -<br/>a mail client in the browser<br/>since 6.3.2"]
     end
 
     SENDER -->|"looks up your MX"| MX
@@ -74,7 +74,7 @@ flowchart LR
 
 | You provide | hMailServer provides |
 |---|---|
-| A machine on 64-bit Windows 10 1607 / Server 2016 or later, reachable from the internet | The SMTP, IMAP and POP3 servers, and the whole delivery pipeline |
+| A machine reachable from the internet: 64-bit Windows 10 1607 / Server 2016 or later, or - since 6.3.0 - Linux on x86-64 or AArch64 ([[Installing on Linux]]), or a container ([[Running in a Container]]) | The SMTP, IMAP and POP3 servers, and the whole delivery pipeline |
 | A host name with an A record, and an MX record pointing at it | The MTA-STS policy derived from that MX, and a live check of every record on Monitoring → DNS records |
 | A **PTR** record — and only your ISP can set this one | Nothing can substitute for it. Google and Microsoft refuse or spam-folder outbound mail without one |
 | SPF, DKIM and DMARC records in your zone | The DKIM key generation with a copyable record, the signing, and the inbound evaluation of everyone else's |
@@ -97,12 +97,25 @@ record-by-record table and the symptom you actually see when each one is missing
   in the tree and unreleased, three of them read right to left with the page mirrored -
   and a phone layout that installs as an app. *(6.3.3, published 15 September 2026:
   rebuilt to the shape of Gmail and Outlook.com - a reading pane, a proper list, a
-  docked compose, tabs, mute, whole-folder selection.)* A separate webmail such as Roundcube is no
+  docked compose, tabs, mute, whole-folder selection.)* *(In the tree after 6.3.3, not
+  yet released: a calendar and task list with several calendars, sharing and invitations
+  by mail; a second account open beside the first; the last N days kept offline; OpenPGP
+  and password-protected messages beside S/MIME; masked addresses, send-as an address
+  proved by a code, deleted items recovered and an unread message recalled within the
+  server; subscriptions, brand logos, Important, and emoji, pictures and tables in
+  compose; the organisation's directory and shared address books; passkeys and single
+  sign-on. [[The Webmail]] has the whole list.)* A separate webmail such as Roundcube is no
   longer needed; it still works, over IMAP, if you prefer it.
 - **It is not a spam filter you can point at someone else's mail.** It filters mail it
   receives, for domains it hosts.
-- **It is not Exchange.** There is no shared calendaring, no Teams integration, no
-  ActiveSync. It is email — done properly, and nothing else.
+- **It is not Exchange.** There is no ActiveSync, no MAPI and no Teams integration, so
+  Outlook connects over IMAP and SMTP like any other client, and rooms and equipment as
+  bookable resources are not built. It is email, done properly, with the pieces of
+  groupware that ride on standards: *in the tree after 6.3.3, not yet released,* calendars
+  over CalDAV shared with colleagues, groups and delegates, invitations by mail and
+  free-busy within a domain; an organisation directory; delegated mailboxes announced to
+  Outlook's Autodiscover; transport rules, journaling and message recall within the
+  server; and an S/MIME certificate authority per domain.
 
 **Who should run it:** a small business that wants its own mail on its own server; a
 developer who needs a real SMTP/IMAP endpoint for testing; a hosting provider running
@@ -118,8 +131,8 @@ Running a mail server is not hard, but it is not zero-maintenance either.
 flowchart TD
     Q1{"Is anyone in your organisation<br/>comfortable editing DNS records and<br/>reading a log file occasionally?"}
     Q1 -- no --> HOSTED["A hosted mailbox provider<br/>will serve you better.<br/>Running a mail server is not hard,<br/>but it is not zero-maintenance"]
-    Q1 -- yes --> Q2{"Do you need shared calendaring,<br/>Teams integration or ActiveSync?"}
-    Q2 -- yes --> NOTEX["Not this. hMailServer is email -<br/>done properly, and nothing else"]
+    Q1 -- yes --> Q2{"Do you need ActiveSync, MAPI<br/>or Teams integration?"}
+    Q2 -- yes --> NOTEX["Not this. hMailServer is email<br/>over the standard protocols -<br/>IMAP, SMTP, CalDAV, CardDAV"]
     Q2 -- no --> Q3{"Do you need webmail your users<br/>live in all day?"}
     Q3 -- yes --> WEBMAIL["Yes: the built-in webmail at /portal<br/>is a mail client since 6.3.2.<br/>Roundcube over IMAP still works if you prefer it"]
     Q3 -- no --> Q4{"Can you get port 25 open,<br/>inbound and outbound,<br/>and a PTR record?"}
@@ -134,13 +147,13 @@ flowchart TD
 The original hMailServer project stopped being maintained. This fork brings it up to
 current standards:
 
-- Built with **Visual Studio 2026**, **OpenSSL 4.0**, **Boost 1.92**, 64-bit only
+- Built with **Visual Studio 2026**, **OpenSSL 4.0**, **Boost 1.92**, 64-bit only - and, since 6.3.0, with clang or GCC on **Linux** for x86-64 and AArch64
 - **TLS 1.2/1.3**, modern password hashing (**PBKDF2-HMAC-SHA256**, optional **Argon2id** or **scrypt**)
 - **MTA-STS**, **DANE with DNSSEC validation**, **ARC**, **DMARC**, **Ed25519 DKIM**
 - **Automatic Let's Encrypt certificates** built in — no manual renewal
 - A **modern .NET 10 administration application** replacing the old WinForms tool
-- A **REST API** and **Prometheus metrics** for monitoring
-- **2,127 automated regression tests** — 2,119 passing and 8 skipped — on every release
+- A **REST API**, a browser administration page (the **Control Deck**, [[The Control Deck]]) and **Prometheus metrics** for monitoring
+- **2,302 automated regression tests** in 6.3.3, the whole suite run against the binary before every release - and 3,390 in the tree after it
 
 Almost everything new is **additive and off by default**, so an existing hMailServer
 installation upgrades without behaving differently until you turn something on. The
@@ -160,7 +173,8 @@ check, so here is the exact shape of it:
 | Category | Examples | State on a fresh install |
 |---|---|---|
 | Optional listeners | REST API and `/portal`, web services, metrics, ManageSieve | **Off.** Each stays inert until its port setting is non-zero |
-| Optional features | Quarantine, message trace, full-text index, archive, live update, JSON logging, OTLP export | **Off.** Each is an `hMailServer.ini` key that starts at 0 or empty |
+| Optional features | Quarantine, message trace, full-text index, archive, live update, JSON logging, OTLP export | **Off.** Each is a setting that starts at 0 or empty - an `hMailServer.ini` key in 6.3.3, kept in the database in the tree after it |
+| Features added in the tree after 6.3.3, not yet released | Single sign-on, SCIM, the sandbox, journaling, impersonation protection, restricted delivery, IP warm-up, gateway encryption, the list manager, setting profiles | **Off**, or inert until an administrator names what they act on - an identity provider, a sandbox service, a rule, a schedule, a partner key |
 | Per-account and per-domain features | App passwords, TOTP, message retention, per-domain relay, mirror folders | **Off**, and set per object rather than globally |
 | Outbound transport security | MTA-STS, DANE, DNSSEC validation | **On** — `MtaStsEnabled`, `DaneEnforcementEnabled` and `DnssecValidationEnabled` all default to 1, because that is what a mail server should do in 2026. Each can be switched off |
 | MTA-STS policy hosting and client autoconfiguration | Serving your own policy and `autoconfig` | Enabled as a feature, but **inert** until the web services listener is given a port |

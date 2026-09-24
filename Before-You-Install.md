@@ -5,7 +5,19 @@
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
-> [[Settings Reference]], which is generated from the code, the reference is right.
+> [[Settings Reference]], which is generated from the code, the reference is right. The
+> Linux, container and first-hour notes were added against the tree after 6.3.3 (master
+> 540347500) on 24 September 2026.
+
+> **Not Windows?** Since 6.3.0 the server itself also runs on **Linux**, on x86-64 and
+> AArch64, from a `.deb`, an `.rpm` or an AppImage on the release page, and as a
+> **container** built from the `.deb`. Everything on this page about DNS, the IP address,
+> port 25, the PTR record and the host name applies unchanged; section 3.1 and the
+> built-in database do not. A Linux server keeps its data in **PostgreSQL or MariaDB**
+> (there is no built-in database there), has no Control Panel and no COM, and is
+> administered through the REST API, the browser Control Deck and `hmctl`. Read
+> [[Installing on Linux]] or [[Running in a Container]] after this page instead of
+> [[Installing hMailServer]].
 
 
 Work through this before you download anything. Skipping it is the usual cause of a
@@ -260,10 +272,41 @@ Write it down. It is used in five places that must all agree:
 | **Connections & protocols → Protocols → SMTP → Host name (HELO/EHLO greeting)** | What you announce in the `220` banner and in `HELO`/`EHLO` | Receiving servers score you up as spam; some refuse outright |
 | Your mail clients' server setting | What users type | A certificate warning for every user, every time |
 
+### 3.7 Decide what kind of server it is
+
+*In the tree after 6.3.3, not yet released.* The shipped defaults suit one kind of
+deployment, and the thirty or so settings that make a server a different kind used to be
+found one page at a time. A **setting profile** is those settings, named, and the installer
+offers four on its last page, for a new installation only:
+
+| Profile | For |
+|---|---|
+| `office` | One server that receives an office's mail from the Internet, holds its mailboxes and sends what its people write: SPF, DKIM, DMARC and greylisting on, spam held in the quarantine, auto-ban and account lockout, a password policy and the breach check |
+| `gateway` | A server behind a filtering gateway that has already judged the mail: the gateway's addresses trusted, greylisting off |
+| `relay` | An outbound relay for applications and other servers that holds no mailbox anybody reads: IMAP and POP3 closed, hard bounces suppressed, deliveries throttled per destination, every message traced |
+| `sender` | The relay's shape for a high-volume sender judged on its bounce and complaint rates |
+
+**None** - the shipped settings - is chosen until you pick another, and a silent install
+takes `/profile=NAME`. A profile shows the difference from this server before it changes
+anything, saves what it replaces and can be put back, so it can equally be chosen later
+from the Control Panel's **Setting profiles** page or the Control Deck's checklist. The
+installer's page has been written and read but not yet run in a built installer, so the
+Control Panel and the Deck are the proven way. [[Profiles and Environment]] has what each
+profile sets.
+
+After the installation, a **first-hour checklist** the server judges for itself - a
+profile, a domain, an account, TLS on the submission port, SPF, DKIM, DMARC, a backup
+destination and a second factor for the administrator - is the Control Deck's *Checklist*
+view and heads the Control Panel's *External setup* page and its dashboard's "needs
+attention" card. The Deck's checklist and the Control Panel's Welcome page also carry a
+button that makes a throwaway `example.test` domain to learn on
+([[Your First Domain and Mailbox]]).
+
 ### Pre-flight checklist
 
-- [ ] Windows machine, 64-bit, build 14393 or newer, always on
-- [ ] Administrator access to the Windows machine
+- [ ] Windows machine, 64-bit, build 14393 or newer, always on - or a Linux machine on
+      x86-64 or AArch64 with PostgreSQL or MariaDB to hand ([[Installing on Linux]])
+- [ ] Administrator access to the machine
 - [ ] Domain name with DNS access
 - [ ] Static public IP
 - [ ] Port 25 open **inbound** and **outbound**, both tested (§3.3)
@@ -275,6 +318,7 @@ Write it down. It is used in five places that must all agree:
 - [ ] Antivirus exclusions planned for `Data\`, `Database\` and `Temp\`
 - [ ] An administrator password chosen and in your password manager — setup asks for it, it
       must be at least five characters, and it is the master password for the whole server
+- [ ] In the tree after 6.3.3: the kind of server it is (§3.7), if not the shipped defaults
 
 Next: [[Installing hMailServer]].
 
