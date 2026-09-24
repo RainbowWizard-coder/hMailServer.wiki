@@ -1,11 +1,13 @@
 # Settings Overview
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The sections on the tree after 6.3.3 were read again against master `540347500` on 24 September 2026.
 
 
-Everything here is also editable in the Control Panel, which offers to restart the
-service when a change requires it. File: `Bin\hMailServer.INI`, section `[Settings]`.
-Values shown are the defaults.
+Everything here is also editable in the Control Panel. On 6.3.3 a change is saved at
+once and applies at the next start or reinitialise; in the tree after 6.3.3 most apply
+the moment they are saved, and each field says when it applies
+([below](#in-the-tree-after-633-a-save-applies-it)). File: `Bin\hMailServer.INI`,
+section `[Settings]`. Values shown are the defaults.
 
 > **In the tree after 6.3.3 and not yet released, the file stops being the place these are
 > changed.** From schema 6042 the database is the store for every key shown on this page in
@@ -38,10 +40,11 @@ A setting on this page lives in one of two places, and which one is history rath
   see [below](#in-the-tree-after-633-the-database-is-the-store).
 
 The consequence to know on 6.3.3: a change to a file setting is saved now and applied when the service
-next starts, and two servers cannot share one file. The store moving into the database does not change
-the first half - a stored value is still read at the next start or reinitialise - and making a saved
-setting take effect without a restart is still a roadmap item
-([Roadmap2.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md), section 13).
+next starts, and two servers cannot share one file. **In the tree after 6.3.3 and not yet released both
+halves have gone.** The database is the store (schema 6042), and a save publishes: 211 of the keys are in
+effect when the save returns, 28 wait for a reinitialise - the listeners, their TLS contexts and a few
+more - and 2 for a restart, each marked, listed while it waits, and applied with one click
+([below](#in-the-tree-after-633-a-save-applies-it); the Roadmap2 row was closed on 23 September 2026).
 
 **The direction is settled, and dated: from 15 September 2026 a new setting goes in the database.** The
 rule is written where a contributor meets it, in
@@ -113,8 +116,10 @@ What that means for an administrator:
   or COM `Settings.DeleteIniSetting(name)`, each of which removes the line and the row together. The
   Control Panel does not do this: clearing a box stores an empty value, which for a number reads as `0`
   rather than as the default.
-* **A change still applies at the next start or reinitialise**, exactly as before. Storing a value does not
-  re-read the settings of a running server.
+* **A stored value is in effect when the save returns**, for 211 of the keys; the other 30 wait for a
+  reinitialise or a restart and say so. That came a week after the store, and the next section is the
+  whole of it. What the first start does is unchanged: it reconciles the file with the table as the
+  diagram above shows, and a save does not - a save reads the rows alone.
 * **`[SettingsOverride]` is the one way to make the file win**, for a database that is unreachable or holds a
   value the server will not start on. A key written there, by hand, is applied over whatever is stored,
   read even when the table cannot be, and named in the error log as **HM5807** at every start, because
@@ -131,13 +136,163 @@ What that means for an administrator:
   that somebody opening the file learns it before editing a value.
 * **Values are stored trimmed**, as the file reads them back, so a value with spaces at either end cannot be
   mistaken for an edit at every start.
-* **The rule is held in CI.** `build/check-ini-coverage.py` compares the keys the server reads with
-  `build/ini-settings-baseline.txt` - 263 keys: the 238 `[Settings]` keys it can see (the literal reads,
-  of 242) and 25 in the four bootstrap sections - and fails a new `[Settings]` key, with the rule quoted.
+* **The rule is held by a checker.** `build/check-ini-coverage.py` compares the keys the server reads with
+  `build/ini-settings-baseline.txt` and fails a new `[Settings]` key, with the rule quoted. The baseline
+  held 263 keys when the store landed - 238 `[Settings]` keys, the literal reads - and holds 267 at
+  master of 24 September 2026: 241 `[Settings]` keys, the three `PasswordHash*` work factors now counted,
+  and 26 in the four bootstrap sections, among them `[Database] UpgradeOnStart`, the one key added since.
+  `UseLanguage`, read per call, is the 242nd `[Settings]` key and has no line. Each line now also carries
+  the key's shipped default, when a save applies it and the deepest level it may be set at. The checkers
+  ran in GitHub's workflows, which have not run since 18 September 2026; they are run by hand until the
+  project has CI on GitLab.
 
-The regression fixture for all of this is `IniSettingsMirror`, seven tests; they are in the full Windows gate
-of the tree at `3233b0cc4` - 2,410 tests, 2,402 passed, none failed, 8 skipped (7 explicit stress tests and
-1 ignored); Linux on `00bec4412`, the same server: 1,606 tests, 1,326 passed, 0 failed, 280 skipped.
+The regression fixture for the store is `IniSettingsMirror`; it ran in the full Windows gate of the tree at
+`3233b0cc4` - 2,410 tests, 2,402 passed, none failed, 8 skipped - and in every gate since, the latest batch
+33's of 24 September 2026: 3,390 tests in two halves, none failing.
+
+### In the tree after 6.3.3: a save applies it
+
+**Not in a published release.** Since 23 September 2026 the `[Settings]` values are one immutable block the
+server swaps in one step, and **a save publishes**: the store takes the value, the server rebuilds its
+settings from the rows, and every key whose readers can take a new value is in effect when the save returns,
+whether it came over COM, REST, `hmctl`, the Deck or the Control Panel. Each key carries a mark, the fifth field of
+its line in `build/ini-settings-baseline.txt`, decided from the code that reads it:
+
+| Mark | Keys | What it means |
+|---|---|---|
+| `now` | 211 | Applies on save. Its readers ask for the value when they use it, or a subscriber takes the new one - the greylist cleaner's period, the backup schedule, the OpenTelemetry exporters, the CalDAV and CardDAV redirects, the two per-minute rate limits |
+| `reinitialize` | 28 | Waits for a reinitialise, because it is bound into something the servers build when they start: the REST, metrics, web-services and ManageSieve listeners' addresses, ports, credentials and certificates, the six TLS context keys, `MaxNumberOfExternalFetchThreads`, `DatabaseStatementTimeout`, `AcmeEnabled` and `AcmeCertificateDirectory` |
+| `restart` | 2 | Waits for the service to restart: `ServiceAccountName` and `ServiceAccountPassword`, which `hMailServer.exe /Register` reads with no database open. Every bootstrap key - `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]` - is `restart` too, and is never in the store |
+
+A key marked `reinitialize` or `restart` whose stored value is not the value the server runs on is
+**pending**, recomputed at every request rather than remembered:
+
+* the Control Panel marks each field kept in the store **Applies on save**, **After reinitialize** or
+  **After a restart**, and shows a bar at the foot of the window - "N saved setting(s) wait for a
+  reinitialize" - with **Apply now**;
+* the Control Deck shows the same words as a badge beside a field, and the same sentence and button above its
+  Settings view;
+* COM answers `Settings.IniSettingApplies(name)`, `Settings.IniSettingAppliesAll` and
+  `Settings.PendingIniSettings`;
+* REST answers `applies` and `pending` on every `/api/v1/settings/ini` answer, and
+  `GET /api/v1/server/settings/pending` lists `{name, stored, running, applies, secret}` - the administrator
+  password's route, as the ini routes are.
+
+**Apply now** is a reinitialise: every service stops and starts again in place, which takes every
+`reinitialize` key and not a `restart` one, and it ends maintenance mode if the server was draining. A value
+stored by another process - another node on the same database, `hmailserver --set-setting` - reaches this
+server at its next save, reinitialise or restart, because nothing watches the table. A server from before
+this is told apart by the COM member being unknown, and the Control Panel then marks every field **After a
+restart**, as that server behaves. `hmailserver/docs/SettingsApply.md` has the reason for every key that is
+not `now`.
+
+### In the tree after 6.3.3: one value, three levels
+
+**Not in a published release** (schema 6088, 23 September 2026). Twenty-seven settings may be set for the
+server, for a domain and for an account, and every place that shows one shows the value **in effect** and
+**where it came from**: for an account, its own value, else its domain's, else the server's. Every setting on
+the list is one of three kinds, and the kind decides how the levels combine and who may set them:
+
+| Kind | How many | The rule | Who sets a level below the server |
+|---|---|---|---|
+| Limit | 15 | A level below may tighten the level above and never loosen it; a value the level above has since tightened past is capped when it is read | Anybody who administers that level - a domain administrator, a key restricted to the domain |
+| Gate | 4 | The deepest level that holds a value wins, either way | The server administrator alone |
+| Preference | 8 | The deepest level that holds a value wins | The domain's administrators |
+
+The twenty-seven are the maximum message size; the quarantine digest's switch and hour; the external-sender
+tag's two switches; the impersonation action; the session idle and lifetime seconds, one-per-device and
+bind-to-address; the quota warning, grace and send-stop shares; plus addressing; the country policy; the
+message retention; the recall and recover-deleted windows; the two sending limits; the OpenPGP portal;
+zero-access mailboxes; the four reader maximums (fetch accounts, sender addresses, masked addresses, offline
+days); and a directory people edit themselves. A level held in a field the domain or account already had
+stays in that field with the meaning it always had; the rest are rows of `hm_settingoverrides`, where no row
+means "take the level above". Nothing changes for a domain or an account that holds no value of its own.
+
+| Where | What |
+|---|---|
+| REST | `GET /api/v1/settings/levels` lists the twenty-seven with their kinds; `GET /api/v1/domains/{domain}` and `GET /api/v1/accounts/{address}` answer `<name>_effective` and `<name>_source` for each, and `<name>` where the level is held in the overlay (`null` takes the level above, and a `PUT` of `null` makes it inherit); the server's settings routes answer `<key>_levels` beside a key that has levels |
+| COM | `Domain.SettingOverride(name)` and `Account.SettingOverride(name)` (an empty string is "take the level above", written at once), `EffectiveSetting(name)` and `EffectiveSettingSource(name)` on both |
+| `hmctl` | `hmctl domain set <domain> <name> <value\|inherit>`, `hmctl account set <address> <name> <value\|inherit>` |
+| Control Panel | A **Levels** tab on the domain and the account dialogs, ticked where the level holds a value of its own, with "In effect: ..., from the ..." beside each |
+| Control Deck | The same card in its domain and account editors |
+
+A setting not on the list is the server's alone: its name is refused on the domain and account routes and by
+COM's `SettingOverride`. Of the store's keys only `QuotaWarningPercent` has levels, and it applies on save at
+every level. `hmailserver/docs/SettingLevels.md` has the table of all twenty-seven, with where each level is
+held, the code that resolves it and the test that proves it.
+
+### In the tree after 6.3.3: every setting from the environment
+
+**Not in a published release** (23 September 2026). Every setting has a name in the environment, by one rule
+and no table:
+
+| Variable | Sets |
+|---|---|
+| `HM_SETTING_<key>` | the `[Settings]` key `<key>`, one of the 241 of the baseline, matched without case - `HM_SETTING_MaxSubmissionsPerIPPerMinute=30` |
+| `HM_PROPERTY_<name>` | the `hm_settings` row `<name>`, one of the 250 this build reads - `HM_PROPERTY_maxmessagesize=20480` |
+| `HM_SETTING_<key>_FILE`, `HM_PROPERTY_<name>_FILE` | the same, with the value read from the file the variable names - a Kubernetes Secret or a Compose secret mounted as a file; at most 64 KB of UTF-8 |
+
+`hmailserver --apply-environment` (and `hMailServer.exe --apply-environment` on Windows) reads the variables,
+**checks every value before it stores any** - a name that is no setting is refused with the nearest real one,
+a value is held to the row's own check in the row's own words - and exits 1 having changed nothing when one is
+refused. The container's entrypoint runs it at every start. Only the two `[SendingLimits]` keys, which are
+neither kind, stay in `hMailServer.ini`.
+
+**The environment wins.** Because it is written at every start, the server records which settings it manages
+(the `hm_settings` row `EnvironmentManagedSettings`) and **refuses an administrator's change to one of them** -
+409 over REST, the same sentence over COM, a field shown as **Set by the environment** with no control in the
+Deck and disabled in the Control Panel - until a start without the variable gives it back.
+`GET /api/v1/settings/environment` lists what the environment manages, names and sources and no value. A
+value a `_FILE` supplied stays withheld after the variable is gone: it is never printed, never answered over
+REST or by `GetIniSetting`, and recorded in the audit trail as `(changed)` when an administrator replaces it.
+The environment sets the server level only; a domain's or an account's own value of a setting with levels is
+not the environment's, and the `_FILE` form of such a setting is refused.
+`hmailserver/docs/EnvironmentConfiguration.md`, and [[Running in a Container]].
+
+### In the tree after 6.3.3: profiles
+
+**Not in a published release** (23 September 2026). A **profile** is the set of settings that makes a server
+the kind it is, named, with the reason for each. Four ship, as documents in the tree
+(`Common/Application/Profiles/<name>.json`):
+
+| Profile | For | Entries |
+|---|---|---|
+| `office` | One server that receives an office's mail, holds its mailboxes and sends what its people write | 31 |
+| `gateway` | A server behind a filtering gateway that has already judged the mail | 17 |
+| `relay` | A server that sends for applications and other servers and holds no mailbox anybody reads | 24 |
+| `sender` | The relay's shape, for a high-volume sender | 32 (the relay's and its own) |
+
+**A diff comes first**: `GET /api/v1/settings/profiles/{name}` (COM `Settings.GetProfile`, the Deck's
+checklist, the Control Panel's **Setting profiles** page, `hmctl settings profile NAME`) answers every entry
+beside the value this server holds, when a change to it applies, and a caution where one is earned. **Then
+the apply**, all or nothing: an entry that closes a listener, trusts an address range, turns a filter off or
+shortens how long something is kept asks for an explicit confirmation wherever it would change something; the
+value each entry replaces is saved before the first write; each entry is written through the setter its REST
+settings row runs; and a setting the environment manages is skipped. **The way back** puts those values back,
+leaving alone a setting an administrator has changed since (`POST /api/v1/settings/profiles/revert`, COM
+`Settings.RevertProfile`, `hmailserver --revert-profile`). A new server is offered a profile first - the
+checklist's first item, the Deck, the Control Panel, the installer's last page, and the container's
+`HM_PROFILE`. `hmailserver/docs/Profiles.md` has every entry of the four, with its reason.
+
+### In the tree after 6.3.3: what this server has changed from stock
+
+**Not in a published release.** Every setting whose value is not the one this version ships, with the shipped
+value beside it, in one list: `GET /api/v1/settings/changed`, COM `Settings.GetChangedFromDefault`,
+`hmctl config changed`, `Get-HmChangedSetting` and the Deck's **Changed from stock** page - the REST route and
+the COM call answer the same document, byte for byte. The shipped default of a `[Settings]` key is the one its read in `IniFileSettings.cpp` names, extracted
+into the baseline, and that of an `hm_settings` row is what the create script inserts, generated into
+`Common/Application/SettingsDefaults.h`; a checker fails when either drifts from the code. A secret is listed as `(set)`, a value `[SettingsOverride]` forces is
+said to be forced, and a setting the environment manages is marked. `hmailserver/docs/ChangedFromStock.md`.
+
+### The settings added since 6.3.3
+
+No `[Settings]` key has been added since 6.3.3, and by the rule above none will be. The features of the tree
+after it added **164 rows of `hm_settings`** - the audit trail and the alerts, syslog, the quarantine digest,
+bounces and complaints, webhooks, country blocking, Web Push, the reputation watch, spam traps, the breach
+check, single sign-on and passkeys, account recovery, compromised-account detection, the greylisting and SMTP
+policy switches, the reader maximums, outbound shaping, the sandbox and the rest - each with its default in
+`SettingsDefaults.h`, each writable over COM and REST, and each with an `HM_PROPERTY_` name.
+[[Settings Reference]] section 17 lists them by feature, with their defaults.
 
 ## How the file is found, read and applied
 
@@ -172,12 +327,13 @@ database is open, this time with the `hm_inisettings` overlay; on
 `Database.CreateInternalDatabase`; and on `hMailServer.exe /Register`, so the service
 account settings reach the SCM.
 
-**The house rule is: persist now, apply on the next start.** Nothing in `SetIniSetting`
+**The house rule on 6.3.3 is: persist now, apply on the next start.** Nothing in `SetIniSetting`
 re-runs `LoadSettings`. So whichever way you make a change, the reliable sequence is
 *edit, then restart the service* (or call COM `Application.Reinitialize`, which is what
-the regression suite does). In the tree after 6.3.3 the sequence is the same with *store* in
-place of *edit*: a `[Settings]` key is changed through the Control Panel, the REST API, `hmctl` or
-COM, not in the file. A handful of things are exceptions and are read live:
+the regression suite does). **In the tree after 6.3.3 the rule is gone**: a `[Settings]` key is
+stored through the Control Panel, the REST API, `hmctl` or COM, not typed into the file, and the
+save applies it, or says it waits for a reinitialise or a restart
+([above](#in-the-tree-after-633-a-save-applies-it)). A handful of things are exceptions and are read live:
 `[Settings] UseLanguage`, `[Directories] LogFolder` (once, then cached), the whole of
 `[SendingLimits]`/`[SendingLimitsOverrides]` and `[LDAP]` (re-read when the file's
 timestamp changes, checked at most every two seconds), and the separate
@@ -241,6 +397,11 @@ ArcSealingEnabled=0           ; add ARC seals when forwarding (uses the domain's
 TlsRptFromAddress=            ; sender for daily TLS-RPT reports (empty = disabled)
 TlsRptOrganizationName=hMailServer
 ```
+
+The *When it takes effect* columns on this page are 6.3.3's. In the tree after 6.3.3 every key on this page
+whose column says *Next start* applies when it is saved; the listener keys marked *Restart* - `RestApiPort`,
+`RestApiBindAddress`, the REST certificate pair, `MetricsServerPort`, `MetricsServerBindAddress` and
+`ManageSieveServerPort` - wait for a reinitialise; and `ServiceAccountName` waits for a restart.
 
 | Key | Default | When it takes effect | What you see when it is wrong |
 |---|---|---|---|
@@ -451,8 +612,8 @@ value typed into the file is the new one. Work down the list:
 
 ```mermaid
 flowchart TD
-    A["A setting appears to do nothing"] --> B{"Did the service restart after the edit?"}
-    B -- no --> B1["Restart, or call Application.Reinitialize. Persist now, apply at next start."]
+    A["A setting appears to do nothing"] --> B{"Did the service restart after the edit? In the tree after 6.3.3: is it pending?"}
+    B -- no --> B1["6.3.3: restart, or call Application.Reinitialize. In the tree: Apply now, or a restart for a restart key."]
     B -- yes --> Z{"In the tree after 6.3.3: was it typed into hMailServer.ini?"}
     Z -- yes --> Z1["The stored value wins and HM5804 names the key. Store it in the Control Panel, with PUT /api/v1/settings/ini/name, hmctl ini set or COM SetIniSetting."]
     Z -- no --> C{"Is the value literally 1 for a boolean?"}
@@ -496,8 +657,10 @@ then adopted; once they are stored - after anyone has set them, or a first start
 in from the file - set `RestApiPort` and `RestApiBindAddress` on
 the Control Panel's **Monitoring & troubleshooting → API & monitoring** page, or over COM with
 `Settings.SetIniSetting("RestApiPort", "8443")`, because typed into the file they are reported as
-HM5804 and put back to the stored values. (The REST route and `hmctl` cannot switch on the listener
-they would need.) The `[Security]` half stays in the file either way.
+HM5804 and put back to the stored values; on Linux, `hmailserver --set-setting RestApiPort=8443`
+stores it with no listener running. (The REST route and `hmctl` cannot switch on the listener
+they would need.) Both keys are marked `reinitialize`, so the Control Panel's **Apply now** brings the
+listener up without a service restart. The `[Security]` half stays in the file either way.
 
 Restart the service, then read the application log. One of these three lines will be
 there:
