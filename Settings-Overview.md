@@ -538,7 +538,10 @@ The trust settings (`UpdateTrustRootsFile`, `UpdateLogPublicKeyFile`, `UpdateSig
 `UpdateSigningIssuer`, `UpdateSourceRepository`) default to the public Sigstore instance and
 this repository's release workflow on GitHub; see the [[Settings Reference]]. The default feed is
 GitHub's API, which has answered 404 since GitHub suspended the project's account on 18 September 2026, so a check fails with
-`The update feed answered HTTP 404.` until `UpdateFeedUrl` names a feed that answers.
+`The update feed answered HTTP 404.` until `UpdateFeedUrl` names a feed that answers. Only GitHub Actions
+can issue the default signing identity, so no release after 6.3.3 can carry it while GitHub is
+unavailable. Moving the release chain, the feed and these defaults off GitHub is planned roadmap work and
+not yet done.
 
 | Key | Default | What you see when it is wrong |
 |---|---|---|

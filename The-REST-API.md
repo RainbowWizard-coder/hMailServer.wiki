@@ -653,7 +653,8 @@ soon as the service is back. **On Linux** the install applies too: the server wr
 verifies the package again as root, installs it and rolls back when the service does not come back
 ([[Installing on Linux]]). The default feed is still `https://api.github.com/repos/Progressiverobot/hmailserver/releases/latest`,
 which has answered 404 since GitHub suspended the project's account on 18 September 2026, so a check
-fails with `The update feed answered HTTP 404.` until `UpdateFeedUrl` names a feed that answers.
+fails with `The update feed answered HTTP 404.` until `UpdateFeedUrl` names a feed that answers. Moving
+the default feed off GitHub is planned roadmap work and not yet done.
 
 ## 7. Every status code this listener can return
 
