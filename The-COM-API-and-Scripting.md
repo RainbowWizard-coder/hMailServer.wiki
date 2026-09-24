@@ -1,6 +1,6 @@
 # The COM API and Scripting
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28; what the tree after 6.3.3 adds to the object model (section 23.3a, and the notes in 23.1 and 23.2) was read from the IDL at master `540347500` on 24 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
 hMailServer exposes a full **COM API**. Anything the Control Panel can do, a script
@@ -20,15 +20,16 @@ apart:
 
 Everything up to section 23.5 is the API. Section 23.6 onwards is event scripts.
 
-For the full object-by-object reference - all 94 coclasses, every route of the
-REST API, and what each `Settings` sub-object holds - see [[APIs Reference]].
+For the full object-by-object reference - the coclasses (94 in 6.3.3, 100 in the tree
+after it), every route of the REST API, and what each `Settings` sub-object holds - see [[APIs Reference]].
 
 ---
 
 ### 23.1 What you are connecting to
 
-- One type library, `hMailServer`, with **94 coclasses**. The root is
-  `Application` (ProgID `hMailServer.Application`).
+- One type library, `hMailServer`, with **94 coclasses** in 6.3.3 and **100** in the tree
+  after it, not yet released (section 23.3a). The root is `Application` (ProgID
+  `hMailServer.Application`).
 - Every interface is a **dual** `IDispatch` interface, so **late binding works
   without registering the type library**. `CreateObject`, `New-Object -ComObject`
   and C# `dynamic` all work on a machine where only the server is installed.
@@ -112,6 +113,17 @@ caller got "success", and five of them had not written their out-parameter, so
 "success" came with uninitialized memory. **If you script against the COM API,
 be on 6.2.10 or later and check return values.**
 
+**In the tree after 6.3.3, not yet released, two things change here.** Seventy-two COM
+classes had no `ISupportErrorInfo`, so a refusal they made reached the caller as a bare
+`Exception from HRESULT: 0x800403E9`; every class carries it now, and a refusal arrives
+with the server's own sentence, which a checker (`build/check-com-error-info.py`) keeps
+true. And authority is a **role** (schema 6047): `serveradmin`, `domainadmin`, `helpdesk`,
+`auditor` or a custom one, given to an account for named domains. An account with no role
+keeps exactly what its `AdminLevel` gave it; an account with one signs in with its own
+address and password and reaches what the role's permissions reach, and COM asks the same
+question REST asks (`RoleManager::Allows`) - `Application.CurrentRole` and
+`CurrentPermissions` say what the session holds. `hmailserver/docs/Roles.md`.
+
 ---
 
 ### 23.3 The object model at a glance
@@ -171,6 +183,33 @@ them - offers the same shape: `Count`, `Item(index)`, `ItemByDBID(id)`, `Add()`,
 > **`Add()` does not persist.** It returns a new, unsaved object. Set the
 > properties, then call `Save()`. A script that forgets `Save()` looks as though
 > it worked and changes nothing.
+
+### 23.3a What the tree after 6.3.3 adds
+
+**Not in a published release.** Read from `hMailServer.idl` at master `540347500`: six new
+interfaces, which make 100, and 502 more `HRESULT` declarations than 6.3.3's 1,375. An
+early-bound client built against 6.3.3 keeps working, because every member is appended;
+recompile it to reach the new ones, and on a hand-copied installation register the server
+again, elevated, so the new interfaces are known to COM. Late-bound scripts need nothing.
+
+| Interface | Members added in the tree after 6.3.3 (appended, so the vtable order of 6.3.3's members is kept) |
+|---|---|
+| `Application` | `Roles`, `CurrentRole`, `CurrentPermissions`, `RoleAssignments`, `AssignRole`, `ResetPassword`, `UnlockAccount` (administrator roles) |
+| `Settings` | `RemoteDomainPolicies`; the breach check (`BreachCheckEnabled`, `BreachCheckUrl`, `BreachCheckMinimumCount`, `BreachCheckUnreachableAction`, `TestBreachCheckEndpoint`); the quarantine digest (`QuarantineDigestBaseUrl`, `QuarantineDigestLinkHours`); bounces (`BounceProcessingEnabled`, `BounceHardBounceThreshold`, `BounceMailboxFullIsHard`, `BounceSuppressionAction`, `BounceSuppressionExpiryDays`, `BounceReadDeliveryReports`, `BounceCountRetentionDays`, `BounceReportWindowDays`); Web Push (`WebPushEnabled`, `WebPushSubject`, `WebPushVapidPublicKey`, `GenerateWebPushKeys`); `QuotaGracePercent`, `QuotaSendStopPercent`; OpenPGP publishing (`OpenPGPWebKeyDirectoryEnabled`, `OpenPGPKeyMaximumBytes`, `OpenPGPKeysPerAccount`, `OpenPGPRequireAddressInUserId`); webhooks (`WebhooksEnabled`, `WebhookMaxAttempts`, `WebhookMaxPerMinute`, `WebhookRetentionDays`); country blocking (`GeoIpDatabaseFile`, `GeoIpDatabaseMaxAgeDays`, `CountryBlockingExemptRanges`, `CountryPolicy`); session policy (`SessionIdleSeconds`, `SessionLifetimeSeconds`, `SessionOnePerDevice`, `SessionBindToAddress`); complaints (`ComplaintProcessingEnabled`, `ComplaintMailbox`, `ComplaintSuppressionThreshold`, `ComplaintRetentionDays`); `GetChangedFromDefault`, `GetSettingDefault`; the reputation watch (`ReputationWatchEnabled`, `ReputationWatchLists`, `ReputationWatchAddresses`); spam traps (`SpamTrapBanMinutes`, `SpamTrapBlockDays`, `SpamTrapHitRetentionDays`, `SpamTrapTeachSpamAssassin`); `HelpWikiBaseUrl`; outbound shaping (`OutboundBackoffMinutes`, `OutboundBackoffMaxMinutes`, `MaxOutboundConnectionsPerDestination`, `MaxOutboundConnectionsPerTenant`); a save that applies (`IniSettingApplies`, `IniSettingAppliesAll`, `PendingIniSettings`); profiles (`GetProfiles`, `GetProfile`, `ApplyProfile`, `RevertProfile`, `DiscardProfileSnapshot`, `AppliedProfile`, `DeclineProfiles`); the attachment sandbox (`SandboxEnabled`, `SandboxSubmitUrl`, `SandboxVerdictUrl`, `SetSandboxToken`, `SandboxTimeoutMinutes`, `SandboxTimeoutAction`, `SandboxMaxSizeKB`, `SandboxTypes`, `SandboxPollSeconds`, `SandboxScoreThreshold`, `SandboxCacheHours`, `SandboxInternalMail`, `SandboxMaxFiles`) |
+| `Domain` | `Rules` (a domain's own rules); the out-of-office window `VacationDays`; the quota policy (`QuotaWarningPercent`, `QuotaWarningSubject`, `QuotaWarningText`, `QuotaGracePercent`, `QuotaSendStopPercent`); the domain transforms (`ExternalTagSubject`, `ExternalTagHeader`, `ExternalTagText`, `FirstContactTip`, `DisclaimerEnabled`, `DisclaimerPlainText`, `DisclaimerHTML`); `SenderList`, `QuarantineDigest`, `QuarantineDigestHour`; DKIM rotation (`DKIMRotationEnabled`, `DKIMRotationIntervalDays`, `DKIMRotationPropagationHours`, `DKIMRotationRetentionDays`, `DKIMRotationKeyBits`, `DKIMRotationStatus`, `DKIMRotationStart`, `DKIMRotationCheck`, `DKIMRotationSwitch`, `DKIMRotationRetire`, `DKIMRotationCancel`); `CountryPolicy`; `OpenPGPPublishKeys`, `OpenPGPPublishNewAccounts`; `WebhooksEnabled`, `WebhookSubjects`; `ReportMailbox`; `RestrictedDomains`; impersonation protection (`ImpersonationAction`, `ProtectedPersons`, `ProtectedPartners`); `SpamTraps`, `AddSpamTrap`, `RemoveSpamTrap`; levels (`SettingOverride`, `EffectiveSetting`, `EffectiveSettingSource`) |
+| `Account` | mailbox move (`MoveTo`, `InUseReason`, `LastMove`); Web Push (`PushSubscriptionCount`, `RemovePushSubscriptions`); the out-of-office policy (`VacationMessageDays`, `VacationInternalSubject`, `VacationInternalMessage`, `VacationMessageInternalOnly`); `ExportArchive`; devices (`GetDevices`, `RevokeDevice`); its role (`RoleName`, `RoleDomains`, `RolePermissions`); `OpenPGPPublish`, `OpenPGPKeys`; recovery (`RecoveryAddress`, which answers the address masked, `RecoveryAddressVerified`, `RecoveryCodesUnused`, `ClearRecoveryAddress`, `ClearRecoveryCodes`); the directory (`DirectoryTitle`, `DirectoryDepartment`, `DirectoryPhone`, `DirectoryMobile`, `DirectoryOffice`, `DirectoryOptOut`, `DirectoryNote`, `DirectoryPhoto`, `DirectoryPhotoType`); `ZeroAccess`; `RestrictedDelivery`; levels (`SettingOverride`, `EffectiveSetting`, `EffectiveSettingSource`); `ExternalId` (the identity provider's id for an account SCIM made) |
+| `Utilities` | `RunReputationCheck`, `GetReputationReport`; `GetSpamTrapHits`, `ClearSpamTrapHits`; `GetJournalRules`, `SaveJournalRule`, `DeleteJournalRule`; `GetSessionPolicy`, `SetDomainSessionPolicy`; `LookupCountry`, `GeoIpDatabaseStatus`; `RunDkimRotation`; `GetWebhookSubscriptions`, `SaveWebhookSubscription`; `GetSuppressionList`, `AddSuppression`, `RemoveSuppression`, `GetBounceCounts`, `ClassifyBounce`, `RunBounceMaintenance`; `GetComplaints`, `GetComplaintRates`; `ImportOpenPGPKey`, `RemoveOpenPGPKey`; `GenerateWebPushKeyPair`, `WebPushDecrypt`; `GetAuditTrail`, `VerifyAuditTrail`, `RevertAuditedChange`; `EraseAddressLogLines`; `GetSetupChecklist`; `GetSampleDomain`, `CreateSampleDomain`, `RemoveSampleDomain`; `MoveMailbox`, `GetMailboxMoves`; `BackupArchiveIsEncrypted` |
+| `AntiSpam` | `SenderList`, `SendQuarantineDigests`, `SendQuarantineDigestsAtHour`; greylisting (`GreyListingBypassEntries`, `GreyListingSlideOnEarlyRetry`, `GreyListingAbuseThreshold`, `GreyListingAbuseLockMinutes`); SMTP policy (`UseSPFSoftFailScore`, `UseSPFTempErrorScore`, `UseSPFPermErrorScore`, `SPFTempErrorDefer`, `RejectMultiRcptNullSender`, `BanMultiRcptNullSender`, `BanMultiRcptNullSenderHours`, `DomainPolicyList`, `AddDomainPolicyListEntry`, `RemoveDomainPolicyListEntry`) |
+| `Logging` | syslog (`SyslogEnabled`, `SyslogHost`, `SyslogPort`, `SyslogTransport`, `SyslogFacility`, `SyslogMinimumSeverity`, `SyslogLogSMTP`, `SyslogLogPOP3`, `SyslogLogIMAP`, `SyslogLogApplication`, `SyslogLogTCPIP`, `SyslogLogDebug`) |
+| `DistributionList` | `Membership` (a list that defines itself); the list manager (`Managed`, `SubscribePolicy`, `Archive`, `ArchiveDays`, `Digest`, `DigestHour`, `ReplyToList`, `SubjectPrefix`, `Footer`, `Verp`, `Owner`, `SendDigest`) |
+| `DistributionListRecipient` | `Delivery`, `HardBounces`, `SoftBounces`, `Confirmed`, `ResetBounces` |
+| `BackupManager` | `LoadEncryptedBackup`; restoring one mailbox or one message (`RestoreMailbox`, `RestoreMessage`, `DescribeMailbox`, `MailboxRestoreStatus`) |
+| `BackupSettings` | `EncryptionPassphrase` (write-only), `EncryptionPassphraseSet` |
+| `RemoteDomainPolicies`, `RemoteDomainPolicy` (new) | the collection (`Item`, `Count`, `Add`, `ItemByName`, `ItemByDBID`, `DeleteByDBID`, `Refresh`, `PolicyForDomain`, `ClearVerificationCache`, `VerificationCacheSize`) and one policy (`ID`, `DomainName`, `Description`, `Active`, `OutboundTls`, `RequireInboundTls`, `MaxMessageSizeKB`, `MaxConnections`, `MaxMessagesPerMinute`, `AllowAutomaticReplies`, `AllowForwarding`, the six `Callout*` properties, `Save`, `Delete`, and gateway encryption's `Encrypt`, `EncryptKey`, `EncryptFallback`, `EncryptKeyFingerprint`, `EncryptKeyExpires`, `EncryptKeySummary`) |
+| `SenderListEntries`, `SenderListEntry` (new) | the collection (`Item`, `Count`, `Add`, `ItemByName`, `ItemByDBID`, `DeleteByDBID`, `Refresh`, `Clear`) and one entry (`ID`, `Value`, `Blocked`, `Reason`, `Expires`, `ExpiresTime`, `Scope`, `Save`, `Delete`) |
+| `GreyListingBypassEntries`, `GreyListingBypassEntry` (new) | the collection (`Item`, `Count`, `Add`, `ItemByName`, `ItemByDBID`, `DeleteByDBID`, `Refresh`) and one entry (`ID`, `Pattern`, `MatchOn`, `RequireSPF`, `RequireDKIM`, `RequireDMARC`, `Note`, `Save`, `Delete`) |
+
+Enumerations gain `hStateDraining` (5) in `eServerState`; the rule criteria `eFTAttachmentName` (9), `eFTSensitiveContent` (10), `eFTAttachmentType` (11), `eFTExternalRecipient` (12) and `eFTContent` (13); the rule actions `eRAAddDisclaimer` (11), `eRAReject` (12), `eRARequireTLS` (13), `eRAQuarantine` (14) and `eRAWarnSender` (15); and two new enumerations for remote domain policies, the outbound TLS level (`eRTNone` 0, `eRTEncrypted` 1, `eRTVerified` 2, `eRTDane` 3) and gateway encryption (`eREEncryptNone` 0, `eREEncryptOpenPgp` 1, `eREEncryptSmime` 2). Several features have **no COM surface at all and are REST only**: SCIM provisioning, SAML and OpenID Connect sign-in, passkeys, the S/MIME authority, the send API, migrations, IP warm-up, the attachment sandbox's held messages, outbound shaping's state and the list of settings with levels; the API key store has never been COM-visible.
 
 ---
 
