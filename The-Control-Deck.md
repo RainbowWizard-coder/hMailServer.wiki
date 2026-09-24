@@ -92,7 +92,7 @@ place so that a new listener takes effect.
 | **Groups** | The account groups a folder permission names |
 | **Folders** | A folder's access-control list, granted and revoked by account, group or anyone |
 | **Migrations** | Mailboxes copied from another IMAP server, Google Workspace or Microsoft 365, a job per mailbox ([[Migration]]) |
-| **Update** | The release feed, download and verification against the Sigstore bundle, and the install, with **Drain** and **Resume** |
+| **Update** | The release feed, download and verification against the Sigstore bundle, and the install, with **Drain** and **Resume**. The default feed is GitHub's, which has answered 404 since 18 September 2026, so the check fails until `UpdateFeedUrl` names another ([[Upgrading hMailServer]] §18.7) |
 | **DNS records** | The records each domain should publish, in one block to paste at a registrar |
 | **Diagnostics** | The desktop program's diagnostic run over a route of its own |
 | **Passkeys** | The administrator's own passkeys |
