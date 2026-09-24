@@ -11,7 +11,8 @@ Running in a Container
 > ([latest](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb)),
 > so until an image is published on GitLab, build it yourself - see
 > [Building the image yourself](#building-the-image-yourself) - and put your own tag
-> wherever this page, the Compose file and the chart say `ghcr.io/...`.
+> wherever this page, the Compose file and the chart say `ghcr.io/...`. Moving the image, and the
+> Compose file's and the chart's `ghcr.io` names, off GitHub is planned roadmap work and not yet done.
 
 The Linux server ([[Installing on Linux]]) as a container image:
 `ghcr.io/progressiverobot/hmailserver:<version>` as the release workflow named it,

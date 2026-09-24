@@ -42,7 +42,9 @@ are hosted, and the check contacts nothing at GitHub. The server's own update ve
 pins the same identity and issuer (`SigstoreVerifier.cpp`, in 6.3.3 and in the tree after
 it), so a release signed anywhere else is refused by the update check unless
 `UpdateSigningIdentity`, `UpdateSigningIssuer` and `UpdateSourceRepository` are changed - and the feed that check reads by default is GitHub's,
-which has answered 404 since 18 September 2026 ([[Upgrading hMailServer]] §18.7). With
+which has answered 404 since 18 September 2026 ([[Upgrading hMailServer]] §18.7). Only GitHub Actions can
+issue that identity, so no later release can carry it while GitHub is unavailable; moving the release
+chain, the feed and these defaults off GitHub is planned roadmap work and not yet done. With
 [cosign](https://github.com/sigstore/cosign) installed:
 
 ```bash
@@ -80,7 +82,8 @@ Until then, download the installer. Both are also still wired to GitHub: the man
 name the installer by its GitHub release address (`build/make-package-manifests.ps1`),
 and the workflow that renders and submits them is a GitHub Actions workflow, which has not
 run since GitHub became unavailable to the project on 18 September 2026 - so nothing can be
-submitted until both point at the GitLab release. The full account is in
+submitted until both point at the GitLab release. Moving them off GitHub is planned roadmap work
+and not yet done. The full account is in
 [PackageManagers.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
 note that an unattended install through either **deliberately leaves the administrator
 password unset**, and you must set one before the server is reachable from anywhere but the

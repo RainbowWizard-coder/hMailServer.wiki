@@ -115,8 +115,9 @@ and looks for exactly that on the release page.
 One more thing exists and is **not** a release asset: a `PKGBUILD` for Arch in the
 tree (`hmailserver/source/Server/platform/packaging/PKGBUILD`), which builds from the
 tag on your own machine, which is what Arch asks for. Its `source` line still fetches
-the tag from the GitHub repository, unavailable since 18 September 2026, so until it is
-changed point it at `https://gitlab.com/Progressiverobot/hmailserver.git`. The AppImage
+the tag from the GitHub repository (its `url`), unavailable since 18 September 2026; moving it
+off GitHub is planned roadmap work and not yet done, so until it is changed point it at
+`https://gitlab.com/Progressiverobot/hmailserver.git`. The AppImage
 (`build-appimage.sh` makes one from a built tree) is a try-it-out artefact for a daemon
 that is not meant to run out of a home directory, and is labelled as such on its way out.
 
@@ -495,7 +496,8 @@ so the new bootstrap key `[Database] UpgradeOnStart` is not needed here
 ([[Upgrading hMailServer]]). The server's update
 checker, when enabled, looks for the package name its own platform would install
 and tells you - though the release feed it reads by default is GitHub's, which answers
-404 since 18 September 2026 (`UpdateFeedUrl` points it elsewhere).
+404 since 18 September 2026 (`UpdateFeedUrl` points it elsewhere); moving the default feed off
+GitHub is planned roadmap work and not yet done.
 
 *In the tree after 6.3.3 and not yet released*, it can also apply it. The server
 runs unprivileged and cannot install a package, so it writes a one-file request
@@ -536,7 +538,9 @@ In a container
 
 > In the tree since 11 September 2026; the release workflow on GitHub pushed the image to
 > `ghcr.io/progressiverobot/hmailserver` from 6.3.2, and GitLab's registry holds none yet,
-> so for now the image is built from the release's `.deb` ([[Running in a Container]]).
+> so for now the image is built from the release's `.deb` ([[Running in a Container]]). GitHub has
+> been unavailable since 18 September 2026, and moving the image off GitHub's registry is planned
+> roadmap work and not yet done.
 
 The same package as a container image, with the database, the REST listener and the
 administrator password written from the environment on start - and, in the tree after

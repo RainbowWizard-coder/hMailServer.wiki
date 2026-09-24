@@ -416,7 +416,8 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   editor on the **Updates** card of the Control Panel's **API & monitoring** page.
   The feed it reads by default is GitHub's API, which has answered 404 since GitHub suspended the project's account on 18 September 2026,
   so until `UpdateFeedUrl` names another feed the check reports
-  `The update feed answered HTTP 404.`
+  `The update feed answered HTTP 404.` Moving the default feed off GitHub is planned roadmap
+  work and not yet done.
 - **If this machine reaches the web through a forward proxy**, set
   `HttpProxy=<host>:<port>` (or `[ipv6]:<port>`) in the `[Settings]` section of
   `hMailServer.INI` - empty, the default, means a direct connection. The update check,
