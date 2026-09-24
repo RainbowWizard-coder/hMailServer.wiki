@@ -141,6 +141,12 @@ flowchart LR
 | **Pepper** | A server-wide secret mixed into every password hash, kept outside the database | **PasswordPepper**, empty by default |
 | **LDAP / Active Directory** | Checking mailbox passwords against a directory rather than the local database | Access & abuse protection → Directory authentication (LDAP) |
 | **ACL** | Access Control List — who may do what to a shared IMAP folder | Accounts & domains → Public folders; all decisions go through `ACLManager` |
+| **Role** | A named set of administrator permissions, given to an account for named domains | In the tree after 6.3.3, not yet released: `serveradmin`, `domainadmin`, `helpdesk`, `auditor` and custom roles over 24 permissions; Administrator roles page, `/api/v1/roles` |
+| **Passkey / WebAuthn** | A credential kept by a phone, a laptop or a security key and proved by a signature, so no password is typed | In the tree after 6.3.3, not yet released: sign-in to the webmail and the Control Deck, enrolled on the Security page; IMAP, POP3 and SMTP still take the password |
+| **OpenID Connect (OIDC)** | Signing in at the organisation's identity provider, which vouches for the person with a signed token | In the tree after 6.3.3, not yet released: the `Oidc*` settings; the webmail and the Deck only |
+| **SAML** | The older, XML-based single sign-on that ADFS - and Entra ID or Okta set up that way - speak | In the tree after 6.3.3, not yet released: the `Saml*` settings; the same one-use ticket as OIDC |
+| **SCIM** | A standard API an identity provider uses to make, change and remove the accounts of the people it manages | In the tree after 6.3.3, not yet released: `/scim/v2` on the REST listener, for an API key holding `provision` |
+| **Recovery code** | One of ten single-use codes a person keeps for the day their authenticator is lost | In the tree after 6.3.3, not yet released: the webmail's Security page, beside a recovery address; sent in `X-hMailServer-Recovery-Code` |
 
 ## Anti-spam, anti-abuse and content
 
@@ -163,6 +169,12 @@ flowchart LR
 | **Blocked attachment** | A file-name wildcard (`*.exe`) whose attachments are stripped | Spam & virus filtering → Blocked attachments |
 | **BATV** | Bounce Address Tag Validation — signs your envelope sender so forged bounces can be spotted | **BATV** settings |
 | **SRS** | Sender Rewriting Scheme — rewrites the envelope sender when you forward, so SPF still passes | Used on forwarding paths |
+| **Mail flow rule** | A rule run on the mail of the whole server or of one domain, with actions a transport rule has: add a disclaimer, reject with a text, require TLS, quarantine, warn the sender | In the tree after 6.3.3, not yet released: a domain's own rules beside the server's and an account's (schema 6063) |
+| **DLP / sensitive content** | Data loss prevention - catching card numbers, IBANs, account numbers or kinds of attachment on their way out | In the tree after 6.3.3, not yet released: conditions of the mail flow rules, not a second engine |
+| **Impersonation protection** | Flagging or quarantining mail from outside that borrows a colleague's name or a look-alike of the domain | In the tree after 6.3.3, not yet released: per domain, off until turned on (schema 6087) |
+| **Compromised-account detection** | Spotting the shape of a stolen password in what an account sends, against its own history | In the tree after 6.3.3, not yet released: `watch` by default, `enforce` to hold and lock (schema 6071) |
+| **Restricted delivery** | Accounts, or a whole domain, that may exchange mail only with named domains | In the tree after 6.3.3, not yet released: on the domain and the account (schema 6084) |
+| **Sandbox** | A machine that opens an attachment to see what it does, before the message is delivered | In the tree after 6.3.3, not yet released: `SandboxEnabled` (an `hm_settings` row), and a sandbox service you name (schema 6091) |
 
 ## Transport security and DNS
 
@@ -202,6 +214,21 @@ flowchart LR
 | **Message-ID** | The globally unique identifier of a message | Supplied by this server only when it is the submission server for the message |
 | **Retention** | Automatically deleting mail, logs or archives older than a set age | Maintenance pages; four scheduled tasks - logs, archives, mailboxes, IMAP expunge history |
 | **Archive** | A separate, indexed copy of mail kept for compliance, with legal hold | Maintenance → Advanced; added in 6.2.25 |
+| **Journaling** | Sending a copy of a domain's or an account's mail to an address elsewhere - as a journal report, or as the message itself (dual delivery) | In the tree after 6.3.3, not yet released: Journaling and dual delivery page (schema 6075) |
+| **Masked address** | An address made for one shop or sign-up, delivered to the account and switched off when it starts to bring spam | In the tree after 6.3.3, not yet released: the webmail's Settings (schema 6067) |
+| **Send-as address** | An address at another provider, proved with a mailed code, that an account may write from | In the tree after 6.3.3, not yet released: the webmail's Settings (schema 6066) |
+| **Directory (GAL)** | The organisation's address list: the accounts and lists of your own domain, with titles, departments and phones | In the tree after 6.3.3, not yet released: the webmail's completion and a CardDAV collection, never across domains (schema 6078) |
+| **Message recall** | Withdrawing an unread message from the accounts on this server it was sent to | In the tree after 6.3.3, not yet released: `POST /api/v1/me/recall`; nothing that left the server is recalled (schema 6085) |
+| **List manager** | Mailing-list handling inside a distribution list: joining and leaving by mail or page, an archive, a digest, a footer | In the tree after 6.3.3, not yet released: switched on per list (schema 6092) |
+| **VERP** | Variable Envelope Return Path - a return address per member, so a bounce names the member it came from | In the tree after 6.3.3, not yet released: an option of the list manager |
+| **OpenPGP / WKD** | The other end-to-end encryption standard, and the Web Key Directory that publishes a person's key at their own domain | In the tree after 6.3.3, not yet released: a published-key store (schema 6050) and OpenPGP in the webmail (6080) |
+| **Protected message** | A message encrypted to a password, read in the browser by a recipient who has no key | In the tree after 6.3.3, not yet released: the webmail's compose (schema 6082) |
+| **Zero-access mailbox** | A mailbox encrypted to its owner's own key, which the server holds and cannot read | In the tree after 6.3.3, not yet released: opt-in per account where `ZeroAccessAllowed` (an `hm_settings` row) lets it (schema 6083) |
+| **S/MIME authority** | A domain's own certificate authority, which certifies the keys its people make in the browser | In the tree after 6.3.3, not yet released: per domain (schema 6095); it never makes or holds a person's key |
+| **Gateway encryption** | Encrypting mail to a partner domain at the server, to the partner's own key, whatever the sender's client did | In the tree after 6.3.3, not yet released: a remote domain policy (schema 6094) |
+| **Outbound shaping / throttling** | Pausing delivery to a destination that asks this server to slow down, and keeping one tenant from holding every delivery thread | In the tree after 6.3.3, not yet released: `OutboundBackoffMinutes` (an `hm_settings` row), on at 2; the per-destination and per-tenant ceilings, off |
+| **IP warm-up** | Raising a new sending address's daily volume at each large provider a step at a time | In the tree after 6.3.3, not yet released: a schedule per address (schema 6093) |
+| **Send API** | An application sending mail through an API key that names its sender and its ceilings | In the tree after 6.3.3, not yet released: `POST /api/v1/send` (schema 6089) |
 
 ## Administration, operations and the project
 
@@ -211,26 +238,32 @@ flowchart LR
 | **COM API** | The scriptable object model every management surface goes through | [[The COM API and Scripting]] |
 | **REST API** | The HTTP administration API at `/api/v1`, off until given a port | [[The REST API]] |
 | **Portal** | The self-service page at `/portal` on the REST listener, where a *user* signs in with their mailbox password. New in 6.2.28 | Monitoring → API & monitoring |
-| **Control Deck** | The browser views the REST listener serves for read-only monitoring | The same page |
+| **Control Deck** | The administration page in the browser at `/` on the REST listener, which reads and writes since 6.3.0 | Fifteen views in 6.3.3, thirty-eight in the tree after it; [[APIs Reference]] §5 |
+| **Settings store** | The database table that holds the `[Settings]` keys, with the file's section as its copy | In the tree after 6.3.3, not yet released: schema 6042; an edit to the file is put back (HM5804) |
+| **Applies mark** | When a saved setting takes effect: `now`, after a reinitialise, or after a restart | In the tree after 6.3.3, not yet released: on every `[Settings]` key; the Control Panel's pending bar and **Apply now** |
+| **Setting level** | The server, a domain or an account - each able to hold its own value of the same setting | In the tree after 6.3.3, not yet released: 27 settings; `EffectiveSetting` says what is in effect and where it came from (schema 6088) |
+| **Environment name** | `HM_SETTING_<key>` or `HM_PROPERTY_<name>`: a setting set from the container's environment, which then wins | In the tree after 6.3.3, not yet released: `hmailserver --apply-environment` at every start |
+| **Profile** | A named set of settings for one kind of server - office, gateway, relay, sender - applied with a diff first and a way back | In the tree after 6.3.3, not yet released: the checklist, the Setting profiles page, the container's `HM_PROFILE` |
+| **Drain / maintenance mode** | Closing the doors - listeners closed, delivery paused - while the process stays up | In the tree after 6.3.3, not yet released: `/api/v1/server/drain`; the live update drains first |
 | **Prometheus** | The metrics format the metrics listener exposes | **MetricsServerPort**, 0 (off) by default |
 | **OpenTelemetry / OTLP** | The vendor-neutral protocol for exporting traces, metrics and logs | **OtelEndpoint**; a no-op until set |
 | **Event script** | A VBScript or JScript handler run at a named point in delivery (`OnDeliveryStart`, `OnDeliverMessage`, …) | Maintenance → Event scripts |
 | **Diagnostics** | The built-in self-checks — DNS, ports, connectivity, data directory, backup directory | Monitoring → Diagnostics, and `Diagnostics` over COM |
-| **Schema version** | The number in `hm_dbversion` that must equal `REQUIRED_DB_VERSION` in the binary. 6031 at 6.2.28 | Mismatch is why a server "starts" and refuses its database |
+| **Schema version** | The number in `hm_dbversion` that must equal `REQUIRED_DB_VERSION` in the binary. 6040 in 6.3.3, 6096 in the tree after it | Mismatch is why a server "starts" and refuses its database |
 | **DBUpdater** | The tool that walks the upgrade chain and moves a database forward one step at a time | Shipped with the installer; [[Upgrading hMailServer]] |
 | **SQL CE** | SQL Server Compact 4.0, the embedded backend with no server to install | The default for small installations and the regression bench |
 | **DPAPI** | The Windows API used to protect stored secrets with the machine or account key | Maintenance → Server limits & expert settings |
 | **SBOM** | Software Bill of Materials — the machine-readable list of everything in the build. SPDX and CycloneDX, attached to every release | [[Third-Party Binaries]] |
-| **Sigstore / cosign / Rekor** | Keyless signing through GitHub's OIDC identity, publicly logged. No long-lived private key exists | [[Release Process]] |
+| **Sigstore / cosign / Rekor** | Keyless signing through GitHub's OIDC identity, publicly logged. No long-lived private key exists. Every published release up to 6.3.3 was signed this way, and the live update's verifier still expects that identity | [[Release Process]] |
 | **Authenticode** | Microsoft's executable signature, the one the UAC prompt names and SmartScreen reads. The installer carries one from 6.3.1 (Azure Artifact Signing, Progressive Robot Ltd, countersigned); releases before it do not and never will, because a published release is immutable | [[Security Policy]] |
 | **DCO** | Developer Certificate of Origin — the `Signed-off-by:` trailer that replaces a CLA here | [[Contributing]] |
-| **CodeQL** | GitHub's static analysis. C# on every push and pull request; C++ on pushes, weekly and on demand | [[Project Handbook]] |
+| **CodeQL** | GitHub's static analysis. C# on every push and pull request; C++ on pushes, weekly and on demand, and from a change of 18 September 2026 on pull requests too. It runs on GitHub Actions, which has not run for the project since GitHub suspended its account that day | [[Project Handbook]] |
 | **Fuzzing** | Feeding a parser malformed input at high speed to find crashes | [[Fuzzing]] |
 | **Negative control** | A new test built to *fail* against the pre-fix binary, proving it actually tests the fix | [[Release Process]] step 3 |
-| **Regression gate** | The full 2,127-test run on the exact binary being shipped. Any later change voids it | [[Regression Test Environment]] |
+| **Regression gate** | The full run on the exact binary being shipped - 2,302 tests in 6.3.3, 3,390 in the tree after it, run in two halves on two benches. Any later change voids it | [[Regression Test Environment]] |
 
 ---
 
-*hMailServer 6.2.28 — maintained by Christopher Holloway / Progressive Robot Ltd.
+*hMailServer 6.3.3, and the tree after it where an entry says so — maintained by Christopher Holloway / Progressive Robot Ltd.
 Licensed under AGPL-3.0. Source and issue tracker:
 <https://gitlab.com/Progressiverobot/hmailserver>*
