@@ -477,7 +477,7 @@ sender, all undoable.)*
 *(In the tree after 6.3.3, not yet released - added between 17 and 24 September 2026:* a
 **calendar and task list** with several calendars, sharing and invitations by mail; **a
 second account** open beside the first in the same page; the last N days kept **offline**
-in the browser; **OpenPGP** and **S/MIME** in the page, **password-protected messages** to
+in the browser; **OpenPGP** in the page beside S/MIME, a domain's own **S/MIME authority**, **password-protected messages** to
 anybody and a **message that expires**; **masked addresses**, **send-as** an address
 proved by a code, **other accounts fetched** from Gmail or Outlook.com with OAuth;
 **recover deleted items** and **recall** an unread message sent within the server;

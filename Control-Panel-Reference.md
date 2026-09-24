@@ -31,7 +31,7 @@ All paths below are relative to `hmailserver/source/Tools/ControlPanel/` unless 
 ```mermaid
 flowchart TB
     SRC["FeatureSettingsView.xaml.cs<br/>ServerSettingsView.xaml.cs<br/>BackupView and IPRangesView"]
-    GEN["build/generate-settings-index.ps1<br/>run by hand, re-run and verified in CI"]
+    GEN["build/generate-settings-index.ps1<br/>run by hand, re-run and verified in CI<br/>until 18 September 2026"]
     IDX["Services/SettingsSearchIndex.g.cs<br/>393 committed entries"]
     CORE["ControlPanel.Core, hMailCP.Core.dll<br/>NavigationMap, PaletteSearch, IntentIndex, SettingClaims,<br/>SpamPipeline, VirusPipeline, TlsPosture, StatusSemantics,<br/>ApiKeyStore, MnemonicText, Loc. No WPF."]
     CP["ControlPanel, hMailCP.exe<br/>14 XAML views, plus 43 further files of<br/>code-built views, dialogs and shared controls"]
@@ -51,7 +51,7 @@ flowchart TB
 | `ControlPanel.Core` (`hMailCP.Core.dll`) | The information architecture, the searches, the judgements the three overview pages print, and the localisation lookup | The structure is the part worth testing, and the test assembly must not acquire WPF, COM and `System.ServiceProcess` in order to read a table |
 | `ControlPanel` (`hMailCP.exe`) | The Fluent shell and every view | — |
 | `ControlPanel.Tests` | 27 test files (source: `ls Tools/ControlPanel.Tests/Services`) | Holds the navigation map, the palette, the pipelines, the claims and the accessible names to their contracts |
-| `Services/SettingsSearchIndex.g.cs` | 393 entries: label, INI key or COM path, owning page | Committed rather than produced at build time, so a change to what is searchable appears in a review diff. CI re-runs the generator and fails if the working tree moves; `SettingsSearchIndexTests` fails if a setting or a whole page is missing (source: build/generate-settings-index.ps1 header) |
+| `Services/SettingsSearchIndex.g.cs` | 393 entries: label, INI key or COM path, owning page | Committed rather than produced at build time, so a change to what is searchable appears in a review diff. CI re-ran the generator and failed if the working tree moved, until GitHub became unavailable on 18 September 2026; `SettingsSearchIndexTests` fails if a setting or a whole page is missing (source: build/generate-settings-index.ps1 header) |
 
 Of the 393 entries, **371** come from the two data-driven settings views and **22** from
 the hand-written Backup (14) and IP ranges (8) pages. The five other hand-written pages

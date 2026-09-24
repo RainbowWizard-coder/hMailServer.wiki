@@ -82,8 +82,9 @@ database created by 6.3.3 is stamped 6040 and one created from the tree 6096.
 Both architectures compile every one of the 496 core translation units (x86-64
 natively, AArch64 cross-compiled); the `.deb` was installed on a machine, created
 the service user and directories with the stated modes, and its binary read the
-packaged configuration. The AArch64 *packages* are built by CI on an ARM runner
-and have not yet been installed on ARM hardware by hand; the roadmap says so.
+packaged configuration. The AArch64 *packages* were built by CI on an ARM runner
+until GitHub became unavailable on 18 September 2026, and have not yet been installed on ARM
+hardware by hand; the roadmap says so.
 
 What you get
 ------------
@@ -600,7 +601,7 @@ section, which is where the current state lives.
 | Gap | What it means for you |
 |---|---|
 | **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error` - but that CI was GitHub Actions, and **it has not run since GitHub became unavailable to the project on 18 September 2026**; no pipeline runs on GitLab yet. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the event-script engine, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,390 tests in the tree after 6.3.3 (2,302 in 6.3.3) |
-| **AArch64 on hardware** | CI builds and installs the packages on an ARM runner; nobody has installed one on ARM hardware by hand yet |
+| **AArch64 on hardware** | CI built and installed the packages on an ARM runner until GitHub became unavailable on 18 September 2026; nobody has installed one on ARM hardware by hand yet |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |
 
@@ -622,9 +623,9 @@ cmake --build build/linux --target package     # the .deb and the .rpm
 ```
 
 `clang` is a preference, not a requirement: GCC 13 and later builds the same
-tree (`export CC=gcc CXX=g++`), and CI builds with both.
+tree (`export CC=gcc CXX=g++`), and CI built with both until 18 September 2026.
 
 `build/linux-tu-census.sh` compiles every core source on its own and prints how
 many a POSIX compiler accepts; `--target aarch64-linux-gnu` is the cross
-measurement. CI runs both on every push and fails when a single translation unit
-stops compiling.
+measurement. Until GitHub became unavailable on 18 September 2026, CI ran both on every push
+and failed when a single translation unit stopped compiling; nothing runs them on GitLab yet.

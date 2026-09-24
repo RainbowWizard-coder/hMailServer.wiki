@@ -174,8 +174,9 @@ First start, with Compose
 
 > Since 15 September 2026 this file ships in the repository, at
 > `hmailserver/source/Server/platform/packaging/docker/docker-compose.yml`, and a
-> workflow resolves it with `docker compose config` on every change, so it is a file
-> that is known to parse rather than an example in a document. It differs from the
+> workflow resolved it with `docker compose config` on every change until GitHub became
+> unavailable on 18 September 2026, so it is a file that is known to parse rather than an
+> example in a document. It differs from the
 > one below in two deliberate ways: the two passwords are Compose **secrets** read
 > from files rather than environment variables, and the REST certificate and key are
 > mounted in. Use it; the version below is kept because it is the shortest thing that
@@ -265,7 +266,8 @@ Kubernetes, with the chart
 
 > In the tree after 6.3.3 and not yet released (since 15 September 2026): the chart is in the repository at
 > `hmailserver/source/Server/platform/packaging/helm/hmailserver` and is linted and
-> rendered by a workflow on every change. It is not published to a chart repository;
+> rendered by a workflow on every change until GitHub became unavailable on 18 September
+> 2026. It is not published to a chart repository;
 > install it from a checkout.
 
 A **StatefulSet of one**, because a message store is not something two pods may share:
@@ -293,11 +295,12 @@ What the values do, in the order they matter:
 | `persistence.*` | The message store, the logs and the configuration, one claim each. |
 | Probes | Port 25, as the image's own health check is - or the metrics listener's `/livez` and `/readyz` when that listener is on. |
 
-Neither Helm nor Docker is on the bench that gates this server's code, so the chart is
-proven in CI instead: a workflow lints it, renders it with the values a real install
-needs, checks that it refuses to render without a database host and that it writes no
-Secret of its own beside an `existingSecret`, and resolves the Compose file - on every
-change to either.
+Neither Helm nor Docker is on the bench that gates this server's code, so the chart was
+proven in CI instead: a workflow linted it, rendered it with the values a real install
+needs, checked that it refuses to render without a database host and that it writes no
+Secret of its own beside an `existingSecret`, and resolved the Compose file - on every
+change to either, until GitHub became unavailable on 18 September 2026. Nothing runs that
+workflow on GitLab yet.
 
 Volumes, ports and the health check
 -----------------------------------

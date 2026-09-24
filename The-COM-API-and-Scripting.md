@@ -114,8 +114,8 @@ caller got "success", and five of them had not written their out-parameter, so
 be on 6.2.10 or later and check return values.**
 
 **In the tree after 6.3.3, not yet released, two things change here.** Seventy-two COM
-classes had no `ISupportErrorInfo`, so a refusal they made reached the caller as a bare
-`Exception from HRESULT: 0x800403E9`; every class carries it now, and a refusal arrives
+classes that raise an error had no `ISupportErrorInfo`, so a refusal they made reached the caller
+as a bare `Exception from HRESULT: 0x800403E9`; every class that raises one carries it now, and a refusal arrives
 with the server's own sentence, which a checker (`build/check-com-error-info.py`) keeps
 true. And authority is a **role** (schema 6047): `serveradmin`, `domainadmin`, `helpdesk`,
 `auditor` or a custom one, given to an account for named domains. An account with no role

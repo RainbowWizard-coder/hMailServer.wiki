@@ -14,9 +14,9 @@ hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP
 | **Licence** | AGPL-3.0-or-later, with an SPDX header on every source file |
 | **Protocols served** | SMTP (with ESMTP: SIZE, 8BITMIME, PIPELINING, CHUNKING, BINARYMIME, SMTPUTF8, ENHANCEDSTATUSCODES, DSN, STARTTLS, AUTH), IMAP4rev1 and IMAP4rev2, POP3, ManageSieve |
 | **Database backends** | SQL Server Compact (built in, no setup), Microsoft SQL Server, MySQL/MariaDB, PostgreSQL |
-| **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups in 6.3.3, 64 in the tree after it; a REST API whose OpenAPI document names 137 paths and 202 path-and-method operations in 6.3.3 and **404 paths and 563 operations** in the tree after it (376 and 527 of them under `/api/`), writing as well as reading since 6.3.0; the Control Deck, an administration page in the browser at `/` with 15 views in 6.3.3 and 38 in the tree, where it reaches 456 of the 464 properties the desktop program writes ([DeckParity.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DeckParity.md)); a webmail for users at `/portal`; and, in the tree after 6.3.3, the `hmctl` and PowerShell command-line clients, SCIM 2.0 provisioning at `/scim/v2`, and sign-in to the webmail and the Deck by passkey, OpenID Connect or SAML |
+| **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups in 6.3.3, 64 in the tree after it; a REST API whose OpenAPI document names 146 paths and 219 path-and-method operations in 6.3.3 and **417 paths and 588 operations** in the tree after it (389 and 552 of them under `/api/`), writing as well as reading since 6.3.0; the Control Deck, an administration page in the browser at `/` with 15 views in 6.3.3 and 38 in the tree, where it reaches 456 of the 464 properties the desktop program writes ([DeckParity.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DeckParity.md)); a webmail for users at `/portal`; and, in the tree after 6.3.3, the `hmctl` and PowerShell command-line clients, SCIM 2.0 provisioning at `/scim/v2`, and sign-in to the webmail and the Deck by passkey, OpenID Connect or SAML |
 | **Regression suite** | 2,302 Windows tests in 6.3.3. **3,390 in the tree after it** (`[Test]` counted in `hmailserver/test/RegressionTests`): the latest gate, batch 33's on 24 September 2026, ran them in two halves - 2,076 on this project's bench, 2,075 passed, 0 failed, 1 skipped, and 1,314 on a second bench, 1,311 passed, 0 failed, 3 inconclusive, from a GnuPG fixture fixed the same day. The Linux suite ran on GitHub Actions and last reported on the tree of 17 September: 1,725 results, 1,439 passed, 0 failed, 286 skipped. |
-| **This wiki** | 53 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
+| **This wiki** | 61 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
 
 ## The system at a glance
 
@@ -144,9 +144,9 @@ code rather than written from memory.
 
 | Kind | How to recognise it | What to trust it for |
 |---|---|---|
-| **Guide** (26 pages) | Opens with a note saying it began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source | Doing the job. Screenshots are from a 6.2.10-era build, and the installer shots from a 6.2.11 one; each caption says when the current dialog differs |
+| **Guide** (34 pages) | Opens with a note saying it began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source - or, for the eight written on 24 September 2026, that it was written from the repository's documents at master 540347500 | Doing the job. Screenshots are from a 6.2.10-era build, and the installer shots from a 6.2.11 one; each caption says when the current dialog differs |
 | **Generated reference** | Opens with a scope paragraph naming the commit it was read at, and cites `file:line` on nearly every claim | Exact values: defaults, limits, route tables, key names. Where a guide and a reference disagree, **the reference is right** |
-| **Repository document** | Copied from a file in the repository. Eight say so in a "Source of truth" note at the top; the runbooks copied without that note are all listed, with the file each came from, in [[Runbooks Digest]] | The project position: governance, security policy, assurance, release rules, and the operational runbooks |
+| **Repository document** | Copied from a file in the repository. Fifteen say so in a "Source of truth" note at the top; the runbooks copied without that note are all listed, with the file each came from, in [[Runbooks Digest]] | The project position: governance, security policy, assurance, release rules, and the operational runbooks |
 
 ## Start here
 
@@ -246,7 +246,7 @@ before any of them: it names the log to open first, which is the step people ski
 
 ## Every page, by what you are trying to do
 
-The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
+The other 60 pages of this wiki, grouped exactly as the sidebar groups them.
 
 ### Start here
 
@@ -264,18 +264,24 @@ The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[The Control Panel]] | hMailCP: connecting to the service, the navigation tree of 55 pages in eight groups (64 in the tree after 6.3.3), the Ctrl+K search over every page and setting, the Welcome and Dashboard pages, and the first-run tour of the tree |
 | [[Installing on Linux]] | The `.deb`, the `.rpm` and the AppImage for x86-64 and AArch64 (6.3.0 on), building from source, and exactly what is packaged and proven on Linux |
 | [[Running in a Container]] | The Linux server as a container image: what is in it and what is not, the environment variables that configure it, Compose and the Helm chart, volumes, upgrades and backups |
+| [[Profiles and Environment]] | In the tree after 6.3.3, not yet released: when a saved setting takes effect, the settings a domain or an account may hold a value of its own, every setting's name in the environment, and the four setting profiles |
+| [[The Control Deck]] | The administration page in the browser at `/` on the REST listener: signing in, its fifteen views in 6.3.3 and thirty-eight in the tree after it, and how near it comes to the Control Panel |
 | [[Your First Domain and Mailbox]] | Adding a domain and an account, and proving to yourself that delivery works before anyone else depends on it |
 | [[Connecting a Mail Client]] | Exactly what to give a user for Outlook, Thunderbird and phones; which port and which encryption; autoconfig and autodiscover so they need not be told at all |
+| [[The Webmail]] | The mail client in the browser at `/portal`: turning it on, what 6.3.3 has, what the tree after it adds, and what the administrator decides |
 | [[DNS for Your Domain]] | MX, SPF, DKIM, DMARC, MTA-STS, TLSA and TLS-RPT, with the record text and the order to publish them in. The most consequential page in the wiki for whether your mail is delivered |
+| [[Migration]] | Bringing existing mailboxes in: one person's own, a few kept in step until the cut-over, hundreds as migration jobs in the tree after 6.3.3, and mbox files, a Maildir and Outlook's PST files by way of Outlook |
 
 ### 2. Secure it
 
 | Page | What it answers |
 |---|---|
 | [[Encryption and Certificates]] | Getting a certificate — ACME automatically, or by hand — binding it to ports, the TLS versions and ciphers, DANE and MTA-STS, and what a client sees when it is wrong |
+| [[Encryption for People]] | Encrypting the message rather than the connection: S/MIME in the webmail, and in the tree after 6.3.3 a domain's S/MIME authority, OpenPGP, password-protected messages, zero-access mailboxes and gateway encryption |
 | [[Stopping Spam]] | The filter layers in the order the server runs them, from connection checks to SpamAssassin, with greylisting, quarantine, and how to read the refusal the sender got; SPF as RFC 7208 and the external-sender tag and first-contact note of the tree after 6.3.3 |
 | [[Stopping Viruses]] | Why the server scans nothing itself, how ClamAV and external scanners are wired in, blocked attachments, and what happens to mail when the scanner is unreachable |
 | [[Security Hardening]] | The checklist for a server about to face the internet: what to turn off, what to bind to loopback, what to rate-limit, what to log |
+| [[Sign-in and Identity]] | How people prove who they are: 6.3.3's second factor and app passwords, and in the tree after it passkeys, OpenID Connect and SAML, SCIM provisioning, account recovery, devices and administrator roles |
 | [[Security Policy]] | Which versions receive fixes, and how to report a vulnerability privately |
 
 ### 3. Operate it
@@ -300,7 +306,9 @@ The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
 |---|---|
 | [[Rules and Sieve]] | Two independent filtering systems, both running during delivery: server and account rules, and Sieve scripts managed over ManageSieve |
 | [[Aliases Lists and Public Folders]] | Aliases, distribution lists with moderation and bounce handling, and public folders shared across accounts |
+| [[Mailing Lists]] | In the tree after 6.3.3, not yet released: a list that defines its own members, and the list manager - joining and leaving, each member's copy, the digest, the archive and bounces |
 | [[Routes and Relays]] | Smart hosts, per-domain routes, and which hosts may relay through you — the setting most often got wrong in a way that ends on a blocklist; and the remote domain policies of the tree after 6.3.3 (per-domain TLS, limits, recipient callout) |
+| [[Outbound Shaping]] | In the tree after 6.3.3, not yet released: the back-off when a destination asks this server to slow down, the connection ceilings, IP warm-up, and where to see each |
 | [[The COM API and Scripting]] | The COM object model, and the event scripts that run inside delivery so you can change what happens to a message |
 | [[The REST API]] | The HTTP API and the self-service portal as an administrator meets them: turning the listener on, credentials, and what the routes are for |
 | [[Command Line]] | Administering the server from a shell or from PowerShell: `hmctl`, which the Linux packages install, and the `HmailServer` module, both over the REST API - the verbs, the credentials, accounts imported from and exported to a CSV file, reports, and the whole configuration as one document |
@@ -337,4 +345,4 @@ The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
 
 ## About this wiki
 
-Twenty-six of the pages here began as chapters of the 6.2.10 manual and were corrected for 6.2.24 and again for 6.2.28; each one says so at the top. The reference pages headed Settings Reference, Capabilities and Configuration, Control Panel Reference, APIs Reference and Changes Since 6.2.10 were produced by reading the code and every release note, and carry file and line references so a claim can be checked. The rest are copies of documents kept in the repository, and [[Runbooks Digest]] names the file behind each. Found an error? Open an [issue](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issuable_template=Default) naming the page, with the `documentation` label.
+Twenty-six of the pages here began as chapters of the 6.2.10 manual and were corrected for 6.2.24 and again for 6.2.28; each one says so at the top. Eight more were written on 24 September 2026 from the repository's documents, for ground the tree after 6.3.3 added, and say so at the top too. The reference pages headed Settings Reference, Capabilities and Configuration, Control Panel Reference, APIs Reference and Changes Since 6.2.10 were produced by reading the code and every release note, and carry file and line references so a claim can be checked. The rest are copies of documents kept in the repository, and [[Runbooks Digest]] names the file behind each. Found an error? Open an [issue](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issuable_template=Default) naming the page and what it gets wrong.

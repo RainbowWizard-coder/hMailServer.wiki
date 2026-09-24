@@ -114,7 +114,7 @@ put back are gone; the full-text index, which the indexer rebuilds; and the reci
 mail still in the delivery queue.
 
 The list cannot quietly fall behind again. `build/check-account-stores.py`, run by the
-style workflow, reads the three `CREATE TABLE` scripts against the declaration and fails
+style workflow until 18 September 2026 and by hand since, reads the three `CREATE TABLE` scripts against the declaration and fails
 the build when a table that cascades from `hm_accounts`, or has an account-id column, is in
 neither list, when a column of a carried table is undeclared, or when a carried table has
 no test. At `3233b0cc4` it passes 84 checks: 9 tables carried and 16 declared exceptions

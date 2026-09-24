@@ -433,13 +433,17 @@ messages, search, send, drafts, attachments, settings, Sieve filters) with
 plus one, which is what IMAP `STATUS` reports as `UIDNEXT` and the first REST route to report
 a folder's current UID at all.
 
-**How many routes.** The OpenAPI document the server emits is the count to trust, and it can
-be counted from the path literals in `RestApi*.cpp`: **137 paths and 202 path-and-method
-operations in 6.3.3**, **158 paths and 229 operations** in the tree after 6.3.3 at commit `3233b0cc4`
-(154 and 225 of them under `/api/`), and **404 paths and 563 operations at master `540347500`**, 24
-September 2026 (376 and 527 under `/api/`; the rest are `/scim/v2`, the sign-in, reset and reading
-pages, the list manager's pages and the static catalogues and scripts). This table is the map, not the
-census; [[APIs Reference]] §4 has a row per route.
+**How many routes.** The OpenAPI document the server emits is the count to trust. It is made of
+the path literals in `RestApi*.cpp` and of the settings groups, whose paths `RestApiSettings.cpp`
+writes from its group tables (`OpenApiPath`), so that no literal shows them: `/api/v1/settings` and
+its named groups, each a `GET` and all but `directories` a `PUT` - nine paths and 17 operations in
+6.3.3 and at `3233b0cc4`, thirteen and 25 at master `540347500`. Counted both ways together, the
+document names **146 paths and 219 path-and-method operations in 6.3.3**, **167 paths and 246
+operations** in the tree after 6.3.3 at commit `3233b0cc4` (163 and 242 of them under `/api/`), and
+**417 paths and 588 operations at master `540347500`**, 24 September 2026 (389 and 552 under
+`/api/`; the rest are `/scim/v2`, the sign-in, reset and reading pages, the list manager's pages and
+the static catalogues and scripts). The path literals alone give 137 and 202, 158 and 229, and 404
+and 563. This table is the map, not the census; [[APIs Reference]] §4 has a row per route.
 
 Path-parsing rules that catch people out: routing is exact-match on method and path
 after the query string is stripped; ids in queue, quarantine, IP-range, archive and

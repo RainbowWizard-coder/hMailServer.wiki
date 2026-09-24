@@ -75,7 +75,9 @@ library vendored:
 - A key is **made or imported** there - Curve25519 or RSA - and kept as an ordinary OpenPGP
   secret key **encrypted under a passphrase this server never sees**, so the same bytes open in
   GnuPG. PGP/MIME is signed, encrypted, decrypted and verified in the page; inline PGP is read,
-  never written. Both directions are proved against GnuPG 2.4 on every pull request.
+  never written. Both directions are proved against GnuPG 2.4 by `build/check-portal-openpgp.js`,
+  which ran on every pull request until GitHub became unavailable on 18 September 2026 and is
+  run by hand since ([[Contributing]]).
 - A key page with fingerprints in groups of four, expiry and revocation.
 - **Autocrypt** headers written on outgoing mail and read on incoming.
 - **Trust made visible**: a correspondent's key is remembered the first time it is seen; a

@@ -95,7 +95,7 @@ describes it in full.
 | **Offline for the last N days** | The text, formatting and attachments of the last days kept in the browser's own storage, read and searched with no connection, and forgotten at sign-out - the reader's choice, under a ceiling the administrator sets ([OfflineMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OfflineMail.md)) |
 | **A second account** | Two mailboxes side by side at the top of the folder column, one press switching the whole page between them - Outlook's shape, not Gmail's ([SecondAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecondAccount.md)) |
 | **The installed app** | The page installs as an app with the unread count on its icon; a photo or a link shared from another app lands in a new message, and `mailto:` links open here once the reader says so |
-| **Languages** | Twenty-three beside English: the Control Panel's seventeen, then Greek, Korean and European Portuguese, and Arabic, Hebrew and Persian, for which the whole page is turned round right to left |
+| **Languages** | Twenty-three beside English: to 6.3.3's twenty - the Control Panel's seventeen, and Greek, Korean and European Portuguese - the tree adds Arabic, Hebrew and Persian, for which the whole page is turned round right to left |
 
 ### Writing and sending
 

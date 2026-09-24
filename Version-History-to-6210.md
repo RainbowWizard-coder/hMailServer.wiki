@@ -41,7 +41,8 @@ Two patterns run through that table and are still true of the releases after it:
   checks (6.2.10). Every one of those now has a check that runs on every release:
   `build/check-db-scripts.ps1` builds a database from the create script,
   `build/check-schema-versions.ps1` reconciles the chain, and the C++ CodeQL job
-  runs on every push to master rather than by hand.
+  ran on every push to master rather than by hand, until GitHub became unavailable on
+  18 September 2026.
 - **A capability that exists but is inert by default is not a capability.** The
   6.2.10 audit is where that lesson was learned, and it is why
   [[Capabilities and Configuration]] records what is *advertised* rather than what

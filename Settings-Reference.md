@@ -21,7 +21,7 @@ been added since 6.3.3 - and, by a rule adopted on the same day, none will be. T
 [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md)
 says that **a new setting goes in the database**, in `hm_settings` through the COM `Settings`
 object, with a Control Panel editor, and that no new key is added to the `[Settings]` section of
-`hMailServer.ini`; `build/check-ini-coverage.py` fails CI on one. **In 6.3.3 - the current release -
+`hMailServer.ini`; `build/check-ini-coverage.py` fails on one (in CI until 18 September 2026, run by hand since). **In 6.3.3 - the current release -
 every key in section 9 is read from the file**, with the database mirror of section 4. **In the tree
 after 6.3.3 and not yet released, schema 6042 makes the database the store** for those keys: they are
 read from and written to `hm_inisettings`, the `[Settings]` section of the file is a copy the server
@@ -817,7 +817,7 @@ every `StateSaveIntervalSeconds` (source: `Common/Util/RateLimiter.cpp`
 - `hmailserver/tools/PasswordDisplayer/Form1.cs:39-42` reads `[Database] password`.
 - Regression tests: `test/RegressionTests/Shared/IniFileSetting.cs`, `ServerIniFile.cs`; 50 distinct keys are written by tests and all 50 exist in the code (checked by diff).
 - Windows service registration (`/Register`) — section 3 item 5.
-- `build/check-ini-coverage.py` (new in 6.2.28): CI fails when a `[Settings]` key read by IniFileSettings.cpp is not named anywhere in the Control Panel source (only `SimulateDatabaseFailureFor` and `SimulateSpoolWriteFailure` are exempt) or when a new ini section is read outside IniFileSettings (only `[LDAP]`, `[SendingLimits]`, `[SendingLimitsOverrides]` are allowed). It matches literal `ReadIniSetting..._("Settings", "Key"` calls, so it does not see the three `PasswordHash*` keys read through `ReadPasswordHashWorkFactor_` and reported 234 keys where LoadSettings read 237; in 6.3.3 it sees 238 of 241. In the tree after 6.3.3 it also holds the rule that a setting goes in the database, against `build/ini-settings-baseline.txt` (section 4a).
+- `build/check-ini-coverage.py` (new in 6.2.28): fails - in CI until 18 September 2026, by hand since - when a `[Settings]` key read by IniFileSettings.cpp is not named anywhere in the Control Panel source (only `SimulateDatabaseFailureFor` and `SimulateSpoolWriteFailure` are exempt) or when a new ini section is read outside IniFileSettings (only `[LDAP]`, `[SendingLimits]`, `[SendingLimitsOverrides]` are allowed). It matches literal `ReadIniSetting..._("Settings", "Key"` calls, so it does not see the three `PasswordHash*` keys read through `ReadPasswordHashWorkFactor_` and reported 234 keys where LoadSettings read 237; in 6.3.3 it sees 238 of 241. In the tree after 6.3.3 it also holds the rule that a setting goes in the database, against `build/ini-settings-baseline.txt` (section 4a).
 
 ## 14. Error / log codes emitted by the ini layer
 
