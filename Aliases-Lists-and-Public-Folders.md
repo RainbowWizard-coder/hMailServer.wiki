@@ -5,7 +5,11 @@
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
-> [[Settings Reference]], which is generated from the code, the reference is right.
+> [[Settings Reference]], which is generated from the code, the reference is right. The
+> additions of the tree after 6.3.3 - masked addresses, verified send-as, the alias a mailbox
+> move leaves, lists that define themselves, the list manager, and shared address books and
+> calendars - were added against master 540347500 on 24 September 2026, labelled as not yet
+> released.
 
 
 Three ways of making one address reach somewhere other than a mailbox of the same name, and
@@ -63,6 +67,21 @@ What actually happens (`RecipientParser`, `Alias.cpp`):
   ``!#$%&'*+-/=?^_`.{|}~@`` and requires all of them to be accepted
   (`test/RegressionTests/Infrastructure/Persistence/AliasNameValidation.cs`).
 
+*In the tree after 6.3.3, not yet released,* three more kinds of second address exist beside
+the administrator's alias, and they are the person's own rather than the administrator's:
+
+- **The alias a mailbox move leaves.** Renaming a mailbox, or moving it to another domain
+  (`Account.MoveTo`, `hmctl mailbox move`, the Control Panel's account dialog, and SCIM's
+  rename), keeps the old address as an alias of the new one by default, so mail to it goes
+  on arriving; turn it off only when the old address must stop working.
+- **Masked addresses** (schema 6067): the person makes an address for one shop or sign-up in
+  the webmail (*Settings, Masked addresses*) - `bookshop.k3v9qa@example.com` - which delivers
+  to them and which they may reply from; switched off, mail to it is refused as an address
+  that never existed, not handed to the catch-all.
+- **Verified send-as** (schema 6066): an address at another provider the person proves with a
+  six-digit code mailed to it, after which they may write as it. It receives nothing here; it
+  is a *From* address, not an alias ([[Security Hardening]] §17.7a).
+
 #### Domain aliases
 
 Domain **aliases** work at the domain level: mail to `yourcompany.net` is delivered to the
@@ -107,7 +126,8 @@ the membership.
 ![The distribution list editor for everyone@example.com: "List is active", the list address, a "Who may send to this list" dropdown reading "Public — anyone can send", a "Require SMTP authentication to send to the list" checkbox and a "Require sender address (empty = any)" box](images/cp-distribution-list.png)
 
 *This 6.2.10-era shot predates two fields the current dialog has: **Moderator** and **Bounce
-address**, both described below.*
+address**, both described below. In the tree after 6.3.3 the dialog also has a **membership
+query** (§13.2a) and the **list manager**'s fields (§13.2b).*
 
 #### Who may post
 
@@ -219,10 +239,67 @@ Cases where **nothing** is added, all logged rather than silent:
 | The list address has no local part or no domain | No valid identifier can be derived, so no `List-*` headers. Not an error |
 | The message file is missing, empty, or held open by another process | No headers, and error `5760` — because a message that loads *without* the `Received` header this server always writes was not really read, and rewriting it would produce a message with no body |
 
+#### 13.2a A list that defines itself (in the tree after 6.3.3)
+
+*Not yet released (schema 6074).* A list can carry a **membership query** - one short text that
+says who its members are, answered against the server's accounts **at the moment a message is
+sent to it**. Exchange calls the shape a dynamic distribution group. `everyone@example.com`
+with the query `domain` reaches every active account of the domain on the day, including the
+person who joined this morning and not the one switched off last night, with nobody editing
+the list.
+
+| Query | Members |
+|---|---|
+| *(empty)* | The addresses under Recipients and nothing else - every list made before this, and every new one until a query is set |
+| `domain` | Every **active** account of the list's own domain |
+| `domain:other.example` | Every active account of another domain this server hosts |
+| `pattern:sales-*@example.com` | Every active account whose address matches the wildcard |
+| `everyone` | Every active account of every active domain |
+
+The query is a **union** with the list's own recipients, so the one contractor elsewhere stays
+under Recipients; an address that is both is sent one copy. It answers accounts only - not
+aliases, other lists or outside addresses - and never a disabled account. Who may post,
+moderation and the bounce address are unchanged. A domain administrator may set `domain` or a
+pattern in their own domain; `everyone` and another tenant's domain are the server
+administrator's. When the accounts **cannot be read** - the database locked by a backup - the
+recipient is refused `451 4.3.2` and the sender retries, rather than the list quietly reaching
+only its hand-kept rows. The Deck's list editor shows **Delivers to now**, each address marked
+*Kept by hand* or *From the query*.
+
+#### 13.2b The list manager: a mailing list (in the tree after 6.3.3)
+
+*Not yet released (schema 6092, 24 September 2026).* A distribution list with the **list
+manager** switched on is what a small organisation runs Mailman for: people join and leave
+themselves by mail or by page, every member gets a copy of their own with a way out that
+works, and the list keeps an archive, offers a daily digest and notices when an address has
+died. It answers `team-subscribe@`, `-unsubscribe@`, `-request@`, `-owner@` and `-bounces@`
+beside the list's own address. [[Mailing Lists]] is the walk through it; the points that
+change this page:
+
+- A managed list sends **one copy per member**, each with the RFC 2369 fields and **RFC 8058
+  one-click unsubscribe** - offered over an `https://` base URL and on copies the list's
+  domain signs with DKIM, which is what Gmail and Yahoo ask before they show the button. The
+  `mailto:`-only `List-Unsubscribe` described below is the **unmanaged** list's.
+- The list's **own bounce handling** - VERP when asked, a hard bounce or five soft ones
+  within thirty days pausing the member and telling the owner, and a forged report counting
+  for nothing - replaces the single bounce address for a managed list.
+- **It does not rewrite `From` for DMARC**, so an outside author at a `p=reject` domain can be
+  refused by Gmail and Yahoo on a copy the list changed.
+
 ### 13.3 Public folders
 
 **Accounts & domains → Public folders** creates shared IMAP folders visible to multiple
 users — a shared archive, or a team inbox.
+
+> *In the tree after 6.3.3, not yet released,* three other kinds of sharing sit beside public
+> folders, and each is the owner's to grant rather than the administrator's: **shared address
+> books** (schema 6079), shared with one account or a whole domain, read-only or writable,
+> which the other person sees in the webmail and syncs on a phone as another CardDAV
+> collection; **shared calendars** (schemas 6064 and 6086), shared with an account, a group or
+> a delegate who answers invitations on the owner's behalf; and an account's **own folders
+> shared by IMAP ACL**, which since 22 September are also announced to Outlook in the
+> Autodiscover answer as delegated mailboxes. None of the three is a public folder, which
+> belongs to no account.
 
 ![The Public folders page with Add folder, Permissions, Delete and Refresh buttons over an empty list reading "0 public folders."](images/cp-public-folders.png)
 
@@ -322,5 +399,9 @@ Three consequences that account for most "why can they not see it" questions:
 | Per-sender filtering on one mailbox | **Plus addressing** | An alias per correspondent |
 | Several people reading and replying from the same folder | **Public folder** with `lrswi` rights, or a shared mailbox | A distribution list — every member gets a private copy and replies fork |
 | Mail for a domain going to a different server | **Route** | An alias per address; see [[Routes and Relays]] |
+| *Tree after 6.3.3:* "everyone in the domain", kept current by itself | A list with a **membership query** (§13.2a) | A list somebody has to edit every time a person joins or leaves |
+| *Tree after 6.3.3:* people joining and leaving by themselves, with archives and digests | A **managed** list ([[Mailing Lists]]) | A list the administrator edits for every request |
+| *Tree after 6.3.3:* a team's contacts, or a calendar, several people use | A **shared address book** or a **shared calendar**, shared from the owner's webmail read-only or writable ([[The Webmail]]) | A public folder of contacts, which phones do not sync |
+| *Tree after 6.3.3:* an address for one sign-up the person can switch off | A **masked address** (§13.1) | An alias the administrator must remove |
 
 ---

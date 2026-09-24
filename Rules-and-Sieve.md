@@ -1,6 +1,6 @@
 # Rules and Sieve
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The mail flow rules of the tree after 6.3.3 - a domain's own rules, the attachment and content conditions and the five transport actions - were added against master 540347500 on 24 September 2026 (§12.1a), labelled as not yet released.
 
 
 Two independent systems, both running during delivery.
@@ -186,6 +186,45 @@ Ten of them. Every action of a matching rule runs, in order.
 The two global-only actions are absent from the account-level dialog rather than
 refused afterwards (`RuleActionDialog.cs`, guarded on `serverLevel`).
 
+#### 12.1a Mail flow rules (in the tree after 6.3.3)
+
+*Not yet released (schema 6063, 17 September 2026, and the outbound content policy of 18
+September).* The rules engine becomes what Exchange calls transport rules and Google calls
+routing: **three collections** instead of two, more conditions and five more actions.
+
+| Collection | Where | Runs for |
+|---|---|---|
+| The server's (global) | `Application.Rules`, `/api/v1/rules`, the Control Panel's Rules page, the Deck's | every message, first |
+| **A domain's** | `Domain.Rules`, `/api/v1/domains/{name}/rules`, the same pages with the domain chosen at the top | every message with a recipient in the domain or a sender it hosts, after the server's - which is how a domain administrator has rules of their own; a domain-restricted API key reaches its domain's rules and no other's |
+| An account's | `Account.Rules`, and since 17 September `/api/v1/accounts/{address}/rules` | that account's mail, at local delivery |
+
+**New conditions.** **Attachment name** (`attachment_name`): every attachment's file name,
+`;` between them, so `contains .exe`, a wildcard `*.zip` or a regular expression reads as
+"any attachment is". And four for the **outbound content policy** (DLP): **sensitive
+content** (a card number by its Luhn check digit, an IBAN by the registry's lengths and check
+digits, an account number by a pattern of your own); **attachment type**, read from the
+file's first bytes rather than its name, so a renamed executable is still an executable;
+**external recipients** (every recipient this server does not host); and **readable text**,
+the plain and HTML parts and every text attachment, for a pattern of the rule's own. A
+message sealed end to end has no readable text, so the text conditions do not match it; the
+attachment type and the recipients still do.
+
+**New actions:**
+
+| Action | What it does |
+|---|---|
+| **Add a disclaimer** | Appends the text to the plain and HTML parts when the rule matches, with `X-hMailServer-Disclaimer` naming the rule. The domain's own disclaimer stays the unconditional footer it was |
+| **Reject with a text** | The SMTP session answers `550 5.7.1` with the text **before the message is accepted**, while the sender is still there to be told; with no text of its own it names the rule. The webmail's send asks the same rules before it queues. A message that meets the rule only after acceptance is dropped as a delete is, and a sender this server hosts is told it was not sent |
+| **Require TLS** | Every external delivery of the message needs STARTTLS; a destination that offers none is deferred with a reason naming the rule, never sent in the clear |
+| **Quarantine** | Held in the quarantine under `Rule: <name>` for an administrator to release or delete |
+| **Warn the sender** | The message goes on, and a sender this server hosts is mailed a notice naming the rule; an outside sender gets nothing, since that would be backscatter |
+
+All three collections run in `SMTPDeliverer` on every delivery attempt, after virus scanning
+and before DKIM signing, with the same conditions and actions. The repository's
+[MailFlowRules.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MailFlowRules.md)
+and [OutboundContentPolicy.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OutboundContentPolicy.md)
+have every field.
+
 #### Evaluation order, and the one thing nearly everyone gets wrong
 
 `RuleApplier::ApplyRules` walks the set in order. For each **active** rule it
@@ -329,7 +368,9 @@ the action is Delete.
 #### Rules over COM
 
 The whole engine is scriptable: `Application.Rules` is the global set,
-`Account.Rules` one account's.
+`Account.Rules` one account's - and, in the tree after 6.3.3, `Domain.Rules` a domain's. Over
+REST the same three are `/api/v1/rules`, `/api/v1/domains/{name}/rules` and
+`/api/v1/accounts/{address}/rules`, each with `PUT` and `DELETE` on `.../{id}`.
 
 ```powershell
 $app = New-Object -ComObject 'hMailServer.Application'
@@ -753,6 +794,9 @@ sequenceDiagram
 | Match on the decoded text of a base64 part | **Sieve** `body :text`. A rule's Body criterion sees the parsed plain and HTML bodies concatenated, not decoded MIME parts |
 | Call your own code | **Rule** with **Run script function** - see [[The COM API and Scripting]] |
 | Take a filter with you to another mail server | **Sieve**. That is what it is for |
+| *Tree after 6.3.3:* give a domain's administrator rules for their own domain alone | A **domain rule** (§12.1a) |
+| *Tree after 6.3.3:* refuse, quarantine or warn about what leaves - a card number, an executable, mail marked internal going outside | A global or domain rule with the **outbound content policy** conditions (§12.1a) |
+| *Tree after 6.3.3:* put a footer on some mail but not all | A rule with **Add a disclaimer**; the domain's disclaimer is for all of it |
 
 ---
 

@@ -5,7 +5,11 @@
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
-> [[Settings Reference]], which is generated from the code, the reference is right.
+> [[Settings Reference]], which is generated from the code, the reference is right. The
+> additions of the tree after 6.3.3 - outbound shaping and IP warm-up, gateway encryption,
+> restricted delivery, journaling, the send API and the two-family bind address - were added
+> against master 540347500 on 24 September 2026 (§14.2b to §14.2e), labelled as not yet
+> released.
 
 
 There are four ways this server can decide where an outbound message goes, and they are tried
@@ -249,6 +253,10 @@ configured **incoming relay** (§14.3) — behind a gateway, the hop the policy 
 before that machine, so require TLS on the gateway. The envelope sender is whatever the
 connecting server claims: this is a transport rule for honest partners, not anti-spoofing.
 
+*Since 24 September 2026* a policy can also **encrypt mail to the domain at this server**, to
+the partner's own OpenPGP key or S/MIME certificate - gateway encryption, with its own key,
+method and fallback fields on the same record; [[Encryption and Certificates]] §9.6b has it.
+
 #### The recipient callout, for a domain this server is a backup MX for
 
 A backup MX accepts mail for every address at the domain it backs up, because the list of
@@ -285,6 +293,72 @@ ordinary recipient check already answers.
 Windows regression suite that ran on `3233b0cc4` with none failing. Policies are carried
 by the built-in backup with **Back up settings** ([[Backup and Restore]] §15.3), and changes to
 them are not yet recorded by the audit trail ([[Monitoring and Health]] §16.7b).
+
+### 14.2b Slowing down for a destination, and IP warm-up (in the tree after 6.3.3)
+
+*Not yet released.* [[Outbound Shaping]] is the whole account; what bears on routing:
+
+- **A back-off window, on by default.** A destination that answers a slow-down reply - a
+  `421`, or a 4xx whose code or words mean "too much, not now" (never `4.7.1`, which is
+  greylisting, and never a 5xx) - gets a window of `OutboundBackoffMinutes` (**2**) in which
+  nothing is sent to it; one delivery then probes it and the same answer doubles the window,
+  up to `OutboundBackoffMaxMinutes` (60). Other destinations are untouched. **A relay or a
+  smart host is one destination**: one slow-down reply from it holds everything routed through
+  it for the window, which is what it asked for. `OutboundBackoffMinutes=0` turns it off.
+- **Connection ceilings, off by default.** `MaxOutboundConnectionsPerDestination` is the
+  per-destination session ceiling for domains no remote domain policy names (a policy's own
+  `max_connections` still wins), and `MaxOutboundConnectionsPerTenant` keeps one hosted
+  domain - or all relayed mail together, as the tenant `(external)` - from holding every
+  delivery thread.
+- **A deferral this server chose is not counted as an attempt.** The back-off, the ceilings,
+  the policy's rate and `MaxOutboundPerDestinationPerMinute` defer with `4.4.5` and leave the
+  message's tries untouched, until it has been queued longer than its retry schedule spans.
+- **IP warm-up**: a schedule for a new outbound address - the one `SMTPDeliveryBindToIP` or a
+  rule's *bind to address* binds - holding it to a daily ceiling of recipients per large
+  provider (decided from the MX host, not the recipient's domain) along a fixed thirty-, sixty-
+  or fifteen-day plan. Nothing is held until a schedule is made.
+
+The windows and counts are on `GET /api/v1/queue/shaping` and the Deck's queue page.
+
+### 14.2c Restricted delivery (in the tree after 6.3.3)
+
+*Not yet released (schema 6084).* Accounts, or a whole domain, that may **only exchange mail
+with named domains** - Google Workspace's *restrict delivery*, for a school or a regulated desk.
+The domain names the domains (`Domain.RestrictedDomains`, the domain dialog's *Restricted
+delivery* tab: `partner.example`, or `.example` for the domain and everything beneath it),
+each account follows it, is restricted, or is exempt (`Account.RestrictedDelivery`), and the
+one decision is enforced at `RCPT TO` **in both directions** with `550 5.7.1` per recipient, at
+delivery for a list member or an alias target, and on the account's forwards and
+out-of-office replies. Bounces, the postmaster and the domain's own aliases always get
+through; other domains this server hosts must be named. It is not a route: it decides whether
+mail may go, not where.
+
+### 14.2d Journaling and dual delivery (in the tree after 6.3.3)
+
+*Not yet released (schema 6075).* A **copy** of a domain's mail, or of one account's, sent to an
+address - as the Exchange-style **envelope report** (the envelope sender, subject, Message-Id and
+one line per envelope recipient, with the original attached byte for byte), or, Google's **dual
+delivery**, as the message itself with one header added. Per rule: a domain or one account;
+mail arriving, mail sent over an authenticated session, or both; and where the copy goes, local
+or anywhere else, through the ordinary queue. It is evaluated once per accepted message, so a
+retry never makes a second copy, and it does not loop. Server administrator only, on
+**Monitoring & troubleshooting → Journaling and dual delivery** or `/api/v1/journal-rules`. It
+is not an archive, not a forward and not retention: it sends mail elsewhere and keeps nothing.
+
+### 14.2e Two more ways out (in the tree after 6.3.3)
+
+- **The send API.** An application can send through `POST /api/v1/send` under an API key of
+  its own, whose role holds `send_through_api` and which names **one sender** - an address, or
+  any address of a hosted domain - within per-key ceilings a minute and a day and the sender
+  account's own sending quota, DKIM-signed as the domain's mail is. `GET /api/v1/send/{queue_id}`
+  answers that key what became of each address, from the message trace (which is off by
+  default; without it a message that has left the queue reads `unknown`). It is a submission
+  path beside SMTP with an app password, and every route in this chapter applies to what it
+  sends.
+- **An outbound bind address per family** (GitHub issue 276). `SMTPDeliveryBindToIP` may name
+  one address, or one of each family separated by a comma; the one of the recipient host's
+  family is bound, and an address of the other family is no longer a reason delivery to that
+  host fails.
 
 ### 14.3 Incoming relays
 
@@ -340,7 +414,8 @@ Both are edited in `Bin\hMailServer.INI` and are listed in the [[Settings Refere
 tree after 6.3.3, not yet released, that stops being true once the server has stored them:
 from schema 6042 the `[Settings]` keys live in the database, a change made in the file to a
 stored key is put back and reported as HM5804, and the way to change them is the Control
-Panel, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`.
+Panel, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set` - and, since 23 September 2026, a
+save applies when it is saved, as the field under each says.
 
 > **A listed incoming relay changes two more things in the tree after 6.3.3.** A remote
 > domain policy's inbound TLS requirement (§14.2a) is not applied to a connection from it,
@@ -362,6 +437,8 @@ When mail goes somewhere unexpected, answer these in order:
 | Does the **sending** domain have a relay host? | **Accounts & domains → Domains → Properties → Relay** |
 | Is a **server-wide relayer** set? | **Mail flow & delivery → Delivery of e-mail → Relayer** |
 | Did a **remote domain policy** defer, refuse or limit it? (tree after 6.3.3) | **Mail flow & delivery → Remote domains**, or `GET /api/v1/remote-domains/effective?domain=<domain>`; the deferral text names the policy (§14.2a) |
+| Is the destination in a **back-off window**, a ceiling or a **warm-up** hold? (tree after 6.3.3) | `GET /api/v1/queue/shaping`, the Deck's queue page; the deferral says *by this server's own shaping* (§14.2b) |
+| Is the sender or the recipient under **restricted delivery**? (tree after 6.3.3) | The domain's *Restricted delivery* tab; the refusal is `550 5.7.1` naming the address (§14.2c) |
 | What does DNS actually say? | **Monitoring & troubleshooting → MX query** — check DNS before blaming the server |
 | What did the server do? | **Monitoring & troubleshooting → Live logs**. `Relaying to host X.` means a fixed target was used; its absence means MX lookup |
 
