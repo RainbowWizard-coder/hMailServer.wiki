@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://github.com/Progressiverobot/hmailserver/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [[Changes-Since-6210|Changes-Since-6210]].
+> Source of truth: [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [[Changes-Since-6210|Changes-Since-6210]].
 
 
 The order below is not advisory. Each rule exists because violating it has

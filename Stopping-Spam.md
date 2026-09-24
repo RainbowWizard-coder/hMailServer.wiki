@@ -467,8 +467,8 @@ Three things these do not do, said plainly:
   its `From` is judged inside and is not tagged. DMARC with a policy on your own domain is
   the control for that (§10.7).
 * **An inbound filtering gateway listed as an incoming relay turns the tag off** for everything
-  it hands over, because the relay list says that machine is your own edge ([[Routes and
-  Relays]] §14.3). Today the choice is between the tag and the relay declaration.
+  it hands over, because the relay list says that machine is your own edge
+  ([[Routes and Relays]] §14.3). Today the choice is between the tag and the relay declaration.
 * **The domain disclaimer beside them on the same tab is not a filter either**: it appends
   the domain's legal footer to mail leaving the organisation, once per reply chain, never to a
   signed or encrypted message, an automatic reply, a bounce or a list posting. It is added

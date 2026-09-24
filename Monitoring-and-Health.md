@@ -771,7 +771,7 @@ groups:
 ```
 
 **Grafana.** The repository ships a dashboard —
-[`hmailserver/docs/grafana-dashboard.json`](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/grafana-dashboard.json)
+[`hmailserver/docs/grafana-dashboard.json`](https://gitlab.com/Progressiverobot/hmailserver/-/raw/master/hmailserver/docs/grafana-dashboard.json)
 — already wired to the metric names above. Import it and pick your Prometheus data
 source; the `$instance` variable selects the server.
 

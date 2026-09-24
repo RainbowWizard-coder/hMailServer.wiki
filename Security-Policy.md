@@ -1,6 +1,6 @@
 # Security Policy
 
-> Source of truth: [.github/SECURITY.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/SECURITY.md), kept in the repository and copied here.
+> Source of truth: [.github/SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here.
 
 
 ## Supported Versions
@@ -12,9 +12,9 @@
 
 ## Reporting a Vulnerability
 
-Report security vulnerabilities privately through GitHub Security Advisories:
+Report security vulnerabilities privately, through a GitLab confidential issue:
 
-<https://github.com/Progressiverobot/hmailserver/security/advisories/new>
+<https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true>
 
 Do **not** open a public issue, discussion or pull request for a security
 problem, and do not post it to the hMailServer forum. A public report starts
@@ -126,7 +126,7 @@ report about them will be closed with a pointer back here:
 - Vulnerabilities in a third-party dependency with no path from hMailServer
   to the affected code. Report those upstream; tell us as well if we ship a
   vulnerable version, and see
-  [Third-Party Binaries](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/ThirdPartyBinaries.md) for what
+  [Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md) for what
   we ship and where it came from.
 
 ## What makes a report easy to act on
@@ -162,7 +162,7 @@ news. The full argument is the [[Assurance Case]].
 Every release ships an SBOM (SPDX and CycloneDX) covering both the .NET and
 the native dependencies. Third-party binaries committed to this repository are
 inventoried, checksummed and verified on every build — see
-[Third-Party Binaries](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/ThirdPartyBinaries.md).
+[Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md).
 
 Two things on a release can be verified independently of GitHub:
 

@@ -1,16 +1,16 @@
 # Contributing
 
-> Source of truth: [.github/CONTRIBUTING.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md), kept in the repository and copied here.
+> Source of truth: [.github/CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here.
 
 
 Thanks for your interest in contributing!
 
-This project ships a [Code of Conduct](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CODE_OF_CONDUCT.md) — by taking part you
+This project ships a [Code of Conduct](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CODE_OF_CONDUCT.md) — by taking part you
 agree to abide by it.
 
 ## Building
 
-See [README.md](https://github.com/Progressiverobot/hmailserver/blob/master/README.md) for full build instructions. In short:
+See [README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/README.md) for full build instructions. In short:
 
 - Visual Studio 2026 (platform toolset v145), 64-bit Windows
 - External libs (OpenSSL 4.0.x, Boost 1.92, PostgreSQL 18 libpq) built
@@ -28,14 +28,14 @@ All changes must keep the regression suite green. The suite runs against a
 live local server instance over SMTP/IMAP/POP3. Setting a machine up for it -
 the service, SQL Server Compact and the bench database, ClamAV, SpamAssassin,
 the standard ports and the traps that have broken runs before - is written up
-in [Regression Test Environment](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/RegressionEnvironment.md);
+in [Regression Test Environment](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md);
 `build/preflight-tests.ps1` is the machine-readable version of the same recipe
 and tells you exactly which step is missing.
 
 ## Small tasks
 
 If you want to contribute and do not know where to start, the issues labelled
-[`good first issue`](https://github.com/Progressiverobot/hmailserver/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[`good first issue`](https://gitlab.com/Progressiverobot/hmailserver/-/issues/?label_name%5B%5D=good%20first%20issue)
 are real, bounded pieces of work, each of which closes a gap recorded in
 `Roadmap.md` — none is make-work. Each says what it is for, where to look, how
 to check it, and what "done" means. Comment on one to claim it; if it turns out
@@ -156,4 +156,4 @@ that maps a kind of change to the file it begins in.
 ## License
 
 By contributing you agree that your contributions are licensed under the
-[AGPLv3](https://github.com/Progressiverobot/hmailserver/blob/master/LICENSE).
+[AGPLv3](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/LICENSE).

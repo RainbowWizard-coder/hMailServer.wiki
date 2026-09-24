@@ -1,7 +1,7 @@
 Relocating an installation
 ==========================
 
-*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - step 4 and the `hm_inisettings` row of step 1 - is in the tree after 6.3.3 and not yet released. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same.*
+*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - step 4 and the `hm_inisettings` row of step 1 - is in the tree after 6.3.3 and not yet released. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same.*
 
 Moving a configured installation from one directory to another - `C:\Program
 Files (x86)\hMailServer` to `C:\Program Files\hMailServer`, or onto another
@@ -300,7 +300,7 @@ hand.
 
 ## Why the paths are not one setting
 
-This came up as [issue #158](https://github.com/Progressiverobot/hmailserver/issues/158).
+This came up as GitHub issue 158.
 The short answer is that `ProgramFolder` is not the root of anything: it is one
 of six independent absolute strings, and the registry holds a seventh copy that
 the server actually uses to find its own INI file. From 6.3.0 a *relative*

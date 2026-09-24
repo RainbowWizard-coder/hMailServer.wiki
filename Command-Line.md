@@ -5,7 +5,7 @@
 > the PowerShell module's configuration cmdlets, arrived after the rest and were checked against the code
 > at commit `3233b0cc4`.
 
-> Source of truth: [hmailserver/docs/CommandLine.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here.
+> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here.
 
 Administering the server from a command line
 ============================================

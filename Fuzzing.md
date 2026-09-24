@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here.
 
 
 Fuzzing the parsers
@@ -17,7 +17,7 @@ are the same shape of problem and are **not** done; see [What is not covered
 yet](#what-is-not-covered-yet) so nobody mistakes a clean MIME run for a clean
 parser story.
 
-The harness lives in [`fuzz\`](../../fuzz/) at the repository root.
+The harness lives in [`fuzz\`](https://gitlab.com/Progressiverobot/hmailserver/-/tree/master/fuzz) at the repository root.
 
 Why this waited on the crash oracle
 -----------------------------------
@@ -339,7 +339,7 @@ the fuzzer does not.
 **5. Keep the input forever.** Move the artifact into
 `fuzz\regression\<target>\` with a name that says what it was, and commit it.
 Every run — including the seconds-long `-Replay` — re-executes it from then on.
-The rules are in [`fuzz\regression\README.md`](../../fuzz/regression/README.md);
+The rules are in [`fuzz\regression\README.md`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/fuzz/regression/README.md);
 the important one is that these files are byte-exact and marked binary in
 `fuzz\.gitattributes`, because a reproducer whose line endings got normalised
 still looks like a reproducer and no longer reproduces anything.

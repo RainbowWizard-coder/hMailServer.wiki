@@ -8,9 +8,9 @@ thing anyone knows about it is its name.
 
 This document is the record of what each one is, where it came from, why it is
 here, and whether it should be. The machine-readable half is
-[third-party-binaries.json](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/third-party-binaries.json), and the
+[third-party-binaries.json](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json), and the
 `Binary provenance` workflow
-([.github/workflows/verify-binary-provenance.yml](https://github.com/Progressiverobot/hmailserver/blob/master/.github/workflows/verify-binary-provenance.yml))
+([.github/workflows/verify-binary-provenance.yml](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/verify-binary-provenance.yml))
 fails the build if the two ever disagree with the tree.
 
 The division of labour between the two files is deliberate. The JSON holds the
@@ -41,7 +41,7 @@ What the build already does right
 The three largest and most security-relevant native dependencies — OpenSSL,
 Boost and PostgreSQL's libpq — are **not** in this repository at all. They live
 outside the tree under `%hMailServerLibs%`, and
-[post-build.bat](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
+[post-build.bat](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
 DLLs into the output directory. That is why Scorecard does not flag them, and
 it is the model the rest of this list should be judged against.
 
@@ -243,7 +243,7 @@ The inventory
 -------------
 
 Grouped by component. Per-file hashes are in
-[third-party-binaries.json](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/third-party-binaries.json).
+[third-party-binaries.json](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json).
 
 ### Delete these — nothing loads them
 
@@ -280,7 +280,7 @@ Grouped by component. Per-file hashes are in
 
 | Component | Files | Note |
 |---|---|---|
-| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. Committed deliberately so the .NET tools build with a plain `dotnet build` and no registered typelib; the reasoning and the regeneration command are in [Interop/README.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/source/Tools/Interop/README.md). It is in the manifest because Scorecard cannot tell our binary from anyone else's, and because "it's ours" is a claim that deserves to be written down and hashed like any other. |
+| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. Committed deliberately so the .NET tools build with a plain `dotnet build` and no registered typelib; the reasoning and the regeneration command are in [Interop/README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Tools/Interop/README.md). It is in the manifest because Scorecard cannot tell our binary from anyone else's, and because "it's ours" is a claim that deserves to be written down and hashed like any other. |
 
 What CI checks
 --------------

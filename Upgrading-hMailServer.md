@@ -366,7 +366,8 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
 
 ### 18.7 Staying up to date
 
-- **Watch the repository** on GitHub to be notified of releases.
+- **Watch the project** on GitLab to be notified of releases: the notification bell on
+  <https://gitlab.com/Progressiverobot/hmailserver>, **Custom**, then **New release**.
 - Every release lists exactly what changed and why, and carries SBOMs.
 - Security fixes are called out explicitly in the release notes.
 - **Let the server check for you** *(new in 6.2.28)*. With `UpdateCheckEnabled=1` in
@@ -378,6 +379,9 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   The check is off by default; `Status.CheckForUpdate` and `POST /api/v1/update/check`
   run one on demand whether or not it is on. Every setting the feature reads has an
   editor on the **Updates** card of the Control Panel's **API & monitoring** page.
+  The feed it reads by default is GitHub's API, which has answered 404 since GitHub suspended the project's account on 18 September 2026,
+  so until `UpdateFeedUrl` names another feed the check reports
+  `The update feed answered HTTP 404.`
 - **If this machine reaches the web through a forward proxy**, set
   `HttpProxy=<host>:<port>` (or `[ipv6]:<port>`) in the `[Settings]` section of
   `hMailServer.INI` - empty, the default, means a direct connection. The update check,

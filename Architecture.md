@@ -1,6 +1,6 @@
 # Architecture
 
-> Source of truth: [ARCHITECTURE.md](https://github.com/Progressiverobot/hmailserver/blob/master/ARCHITECTURE.md), kept in the repository and copied here. This copy was corrected against master 40ae9491d on 8 September 2026 (the optional-listener paragraphs, the `ExternalFetcher/` and `Util/` rows, the scheduled tasks) and extended on the same date with the diagrams, the thread-pool table and the pipeline walk-throughs, all drawn from the code cited beside them; the repository file has not yet had the same corrections. Items marked "new in 6.2.28" ship for the first time in 6.2.28, published on 8 September 2026.
+> Source of truth: [ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md), kept in the repository and copied here. This copy was corrected against master 40ae9491d on 8 September 2026 (the optional-listener paragraphs, the `ExternalFetcher/` and `Util/` rows, the scheduled tasks) and extended on the same date with the diagrams, the thread-pool table and the pipeline walk-throughs, all drawn from the code cited beside them; the repository file has not yet had the same corrections. Items marked "new in 6.2.28" ship for the first time in 6.2.28, published on 8 September 2026.
 
 
 Architecture
@@ -11,8 +11,8 @@ change go" rather than "how does mail work", and it records the constraints that
 not obvious from reading any single file — the ones that have actually caused bugs
 here.
 
-Pair it with [Contributing](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md) for process and
-[Release Process](https://github.com/Progressiverobot/hmailserver/blob/master/RELEASE.md) for the release gates.
+Pair it with [Contributing](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md) for process and
+[Release Process](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md) for the release gates.
 
 The whole server on one page
 ----------------------------
@@ -468,7 +468,7 @@ flowchart TB
 | Pool | Threads | Set by | What runs on it | What it looks like when it saturates |
 |---|---|---|---|---|
 | IOCPQueue | `tcpipthreads`, seeded 15 | Control Panel → Advanced → Performance | Every socket read, write and TLS handshake for SMTP, POP3 and IMAP | New connections are accepted but nothing progresses; clients time out mid-command |
-| Asynchronous task queue | `MaxNumberOfAsynchronousTasks`, seeded 15 | same page | Message finalization — **this is the thread that sends the final `250`** | Senders sit after `CRLF.CRLF` with no reply. This is the exact shape of [discussion #18](https://github.com/Progressiverobot/hmailserver/discussions/18) |
+| Asynchronous task queue | `MaxNumberOfAsynchronousTasks`, seeded 15 | same page | Message finalization — **this is the thread that sends the final `250`** | Senders sit after `CRLF.CRLF` with no reply. This is the exact shape of GitHub discussion 18 |
 | Name lookup queue | same setting, seeded 15 | same page | Blocking reverse-DNS on behalf of a live session | Reverse names degrade to "Unknown" — deliberately, so a dead reverse zone cannot stall acknowledgements |
 | SMTP delivery queue | `maxdelivertythreads`, seeded 10 | Control Panel → Protocols → SMTP → Delivery of e-mail | `DeliveryTask` → `SMTPDeliverer` for one queued message | The queue grows and mail is late; the sender was already told `250`, so nothing is lost |
 | External fetch queue | `[Settings] MaxNumberOfExternalFetchThreads`, default 15 | `hMailServer.ini` | One `ExternalFetchClientBase` run per fetch account | Fetch accounts fall behind their schedule |
@@ -587,7 +587,7 @@ The four backends are selected by `DatabaseSettings::Type*` in
 | MS SQL Server | `ADOConnection` (msado28) | Larger installations already running SQL Server | The `.tlh`/`.tli` import files are committed; a rebuilt one must not carry an absolute path |
 | MySQL / MariaDB | `MySQLConnection` via `libmysql.dll` | The most common backend upstream | Connector/C is copied beside the exe by `post-build.bat`, plugins included |
 | PostgreSQL | `PGConnection` via `libpq` | Preferred on new installations | libpq is built from source by `libraries/build-pgsql.ps1` |
-| SQL Server Compact 4.0 | `SQLCEConnection` | The embedded default — no server to install | Row-size and expression limits are real: `CASE WHEN EXISTS` in a DBUpdater probe crashed the provider and took the service down (#114, fixed in 6.2.26) |
+| SQL Server Compact 4.0 | `SQLCEConnection` | The embedded default — no server to install | Row-size and expression limits are real: `CASE WHEN EXISTS` in a DBUpdater probe crashed the provider and took the service down (GitHub issue 114, fixed in 6.2.26) |
 
 Patterns that matter
 --------------------
@@ -617,7 +617,7 @@ in `Tools/DBUpdater/formMain.cs`, a probe statement DBUpdater runs after the ste
 the bump in `Constants.h`; `build/check-schema-versions.ps1` reconciles them and
 `build/check-db-scripts.ps1` builds a database from the create script and executes
 every probe through the SQL Server Compact provider, with a negative control — a probe
-the provider could not run took the service down with it once (#114, 6.2.26).
+the provider could not run took the service down with it once (GitHub issue 114, 6.2.26).
 
 Four files, one row, one probe, one constant — and a check for each:
 
@@ -732,7 +732,7 @@ These are the ones that cost real releases. They are not stylistic.
 pools — a 15-thread async queue that also sends the SMTP `250`, a 10-thread delivery
 queue. A dependency that stops responding consumes threads until none are left, and
 then the server accepts mail and never replies. That was
-[discussion #18](https://github.com/Progressiverobot/hmailserver/discussions/18), and
+GitHub discussion 18, and
 once found the same shape turned up in DNS, virus scanning, event scripts, external
 processes and outbound delivery. Every one of those now has a bound, and a new one
 must arrive with one.

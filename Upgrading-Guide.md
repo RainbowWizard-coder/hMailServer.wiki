@@ -293,7 +293,7 @@ something goes wrong you know which of the two changes caused it.
 > server re-protect it - rather than expecting a copied ini to work. The same is true
 > of every other secret the server stores in that envelope.
 
-**Upgrading silently** - see the [unattended install](https://github.com/Progressiverobot/hmailserver/blob/master/README.md#unattended-install)
+**Upgrading silently** - see the [unattended install](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/README.md#unattended-install)
 notes. Until 6.2.23 a silent upgrade of an installation with an administrator password
 set hung: `DBSetupQuick.exe` forwarded only `/SilentIfOk` and `/silent` to
 `DBUpdater.exe`, not the password, and DBUpdater then opened a modal password dialog
@@ -348,7 +348,7 @@ invisible locally.
   using exactly the parser's splitting rules, and runs every probe against a freshly
   created database with a negative control. This is what would have caught the
   6.2.22-pre4 create-script defect, and what now catches a probe a backend cannot
-  run - the SQL CE `case when exists (...)` crash behind issue #114.
+  run - the SQL CE `case when exists (...)` crash behind GitHub issue 114.
 
 Verified against the code
 -------------------------

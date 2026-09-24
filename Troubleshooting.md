@@ -323,8 +323,9 @@ C:\Program Files\hMailServer\
 
 ### 19.12 Getting help
 
-- **Issues:** <https://github.com/Progressiverobot/hmailserver/issues>
-- **Discussions:** <https://github.com/Progressiverobot/hmailserver/discussions>
+- **Issues:** <https://gitlab.com/Progressiverobot/hmailserver/-/issues>, with the **Bug** template for a defect
+- **Questions:** an issue with the **Question** template. GitLab has no Discussions, and
+  those of the former GitHub project are out of reach since GitHub suspended the project's account on 18 September 2026
 
 When reporting a problem, include:
 
@@ -339,7 +340,7 @@ When reporting a problem, include:
 5. Whether the message eventually arrives, arrives twice, or never arrives.
 
 The project's own guidance is in
-[SUPPORT.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/SUPPORT.md).
+[SUPPORT.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SUPPORT.md).
 
 ### 19.13 Verified against the code
 

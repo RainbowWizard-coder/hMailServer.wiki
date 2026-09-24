@@ -1,13 +1,13 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://github.com/Progressiverobot/hmailserver/blob/master/GOVERNANCE.md), kept in the repository and copied here.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here.
 
 
 Governance
 ==========
 
 This document describes how the hMailServer fork at
-[Progressiverobot/hmailserver](https://github.com/Progressiverobot/hmailserver)
+[Progressiverobot/hmailserver](https://gitlab.com/Progressiverobot/hmailserver)
 is run: who decides what, how decisions are made, and what each role is
 expected to do. It describes the project as it actually is today, not as an
 aspirational structure.
@@ -21,7 +21,7 @@ Decisions are made by the maintainer, in the open, on the issue tracker.
 
 That is a real constraint rather than an embarrassment, and it is stated
 plainly here for the same reason it is stated in
-[Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md): people relying on a mail server are
+[Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md): people relying on a mail server are
 entitled to know how much of it rests on one person. The
 [Continuity](#continuity) section below says what is and is not currently
 true about that.
@@ -31,19 +31,19 @@ Roles and responsibilities
 
 ### Maintainer
 
-**Currently: Christopher Holloway ([@chrisholloway5](https://github.com/chrisholloway5)).**
+**Currently: Christopher Holloway ([`Progressiverobot` on GitLab](https://gitlab.com/Progressiverobot)).**
 
 The maintainer is accountable for the project. In practice this means:
 
 - **Accepting changes.** Reviewing and merging pull requests, and deciding
   what does and does not belong in the fork.
-- **Releasing.** Producing releases according to [Release Process](https://github.com/Progressiverobot/hmailserver/blob/master/RELEASE.md),
+- **Releasing.** Producing releases according to [Release Process](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md),
   including running the full regression suite against the exact binary being
   shipped, and signing every release asset.
 - **Security response.** Receiving private vulnerability reports, triaging
   them, and meeting the timetable published in
-  [Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md).
-- **Direction.** Keeping [Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md) current, and deciding what
+  [Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md).
+- **Direction.** Keeping [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md) current, and deciding what
   the project will deliberately *not* do.
 - **Infrastructure.** Holding and protecting the credentials listed under
   [Critical assets](#critical-assets).
@@ -54,7 +54,7 @@ and release path.
 ### Contributor
 
 Anyone who opens a pull request. Contributors are expected to follow
-[Contributing](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md): keep changes focused, keep the
+[Contributing](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md): keep changes focused, keep the
 regression suite green, add or update regression tests for behaviour changes,
 use parameterised SQL exclusively, and accept that contributions are licensed
 under the AGPLv3.
@@ -64,8 +64,8 @@ Contributors do not need any prior status. There is no CLA to sign.
 ### Reporter
 
 Anyone who files an issue or a security report. Reporters are expected to
-follow [SUPPORT.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/SUPPORT.md) for defects, and
-[Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md) for anything security-relevant — in
+follow [SUPPORT.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SUPPORT.md) for defects, and
+[Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) for anything security-relevant — in
 particular, **not** to open a public issue for a security problem.
 
 Reporters are credited for security findings unless they ask not to be.
@@ -90,7 +90,7 @@ Compatibility with existing hMailServer deployments is a standing constraint,
 not a preference — an upgrade must preserve configuration and mail.
 
 **Security.** Security decisions are the maintainer's alone, and are made
-under the disclosure timetable in [Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md) rather
+under the disclosure timetable in [Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) rather
 than by consensus.
 
 Becoming a maintainer
@@ -120,8 +120,8 @@ so that a successor knows what to look for:
 
 Everything needed to *build, test, release and verify* the product is
 committed to this repository and documented — in
-[README.md](https://github.com/Progressiverobot/hmailserver/blob/master/README.md), [Architecture](https://github.com/Progressiverobot/hmailserver/blob/master/ARCHITECTURE.md),
-[Release Process](https://github.com/Progressiverobot/hmailserver/blob/master/RELEASE.md), the scripts under `build/`, and the workflows under
+[README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/README.md), [Architecture](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md),
+[Release Process](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), the scripts under `build/`, and the workflows under
 `.github/workflows/`. Deliberately, nothing about producing a release depends
 on knowledge that exists only in the maintainer's head.
 

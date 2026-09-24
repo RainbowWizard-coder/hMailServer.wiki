@@ -233,4 +233,4 @@ flowchart LR
 
 *hMailServer 6.2.28 — maintained by Christopher Holloway / Progressive Robot Ltd.
 Licensed under AGPL-3.0. Source and issue tracker:
-<https://github.com/Progressiverobot/hmailserver>*
+<https://gitlab.com/Progressiverobot/hmailserver>*

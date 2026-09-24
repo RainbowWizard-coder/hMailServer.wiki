@@ -119,7 +119,7 @@ Choosing a target
 
 SQL Server Compact is the default and it is the one real dependency liability in
 this tree; see the SQL Server Compact row in
-[Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md)
+[Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md)
 for the three defects that are specific to it.
 
 The schema is created for you either way - you do not need to run the SQL scripts

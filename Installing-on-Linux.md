@@ -4,7 +4,7 @@ Installing on Linux
 > **Released in 6.3.0, on 10 September 2026** - the first release in this server's history
 > to carry Linux packages, and the reason that number is 6.3 and not 6.2.29. The `.deb`,
 > the `.rpm` and the AppImage on the
-> [release page](https://github.com/Progressiverobot/hmailserver/releases/latest) are
+> [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest) are
 > built for x86-64 and AArch64 by the tag's own workflow; building from source is still
 > documented below, but it is no longer the only way in.
 >
@@ -12,9 +12,9 @@ Installing on Linux
 > This page says exactly how far that goes: what is packaged, what is proven, what is not
 > there yet, and how a Linux installation is administered without a Control Panel. Every
 > claim on it was checked against the tree that day; the [Linux and AArch64 section of the
-> roadmap](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md#linux-and-aarch64)
+> roadmap](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md#linux-and-aarch64)
 > is the running record of the rows still open, and the
-> [packaging README](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/source/Server/platform/packaging/README.md)
+> [packaging README](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Server/platform/packaging/README.md)
 > is the file this page is drawn from.
 
 **Read this first.** The Linux build is the *server*: the same SMTP, POP3, IMAP,
@@ -555,7 +555,7 @@ section, which is where the current state lives.
 Building it yourself
 --------------------
 
-The [packaging README](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/source/Server/platform/packaging/README.md)
+The [packaging README](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Server/platform/packaging/README.md)
 has the full text; the short form:
 
 ```sh

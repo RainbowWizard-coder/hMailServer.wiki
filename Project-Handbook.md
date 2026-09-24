@@ -5,10 +5,16 @@ Building each component, running the tests, the contribution rules and required 
 
 Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-wave, v6.2.24-5-gf13ac06fc) and the GitHub repository Progressiverobot/hmailserver via `gh api`. Paths are relative to the repository root unless stated. "(doc)" means the fact is what a document says and was not independently checkable from code; "(code)" means it was grepped/parsed; "(gh)" means it came from the GitHub API.
 
+> GitHub has been unavailable to the project since 18 September 2026, and its home is GitLab:
+> <https://gitlab.com/Progressiverobot/hmailserver>. What this page says about GitHub - its required
+> checks, rulesets, release workflows, `gh` commands and security advisories - is the project as it was
+> on 4 September 2026. The process now is in [[Contributing]], [[Security Policy]] and
+> [[Release Process]], which copy the repository's own documents.
+
 ## 1. Identity and versions
 
 - Product: hMailServer, a fork of the original Windows mail server (SMTP/IMAP/POP3), maintained by Christopher Holloway / Progressive Robot Ltd (source: README.md:7-9)
-- Repository: https://github.com/Progressiverobot/hmailserver (source: GOVERNANCE.md:5)
+- Repository: <https://gitlab.com/Progressiverobot/hmailserver>, since 22 September 2026. When this page was written it was the GitHub repository of the same name, whose addresses have answered 404 since GitHub suspended the project's account on 18 September 2026 (source: GOVERNANCE.md:5)
 - Current version 6.2.28, build 38: `HMAILSERVER_VERSION "6.2.28"`, `HMAILSERVER_VERSION_NUMERIC 6,2,28,38`, `HMAILSERVER_BUILD 38` (source: hmailserver/source/Server/Common/Application/Version.h:5-7, code)
 - The same version is stamped in exactly seven .csproj `<Version>` values: ControlPanel, DataDirectorySynchronizer, DBSetup, DBSetupQuick, DBUpdater, ImportTool, Shared (source: `grep -n "<Version>" hmailserver/source/Tools/*/*.csproj`, code; RELEASE.md:48-49 says "all seven")
 - Installer stamp: `AppVersion=6.2.28`, `OutputBaseFilename=hMailServer-6.2.28-x64`, `VersionInfoVersion=6.2.28.0` (the fourth component stays 0 on purpose) (source: hmailserver/installation/section_setup_64.iss:2,6,10, code)
@@ -359,7 +365,7 @@ The thirteen ordered steps of RELEASE.md (source: RELEASE.md:6-153, doc, with sc
 3. Fix what survives; every defect fix gets a negative-control test that fails on the pre-fix binary (RELEASE.md:18-22)
 4. Pre-flight: `build\preflight-tests.ps1` (`-Clean`) (RELEASE.md:23-27)
 5. `build\check-roadmap.ps1` reconciles Roadmap.md tick boxes against section counts and the contents table (RELEASE.md:28-31; build/check-roadmap.ps1:4-20)
-6. `build\check-db-scripts.ps1` builds a throwaway SQL CE database from `CreateTablesMSSQL.sql` and applies every `Upgrade*MSSQLCE.sql` using SQLScriptParser's blank-line splitting (default assembly `C:\Program Files\Microsoft SQL Server Compact Edition\v4.0\Desktop\System.Data.SqlServerCe.dll`); plus `build\check-schema-versions.ps1` (pwsh 7 only) which cross-checks REQUIRED_DB_VERSION, DBUpdater's LoadScripts table, GetDatabaseVersionName, the Upgrade<from>to<to><dialect>.sql files (four per step) and SchemaVerification.cs probes (RELEASE.md:32-46; build/check-db-scripts.ps1:26-135; build/check-schema-versions.ps1:4-18)
+6. `build\check-db-scripts.ps1` builds a throwaway SQL CE database from `CreateTablesMSSQL.sql` and applies every `Upgrade*MSSQLCE.sql` using SQLScriptParser's blank-line splitting (default assembly `C:\Program Files\Microsoft SQL Server Compact Edition\v4.0\Desktop\System.Data.SqlServerCe.dll`); plus `build\check-schema-versions.ps1` (pwsh 7 only) which cross-checks REQUIRED_DB_VERSION, DBUpdater's LoadScripts table, GetDatabaseVersionName, the `Upgrade<from>to<to><dialect>.sql` files (four per step) and SchemaVerification.cs probes (RELEASE.md:32-46; build/check-db-scripts.ps1:26-135; build/check-schema-versions.ps1:4-18)
 7. Version stamp: Version.h (three defines), section_setup_64.iss, seven .csproj `<Version>`; `git grep <old-version>` (RELEASE.md:48-50)
 8. Build everything at the stamped version: `build.ps1 -Configuration Release`, `build-tools.ps1 -Configuration Release`, ControlPanel `dotnet publish`, `build-tests.ps1`; confirm FileVersion on hMailServer.exe and publish\hMailCP.dll; regenerate the interop wrapper if the IDL changed (AFTER any interface-ordering fix); prove reproducibility by a second `build\build.ps1 -Configuration Release -Clean` and compare SHA-256; put the hash in the notes (RELEASE.md:51-78)
 8b. Full regression suite on the assertion build first (`build.ps1 -Configuration Release -Asserts`), expecting no HM6364 line - a violation fails the test that provoked it; then rebuild plain Release before step 9 (RELEASE.md step 8b, added 5 Sep 2026)
@@ -389,8 +395,8 @@ Mechanics that are facts rather than advice:
 
 ## 11. Security policy
 
-- Supported: 6.2.x yes; < 6.2 no (source: .github/SECURITY.md:5-8)
-- Report privately via https://github.com/Progressiverobot/hmailserver/security/advisories/new; never a public issue/discussion/PR or the forum; fallback: a bare issue asking for a private channel (source: SECURITY.md:12-22)
+- Supported: 6.3.x yes; < 6.3 no (source: SECURITY.md:5-8 at master 540347500; it said 6.2.x when this page was written)
+- Report privately through a GitLab confidential issue, <https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded)
 - Targets: acknowledgement 5 working days; initial assessment 10 working days; fix for a confirmed vulnerability 90 days from acknowledgement; single maintainer, not contractual (source: SECURITY.md:26-34)
 - Coordinated disclosure on a 90-day timetable; advisory published at fix or 90 days, whichever first; reporter credited unless they decline; no NDA, no bounties; CVE requested through GitHub (source: SECURITY.md:36-47)
 - In scope: RCE/memory corruption in protocol handlers; auth/authz bypass; TLS/crypto (DANE, MTA-STS, DKIM/ARC, certificates); SQL injection; privilege escalation via the service or COM API (source: SECURITY.md:49-58)
@@ -400,7 +406,7 @@ Mechanics that are facts rather than advice:
 
 ## 12. Governance
 
-- Single-maintainer project stewarded by Progressive Robot Ltd; Christopher Holloway (@chrisholloway5) holds every role; decisions made in the open on the issue tracker (source: GOVERNANCE.md:13-15,29)
+- Single-maintainer project stewarded by Progressive Robot Ltd; Christopher Holloway (`@chrisholloway5` on GitHub) holds every role; decisions made in the open on the issue tracker (source: GOVERNANCE.md:13-15,29)
 - Maintainer duties: accepting changes, releasing per RELEASE.md (full suite on the exact shipped binary, signing every asset), security response per SECURITY.md, direction via Roadmap.md, infrastructure/credentials (source: GOVERNANCE.md:31-47)
 - Contributor: anyone who opens a PR; follows CONTRIBUTING.md; no CLA (source: GOVERNANCE.md:49-57)
 - Reporter: SUPPORT.md for defects, SECURITY.md for security; credited unless they decline (source: GOVERNANCE.md:59-66)

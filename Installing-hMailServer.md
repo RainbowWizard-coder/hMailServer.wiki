@@ -17,7 +17,11 @@ Work through [[Before You Install]] first.
 ### 4.1 Download
 
 Get `hMailServer-6.3.3-x64.exe` from the
-[releases page](https://github.com/Progressiverobot/hmailserver/releases/latest).
+[latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest), or by the link that always
+fetches the latest installer:
+<https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
+The releases were first published on GitHub. Since GitHub suspended the project's account on 18 September 2026, they are
+re-published on GitLab under their original dates, each file the same, byte for byte.
 
 Each release also carries:
 
@@ -30,7 +34,9 @@ Each release also carries:
 
 **Verifying the download.** Signing is keyless Sigstore: the signature is bound to this
 repository's GitHub Actions identity through OIDC and recorded in the public Rekor
-transparency log, so there is no key for anyone to leak. With
+transparency log, so there is no key for anyone to leak. Every release up to 6.3.3 was
+signed there, so the identity and issuer below are facts about those files wherever they
+are hosted, and the check contacts nothing at GitHub. With
 [cosign](https://github.com/sigstore/cosign) installed:
 
 ```bash
@@ -65,7 +71,7 @@ windows is eventually wrong. Neither identifier is in the public repositories ye
 `winget install hMailServer` and `choco install hmailserver` will not work until a person
 at Microsoft and a person at Chocolatey have reviewed a first submission, which is by hand.
 Until then, download the installer. The full account is in
-[PackageManagers.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/PackageManagers.md);
+[PackageManagers.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
 note that an unattended install through either **deliberately leaves the administrator
 password unset**, and you must set one before the server is reachable from anywhere but the
 machine itself.

@@ -1,6 +1,6 @@
 # High Availability Runbook
 
-> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026.
+> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026.
 
 
 This runbook describes a supported, operationally simple **active/passive**

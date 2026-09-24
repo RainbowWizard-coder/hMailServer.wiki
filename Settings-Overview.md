@@ -41,11 +41,11 @@ The consequence to know on 6.3.3: a change to a file setting is saved now and ap
 next starts, and two servers cannot share one file. The store moving into the database does not change
 the first half - a stored value is still read at the next start or reinitialise - and making a saved
 setting take effect without a restart is still a roadmap item
-([Roadmap2.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap2.md), section 13).
+([Roadmap2.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md), section 13).
 
 **The direction is settled, and dated: from 15 September 2026 a new setting goes in the database.** The
 rule is written where a contributor meets it, in
-[CONTRIBUTING.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md):
+[CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md):
 a new setting belongs in `hm_settings`, reached through the COM `Settings` object's `Property` and
 `PropertySet`, with a Control Panel editor - and **no new key is added to the `[Settings]` section of
 `hMailServer.ini`**. The file keeps only what is needed to reach the database or to be let in without
@@ -375,7 +375,9 @@ UpdateServiceWaitSeconds=180  ; how long the helper waits for the service before
 
 The trust settings (`UpdateTrustRootsFile`, `UpdateLogPublicKeyFile`, `UpdateSigningIdentity`,
 `UpdateSigningIssuer`, `UpdateSourceRepository`) default to the public Sigstore instance and
-this repository's release workflow; see the [[Settings Reference]].
+this repository's release workflow on GitHub; see the [[Settings Reference]]. The default feed is
+GitHub's API, which has answered 404 since GitHub suspended the project's account on 18 September 2026, so a check fails with
+`The update feed answered HTTP 404.` until `UpdateFeedUrl` names a feed that answers.
 
 | Key | Default | What you see when it is wrong |
 |---|---|---|

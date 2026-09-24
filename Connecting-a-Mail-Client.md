@@ -413,7 +413,7 @@ knows, so a message's time is the reader's time; **Undo** on three more actions 
 taken off, a signature change, a draft discarded; the blocked-tracker notice **counts what it
 kept out** and names the senders; **swipe actions and snooze presets** a reader chooses;
 **three stars** (a second in amber, a third in red) as `$Star2` and `$Star3`, which every IMAP
-client sees; **rows coloured by a rule**, Outlook's conditional formatting; **@mentions** in
+client sees; **rows coloured by a rule**, Outlook's conditional formatting; **`@`mentions** in
 the text, completed from the address book, which add the person to the recipients; a
 **formatted signature** with bold, italic, a link and an image; and **Report phishing** beside
 Junk, which sends the message to the domain's postmaster, files it as junk and blocks the

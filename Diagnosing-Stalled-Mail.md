@@ -5,7 +5,7 @@ This guide covers the case where mail is not moving and the server appears
 healthy: no crash, no error, the service is running, and the logs seem to stop
 mid-transaction. It exists because that exact shape of problem took three
 releases to track down
-([discussion #18](https://github.com/Progressiverobot/hmailserver/discussions/18)),
+(GitHub discussion 18),
 almost entirely because the server used to be silent about it.
 
 It is no longer silent. Read this before opening an issue — the answer is
@@ -137,8 +137,8 @@ Common causes, in the order they actually occur:
 | `script/save` slow | an `OnAcceptMessage` event script, or the database |
 | Nothing between `354` and silence | you are on a version older than 6.2.17; upgrade, because that is the version that added these lines |
 
-> **`DNSServer` was broken in 6.2.17 and 6.2.18. It was fixed in 6.2.19 (issue
-> #25).** On those two versions every lookup through a configured custom server
+> **`DNSServer` was broken in 6.2.17 and 6.2.18. It was fixed in 6.2.19 (GitHub
+> issue 25).** On those two versions every lookup through a configured custom server
 > failed: AAAA and CNAME queries returned `ERROR_TIMEOUT` in the same millisecond
 > they were issued, and the A query returned a status the resolver treated as "no
 > records". SpamAssassin was the visible symptom because it reports a failed
@@ -450,7 +450,7 @@ If the above does not identify it, open an issue with:
 3. Which scanners and event scripts are enabled.
 4. Whether the message eventually arrives, arrives twice, or never arrives.
 
-See [SUPPORT.md](https://github.com/Progressiverobot/hmailserver/blob/master/.github/SUPPORT.md).
+See [SUPPORT.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SUPPORT.md).
 
 Verified against the code
 -------------------------
@@ -489,5 +489,5 @@ hold budget and its log line); `Configuration::GetMaxNoOfDeliveryThreads` with t
 create scripts; the `smtpnoofretries` (4) and `smtpminutesbetweenretries` (60)
 defaults from the same scripts; and `ServerStatus::GetUnsortedMessageStatus` for the
 field order of `Status.UndeliveredMessages`. The wiki copy of this page differs from
-[hmailserver/docs/DiagnosingStalledMail.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/DiagnosingStalledMail.md)
+[hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md)
 only in these additions and in the link above to SUPPORT.md.

@@ -6,7 +6,7 @@ fails, what actually has to be replicated, and the three constraints that decide
 the shape of the whole thing. Everything here was verified against the code on
 21 August 2026 and re-checked against 6.2.28 on 8 September 2026; the *Verified
 against the code* section at the end says where. This wiki copy of
-[hmailserver/docs/WarmStandby.md](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/WarmStandby.md)
+[hmailserver/docs/WarmStandby.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/WarmStandby.md)
 adds the diagrams, the worked commands and the recovery-window table; everything
 else is the repository document verbatim.
 

@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://github.com/Progressiverobot/hmailserver/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here.
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here.
 
 
 Assurance case
@@ -28,8 +28,7 @@ Contents:
 
 ---
 
-1. What the software is
------------------------
+## 1. What the software is
 
 hMailServer is a mail server for Windows: an SMTP, IMAP and POP3
 implementation, with a management COM API, a Control Panel GUI, and optional
@@ -43,8 +42,7 @@ before any authentication has happened.
 
 ---
 
-2. Security requirements — the claims
--------------------------------------
+## 2. Security requirements — the claims
 
 These are the properties the project claims and argues for below.
 
@@ -59,13 +57,12 @@ These are the properties the project claims and argues for below.
 | **C7** | A user can verify that the software they downloaded is the software the project published. |
 
 What is explicitly **not** claimed is listed in
-[Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md) under *Out of scope*, and repeated in
+[Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) under *Out of scope*, and repeated in
 [Residual risk](#8-residual-risk).
 
 ---
 
-3. Threat model
----------------
+## 3. Threat model
 
 ### Actors
 
@@ -81,7 +78,7 @@ What is explicitly **not** claimed is listed in
 Administrators are **not** modelled as adversaries: an administrator can run
 event scripts and change configuration by design, so administrative access is
 equivalent to control of the service. This is stated in
-[Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md) and is a deliberate boundary, not an
+[Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) and is a deliberate boundary, not an
 oversight.
 
 ### Assets
@@ -103,8 +100,7 @@ configuration database; the availability of the service itself.
 
 ---
 
-4. Trust boundaries
--------------------
+## 4. Trust boundaries
 
 Each boundary below is a place where data changes trust level and must be
 checked.
@@ -165,14 +161,13 @@ flowchart TB
 
 ---
 
-5. Argument: secure design principles are applied
--------------------------------------------------
+## 5. Argument: secure design principles are applied
 
 **Economy of mechanism / single seam.** All configuration and management flows
 through one interface — the COM API in `Server/COM/` — used by the Control
 Panel, the regression suite and external scripts alike. There is no second,
 lightly-tested management path to audit. This is the layering documented in
-[Architecture](https://github.com/Progressiverobot/hmailserver/blob/master/ARCHITECTURE.md).
+[Architecture](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md).
 
 **Complete mediation.** Mail access is mediated per account below B3; the
 persistence layer is reached only through the business objects, not directly
@@ -208,13 +203,12 @@ release.
 
 ---
 
-6. Argument: common implementation weaknesses are countered
------------------------------------------------------------
+## 6. Argument: common implementation weaknesses are countered
 
 ### Injection (CWE-89)
 
 SQL is **exclusively parameterised**, as a stated project rule in
-[Contributing](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md): *"Use parameterised SQL
+[Contributing](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md): *"Use parameterised SQL
 exclusively — never build SQL strings manually."* Message and header content
 therefore never becomes query structure. The rule is enforced at review, and
 the persistence layer offers parameterised interfaces as the path of least
@@ -307,8 +301,7 @@ not the transport, is still what is trusted.
 
 ---
 
-7. Evidence
------------
+## 7. Evidence
 
 | Claim | Where the evidence is |
 |---|---|
@@ -401,8 +394,7 @@ useful.
 | The installer was not Authenticode-signed before 6.3.1 | The project | **Closed 11 September 2026:** the installer is signed with Azure Artifact Signing (the service formerly called Trusted Signing) from 6.3.1, with an RFC 3161 countersignature, naming Progressive Robot Ltd. Releases are immutable, so 6.3.0 and earlier stay unsigned. SmartScreen still warns until reputation accumulates, which a new installer every few weeks never does; the Sigstore bundle remains the check that proves provenance for every asset |
 
 
-8. Residual risk
-----------------
+## 8. Residual risk
 
 Stated plainly, because an assurance case that claims no residual risk is not
 credible.
@@ -436,7 +428,7 @@ credible.
   CFG is a mitigation, not a boundary: a defect that overwrites data rather
   than a pointer is unaffected.
 - **Bus factor is 1.** A single maintainer performs security triage and
-  releases. See [Governance](https://github.com/Progressiverobot/hmailserver/blob/master/GOVERNANCE.md) — a slow security response is a
+  releases. See [Governance](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md) — a slow security response is a
   realistic failure mode.
 - **Administrators are inside the boundary.** Anyone who can administer the
   server can run code on it. Operators must treat administrative credentials
@@ -451,4 +443,4 @@ This assurance case should be revisited whenever the threat model changes — a
 new listener, a new external integration, a new authentication mechanism — and
 at minimum reviewed against the codebase once a year. Corrections are welcome
 through the normal pull-request process described in
-[Contributing](https://github.com/Progressiverobot/hmailserver/blob/master/.github/CONTRIBUTING.md).
+[Contributing](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md).

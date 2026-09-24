@@ -213,16 +213,16 @@ for a security-relevant product and they would be prerequisites if scope ever
 changed:
 
 * SPDX and CycloneDX SBOMs attached to every release
-  ([`sbom.yml`](https://github.com/Progressiverobot/hmailserver/blob/master/.github/workflows/sbom.yml)), including the native
+  ([`sbom.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/sbom.yml)), including the native
   dependencies — OpenSSL, Boost and libpq — that a source-tree scan does not see.
   That matters for exactly the purpose an SBOM has: without them, anyone checking a
   release against a CVE feed would have concluded this server does not link OpenSSL.
 * An inventory of **every binary committed to the repository** — 40 files, each
   with a SHA-256, an upstream, a version, a licence and a reason it is in the
-  tree ([`third-party-binaries.json`](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/third-party-binaries.json), explained in
-  [Third-Party Binaries](https://github.com/Progressiverobot/hmailserver/blob/master/hmailserver/docs/ThirdPartyBinaries.md)). Checked on every push and
+  tree ([`third-party-binaries.json`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json), explained in
+  [Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md)). Checked on every push and
   pull request by
-  [`verify-binary-provenance.yml`](https://github.com/Progressiverobot/hmailserver/blob/master/.github/workflows/verify-binary-provenance.yml),
+  [`verify-binary-provenance.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/verify-binary-provenance.yml),
   which fails the build if a committed binary changes hash *or* if one appears
   that the inventory does not describe. The SBOM answers "what does this link
   against"; this answers the separate question "what unreviewable files are in
@@ -230,11 +230,11 @@ changed:
 * **Every release asset signed**, with Sigstore cosign, keyless via OIDC, the
   signature recorded in the public Rekor transparency log and verified in the same
   job so a malformed bundle cannot reach a user
-  ([`sign-release.yml`](https://github.com/Progressiverobot/hmailserver/blob/master/.github/workflows/sign-release.yml)). Keyless
+  ([`sign-release.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/sign-release.yml)). Keyless
   deliberately: for a single-maintainer project a long-lived signing key held in CI
   is itself the thing most worth stealing.
 * A documented security policy and private disclosure route
-  ([Security Policy](https://github.com/Progressiverobot/hmailserver/blob/master/SECURITY.md)), plus a machine-readable `security.txt`
+  ([Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md)), plus a machine-readable `security.txt`
   (RFC 9116) served at `/.well-known/security.txt` by the web services listener.
 * Static analysis, CodeQL and OpenSSF Scorecard in CI; a full regression suite
   gating every release.
@@ -246,7 +246,7 @@ changed:
   Product Liability Directive row was closed on 7 September 2026 against this
   document's determination.
 
-Still outstanding, and tracked in [Roadmap.md](https://github.com/Progressiverobot/hmailserver/blob/master/Roadmap.md): **Authenticode**
+Still outstanding, and tracked in [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md): **Authenticode**
 signing of the installer. Cosign and Authenticode are complementary rather than
 alternatives — SmartScreen and the UAC prompt care about Authenticode and know
 nothing about Sigstore, so a downloaded installer is verifiable by anyone who checks
