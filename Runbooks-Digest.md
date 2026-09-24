@@ -2,6 +2,12 @@
 
 What each runbook in the repository covers, its procedures and prerequisites, and where its claims were checked against the code. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
 
+> GitHub has been unavailable to the project since 18 September 2026, and its home is GitLab:
+> <https://gitlab.com/Progressiverobot/hmailserver>. Where this page names a file under `.github/` it is
+> the tree of 4 and 8 September: `CONTRIBUTING.md`, `SECURITY.md` and `SUPPORT.md` have been at the
+> repository root since 24 September 2026, and the workflows it says run are GitHub Actions workflows,
+> which do not run on GitLab. GitLab has no CI yet, so their checks are run by hand ([[Contributing]]).
+
 
 Scope: the thirteen files `hmailserver/docs/` held on 4 September 2026; the documents added since are listed, not digested, under *The documents added since* in section 0, and the figures the page quotes were brought up to master `540347500` on 24 September 2026. Checked against the working tree at branch `server-fixes-wave` (HEAD 4d5da3f) on 2026-09-04; sections 1, 2, 6, 6a, 7, 8, 10, 12a and 13 re-checked against master 40ae9491d (the tree 6.2.28 was cut from later that day) on 2026-09-08. Paths below are relative to the repository root `c:/Users/chris/Documents/projects/hmailserver/`. Where a doc claim disagrees with the code, the code wins and the disagreement is listed under "Stale or wrong in the doc" for that document and again in the summary at the end.
 
@@ -422,7 +428,7 @@ converting an existing fetch account.
 - Binary inventory: 40 entries in `third-party-binaries.json`; `verify-binary-provenance.yml` runs on push and pull_request, warns (not fails) on `remove-*` dispositions (source: json artifact count; verify-binary-provenance.yml:35-38,89-90,152-153)
 - Signing: `sign-release.yml` uses `sigstore/cosign-installer` (pinned to v3.10.1 SHA), `sign-blob`/`verify-blob` bundles (source: sign-release.yml:32-33,113-114)
 - `.github/SECURITY.md` exists; `security.txt` served at `/.well-known/security.txt` by `WebServicesServer` — "for hosted domains with a postmaster address", no enable setting of its own (source: hmailserver/source/Server/Common/Util/WebServicesServer.cpp:476-479,891)
-- CodeQL now analyses BOTH `csharp` and `c-cpp` (source: .github/workflows/codeql.yml:88,229); `scorecard.yml` exists
+- CodeQL analysed BOTH `csharp` and `c-cpp` while it ran on GitHub (source: .github/workflows/codeql.yml:88,229); `scorecard.yml` exists
 - "Authenticode signing of the installer is still outstanding" is the doc's claim, and it is **stale**: the installer is Authenticode-signed from 6.3.1 (Azure Artifact Signing, Progressive Robot Ltd, countersigned; [[Installing hMailServer]]). `RegulatoryScope.md` still says outstanding at master `540347500` (RegulatoryScope.md:172)
 
 ### Stale or wrong in the doc
