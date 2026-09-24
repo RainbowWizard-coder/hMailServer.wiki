@@ -10,21 +10,23 @@
 > This page began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
-There are **55 pages** in **eight groups**. The tree is only ever two levels deep: a
-heading and a click, never a heading, a sub-heading and a click.
+There are **55 pages** in **eight groups** in 6.3.3, and **64** in the tree after it (master
+540347500, not yet released), which adds the nine marked *(tree)* in the table below. The
+tree is only ever two levels deep: a heading and a click, never a heading, a sub-heading
+and a click.
 
 ```mermaid
 flowchart LR
-    ROOT(["hMailServer Control Panel<br/>55 pages, 8 groups"])
+    ROOT(["hMailServer Control Panel<br/>55 pages in 6.3.3, 64 in the tree after it<br/>8 groups"])
     ROOT --- TOP["Top level<br/>Welcome<br/>Dashboard<br/>About"]
-    ROOT --- M["Monitoring and troubleshooting<br/>Server status<br/>Delivery queue<br/>Diagnosing stalled mail<br/>Message trace<br/>Live logs<br/>Diagnostics<br/>MX query<br/>External setup<br/>DNS records<br/>Logging<br/>API and monitoring<br/>REST API keys"]
-    ROOT --- A["Accounts and domains<br/>Domains<br/>Public folders<br/>Groups"]
-    ROOT --- F["Mail flow and delivery<br/>Delivery of e-mail<br/>Routes<br/>Incoming relays<br/>Rules<br/>Server messages<br/>Server sendout"]
-    ROOT --- S["Spam and virus filtering<br/>Spam filtering overview<br/>Quarantine<br/>Anti-spam settings<br/>SURBL servers<br/>DNS blacklists<br/>White list<br/>Blocked senders<br/>Greylisting white list<br/>Virus scanning overview<br/>Anti-virus settings<br/>Blocked attachments"]
+    ROOT --- M["Monitoring and troubleshooting<br/>Server status<br/>Delivery queue<br/>Diagnosing stalled mail<br/>Message trace<br/>Suppression list (tree)<br/>Journaling and dual delivery (tree)<br/>Audit trail (tree)<br/>Live logs<br/>Diagnostics<br/>MX query<br/>External setup<br/>DNS records<br/>Logging<br/>API and monitoring<br/>REST API keys"]
+    ROOT --- A["Accounts and domains<br/>Domains<br/>Public folders<br/>Groups<br/>Administrator roles (tree)"]
+    ROOT --- F["Mail flow and delivery<br/>Delivery of e-mail<br/>Routes<br/>Remote domains (tree)<br/>Incoming relays<br/>Rules<br/>Server messages<br/>Server sendout"]
+    ROOT --- S["Spam and virus filtering<br/>Spam filtering overview<br/>Quarantine<br/>Anti-spam settings<br/>SURBL servers<br/>DNS blacklists<br/>White list<br/>Blocked senders<br/>Allow and block list (tree)<br/>Greylisting white list<br/>Greylisting bypass list (tree)<br/>Domain white and black list (tree)<br/>Virus scanning overview<br/>Anti-virus settings<br/>Blocked attachments"]
     ROOT --- C["Connections and protocols<br/>Protocols<br/>TCP/IP ports<br/>Web services and autoconfiguration<br/>DNS resolver"]
     ROOT --- L["TLS and certificates<br/>SSL certificates<br/>Certificates, ACME<br/>Transport encryption overview<br/>SSL/TLS<br/>Transport security"]
     ROOT --- P["Access and abuse protection<br/>Authentication<br/>Directory authentication, LDAP<br/>Directory synchronisation<br/>Administrative access<br/>Auto-ban<br/>IP ranges"]
-    ROOT --- W["Maintenance<br/>Backup and restore<br/>Performance<br/>Advanced<br/>Event scripts<br/>Server limits and expert settings"]
+    ROOT --- W["Maintenance<br/>Setting profiles (tree)<br/>Backup and restore<br/>Performance<br/>Advanced<br/>Event scripts<br/>Server limits and expert settings"]
 ```
 
 *The eight group names carry an ampersand on screen — "Monitoring & troubleshooting" — spelled out here so the diagram renders everywhere.*
@@ -50,8 +52,10 @@ database** (`hm_inisettings`, from schema 6042), whether the cell says `hMailSer
 only when it has no session, and writes it over COM only: a Control Panel with no session
 cannot change one even on the server itself, and says so rather than writing a line the
 server would undo (`Services/IniFeatureStore.cs`). A value typed into the file is reported as
-HM5804 and put back at the next start. "Restart" in the last column still holds - the value
-is stored at once and read at the next start. `[Database]`, `[Directories]`, `[LDAP]`,
+HM5804 and put back at the next start. "Restart" in the last column is 6.3.3's answer: since
+23 September 2026 a save in the tree applies at once for 211 of the 241 keys, and each field
+carries a line saying so - *Applies on save*, *After reinitialize* (28 keys, applied by the
+pending bar's **Apply now**) or *After a restart* (2). `[Database]`, `[Directories]`, `[LDAP]`,
 `[SendingLimits]`, `[SendingLimitsOverrides]` and `hMailServerApiKeys.ini` stay in their
 files ([[Settings Overview]]).
 
@@ -63,6 +67,9 @@ files ([[Settings Overview]]).
 | **Monitoring & troubleshooting → Delivery queue** | `queue` | Outbound mail waiting; view the source, retry or delete individual messages | actions only | at once |
 | **Monitoring & troubleshooting → Diagnosing stalled mail** | `stalledmail` | Which half stalled (accepting or delivering), debug logging on and off, the settings that bound a session | COM `Logging.*` | at once |
 | **Monitoring & troubleshooting → Message trace** | `messagetrace` | What happened to one message, by sender or recipient (needs `MessageTraceEnabled`) | actions only | at once |
+| **Monitoring & troubleshooting → Suppression list** *(tree)* | `suppressions` | Addresses a domain no longer sends to because mail to them bounced - visible, and removable by hand | the database, through COM | at once |
+| **Monitoring & troubleshooting → Journaling and dual delivery** *(tree)* | `journaling` | A copy of a domain's mail, or of one account's, sent to an address - as an envelope report with the message attached, or as the message itself (server administrator only) | the database (`hm_journalrules`), through COM | at once |
+| **Monitoring & troubleshooting → Audit trail** *(tree)* | `audit` | Who changed what, when, over which interface and from where - every administrative change one row of a hash chain - and a setting put back to the value it had (server administrator only) | read-only, plus *Put back* | at once |
 | **Monitoring & troubleshooting → Live logs** | `logs` | Real-time colour-coded log tail — **local server only** | — | — |
 | **Monitoring & troubleshooting → Diagnostics** | `diagnostics` | Built-in self-test, plus the last message-store consistency scan | — | — |
 | **Monitoring & troubleshooting → MX query** | `mxquery` | Look up any domain's MX records using the server's own resolver | — | — |
@@ -74,8 +81,10 @@ files ([[Settings Overview]]).
 | **Accounts & domains → Domains** (on-screen "Domains & accounts") | `domains` | Domains, accounts, aliases, distribution lists, domain aliases, DKIM | COM `Domains` | at once |
 | **Accounts & domains → Public folders** | `publicfolders` | Shared IMAP folders and their permissions | COM `Settings.PublicFolders` | at once |
 | **Accounts & domains → Groups** | `groups` | Account groups, used for public-folder permissions | COM `Settings.Groups` | at once |
+| **Accounts & domains → Administrator roles** *(tree)* | `roles` | Who may administer what: the four built-in roles (server administrator, domain administrator, help desk, auditor), custom roles, and the accounts that hold each in which domains | the database, through COM | at once |
 | **Mail flow & delivery → Delivery of e-mail** | `delivery` | Retry schedule and delivery limits, the smart-host relayer and its OAuth2, rule loop limit; new editors in 6.2.28 for PIPELINING, CHUNKING and hard-linked local copies, which the server itself has done since 6.2.25 | COM `Settings` + INI | COM at once; INI needs a restart |
 | **Mail flow & delivery → Routes** | `routes` | Per-domain delivery overrides | COM `Settings.Routes` | at once |
+| **Mail flow & delivery → Remote domains** *(tree)* | `remotedomains` | Per remote domain: the TLS this server demands in each direction, the size and connections it will attempt, recipient verification for a domain it backs up - and, since 24 September 2026, gateway encryption to a partner's key | COM `Settings.RemoteDomainPolicies` | at once |
 | **Mail flow & delivery → Incoming relays** | `relays` | Upstream gateways (spam filters, load balancers) whose IP addresses should not count as the connecting client in anti-spam host checks | COM `Settings.IncomingRelays` | at once |
 | **Mail flow & delivery → Rules** (on-screen "Global rules") | `rules` | Server-wide mail rules, evaluated top to bottom | COM `Application.Rules` | at once |
 | **Mail flow & delivery → Server messages** | `servermessages` | The text of bounces and system messages | COM `Settings.ServerMessages` | at once |
@@ -87,7 +96,10 @@ files ([[Settings Overview]]).
 | **Spam & virus filtering → DNS blacklists** | `dnsbl` | IP blocklists checked against connecting servers | COM collection | at once |
 | **Spam & virus filtering → White list** | `spamwhitelist` | Senders exempt from spam checking | COM collection | at once |
 | **Spam & virus filtering → Blocked senders** | `blockedsenders` | Claimed sender addresses and domains refused with a score | COM collection | at once |
+| **Spam & virus filtering → Allow and block list** *(tree)* | `senderlist` | Addresses and domains every account wants or does not - the server's list, below each account's own list and its domain's; an entry may be a URL | COM `AntiSpam.SenderList` | at once |
 | **Spam & virus filtering → Greylisting white list** | `greylistwhitelist` | Senders exempt from greylisting only | COM collection | at once |
+| **Spam & virus filtering → Greylisting bypass list** *(tree)* | `greylistbypass` | Domains and HELO suffixes let past greylisting only when the message passes SPF, DKIM or DMARC as the entry requires | COM `AntiSpam.GreyListingBypassEntries` | at once |
+| **Spam & virus filtering → Domain white and black list** *(tree)* | `domainpolicylist` | Sending domains this server has decided about, by envelope domain or HELO suffix: white skips greylisting and the score's refusals, black is refused at `MAIL FROM` | COM `AntiSpam.DomainPolicyList` | at once |
 | **Spam & virus filtering → Virus scanning overview** | `virusoverview` | Read-only judgement of whether the configured scanners can actually run | read-only | — |
 | **Spam & virus filtering → Anti-virus settings** | `antivirus` | ClamAV, ClamWin or a custom scanner; action on detection; what to do when a scanner cannot run | COM `Settings.AntiVirus` + INI | COM at once; INI needs a restart |
 | **Spam & virus filtering → Blocked attachments** | `blockedattachments` | Attachment-name wildcards (`*.exe`) to strip — only when attachment blocking is on in Anti-virus settings | COM collection | at once |
@@ -106,6 +118,7 @@ files ([[Settings Overview]]).
 | **Access & abuse protection → Administrative access** | `adminaccess` | Administrator password, mailbox password policy, two-factor authentication | COM + INI | COM at once; INI needs a restart |
 | **Access & abuse protection → Auto-ban** | `autoban` | Failed-logon banning, per-name lockout, logon tarpit | COM `Settings` + INI | COM at once; INI needs a restart |
 | **Access & abuse protection → IP ranges** | `ipranges` | Who may connect, authenticate and relay | COM `Settings.SecurityRanges` | at once |
+| **Maintenance → Setting profiles** *(tree)* | `profiles` | The four setting profiles - office, gateway, relay, sender - each with its difference from this server, applied with a box to tick where an entry closes a listener or weakens a check, put back, or the shipped settings kept | COM `Settings.GetProfile`, `ApplyProfile`, `RevertProfile` | as each setting's own mark says |
 | **Maintenance → Backup & restore** | `backup` | Backup contents, destination, schedule, verification and restore | COM `Settings.Backup` + INI | COM at once; INI needs a restart |
 | **Maintenance → Performance** | `performance` | Caching, connection and thread tuning, message indexing, database connections | COM + INI + `[Database]` | COM at once; INI needs a restart |
 | **Maintenance → Advanced** | `advanced` | Default domain, IPv6 preference, mirroring and archiving, disk-space limits, the scripting engine | COM + INI | COM at once; INI needs a restart; the script engine reloads on Save |
@@ -204,8 +217,11 @@ maintenance notices:
 Several pages open a modal dialog rather than editing in place. These are the ones worth
 recognising.
 
-**Domain properties** — opened with **Properties** on the Domains page. Seven tabs today:
-General, Names, Limits, Signature, Relay, Out of office, DKIM.
+**Domain properties** — opened with **Properties** on the Domains page. Seven tabs in 6.3.3:
+General, Names, Limits, Signature, Relay, Out of office, DKIM. Fourteen in the tree after
+6.3.3, not yet released: General, Names, Limits, Signature, Relay, Out of office, **Tagging
+and disclaimer**, **Impersonation protection**, DKIM, **Allow and block list**, **Quarantine
+digest**, **Reports received**, **Restricted delivery** and **Levels**.
 
 ![The Domain dialog, General tab: Domain enabled, Postmaster address, and an Active Directory domain box with a Browse button](images/cp-domain-dialog.png)
 
@@ -224,8 +240,12 @@ value** button:
 *The same record, checked against live DNS, is on **Monitoring & troubleshooting → DNS records**, alongside SPF, DMARC, MTA-STS and TLS-RPT.*
 
 **Account properties** — opened with **Edit** on the Domains page, or by double-clicking
-an account. Twelve tabs today: General, Forwarding, Auto-reply, Spam, Signature, Sieve,
-External, App passwords, Two-factor, Rules, Folders, Directory.
+an account. Twelve tabs in 6.3.3: General, Forwarding, Auto-reply, Spam, Signature, Sieve,
+External, App passwords, Two-factor, Rules, Folders, Directory. Fifteen in the tree after
+6.3.3, not yet released: **Recovery** after Two-factor, the Active Directory tab renamed
+**Windows directory**, and **Directory entry** (the organisation directory's title,
+department, phones and photo) and **Levels** at the end; General gains restricted delivery
+and a read-only line saying whether the person turned zero-access encryption on.
 
 ![The Account dialog, General tab: Account enabled, Administration level, Quota, first and last name, a New password box with a "Generate strong password" button, and Last logon](images/cp-account-dialog.png)
 
@@ -244,7 +264,7 @@ panel.
 
 ![The Distribution list dialog: List is active, the list address, "Who may send to this list" set to "Public — anyone can send", Require SMTP authentication, and Require sender address](images/cp-distribution-list.png)
 
-*6.2.10. Today the dialog also carries a moderator address (empty = no moderation), a bounce address, and a note explaining that "anyone in the domain" only means the sender **claims** a hosted address unless authentication is also required.*
+*6.2.10. Today the dialog also carries a moderator address (empty = no moderation), a bounce address, and a note explaining that "anyone in the domain" only means the sender **claims** a hosted address unless authentication is also required. In the tree after 6.3.3, not yet released, it also takes a **membership query** (every active account of a domain, a pattern or the server, evaluated when a message is sent) and the **list manager**'s fields - who may join, an archive and how long it is kept, a digest hour, a subject prefix, a footer and an owner ([[Mailing Lists]]).*
 
 **Port binding** — opened with **Edit** on the TCP/IP ports page.
 
