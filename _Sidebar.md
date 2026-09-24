@@ -1,4 +1,4 @@
-**[[Hmail Server]]** — full index
+**[[Home]]** — full index
 
 **Start here**
 - [[What hMailServer Is and Is Not]]
@@ -65,3 +65,12 @@
 - [[Changes-Since-6210|Changes-Since-6210]]
 - [[Version-History-to-6210|Version-History-to-6210]]
 - [[Glossary]]
+
+---
+
+**About this wiki**
+- hMailServer 6.3.3 is the latest release (schema 6040)
+- Pages also describe the tree after 6.3.3 (schema 6096), not yet released, and say so where they do
+- AGPL-3.0-or-later
+- [Repository](https://gitlab.com/Progressiverobot/hmailserver)
+- [Report a documentation error](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issuable_template=Default): an issue with the `documentation` label
