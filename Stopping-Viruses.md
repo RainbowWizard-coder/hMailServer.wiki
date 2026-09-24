@@ -1,6 +1,6 @@
 # Stopping Viruses
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The sandbox, sealed mail and the rule conditions on attachments (§11.6a to §11.6c) were added against the tree after 6.3.3 (master 540347500) on 24 September 2026, and are not yet released.
 
 
 hMailServer does not scan for viruses itself. It hands each message to an engine you
@@ -315,6 +315,55 @@ Two facts about how it behaves that are not obvious from the page:
   inside archives, and it cannot see the real type of a file whose extension lies. It is a
   policy control, not a scanner — which is why it is worth running *alongside* one rather
   than instead.
+
+#### 11.6a Attachments opened in a sandbox (in the tree after 6.3.3)
+
+*Not yet released (schema 6091, 24 September 2026).* ClamAV says whether a file is *known*
+to be bad. What an unknown file does when it is opened takes a **sandbox** - a machine that
+opens it and watches - and minutes. With `SandboxEnabled` on and both addresses set
+(`SandboxSubmitUrl`, `SandboxVerdictUrl`), a message from outside whose attachment is an
+executable, a script, an archive or an office document (`SandboxTypes`) is **held** - in no
+mailbox and not in the quarantine - while the sandbox opens each file, and the answer decides:
+
+| The sandbox says | What happens |
+|---|---|
+| every file clean | delivered, with an `X-hMailServer-Sandbox: clean (...)` header |
+| a file malicious, or suspicious at or above `SandboxScoreThreshold` (70) | quarantined with the verdict as the reason; returned to its sender with `5.7.1` while the quarantine is off |
+| an error, once every file has answered, or no answer within `SandboxTimeoutMinutes` (15) | `SandboxTimeoutAction`: delivered with a header saying so, or returned to its sender |
+
+- **What your own users send is not uploaded** to the third party - authenticated SMTP, the
+  webmail and the send API - unless `SandboxInternalMail` is turned on.
+- **No vendor adapter is shipped.** The sandbox is any HTTP service that answers a two-route
+  contract (a submit and a verdict), which you run or subscribe to; verdicts are remembered by
+  the file's SHA-256, so a file seen before is not submitted again.
+- The held messages are on `GET /api/v1/sandbox/held` and the Control Deck's queue page, with
+  release and discard on the audit trail; the Control Panel's *External setup* page says
+  whether the configuration is complete.
+- It is **off** until you name a sandbox, and cannot be saved on while either address is empty.
+
+[Sandbox.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Sandbox.md)
+has the contract a sandbox service must answer.
+
+#### 11.6b A message sealed end to end
+
+*In the tree after 6.3.3, not yet released.* A message encrypted to its recipient -
+S/MIME or PGP/MIME, sealed end to end - carries its content as ciphertext:
+
+- the **virus scanner** still scans it, and what it examines is ciphertext; a clean result
+  is not a verdict on the message, and the application log now says the content *could not be
+  examined*. It is deliberately not treated as a scanner failure, so a server set to hold
+  unscannable mail does not hold every encrypted message. **A message that arrives encrypted
+  is not scanned: the mail client, and the person, are the last check.**
+- the **blocked-attachment list never rewrites it**: its ciphertext is one attachment by type,
+  and replacing it would destroy the message for nothing. The log says it was left alone.
+
+#### 11.6c Rules on the attachment's name and type
+
+*In the tree after 6.3.3, not yet released.* The mail flow rules gained a condition on the
+**attachment name** and, in the outbound content policy, one on the **attachment type read
+from its bytes** rather than its name - a renamed `.exe` is still an executable - with
+actions that quarantine, reject with a text, or warn the sender. A rule can therefore hold or
+refuse what the blocked-attachment list would only rename. See [[Rules and Sieve]].
 
 ---
 

@@ -1,6 +1,6 @@
 # Stopping Spam
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The additions of the tree after 6.3.3 - hardened greylisting, the SMTP policy switches, the allow and block lists and digests, impersonation protection, spam traps, country blocking and complaints - were added against master 540347500 on 24 September 2026 (§10.4a, §10.7b, §10.10a, §10.15), each labelled as not yet released.
 
 
 hMailServer filters in layers. Each one is cheap, each catches a different kind of junk,
@@ -247,6 +247,32 @@ customer-facing domain and rely on the score-based layers.
 The button **Clear greylisting triplets** on that tab empties the table, which makes every
 sender new again — useful after a migration, unhelpful on a Monday morning.
 
+#### 10.4a Greylisting, hardened (in the tree after 6.3.3)
+
+*Not yet released (schema 6072, 18 September 2026).* Three additions, each **off by
+default** except the first:
+
+- **The triplet key no longer truncates.** Each address is keyed by a digest of the whole
+  address with its domain lower-cased, so two long addresses that share their first 200
+  characters are two triplets, and `A@Example.com` and `a@example.com` are one - a change
+  at the defaults that makes a sender wait once less, never once more.
+- **A sliding wait and an abuse lock.** With `GreyListingSlideOnEarlyRetry` on, each retry
+  before the window opens moves the window on by the initial delay, so a bot that retries
+  from a timer never reaches it. With `GreyListingAbuseThreshold` above 0 (the operator who
+  asked for it uses 20), the attempt that reaches it is answered
+  `550 5.7.1 Too many delivery attempts before the greylisting delay had passed. ...` and the
+  triplet is locked for `GreyListingAbuseLockMinutes` (60). It counts **attempts**, not
+  retries: a server delivering twenty queued messages to one recipient down one connection
+  makes twenty attempts in seconds, so think of the bulk sender before turning it on. A
+  triplet that has passed once is never refused.
+- **The greylisting bypass list** (**Spam & virus filtering → Greylisting bypass list**,
+  `/api/v1/greylisting-bypass`): a domain or a HELO suffix let past greylisting only when the
+  message passes SPF, DKIM or DMARC **for that name** - at least one required, and a pass for
+  some other identity counts for nothing. It is a privilege granted to named partners,
+  where `BypassGreylistingOnSPFSuccess` grants it to every SPF pass in the world, a
+  hijacked mailbox at a large provider included. It skips greylisting only; every spam test
+  still runs.
+
 ---
 
 ### 10.5 DNS blacklists (DNSBL)
@@ -421,6 +447,26 @@ flowchart TD
 > empty this test does nothing at all, deliberately. Matching is **exact**, so a suffix of
 > a trusted name is not trusted.
 
+### 10.7b SMTP policy the score cannot express (in the tree after 6.3.3)
+
+*Not yet released (schema 6073, 18 September 2026).* All **off by default**:
+
+| Setting | What it does |
+|---|---|
+| `UseSPFSoftFailScore`, `UseSPFTempErrorScore`, `UseSPFPermErrorScore` | Score SPF's SoftFail (`~all`), TempError (the check did not finish) and PermError (the record is unusable) on their own, as a hard Fail is scored. 0 is "not scored", as before |
+| `SPFTempErrorDefer` | Answer a TempError with `451 4.4.3` for the transaction - RFC 7208's own answer - so a resolver blip defers the message rather than scoring it |
+| `RejectMultiRcptNullSender` | A null sender (`MAIL FROM:<>`) naming a second recipient is refused `550 5.7.1`, and its `DATA` too: a delivery report has one recipient, so this is backscatter or a probe |
+| `BanMultiRcptNullSender`, `BanMultiRcptNullSenderHours` | Also ban the connecting address through the auto-ban, for 24 hours by default |
+
+And the **domain white and black list** (**Spam & virus filtering → Domain white and black
+list**, `/api/v1/domain-policy-list`), keyed by the **envelope domain or the HELO suffix**
+rather than by IP address - for the correspondent whose sending hosts change every week. It
+is consulted at `MAIL FROM` for unauthenticated sessions of an IP range that runs the spam
+tests: **black** is `550 5.7.1 Mail from <name> is refused by this server's policy.` before
+anything else runs; **white** skips greylisting, is not deferred for an SPF TempError and is
+not refused by the score, while every test still runs and logs. It never overrides
+authentication.
+
 ### 10.7a Telling the reader: the external-sender tag and the first-contact note
 
 *In the tree after 6.3.3, not yet released (schema 6044).*
@@ -562,6 +608,35 @@ Three design notes taken straight from the code, because all three surprise peop
   holds rather than replacing it with an empty list — otherwise one database hiccup would
   silently unblock every listed sender for the life of the process.
 
+#### 10.10a Allow and block lists, and the quarantine digest (in the tree after 6.3.3)
+
+*Not yet released (schema 6046).* Beside the three lists above, which act during the SMTP
+conversation, there is one per-recipient list at **three levels**: each account's own
+**safe and blocked senders**, kept by the person in the webmail; a **domain's** allow and
+block list (the domain dialog's *Allow and block list* tab); and the **server's**
+(**Spam & virus filtering → Allow and block list**). They are read at local delivery, once
+per recipient, after the spam tests, and **the nearest wins**: the account's list, then its
+domain's, then the server's - the reverse of Microsoft 365's order, because the person the
+message is addressed to is the one who can tell whether they wanted it. An administrator who
+needs a sender stopped for everyone, whatever anybody's own list says, still has
+**Blocked senders**.
+
+| | The message was classified as spam | It was not |
+|---|---|---|
+| **Allowed** | Delivered unmarked for this recipient | Delivered as it is |
+| **Blocked** | Held in the quarantine for this recipient (marked and delivered when the quarantine is off) | The same |
+
+A block **never deletes**. An entry is an address, a domain (and its subdomains) or, since
+17 September 2026, a **URL** - `https://bad.example/...` is stored as `bad.example/` and
+covers a link in the message to that host, whoever sent it. An entry matches the envelope
+sender or the `From` header, because a mailing service's envelope carries its own address.
+
+The **quarantine digest** is one plain-text message a day to each account of a domain that
+has something newly held for it, with a link under each entry that delivers it, one that
+delivers them all and one that stops the digest. It needs the quarantine on, a
+`QuarantineDigestBaseUrl` the links point at (empty: no digest is sent), and the domain's
+*Quarantine digest* switch and hour; an empty digest is never sent.
+
 ---
 
 ### 10.11 Quarantine, and per-account overrides
@@ -582,6 +657,14 @@ That is a different decision, not a tidier one:
 
 A verdict reached **before** the body has no message to hold, so it stays a refusal. That
 is arithmetic, not a limitation waiting to be fixed.
+
+*In the tree after 6.3.3, not yet released,* the quarantine also holds what a mail flow rule
+sends there (`Rule: <name>`), what impersonation protection holds (§10.15) and what a
+recipient's blocked-senders list holds (§10.10a). Two other holding places are **not** the
+quarantine: a message from a signed-in account that compromised-account detection keeps
+out of the queue sits in the **review** queue (`/api/v1/review`, the Deck's *Held for
+review*; [[Security Hardening]]), and an attachment waiting for a sandbox's verdict is held
+in no mailbox and not in the quarantine ([[Stopping Viruses]]).
 
 **Per-account overrides** are on the account dialog's **Spam** tab and apply at delivery,
 to that account's own copy only:
@@ -619,6 +702,13 @@ configure:
 | Authentication required for this route | `530 SMTP authentication is required.` | — |
 | Per-account delete threshold reached | — (already accepted) | `SMTPDeliverer - Message N: not delivered to <addr> - the score S reached the account's spam delete threshold T.` |
 | Per-account filtering off | — | `SMTPDeliverer - Message N: delivered to <addr> unmarked - spam filtering is disabled for the account.` |
+| *Tree after 6.3.3:* domain black list | `550 5.7.1 Mail from <name> is refused by this server's policy.` at `MAIL FROM` | — |
+| *Tree after 6.3.3:* SPF TempError deferred | `451 4.4.3` | — |
+| *Tree after 6.3.3:* null sender, second recipient | `550 5.7.1` at `RCPT TO`, and at `DATA` | — |
+| *Tree after 6.3.3:* greylisting abuse lock | `550 5.7.1 Too many delivery attempts before the greylisting delay had passed. ...` | one line per lock |
+| *Tree after 6.3.3:* a spam trap addressed | `550 Unknown user` - the same words as any unknown address | one line per hit, one per ban |
+| *Tree after 6.3.3:* country policy | the connection is refused before the greeting | — |
+| *Tree after 6.3.3:* a mail flow rule rejects | `550 5.7.1` with the rule's text, or naming the rule | — |
 
 Per-test timings are in the **debug** log, one line per test:
 
@@ -690,6 +780,43 @@ server, in the order you should turn things on:
 
 Check your work on **Spam filtering overview**, which will tell you if any of it is
 switched on and inert.
+
+---
+
+### 10.15 More layers in the tree after 6.3.3
+
+*None of these is in a released version yet, and each is off, or inert, until an
+administrator sets it.*
+
+**Impersonation protection** (schema 6087; the domain dialog's *Impersonation protection*
+tab). Microsoft 365's anti-phishing policy, per domain. On mail from outside, a display name
+that is an active account's person or a named **protected person** while the address is not
+theirs, and a sender domain one edit or one look-alike character (`rn` for `m`, `1` for `l`,
+a Cyrillic `а`, an IDNA spelling) from a hosted domain or a named **protected partner**, are
+flagged with `X-hMailServer-Impersonation` - which the webmail turns into a warning bar - or
+held in the quarantine, as the domain chooses. A sender the reader marked safe is exempt.
+
+**Spam traps** (the domain's spam traps, over REST, the Deck and COM). Addresses that were
+never real and never given to anybody, so a message to one is from a harvested or guessed
+list. At `RCPT TO` a trap is refused **exactly as an unknown address is** - `550 Unknown
+user` - so the sender cannot tell; behind the reply, the connecting address is banned through
+the auto-ban (`SpamTrapBanMinutes`, 1440) and the envelope sender goes on the server's block
+list for `SpamTrapBlockDays` (30). The hits are counted in `hmailserver_spam_trap_hits_total`.
+
+**Country blocking.** A policy per listener family (SMTP, IMAP, POP3, HTTP) applied when a
+connection is accepted, and per domain applied when somebody signs in: `allow:GB,IE` or
+`block:CN,RU`. It needs a MaxMind-format `.mmdb` country database you supply
+(`GeoIpDatabaseFile`); this server ships none and downloads none, and with nothing set
+nothing is judged by country.
+
+**Complaints: the feedback loops.** With `ComplaintProcessingEnabled` on and a
+`ComplaintMailbox` named, the abuse reports the large providers post when their readers
+press *this is spam* (RFC 5965) are parsed, recorded against the sending domain and account,
+counted, and past a threshold put the address on the domain's suppression list; a complaint
+rate per domain is in the metrics and can raise an alert. It is about the mail this server
+**sends**, and is on [[Outbound Shaping]] beside the other sending-reputation tools.
+
+**The sandbox** for attachments from outside is on [[Stopping Viruses]].
 
 ---
 

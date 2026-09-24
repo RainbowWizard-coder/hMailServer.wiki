@@ -1,6 +1,12 @@
 # Encryption and Certificates
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Gateway encryption, apply-on-save and the pointer to encryption for people were added against the tree after 6.3.3 (master 540347500) on 24 September 2026.
+
+> **This page is about transport** - TLS between servers and between a client and this
+> server. Encrypting the *message* so that only the person it is for can read it - S/MIME
+> and OpenPGP in the webmail, the organisation CA, zero-access mailboxes, password-protected
+> messages - is on [[Encryption for People]]. Encrypting mail at this server to a partner
+> organisation's key is §9.6b below.
 
 
 Mail must be encrypted in transit. You need a TLS certificate for
@@ -64,7 +70,11 @@ AcmeReuseKey=1
 > has never stored is still taken in at the next start; a change to a stored key is put back
 > and reported as HM5804. Use the Control Panel page named in each section,
 > `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`, or a `[SettingsOverride]` section when
-> the file genuinely has to win (reported as HM5807 at every start).
+> the file genuinely has to win (reported as HM5807 at every start). Since 23 September 2026 a
+> save in the tree **applies when it is saved** for most keys; of the ones on this page, the
+> ACME switch and certificate directory and the listeners' certificate files wait for a
+> reinitialise (the Control Panel's **Apply now**), because they are bound into a listener
+> or a TLS context when it starts. Each field says which ([[Profiles and Environment]]).
 
 **Requirements:** port **80** must be reachable from the internet — that is how the CA
 verifies you own the name — and each name in `AcmeDomains` must already resolve to this
@@ -533,6 +543,45 @@ hop that mattered was before the gateway and has to be secured there. The envelo
 the connecting server's claim, so this keeps honest partners encrypted; it does not stop
 spoofing.
 
+### 9.6b Encrypting mail to a partner domain at this server
+
+*In the tree after 6.3.3, not yet released (schema 6094, since 24 September 2026).* TLS
+protects the connection, which ends at the partner's first server. **Gateway encryption**
+protects the message wherever it is kept or relayed after that: on the same remote domain
+policy as §9.6a, *Encrypt mail to this domain at this server* encrypts every message to
+the partner domain here, to the partner's own key, whatever the sender's mail client did -
+what an organisation's encryption gateway (Zix, Cisco, Proofpoint, SEPPmail) does between
+organisations. The partner's gateway decrypts it on arrival.
+
+| Method | What the partner receives |
+|---|---|
+| `openpgp` | PGP/MIME (RFC 3156), encrypted to the encryption subkey of the partner's OpenPGP key - RSA of 2048 bits or more, or Curve25519 - whose binding signature verifies against the primary key |
+| `smime` | S/MIME (RFC 8551) enveloped-data, AES-256-CBC, to an RSA (2048 bits or more) or elliptic-curve (256 or more) certificate |
+
+- **One key per partner domain**, pasted by the administrator and judged when the policy is
+  saved: a paste carrying any private-key material is refused, and so is a key that cannot
+  be encrypted to (expired, too weak, no usable subkey or key usage). The key is written and
+  never read back; the policy shows its fingerprints - for OpenPGP both the primary's and the
+  subkey's, which the partner should confirm.
+- **The whole message goes under the key**, headers and body and this server's DKIM
+  signature, and the copy is DKIM-signed afresh on the outside. **The Subject is not
+  hidden**, nor are From, To, Date or the Received trace: a gateway has to route by them.
+- **Only the partner's copy.** Other recipients of the same message get it as written. A
+  message already encrypted end to end goes as it is; one that is only signed is encrypted,
+  signature and all.
+- **When a message cannot be encrypted** (the key expired, or it is over 50 MB), the
+  policy's fallback decides: `refuse`, the default, fails the partner's recipients with
+  `5.7.10` and tells the sender it was **not** sent in the clear; `send_unencrypted` sends it
+  as written and logs that it did.
+- **Not done:** signing at the gateway, per-recipient keys, looking keys up (WKD, LDAP),
+  or decrypting the partner's replies - this server holds no gateway private key.
+
+Set it on **Mail flow & delivery → Remote domains** in the Control Panel, the Deck's remote
+domains, or `encrypt`, `encrypt_key` and `encrypt_fallback` on the remote-domain policy
+routes. The full account is
+[RemoteDomains.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RemoteDomains.md);
+the person's own encryption is [[Encryption for People]].
+
 ---
 
 ### 9.7 Publishing policies for your own domains
@@ -633,7 +682,8 @@ at somebody else.
    password in the clear.
 4. Leave `MtaStsEnabled`, `DaneEnforcementEnabled` and `DnssecValidationEnabled` at 1. In the
    tree after 6.3.3, name the partners that must never get mail in the clear as remote domain
-   policies at `encrypted` or `verified` (§9.6a).
+   policies at `encrypted` or `verified` (§9.6a), and, where a partner gives you its gateway
+   key, encrypt to it (§9.6b).
 5. Set `WebServicesHttpsPort` and publish `_mta-sts` in DNS.
 6. Publish the TLSA record the ACME log prints, if your zone is signed.
 7. Turn on `AuthenticationResultsEnabled`, and set `TlsRptFromAddress` and
@@ -643,7 +693,7 @@ at somebody else.
 
 ---
 
-**See also:** [[Security Hardening]] · [[Ports Reference]] · [[DNS for Your Domain]] ·
+**See also:** [[Encryption for People]] · [[Security Hardening]] · [[Ports Reference]] · [[DNS for Your Domain]] ·
 [[Stopping Spam]] · [[Settings Reference]] · [[Monitoring and Health]] ·
 [[Capabilities and Configuration]]
 

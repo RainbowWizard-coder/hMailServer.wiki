@@ -1,6 +1,6 @@
 # DNS for Your Domain
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. DKIM rotation, the reports a domain receives, the Web Key Directory's host and brand logos were added against the tree after 6.3.3 (master 540347500) on 24 September 2026.
 
 
 **This is the most important chapter in this document.** A perfectly configured mail
@@ -166,7 +166,15 @@ Two more DKIM facts that matter operationally:
 
 - A **second selector and key** can be configured per domain (schema 6007), which is what makes
   key rotation possible without a gap: publish the new selector, let it propagate, switch
-  signing to it, then retire the old record.
+  signing to it, then retire the old record. On 6.3.3 you do those four steps by hand.
+  *In the tree after 6.3.3, not yet released,* a **rotation policy** per domain does them
+  for you, on a schedule or on *Rotate now*: it generates the new key under a dated
+  selector (`s20260915`), shows the TXT record to publish, checks it from the server's own
+  resolver every fifteen minutes, switches signing only once the record has carried exactly
+  that key for a propagation period, keeps the old selector published for a retention
+  period, and then tells you its record may go. **It never edits DNS** - publishing and
+  removing the records stays yours - and it is off on every domain until switched on
+  (Control Panel domain dialog, DKIM tab; the Deck; `/api/v1/domains/{domain}/dkim/rotation`).
 - `DKIMSignatureValiditySeconds` controls whether an `x=` expiry is emitted. It defaults to
   `0` — no expiry — while *honouring* an expiry another signer published is on. Publishing one
   of your own is a promise about mail already in flight.
@@ -193,6 +201,17 @@ The Control Panel's DNS records page pre-fills `rua=` with the domain's postmast
 omits the tag entirely when the domain has none — it will not invent a mailbox, because a
 record asking the world to mail reports somewhere that does not exist is worse than no tag.
 Whatever address you use must exist and must accept mail from strangers.
+
+**Reading the reports.** On 6.3.3 the reports land in that mailbox as gzip attachments and
+nobody opens them unless you do. *In the tree after 6.3.3, not yet released,* name the
+mailbox as the domain's **report mailbox** (the domain dialog's *Reports received* tab,
+`report_mailbox` over REST) and the server reads what arrives there itself: DMARC aggregate
+reports and TLS-RPT reports, gzip, zip or plain, XML or JSON, parsed into the database and
+charted on the Control Deck's DMARC page - who sends as the domain, from where and with what
+result, per source and per day - and answered by `hmctl dmarc` and
+`GET /api/v1/domains/{domain}/dmarc-reports/summary`. The mailbox must be in a domain this
+server hosts, and only that mailbox is an intake. Nothing read there acts on any mail; it is
+for you to read before you move from `p=none` to `p=quarantine`.
 
 #### How a receiving server decides
 
@@ -312,6 +331,10 @@ TlsRptOrganizationName=Your Company
 Until that key has a value, each completed day of collected data is discarded unsent — the same
 shape as the DMARC reporter, and for the same reason.
 
+The reports *other* servers send about *your* domain go to the `rua=` address above; *in the
+tree after 6.3.3,* name that address as the domain's report mailbox (§8.6) and they are read
+and summarised for you beside the DMARC ones.
+
 ### 8.9 DANE — TLSA records
 
 DANE is the other way to promise encryption, anchored in DNSSEC rather than in an HTTPS policy
@@ -350,6 +373,22 @@ The server answers on any of these, and on the mail domain itself: it recognises
 arriving on `autoconfig.<domain>`, `mta-sts.<domain>`, `mail.<domain>` or `www.<domain>` and
 resolves it back to the hosted domain. See [[Connecting a Mail Client]] §7.2 for what each
 client fetches.
+
+**`openpgpkey.<domain>`, for the Web Key Directory** - *in the tree after 6.3.3, not yet
+released.* When the server publishes your accounts' OpenPGP public keys (the server's, the
+domain's and the account's own switches, all off by default), a correspondent's mail client looks them up at
+`https://openpgpkey.<domain>/.well-known/openpgpkey/<domain>/hu/<hash>` - the *advanced*
+method, which clients try first. That needs an A/AAAA (or CNAME) record for
+`openpgpkey.<domain>` pointing at this server, and a certificate valid for that name on the
+web services listener's HTTPS port. The *direct* method (`https://<domain>/.well-known/...`)
+works only when the domain's own web server is this one. Keys are served over HTTPS only.
+See [[Encryption for People]].
+
+**BIMI is read, not published.** *In the tree after 6.3.3,* the webmail shows the logo a
+sender's domain publishes in its BIMI record as the avatar of that sender's mail, only for
+mail this server judged `dmarc=pass` and only from a domain whose DMARC policy enforces.
+This server does not publish a BIMI record for your domains; that is a TXT record at
+`default._bimi.<domain>` you would write yourself, with your own logo.
 
 ### 8.11 Checking your work
 
@@ -433,10 +472,11 @@ sees:
 | PTR | Your IP | `mail.yourcompany.com` | **Your ISP** | Prefetched for the `Received` header; scored by the PTR spam test if you enable it |
 | TXT (SPF) | `yourcompany.com` | `v=spf1 mx a:mail.yourcompany.com ~all` | You | Evaluated as part of DMARC from day one; scored separately only once you enable the SPF test |
 | TXT (DKIM) | `dkim._domainkey.yourcompany.com` | From the Control Panel | You | Signs your outbound mail; verifies inbound signatures as part of DMARC, and as a scored test once you enable it |
-| TXT (DMARC) | `_dmarc.yourcompany.com` | `v=DMARC1; p=none; rua=…` | You | Evaluates inbound mail; sends aggregate reports if `DmarcRptFromAddress` is set |
+| TXT (DMARC) | `_dmarc.yourcompany.com` | `v=DMARC1; p=none; rua=…` | You | Evaluates inbound mail; sends aggregate reports if `DmarcRptFromAddress` is set; *in the tree after 6.3.3,* reads the reports it receives when the domain names a report mailbox |
 | TXT (MTA-STS) | `_mta-sts.yourcompany.com` | `v=STSv1; id=…` | You | Serves the policy at `mta-sts.<domain>`; honours other domains' policies when delivering |
 | TXT (TLS-RPT) | `_smtp._tls.yourcompany.com` | `v=TLSRPTv1; rua=mailto:…` | You | Sends reports about other domains if `TlsRptFromAddress` is set |
 | TLSA | `_25._tcp.mail.yourcompany.com` | Certificate association | You, with a DNSSEC-signed zone | Verifies other servers' TLSA records when delivering |
 | CNAME | `autoconfig`, `autodiscover`, `mta-sts` | `mail.yourcompany.com` | You | Serves autoconfig, autodiscover and the MTA-STS policy on them |
+| A / AAAA / CNAME | `openpgpkey.yourcompany.com` | this server | You, only if you publish OpenPGP keys | *In the tree after 6.3.3:* serves the Web Key Directory's advanced method |
 
 ---

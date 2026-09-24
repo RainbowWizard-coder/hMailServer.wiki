@@ -8,8 +8,19 @@
 > database the store for them: a value typed into the file for a key the database holds is reported as
 > HM5804 and put back at the next start, so each is changed on its Control Panel page, with
 > `PUT /api/v1/settings/ini/{name}`, with `hmctl ini set <name> <value>`, or with COM
-> `Settings.SetIniSetting` - and still applies at the next start. Two exceptions stay in the file:
+> `Settings.SetIniSetting` - and, since 23 September 2026, **applies when it is saved** for 211
+> of the 241 keys, the rest waiting for a reinitialise or a restart as the field says. Every
+> setting can also be set by the server's **environment** (`HM_SETTING_<key>`,
+> `HM_PROPERTY_<name>`), which then refuses an administrator's change to it
+> ([[Profiles and Environment]]). Two exceptions stay in the file:
 > `PasswordPepper` (§17.2) and the `[SendingLimits]` sections (§17.5). The whole change is in [[Settings Overview]].
+>
+> **What else the tree after 6.3.3 adds to this page**, each off or inert until set and none of
+> it released yet: passkeys, single sign-on over OpenID Connect and SAML, SCIM provisioning,
+> account recovery, the breach check and devices and sessions (§17.2a); administrator roles
+> and passkeys for the administrator (§17.4); compromised-account detection and country
+> blocking (§17.5a); verified send-as, masked addresses and restricted delivery (§17.7a). The
+> checklist in §17.10 has a row for each.
 
 
 ### 17.1 The essentials
@@ -186,6 +197,23 @@ PasswordPolicyHistoryCount=5        ; refuse the last N passwords
 PasswordPolicyMaximumAgeDays=0      ; 0 = passwords never expire
 ```
 
+#### 17.2a Sign-in in the tree after 6.3.3
+
+*Not yet released.* [[Sign-in and Identity]] is the whole walk; the part that bears on
+hardening:
+
+| Feature | What it adds | Off, or inert, until |
+|---|---|---|
+| **Passkeys** (schema 6077) | A WebAuthn credential on the person's own device signs them in to the webmail - and the administrator in to the Control Deck - with user verification required on every assertion, so it stands in for the one-time code. Phishing-resistant: bound to this server's relying-party id | A person enrols one, proving their password again |
+| **Single sign-on** | The webmail and the Deck sign in through the organisation's **OpenID Connect** issuer or **SAML 2.0** identity provider (Entra ID, Okta, ADFS), ending in the same one-use ticket and browser session. An identity provider that says someone is an administrator is not obeyed: the Deck opens only for the addresses this server lists | An administrator names the issuer or identity provider |
+| **SCIM 2.0 provisioning** (schema 6096) | The identity provider makes, renames, suspends and removes accounts at `/scim/v2`, under an API key whose role holds `provision`; a suspension or a new password ends the account's sessions and drops its connections | A key is issued for it |
+| **Account recovery** (schema 6076) | A recovery address, confirmed by a link, and ten one-time codes, so that a forgotten password is a half-hour link sent to the person's other mailbox rather than a ticket. The reset applies the same password policy, reuse history and breach check, and ends every browser session | A person sets an address, and the server has a public base URL for the links |
+| **The breach check** | A new password is refused when it is in the published corpus of breached passwords, by a k-anonymity lookup that sends five characters of its SHA-1 and nothing else. Checked when a password is chosen, never at logon | `breach_check_enabled` |
+| **Devices and sessions** (schema 6053) | Every client that has signed in as an account is listed - protocol, address, program, credential - and revoking one ends its browser session and live IMAP, POP3 and SMTP connections, and can turn off the app password it used. Four session policies per server and per domain: idle timeout, lifetime, one session per device, a session bound to its address | The list fills as clients sign in; the policies read 0, which keeps the ceilings the server always had |
+
+None of these reaches IMAP, POP3 or SMTP: those still take the password, or an app password,
+and the protections in §17.5.
+
 ---
 
 ### 17.3 Run as a least-privilege account
@@ -250,6 +278,16 @@ flowchart TD
 Scan the QR code with Microsoft Authenticator, Google Authenticator, Authy or 1Password and
 confirm with a code before you leave the dialog — the dialog rolls the enrolment back if you
 close it without confirming, precisely so a mis-scan cannot lock you out.
+
+*In the tree after 6.3.3, not yet released,* the administrator can also enrol a **passkey**
+for the Control Deck (its Passkeys view, `/api/v1/passkeys`, proving the administrator
+password and code again), which stands in for the one-time code there; and administration can
+be **delegated by role** instead of by handing out the administrator password: four built-in
+roles - `serveradmin`, `domainadmin`, `helpdesk` (find an account, reset its password, unlock
+it, read where its mail went) and `auditor` (read everything, change nothing) - and custom
+roles, assigned to accounts in named domains, on **Accounts & domains → Administrator
+roles**. An account with no assignment keeps exactly the authority its admin level always
+gave it. API keys carry a role too.
 
 Refusals are logged, and the two reasons are distinguished:
 
@@ -395,6 +433,30 @@ entirely; an optional third field sets a different period in hours. A malformed 
 ignored with a log entry, and the global limit still applies to that account. Counters
 survive a restart via a state file in the data directory.
 
+#### 17.5a Compromised accounts and country blocking (in the tree after 6.3.3)
+
+*Not yet released.*
+
+**Compromised-account detection** (schema 6071) judges every authenticated submission - SMTP,
+the webmail's send, a scheduled draft - against the account's own history of the last 30
+days, without reading the message: a surge past its busiest hour, mostly to addresses it has
+never written to, at an hour it never sends at, from a network it has never used. It starts
+in **`watch`** on every installation: the baseline is built and the `account.compromised`
+alert says what enforcing would have done, and nothing else happens. In **`enforce`**
+(`compromise_detection_mode`), a submission in that shape is kept out of the delivery queue
+for review with the account's other queued mail, the account is **locked** until an
+administrator unlocks it - IMAP, POP3, SMTP and the webmail, and a passkey or single sign-on
+with them - and the alert and an `account.locked` webhook are raised. Reviewed on the
+Deck's **Held for review** page and under `/api/v1/review`; an account can be exempted or
+given its own sensitivity. Watch it for a while before enforcing: the false positive is a
+person locked out of their own mail.
+
+**Country blocking** (schema 6052) refuses connections by the country the address is in - a
+policy per listener family (SMTP, IMAP, POP3, HTTP), applied before the greeting - and
+sign-ins per domain, by `allow:` or `block:` and ISO country codes. It needs a MaxMind-format
+country database you supply (`GeoIpDatabaseFile`); the server ships and downloads none, and
+with nothing set nothing is judged by country.
+
 ---
 
 ### 17.6 SRS and BATV
@@ -452,6 +514,24 @@ sender is always allowed, so an authenticated client can still send a bounce.
 
 The grant is only honoured while IMAP ACL enforcement is on: "ACL disabled" must never
 become "anybody may send as anybody".
+
+#### 17.7a Verified send-as, masked addresses and restricted delivery (in the tree after 6.3.3)
+
+*Not yet released.*
+
+- **An address at another provider, proved by a code** (schema 6066). A person adds it in the
+  webmail (*Settings, Other accounts, Send mail as*); the server mails a six-digit code to it,
+  and once it is typed back the address is the account's to write as - a fourth kind beside
+  the own address, an alias and a granted mailbox, honoured by the same
+  `SmtpAuthenticatedSenderCheck`.
+- **Masked addresses** (schema 6067): an address a person makes for one sign-up
+  (`bookshop.k3v9qa@example.com`) which delivers to them and which they may write as; switched
+  off, mail to it is refused as an address that never existed, not handed to the catch-all.
+- **Restricted delivery** (schema 6084): accounts, or a whole domain, that may exchange mail
+  only with named domains - a school, a regulated desk. Enforced at `RCPT TO` in both
+  directions with `550 5.7.1`, at delivery for a list member or an alias target, and on the
+  account's forwards and out-of-office replies. Bounces, the postmaster and the domain's own
+  aliases always get through. See [[Routes and Relays]].
 
 ---
 
@@ -533,6 +613,11 @@ Work down it; each row says what it costs when it is wrong.
 | 11 | Enable SRS **and set its secret** if you forward | Transport security | SPF failures on forwarded mail — or, with the secret missing, worse than not enabling it |
 | 12 | Move the service to `NT SERVICE\hMailServer` | INI on 6.3.3, stored in the tree after 6.3.3; then re-register | `LocalSystem` is more privilege than the server needs |
 | 13 | Read the error log for the codes in §17.5 | Monitoring | Every one of them is a security control that has silently stopped working |
+| 14 | *Tree after 6.3.3:* turn on the breach check | Administrative access → Password | A password from last year's breach corpus passes every length-and-digits policy |
+| 15 | *Tree after 6.3.3:* watch compromised-account detection for a few weeks, then set it to `enforce` | the Deck, `compromise_detection_mode` | A stolen password sends until a provider throttles you |
+| 16 | *Tree after 6.3.3:* give help-desk and read-only staff a **role**, not the administrator password | Administrator roles | Everybody who resets a password can also read every private key |
+| 17 | *Tree after 6.3.3:* set the four session policies for the webmail and the Deck | the Deck, per server or domain | A browser left signed in on a shared machine stays signed in for twelve hours |
+| 18 | *Tree after 6.3.3:* if you use single sign-on, list the Deck's administrators on this server and leave auto-provisioning off unless you mean it | the Deck's Server settings | A directory of ten thousand people becomes ten thousand mailboxes |
 
 Then check the three read-only overview pages — **Spam filtering overview**, **Virus
 scanning overview** and **Transport encryption overview** — which exist specifically to
