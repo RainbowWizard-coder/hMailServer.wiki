@@ -9,13 +9,13 @@ hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP
 | | |
 |---|---|
 | **Current release** | 6.3.3, build 42, published 15 September 2026 |
-| **Database schema** | 6040 in 6.3.3 — two steps since 6.3.2 (6039 widens a domain's relay-password column, 6040 adds the CardDAV columns to the contacts table); the installer runs DBUpdater, which applies them. 6.3.2's DBUpdater could not upgrade a schema older than 6038 (GitHub issue 263); 6.3.3's can. **6059 in the tree after 6.3.3, not yet released**: 6041 CalDAV calendars, 6042 the settings store, 6043 the audit trail and alerts, 6044 domain transforms, 6045 remote domain policies, 6046 sender lists and digests, 6047 roles, 6048 DKIM rotation, 6049 bounces and the suppression list, 6050 the OpenPGP key store, 6051 webhooks, 6052 country blocking, 6053 sessions and devices, 6054 Web Push, 6055 complaints, 6056 mailbox move, 6057 the reputation watch, 6058 spam traps, 6059 the backup passphrase |
+| **Database schema** | 6040 in 6.3.3 — two steps since 6.3.2 (6039 widens a domain's relay-password column, 6040 adds the CardDAV columns to the contacts table); the installer runs DBUpdater, which applies them. 6.3.2's DBUpdater could not upgrade a schema older than 6038 (GitHub issue 263); 6.3.3's can. **6096 in the tree after 6.3.3, not yet released**, fifty-six steps from 6040, one way: 6041 CalDAV calendars, 6042 the settings store, 6043 the audit trail and alerts, 6044 domain transforms, 6045 remote domain policies, 6046 to 6059 the sender lists, roles, DKIM rotation, bounces, the OpenPGP key store, webhooks, country blocking, sessions and devices, Web Push, complaints, mailbox move, the reputation watch, spam traps and the backup passphrase, and 6060 to 6096 everything from the out-of-office policy to SCIM provisioning - [[Changes-Since-6210]] section 2 has every step |
 | **Platform** | Windows x64 — a single Inno Setup installer, the service runs as a Windows service — and, **new in 6.3.0**, Linux on x86-64 and AArch64: a `.deb`, an `.rpm`, a `PKGBUILD` and an AppImage, with a systemd unit that runs the server as its own user. One source tree builds both |
 | **Licence** | AGPL-3.0-or-later, with an SPDX header on every source file |
 | **Protocols served** | SMTP (with ESMTP: SIZE, 8BITMIME, PIPELINING, CHUNKING, BINARYMIME, SMTPUTF8, ENHANCEDSTATUSCODES, DSN, STARTTLS, AUTH), IMAP4rev1 and IMAP4rev2, POP3, ManageSieve |
 | **Database backends** | SQL Server Compact (built in, no setup), Microsoft SQL Server, MySQL/MariaDB, PostgreSQL |
-| **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups (56 in the tree after 6.3.3); a REST API whose OpenAPI document names 137 paths and 202 path-and-method operations in 6.3.3 (218 and 317 in the tree after it), writing as well as reading since 6.3.0; the Control Deck, an administration page in the browser at `/` with 15 views (19 in the tree); a webmail for users at `/portal`; and, in the tree after 6.3.3, the `hmctl` and PowerShell command-line clients |
-| **Regression suite** | 2,794 Windows tests in the tree after 6.3.3 — the gate on commit `a32bfd93b` ran them split across two benches, none failing at the tip (the same tree run whole on one bench: 2,780 passed, 8 skipped - 7 explicit stress tests and 1 ignored). The Linux suite on `00bec4412`, the same server: 1,606 tests, 1,326 passed, 0 failed, 280 skipped. |
+| **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM — 55 pages in eight groups in 6.3.3, 64 in the tree after it; a REST API whose OpenAPI document names 137 paths and 202 path-and-method operations in 6.3.3 and **404 paths and 563 operations** in the tree after it (376 and 527 of them under `/api/`), writing as well as reading since 6.3.0; the Control Deck, an administration page in the browser at `/` with 15 views in 6.3.3 and 38 in the tree, where it reaches 456 of the 464 properties the desktop program writes ([DeckParity.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DeckParity.md)); a webmail for users at `/portal`; and, in the tree after 6.3.3, the `hmctl` and PowerShell command-line clients, SCIM 2.0 provisioning at `/scim/v2`, and sign-in to the webmail and the Deck by passkey, OpenID Connect or SAML |
+| **Regression suite** | 2,302 Windows tests in 6.3.3. **3,390 in the tree after it** (`[Test]` counted in `hmailserver/test/RegressionTests`): the latest gate, batch 33's on 24 September 2026, ran them in two halves - 2,076 on this project's bench, 2,075 passed, 0 failed, 1 skipped, and 1,314 on a second bench, 1,311 passed, 0 failed, 3 inconclusive, from a GnuPG fixture fixed the same day. The Linux suite ran on GitHub Actions and last reported on the tree of 17 September: 1,725 results, 1,439 passed, 0 failed, 286 skipped. |
 | **This wiki** | 53 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
 
 ## The system at a glance
@@ -177,7 +177,7 @@ search box over every page.
 
 ![The Control Panel Welcome page in dark theme, captured on a 6.2.10-era build. The heading reads Welcome, then "Connected to hMailServer 6.2.10-B12 on localhost" and "Jump straight to a task below, or press Ctrl+K to search every page." Six area tiles follow - Domains and accounts, Server settings, Dashboard, Live logs, Transport security, Backup and restore - each with a one-line description. The navigation tree down the left is that build's older grouping: Welcome, Dashboard, Status, Domains, Rules, Settings](images/cp-welcome.png)
 
-*Two things have moved on since this capture: the tree on the left has been regrouped, and 6.2.28 registers 55 pages in eight groups, mapped in [[Control Panel Reference]]; and the page now opens with twelve outcome-shaped task rows above these six area tiles.*
+*Two things have moved on since this capture: the tree on the left has been regrouped - 6.3.3 registers 55 pages in eight groups, mapped in [[Control Panel Reference]], and the tree after it 64 - and the page now opens with twelve outcome-shaped task rows above these six area tiles.*
 
 Running a server already? [[Upgrading hMailServer]] and [[Changes-Since-6210|Changes-Since-6210]] say what moves between versions; the [[Settings Reference]] is the complete hMailServer.INI reference, generated from the code.
 
@@ -228,7 +228,7 @@ before any of them: it names the log to open first, which is the step people ski
 | Work out why a message is stuck in the queue | [[Diagnosing Stalled Mail]] |
 | Move a configured installation to another directory or drive | [[Relocating an Installation]] |
 | Run hMailServer on Linux, on x86-64 or AArch64 | [[Installing on Linux]] |
-| Run it as a container, from the image on GHCR | [[Running in a Container]] |
+| Run it as a container | [[Running in a Container]] |
 | Look up an hMailServer.INI key and its default | [[Settings Reference]] |
 | Find the Control Panel page behind a setting | [[Control Panel Reference]] |
 | Know which protocol keyword the server actually advertises | [[Capabilities and Configuration]] |
@@ -261,7 +261,7 @@ The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
 |---|---|
 | [[Before You Install]] | The pre-flight list: hardware, a fixed address and its reverse DNS, the host name, the database choice and the certificate plan — decided before the installer runs, because two of them are awkward to change afterwards |
 | [[Installing hMailServer]] | The installer wizard screen by screen, the silent install, the administrator password, and what the first start creates |
-| [[The Control Panel]] | hMailCP: connecting to the service, the navigation tree of 55 pages in eight groups (56 in the tree after 6.3.3), the Ctrl+K search over every page and setting, the Welcome and Dashboard pages, and the first-run tour of the tree |
+| [[The Control Panel]] | hMailCP: connecting to the service, the navigation tree of 55 pages in eight groups (64 in the tree after 6.3.3), the Ctrl+K search over every page and setting, the Welcome and Dashboard pages, and the first-run tour of the tree |
 | [[Installing on Linux]] | The `.deb`, the `.rpm` and the AppImage for x86-64 and AArch64 (6.3.0 on), building from source, and exactly what is packaged and proven on Linux |
 | [[Running in a Container]] | The Linux server as a container image: what is in it and what is not, the environment variables that configure it, Compose and the Helm chart, volumes, upgrades and backups |
 | [[Your First Domain and Mailbox]] | Adding a domain and an account, and proving to yourself that delivery works before anyone else depends on it |
@@ -316,19 +316,19 @@ The other 52 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[Release Process]] | The ordered, gated release procedure. Every rule in it exists because breaking it cost a release cycle or nearly shipped a defect |
 | [[Governance]] | Who decides what, described as the project actually runs today rather than as an aspiration |
 | [[Assurance Case]] | What the project claims about its own security, the argument and evidence for each claim, and what it deliberately does not claim |
-| [[Regression Test Environment]] | What a machine must have to run the regression suite (2,410 Windows tests in the tree after 6.3.3), which does not mock the server but drives a real one over SMTP, IMAP, POP3 and COM |
+| [[Regression Test Environment]] | What a machine must have to run the regression suite (3,390 Windows tests in the tree after 6.3.3), which does not mock the server but drives a real one over SMTP, IMAP, POP3 and COM |
 | [[Fuzzing]] | The parser fuzzing harness, and why a parser bug in this process is a mail outage rather than a failed request |
 | [[Regulatory Scope]] | The dated, reviewable position on whether the Cyber Resilience Act and the revised Product Liability Directive place obligations on this project |
-| [[Third-Party Binaries]] | The 40 committed binary files, what each one is and where it came from, and the CI job that fails the build when the record and the tree disagree |
+| [[Third-Party Binaries]] | The third-party binaries the build uses - the manifest names 35 artifacts and 3 build inputs, and none of them is kept in git any more - what each one is, where it came from, and the check that fails when the record and the tree disagree |
 
 ### Look it up
 
 | Page | What it answers |
 |---|---|
-| [[Settings Reference]] | Every key of hMailServer.INI as the server reads it: 238 in `[Settings]` alone, each with its default, the code that consumes it, and whether it takes effect live or at restart |
+| [[Settings Reference]] | Every key of hMailServer.INI as the server reads it: 242 in `[Settings]` alone, each with its default and the code that consumes it; in the tree after 6.3.3, where the database is the store, when a save applies each key, its level and its environment name, and the `hm_settings` rows added since 6.3.3 |
 | [[Settings Overview]] | The smaller set of settings the manual explains, with worked examples |
 | [[Capabilities and Configuration]] | Every SMTP, IMAP, POP3 and ManageSieve keyword the server advertises today, checked against the code that emits it |
-| [[Control Panel Reference]] | All 55 Control Panel pages and their dialogs, field by field, with the setting or COM property behind each one |
+| [[Control Panel Reference]] | The Control Panel's pages - 55 in 6.3.3, 64 in the tree after it - and their dialogs, field by field, with the setting or COM property behind each one |
 | [[Control Panel Pages]] | The same tree as the manual described it, page by page, with the screenshots |
 | [[Ports Reference]] | Every socket the server can open and every socket it can open towards something else, and which of the two places configures it |
 | [[Changes-Since-6210|Changes-Since-6210]] | Every user-visible change from 6.2.11 to 6.3.3, and what is in the tree after it, by release and by area, with the schema steps, the new INI keys and their defaults, and what changes on upgrade without a switch |
