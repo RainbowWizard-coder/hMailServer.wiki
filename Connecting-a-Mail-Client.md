@@ -337,8 +337,9 @@ and the Control Deck** and nothing else. IMAP, POP3, SMTP submission, CalDAV and
 still take the account's password, or an app password, exactly as above. Minting an app
 password on the webmail's Security page asks for the account's own password again, so an
 account that single sign-on or SCIM made - whose password is random and was never told to
-anybody - needs a password set by an administrator (or through the recovery address)
-before its person can make an app password for a phone. A **recovery
+anybody - needs a password set by an administrator before its person can make an app
+password for a phone. (Setting a recovery address asks for the account's own password too,
+so that is no way round it.) A **recovery
 code**, set on the same page, stands in for the authenticator's one-time code at the
 webmail's sign-in and when minting an app password; it is not a mail-client credential
 either. See [[Sign-in and Identity]].
