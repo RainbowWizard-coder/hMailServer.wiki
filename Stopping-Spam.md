@@ -1,6 +1,6 @@
 # Stopping Spam
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The additions of the tree after 6.3.3 - hardened greylisting, the SMTP policy switches, the allow and block lists and digests, impersonation protection, spam traps, country blocking and complaints - were added against master 540347500 on 24 September 2026 (§10.4a, §10.7b, §10.10a, §10.15), each labelled as not yet released.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. What **6.3.4, the latest release (26 September 2026, schema 6103)**, adds - the RFC 7208 SPF evaluator, hardened greylisting, the SMTP policy switches, the tag and the first-contact note, the allow and block lists and digests, impersonation protection, spam traps, country blocking and complaints - is in §10.4a, §10.7, §10.7a, §10.7b, §10.10a and §10.15, each labelled *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026.
 
 
 hMailServer filters in layers. Each one is cheap, each catches a different kind of junk,
@@ -176,7 +176,7 @@ skipped by the early-out in exactly the case the offset exists for.
 | HELO host | Do the A/AAAA records of the HELO name include the connecting IP? | The name resolves and none of its addresses match | An empty HELO, a connection from the loopback range, or a **DNS failure — which is read as "not spam"** |
 | PTR | Does the connecting IP have a PTR whose forward lookup comes back to it? | No PTR, or a PTR whose forward lookup does not include this IP | A DNS failure is read as "not spam" |
 | Sender MX | Does the envelope sender's domain publish MX records? | Neither the host nor its organizational domain has any MX | An empty envelope sender; a sender domain that is an IP literal; a failed DNS query |
-| SPF | Does the sender's SPF record authorise this IP? | A hard `Fail` only — `SoftFail`, `Neutral`, `None`, `TempError` and `PermError` score nothing | An originating IP of `0.0.0.0`/unset. **In 6.3.3 also any client in `127.0.0.0/8` or `::1`**, which the old library passed before reading any policy; in the tree after 6.3.3 loopback gets no such pass (§10.7) |
+| SPF | Does the sender's SPF record authorise this IP? | A hard `Fail` only — `SoftFail`, `Neutral`, `None`, `TempError` and `PermError` score nothing | An originating IP of `0.0.0.0`/unset. **In 6.3.3 also any client in `127.0.0.0/8` or `::1`**, which the old library passed before reading any policy; since 6.3.4 loopback gets no such pass (§10.7) |
 | SURBL | Is any domain in a body URL listed? | A listed domain, checked as `<domain>.<list host>` | No URLs; more than 15 URLs (the rest are skipped); 10 seconds elapsed; a failed lookup abandons the whole list |
 | DKIM | Does a signature verify? | `PermFail` only. `TempFail` and `Neutral` score nothing | No signature at all is `None`, not a failure |
 | ARC | Did a chain sealed by a **trusted** domain record a pass at its first hop? | It never fails — it can only subtract | An untrusted sealer, a chain that does not validate, a DNS temp error, more than one `From`, or DMARC not about to fail |
@@ -247,9 +247,9 @@ customer-facing domain and rely on the score-based layers.
 The button **Clear greylisting triplets** on that tab empties the table, which makes every
 sender new again — useful after a migration, unhelpful on a Monday morning.
 
-#### 10.4a Greylisting, hardened (in the tree after 6.3.3)
+#### 10.4a Greylisting, hardened (since 6.3.4)
 
-*Not yet released (schema 6072, 18 September 2026).* Three additions, each **off by
+*Schema 6072.* Three additions, each **off by
 default** except the first:
 
 - **The triplet key no longer truncates.** Each address is keyed by a digest of the whole
@@ -374,7 +374,7 @@ recorded for the `Received-SPF` and `Authentication-Results` headers when those 
 What decides the verdict depends on which build you run, and the difference matters more
 than the grammar:
 
-| | 6.3.3 and earlier | In the tree after 6.3.3, not yet released |
+| | 6.3.3 and earlier | Since 6.3.4 |
 |---|---|---|
 | Evaluator | RMSPF 1.10, vendored C written against RFC 4408 (`SPFMAXLOOKUPS` in `RMSPF.cpp`) | An implementation of RFC 7208 ported from upstream hMailServer (`Server/SMTP/SPF/SPFEvaluator.cpp` and its neighbours), with the 203 cases of the openspf.org RFC 7208 conformance suite passing inside the server's own self-test |
 | DNS | Its own lookups through `DnsQuery_A`, so `DNSServer`, the DNS cache and the query timeout were ignored on Windows | **The server's own resolver**: `DNSServer`, its cache and timeout apply, and a TXT answer passes the same DNSSEC gate as a DKIM key or a DMARC policy |
@@ -447,9 +447,9 @@ flowchart TD
 > empty this test does nothing at all, deliberately. Matching is **exact**, so a suffix of
 > a trusted name is not trusted.
 
-### 10.7b SMTP policy the score cannot express (in the tree after 6.3.3)
+### 10.7b SMTP policy the score cannot express (since 6.3.4)
 
-*Not yet released (schema 6073, 18 September 2026).* All **off by default**:
+*Schema 6073.* All **off by default**:
 
 | Setting | What it does |
 |---|---|
@@ -469,7 +469,7 @@ authentication.
 
 ### 10.7a Telling the reader: the external-sender tag and the first-contact note
 
-*In the tree after 6.3.3, not yet released (schema 6044).*
+*Since 6.3.4 (schema 6044).*
 
 Neither of these is a spam test — neither scores, and neither refuses anything. They put a
 warning in front of the person reading, which is where a phishing message is finally
@@ -608,9 +608,9 @@ Three design notes taken straight from the code, because all three surprise peop
   holds rather than replacing it with an empty list — otherwise one database hiccup would
   silently unblock every listed sender for the life of the process.
 
-#### 10.10a Allow and block lists, and the quarantine digest (in the tree after 6.3.3)
+#### 10.10a Allow and block lists, and the quarantine digest (since 6.3.4)
 
-*Not yet released (schema 6046).* Beside the three lists above, which act during the SMTP
+*Schema 6046.* Beside the three lists above, which act during the SMTP
 conversation, there is one per-recipient list at **three levels**: each account's own
 **safe and blocked senders**, kept by the person in the webmail; a **domain's** allow and
 block list (the domain dialog's *Allow and block list* tab); and the **server's**
@@ -626,8 +626,8 @@ needs a sender stopped for everyone, whatever anybody's own list says, still has
 | **Allowed** | Delivered unmarked for this recipient | Delivered as it is |
 | **Blocked** | Held in the quarantine for this recipient (marked and delivered when the quarantine is off) | The same |
 
-A block **never deletes**. An entry is an address, a domain (and its subdomains) or, since
-17 September 2026, a **URL** - `https://bad.example/...` is stored as `bad.example/` and
+A block **never deletes**. An entry is an address, a domain (and its subdomains) or a
+**URL** - `https://bad.example/...` is stored as `bad.example/` and
 covers a link in the message to that host, whoever sent it. An entry matches the envelope
 sender or the `From` header, because a mailing service's envelope carries its own address.
 
@@ -658,7 +658,7 @@ That is a different decision, not a tidier one:
 A verdict reached **before** the body has no message to hold, so it stays a refusal. That
 is arithmetic, not a limitation waiting to be fixed.
 
-*In the tree after 6.3.3, not yet released,* the quarantine also holds what a mail flow rule
+*Since 6.3.4,* the quarantine also holds what a mail flow rule
 sends there (`Rule: <name>`), what impersonation protection holds (§10.15) and what a
 recipient's blocked-senders list holds (§10.10a). Two other holding places are **not** the
 quarantine: a message from a signed-in account that compromised-account detection keeps
@@ -702,13 +702,13 @@ configure:
 | Authentication required for this route | `530 SMTP authentication is required.` | — |
 | Per-account delete threshold reached | — (already accepted) | `SMTPDeliverer - Message N: not delivered to <addr> - the score S reached the account's spam delete threshold T.` |
 | Per-account filtering off | — | `SMTPDeliverer - Message N: delivered to <addr> unmarked - spam filtering is disabled for the account.` |
-| *Tree after 6.3.3:* domain black list | `550 5.7.1 Mail from <name> is refused by this server's policy.` at `MAIL FROM` | — |
-| *Tree after 6.3.3:* SPF TempError deferred | `451 4.4.3` | — |
-| *Tree after 6.3.3:* null sender, second recipient | `550 5.7.1` at `RCPT TO`, and at `DATA` | — |
-| *Tree after 6.3.3:* greylisting abuse lock | `550 5.7.1 Too many delivery attempts before the greylisting delay had passed. ...` | one line per lock |
-| *Tree after 6.3.3:* a spam trap addressed | `550 Unknown user` - the same words as any unknown address | one line per hit, one per ban |
-| *Tree after 6.3.3:* country policy | the connection is refused before the greeting | — |
-| *Tree after 6.3.3:* a mail flow rule rejects | `550 5.7.1` with the rule's text, or naming the rule | — |
+| *Since 6.3.4:* domain black list | `550 5.7.1 Mail from <name> is refused by this server's policy.` at `MAIL FROM` | — |
+| *Since 6.3.4:* SPF TempError deferred | `451 4.4.3` | — |
+| *Since 6.3.4:* null sender, second recipient | `550 5.7.1` at `RCPT TO`, and at `DATA` | — |
+| *Since 6.3.4:* greylisting abuse lock | `550 5.7.1 Too many delivery attempts before the greylisting delay had passed. ...` | one line per lock |
+| *Since 6.3.4:* a spam trap addressed | `550 Unknown user` - the same words as any unknown address | one line per hit, one per ban |
+| *Since 6.3.4:* country policy | the connection is refused before the greeting | — |
+| *Since 6.3.4:* a mail flow rule rejects | `550 5.7.1` with the rule's text, or naming the rule | — |
 
 Per-test timings are in the **debug** log, one line per test:
 
@@ -783,10 +783,9 @@ switched on and inert.
 
 ---
 
-### 10.15 More layers in the tree after 6.3.3
+### 10.15 More layers since 6.3.4
 
-*None of these is in a released version yet, and each is off, or inert, until an
-administrator sets it.*
+*Each came in 6.3.4, and each is off, or inert, until an administrator sets it.*
 
 **Impersonation protection** (schema 6087; the domain dialog's *Impersonation protection*
 tab). Microsoft 365's anti-phishing policy, per domain. On mail from outside, a display name

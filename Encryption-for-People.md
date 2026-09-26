@@ -1,11 +1,10 @@
 # Encryption for People
 
-> Written on 24 September 2026 from the repository at master 540347500:
-> `hmailserver/docs/OpenPGP.md`, `ZeroAccess.md`, `SmimeAuthority.md`, `SealedMail.md`,
-> `RemoteDomains.md` (*Gateway encryption*) and `ConfidentialMessages.md`. **6.3.3**,
-> published 15 September 2026, is the latest release; S/MIME in the webmail is in it (since
-> 6.3.2), and **everything else on this page is in the tree after 6.3.3 and not yet
-> released.**
+> Written on 24 September 2026 from `hmailserver/docs/OpenPGP.md`, `ZeroAccess.md`,
+> `SmimeAuthority.md`, `SealedMail.md`, `RemoteDomains.md` (*Gateway encryption*) and
+> `ConfidentialMessages.md`, and brought up to **6.3.4, the latest release (26 September 2026,
+> schema 6103)**, on 26 September 2026. S/MIME in the webmail has been there since 6.3.2, and
+> **everything else on this page is new in 6.3.4.**
 
 [[Encryption and Certificates]] is about **transport**: TLS between servers and between a client
 and this server, which protects a message on the wire and ends at the next server. This page is
@@ -28,6 +27,7 @@ recover mail encrypted to a key that was lost.**
 | A mailbox the administrator cannot read | **Zero-access** | §5 |
 | Everything to one partner organisation encrypted, whatever the sender's client did | **Gateway encryption** | §6 |
 | A message that stops being readable after a week | A **message that expires** - which is *not* encryption | §7 |
+| A stolen disk or backup to hold nothing readable, while the mailbox works as it always has | **Mailbox encryption at rest** - which the server *can* read, and so is not on this page | [[Message Storage]] |
 
 ### 1. S/MIME in the webmail
 
@@ -40,7 +40,7 @@ of offering Sign and Encrypt.
 
 ### 2. A domain's S/MIME authority
 
-*Schema 6095, since 24 September 2026.* S/MIME needs a certificate for every person, normally
+*Schema 6095, since 6.3.4.* S/MIME needs a certificate for every person, normally
 bought one at a time. Inside one organisation that is the wrong shape; Exchange with Active
 Directory Certificate Services gives every mailbox one from the organisation's own authority.
 This server does the same, **one domain at a time**:
@@ -140,10 +140,20 @@ What it costs, said before the switch:
   the filesystem's decision.
 - **Only what arrives afterwards is sealed**; switching it off decrypts nothing already stored.
 - A journal rule's copy (see [[Routes and Relays]] §14.2d) is taken before the seal, and is plaintext.
+- **eDiscovery sees its headers alone.** A case's search matches a zero-access mailbox's messages
+  on their headers and marks them so, and its export lists them without writing them; a legal
+  hold still keeps what the person deletes, sealed ([[Compliance and eDiscovery]]).
+
+**Zero access is not encryption at rest.** Since 6.3.4 an administrator can also have an
+account's stored messages encrypted to a key of the account's own, which its password opens at
+sign-in ([[Message Storage]]). That protects a stolen disk, a snapshot or a backup, but not the
+mail from the running server, which reads it while the key is open - so IMAP, POP3, search and
+the rules work as before, and a lost password is recovered with the domain's recovery key. The two
+are never on one mailbox: each switch is refused where the other is on.
 
 ### 6. Gateway encryption to a partner domain
 
-*Schema 6094, since 24 September 2026.* The organisation's shape of end-to-end mail: on a remote
+*Schema 6094, since 6.3.4.* The organisation's shape of end-to-end mail: on a remote
 domain policy, *Encrypt mail to this domain at this server* encrypts every message to that
 partner, here, to the **partner's own gateway key** - OpenPGP (PGP/MIME) or S/MIME - whatever the
 sender's client did, and the partner's gateway decrypts it on arrival. One key per partner
@@ -156,13 +166,13 @@ which is what §1, §3 and §5 are for. [[Encryption and Certificates]] §9.6b h
 ### 7. What the server does with a sealed message, and what is not encryption
 
 A **sealed** message - signed or encrypted end to end, S/MIME or PGP/MIME - must leave this server
-byte for byte as it arrived, and since 16 September 2026 every part of the server that would
+byte for byte as it arrived, and since 6.3.4 every part of the server that would
 rewrite a message asks one class whether it is sealed: the blocked-attachment list does not gut
 it, the domain disclaimer and a list's footer are not appended to it, a mail flow rule's text
 conditions do not match it, and the virus scanner says in the log that it scanned ciphertext
 rather than calling it clean ([[Stopping Viruses]] §11.6b). None of this is a setting.
 
-**A message that expires** - Gmail's *confidential mode*, in the tree after 6.3.3 - keeps the
+**A message that expires** - Gmail's *confidential mode*, since 6.3.4 - keeps the
 message on this server behind a link and deletes it on a timer. **It is not end-to-end
 encryption**: the server can read it while it exists. For a message only the recipient can read,
 use §1, §3 or §4.

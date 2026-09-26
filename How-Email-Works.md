@@ -1,6 +1,6 @@
 # How Email Works
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The protocol walk-through is the same today; the places the tree after 6.3.3 adds to the SMTP session were added against master 540347500 on 24 September 2026.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The protocol walk-through is the same today; the places 6.3.4 adds to the SMTP session were added against its source, and the page brought up to 6.3.4 (26 September 2026, schema 6103) on 26 September 2026.
 
 
 Skip this chapter if you already know it. If you do not, the rest of this wiki will
@@ -130,9 +130,9 @@ Everything numbered 2 to 13 happens **before a single byte of the message crosse
 That is deliberate: refusing early costs the sender nothing and costs you nothing, and it
 generates no bounce to an address the spammer only claimed to be.
 
-#### What the tree after 6.3.3 adds to the same session
+#### What 6.3.4 adds to the same session
 
-*In the tree after 6.3.3, not yet released.* The same order, with more places to say no -
+*Since 6.3.4.* The same order, with more places to say no -
 each of them **off until an administrator sets it**, so a server that sets nothing answers
 exactly as the table above:
 
@@ -154,6 +154,14 @@ looks like a **takeover**, kept out of the queue for review when compromised-acc
 detection is set to enforce ([[Security Hardening]]); and a message **impersonating** a
 colleague or a partner domain, flagged for the webmail's warning bar or held in the
 quarantine ([[Stopping Spam]]).
+
+Two more change what the session answers without adding a refusal. An address routed to
+a **webhook** is accepted at `RCPT TO` whether or not an account, an alias or a list has
+it, because the route decides that it exists ([[Mail In to a Webhook]]). And on a **new
+installation** of 6.3.4 - not an upgrade - the *Internet* IP range requires TLS for
+authentication: from another machine, `AUTH` is not offered before `STARTTLS` and is
+refused with `530` if it is sent, while mail from other servers on port 25 is taken with
+or without TLS as before ([[Connecting a Mail Client]]).
 
 ### Who may send through you
 

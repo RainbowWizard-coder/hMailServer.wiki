@@ -1,6 +1,6 @@
 # Stopping Viruses
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The sandbox, sealed mail and the rule conditions on attachments (§11.6a to §11.6c) were added against the tree after 6.3.3 (master 540347500) on 24 September 2026, and are not yet released.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The sandbox, sealed mail and the rule conditions on attachments (§11.6a to §11.6c) are new in **6.3.4, the latest release (26 September 2026, schema 6103)**, and §11.6d says what 6.3.4's message store changes for a scanner (nothing); the page was brought up to 6.3.4 on 26 September 2026.
 
 
 hMailServer does not scan for viruses itself. It hands each message to an engine you
@@ -316,9 +316,9 @@ Two facts about how it behaves that are not obvious from the page:
   policy control, not a scanner — which is why it is worth running *alongside* one rather
   than instead.
 
-#### 11.6a Attachments opened in a sandbox (in the tree after 6.3.3)
+#### 11.6a Attachments opened in a sandbox (since 6.3.4)
 
-*Not yet released (schema 6091, 24 September 2026).* ClamAV says whether a file is *known*
+*Schema 6091.* ClamAV says whether a file is *known*
 to be bad. What an unknown file does when it is opened takes a **sandbox** - a machine that
 opens it and watches - and minutes. With `SandboxEnabled` on and both addresses set
 (`SandboxSubmitUrl`, `SandboxVerdictUrl`), a message from outside whose attachment is an
@@ -346,7 +346,7 @@ has the contract a sandbox service must answer.
 
 #### 11.6b A message sealed end to end
 
-*In the tree after 6.3.3, not yet released.* A message encrypted to its recipient -
+*Since 6.3.4.* A message encrypted to its recipient -
 S/MIME or PGP/MIME, sealed end to end - carries its content as ciphertext:
 
 - the **virus scanner** still scans it, and what it examines is ciphertext; a clean result
@@ -359,11 +359,22 @@ S/MIME or PGP/MIME, sealed end to end - carries its content as ciphertext:
 
 #### 11.6c Rules on the attachment's name and type
 
-*In the tree after 6.3.3, not yet released.* The mail flow rules gained a condition on the
+*Since 6.3.4.* The mail flow rules gained a condition on the
 **attachment name** and, in the outbound content policy, one on the **attachment type read
 from its bytes** rather than its name - a renamed `.exe` is still an executable - with
 actions that quarantine, reject with a text, or warn the sender. A rule can therefore hold or
 refuse what the blocked-attachment list would only rename. See [[Rules and Sieve]].
+
+#### 11.6d What the new message store changes for a scanner
+
+*Since 6.3.4.* Nothing. A mailbox's messages can now be stored compressed, with large
+attachments kept once, encrypted at rest, or in an object store ([[Message Storage]]) - but the
+**queue is never any of these**. A message is scanned, filtered and run through the rules as
+plain RFC 822 in the queue, and only placed in the mailbox in the new form afterwards, so ClamAV,
+ClamWin, an external scanner and the sandbox read exactly what they always read. Two things to
+know beside it: a message the scanner **deletes** never reaches a mailbox, so a legal hold does
+not keep it ([[Compliance and eDiscovery]]); and a scanner pointed at the data directory's
+files from outside the server reads a compressed or encrypted container, not a message.
 
 ---
 

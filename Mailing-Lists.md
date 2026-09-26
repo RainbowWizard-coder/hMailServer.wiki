@@ -1,16 +1,15 @@
 # Mailing Lists
 
-> Written on 24 September 2026 from the repository at master 540347500:
-> `hmailserver/docs/MailingLists.md`, `DistributionLists.md` and `BounceSuppression.md`.
-> **6.3.3**, published 15 September 2026, is the latest release. The distribution list itself is
-> in every release; **the membership query (schema 6074) and the list manager (schema 6092) are
-> in the tree after 6.3.3 and not yet released.**
+> Written on 24 September 2026 from `hmailserver/docs/MailingLists.md`, `DistributionLists.md`
+> and `BounceSuppression.md`, and brought up to **6.3.4, the latest release (26 September 2026,
+> schema 6103)**, on 26 September 2026. The distribution list itself is in every release; **the
+> membership query (schema 6074) and the list manager (schema 6092) are new in 6.3.4.**
 
 A **distribution list** sends one message to its members - `everyone@example.com`, kept by an
 administrator ([[Aliases Lists and Public Folders]] §13.2). A **mailing list** is a distribution
 list people join and leave themselves, whose every member gets a copy of their own with a way out
 that works, which keeps an archive, offers a daily digest and notices when an address has died.
-That is what a small organisation runs Mailman for, and in the tree after 6.3.3 it is the same
+That is what a small organisation runs Mailman for, and since 6.3.4 it is the same
 thing inside the mail server: a distribution list with the **list manager** switched on.
 
 ```mermaid
@@ -68,7 +67,7 @@ the query*.
 Switching the list manager on
 -----------------------------
 
-*Schema 6092, 24 September 2026.* Nothing changes for a list until it is switched on: every list
+*Schema 6092.* Nothing changes for a list until it is switched on: every list
 an upgrade finds is unmanaged and expands to its members exactly as before.
 
 1. **On the list**: *Managed* in the Control Panel's list dialog, the `managed` field in the
@@ -195,6 +194,10 @@ What it does not do
 - **No bounce probe** before a member is paused; a report that returns no header cannot carry the
   tag, so a member behind such a server is never paused.
 - **One owner address per list.**
+- **A webhook route outranks the list.** Since 6.3.4 an address, or a whole domain, can be routed
+  to a URL ([[Mail In to a Webhook]]); a route is asked before the list, its `-subscribe@`,
+  `-request@` and other addresses included, and a route that only posts takes their mail instead of
+  the list - posting rules and all. Route the addresses you mean rather than a list's whole domain.
 
 The full account, with every field, route and COM member, is
 [MailingLists.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MailingLists.md)

@@ -1,10 +1,9 @@
 # The Control Deck
 
-> Written on 24 September 2026 from the repository at master 540347500: the root README's
-> *Administration* section, `hmailserver/docs/DeckParity.md` (the census a checker regenerates
-> from the sources) and the operator documents it names. **6.3.3**, published 15 September 2026,
-> is the latest release; what is marked *in the tree after 6.3.3* is on master and in no
-> release yet.
+> Written on 24 September 2026 from the root README's *Administration* section,
+> `hmailserver/docs/DeckParity.md` (the census a checker regenerates from the sources) and the
+> operator documents it names, and brought up to **6.3.4, the latest release (26 September 2026,
+> schema 6103)**, on 26 September 2026. What is marked *since 6.3.4* is in 6.3.4 and not in 6.3.3.
 
 The **Control Deck** is the browser administration page: the front end of the REST API, served
 at `/` by the same listener as the webmail. On Linux, where there is no Control Panel and no
@@ -48,9 +47,9 @@ Open `https://<host>:8045/` and sign in:
 - as **`Administrator`** with the administrator password, and the one-time code when a second
   factor is enrolled - the password is sent once and exchanged for an `HttpOnly`,
   `SameSite=Strict` session cookie that ends after thirty idle minutes or twelve hours;
-- *in the tree after 6.3.3,* as an **account that holds an administrator role**, which sees only
+- *since 6.3.4,* as an **account that holds an administrator role**, which sees only
   what the role allows ([[Security Hardening]] §17.4);
-- *in the tree after 6.3.3,* with a **passkey** the administrator enrolled on the Deck's Passkeys
+- *since 6.3.4,* with a **passkey** the administrator enrolled on the Deck's Passkeys
   view, or through the organisation's **OpenID Connect or SAML** identity provider for an address
   on the server's list of Deck administrators ([[Sign-in and Identity]]).
 
@@ -69,7 +68,7 @@ domain pages hold and deleted, the settings groups are drawn from the server's o
 document with each setting's type and permitted words, and a button restarts the services in
 place so that a new listener takes effect.
 
-**In the tree after 6.3.3, not yet released,** it has **38 views**. The twenty-three added:
+**Since 6.3.4** it has **40 views**. The twenty-five added:
 
 | View | What it is for |
 |---|---|
@@ -79,6 +78,7 @@ place so that a new listener takes effect.
 | **Quarantine** | Held mail, released to its recipients or deleted |
 | **Held for review** | Submissions compromised-account detection kept out of the queue, released or discarded |
 | **Archive** | The archive searched by domain, mailbox, sender, recipient, subject and time, with legal holds that survive the retention sweep and any erasure |
+| **Discovery** | eDiscovery cases: open and close a case, search every mailbox, the deleted items and the archive by custodian, words, dates and attachment, place and lift holds on an account, a domain or the archived copies a search found, and export and download what was found. Needs `view_discovery` to read and `manage_discovery` to change; a domain administrator is not shown it ([[Compliance and eDiscovery]]) |
 | **Journaling** | The journal and dual-delivery rules |
 | **Audit trail** | Every administrative change as a row of a hash chain, *Verify the chain*, and *Put back* on a setting's row |
 | **Changed from stock** | Every setting that differs from what this version ships, and where each value came from - the administrator, a profile, the environment |
@@ -87,26 +87,36 @@ place so that a new listener takes effect.
 | **Reputation** | Whether this server's outbound addresses are on a blocklist |
 | **Spam traps** | A domain's trap addresses and what has written to them |
 | **Webhooks** | Outbound webhooks and their deliveries |
+| **Inbound webhooks** | Addresses and domains whose mail is posted to a URL: the routes, whether each posts only or posts and delivers, and the last twenty-five deliveries with a kept message's **Download**, **Retry** and **Remove** ([[Mail In to a Webhook]]) |
 | **Devices** | What has signed in as an account, and revoking it |
 | **Remote domains** | The per-domain policies: TLS in each direction, limits, recipient verification, gateway encryption |
 | **Groups** | The account groups a folder permission names |
 | **Folders** | A folder's access-control list, granted and revoked by account, group or anyone |
 | **Migrations** | Mailboxes copied from another IMAP server, Google Workspace or Microsoft 365, a job per mailbox ([[Migration]]) |
-| **Update** | The release feed, download and verification against the Sigstore bundle, and the install, with **Drain** and **Resume**. The default feed is GitHub's, which has answered 404 since 18 September 2026, so the check fails until `UpdateFeedUrl` names another ([[Upgrading hMailServer]] §18.7); moving the default feed off GitHub is planned roadmap work and not yet done |
+| **Update** | The release feed, download and verification against the Sigstore bundle, and the install, with **Drain** and **Resume**. Since 6.3.4 the default feed is `https://updates.progressiverobot.com`, which GitLab Pages serves from the project's releases, in place of GitHub's, which has answered 404 since 18 September 2026. **6.3.4 itself carries no Sigstore bundle**, so no server's live update installs it: the view says it cannot be verified and downloads nothing, and 6.3.4 is installed by hand. Releases from 6.3.5 are to be signed by the project's GitLab CI, and a 6.3.4 server's live update installs them. A server from 6.2.28 to 6.3.3 still reads GitHub until `UpdateFeedUrl=https://updates.progressiverobot.com/releases.json` is set ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), [[Upgrading hMailServer]]). On Windows, a server running as `NT SERVICE\hMailServer` - a new installation's account - is refused the apply, and an administrator runs the verified installer |
 | **DNS records** | The records each domain should publish, in one block to paste at a registrar |
 | **Diagnostics** | The desktop program's diagnostic run over a route of its own |
 | **Passkeys** | The administrator's own passkeys |
 
-Several existing views also grew: the **queue** page shows *Slowed destinations* (the outbound
+Several existing views also grew: the **dashboard** shows a *Message store* section - the messages,
+what their files take, what the parts held once take, and the saving the server last measured
+([[Message Storage]]); the **queue** page shows *Slowed destinations* (the outbound
 back-off), the connection counts, the sandbox's held messages and the IP warm-up schedules and
 counts ([[Outbound Shaping]]); the **logs** page lists every open connection and can **follow
 one live**; the **domain** editor carries the report mailbox and the DMARC chart, the quota
-policy, restricted delivery, impersonation protection, the S/MIME authority and the Web Key
-Directory switch; the **account** editor carries the directory entry, recovery, zero-access
-and a person's `.zip` export; the **lists** editor carries the membership query, *Delivers to
+policy, restricted delivery, impersonation protection, the S/MIME authority, the Web Key
+Directory switch and the domain's *Mailbox recovery key* card; the
+**account** editor carries the directory entry, recovery, zero-access and a person's `.zip`
+export, the account's **kind** (a person, a room or equipment) with a
+*Booking policy* card ([[Rooms and Equipment]]) and the *Encryption at rest* card
+([[Message Storage]]); the **lists** editor carries the membership query, *Delivers to
 now* and the list manager's member table; and the **Settings** view marks each field with when a
 save applies, shows a pending bar with **Apply now**, and marks a setting the server's
-environment manages as *Set by the environment* with no control ([[Profiles and Environment]]).
+environment manages as *Set by the environment* with no control ([[Profiles and Environment]]);
+its server form also carries the message store's compression switch, the
+object store's settings and the PST import directory, none of which has a Control Panel field
+but the first ([[Message Storage]], [[Migration]]). The **migrations** view takes PST jobs as well
+as IMAP, Google and Microsoft 365 ones.
 
 Parity with the Control Panel
 -----------------------------
@@ -114,15 +124,15 @@ Parity with the Control Panel
 `build/check-deck-parity.py` measures, from the sources alone, how far the Deck and the REST API
 are from the desktop Control Panel, and writes
 [DeckParity.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DeckParity.md).
-At master 540347500:
+In 6.3.4:
 
 | Measure | Count |
 |---|---|
-| COM properties the desktop program writes | 464 |
-| of them writable over REST | 456 |
-| of them reachable from a Deck view | 456 |
-| REST routes (path and method) | 553, 243 of them writes |
-| Deck views | 38 (15 in 6.3.3) |
+| COM properties the desktop program writes | 466 |
+| of them writable over REST | 458 |
+| of them reachable from a Deck view | 458 |
+| REST routes (path and method) | 586, 258 of them writes |
+| Deck views | 40 (15 in 6.3.3) |
 
 The eight "missing" are an account's directory fields - title, department, phones, photo -
 which `PUT /api/v1/accounts/{address}/directory` does carry, under names the census's matching
@@ -132,18 +142,21 @@ In 6.3.3 the count was 322 of the 330 properties the desktop program wrote.
 The first hour
 --------------
 
-*In the tree after 6.3.3, not yet released.* The **Checklist** view is the server's own
-judgement of what a new server still needs, each item `done`, `action needed`, `cannot tell` or
-`not needed`, with a sentence saying what it found:
+*Since 6.3.4.* The **Checklist** view is the server's own
+judgement of what a new server still needs - twelve items - each `done`, `action needed`,
+`cannot tell` or `not needed`, with a sentence saying what it found:
 
 | Item | Done when |
 |---|---|
 | A profile for this server | A setting profile has been applied, on a young server (asked for only while it has fewer than ten accounts) |
 | A domain, an account | At least one of each exists |
-| TLS on the submission port | Every SMTP listener other than port 25 has STARTTLS or implicit TLS and a certificate |
+| TLS on the submission port | Every SMTP listener other than port 25 has STARTTLS or implicit TLS and a certificate - other than the self-signed one a new installation made, which mail clients warn about |
+| Passwords only over TLS | Every IP range that lets a client connect from another machine requires TLS for authentication, or reaches only listeners that start TLS before a password. A new 6.3.4 installation is set up so; an upgraded one is judged as it is |
 | SPF, DKIM, DMARC | Every active domain publishes the record, and for DKIM signs with a key whose record is there |
 | A backup destination | Set, and the folder exists |
 | A second factor for the administrator | The administrator password is enrolled with a one-time code |
+| The stored-secrets key | This server holds the key the database records, and an export of it has been recorded; not needed with sealing switched off ([[Security Hardening]]) |
+| The account the server runs as | Not LocalSystem on Windows, not root on Linux - a recommendation, never an error; an upgraded Windows installation keeps the account it had |
 
 Under it, the four **setting profiles** - `office`, `gateway`, `relay`, `sender` - each with its
 difference from this server before anything changes, applied with a confirmation where it would
@@ -155,7 +168,7 @@ list, a rule and eight delivered messages, and another that removes it
 Who may use it
 --------------
 
-The administrator password reaches everything. In the tree after 6.3.3 an account signed in
+The administrator password reaches everything. Since 6.3.4 an account signed in
 with an **administrator role** sees the views its permissions allow and is refused the rest in
 the server's words: a `domainadmin` its own domain's accounts, lists and quarantine; a
 `helpdesk` finding an account, resetting its password, unlocking it and reading where its mail
@@ -170,7 +183,8 @@ What it does not do
 - **It is not the desktop Control Panel in a browser.** A few things are the Control Panel's
   alone - editing the event scripts, which are a file on the server's disk, and the Active
   Directory pickers among them - and some views are the Deck's alone (the migrations, the
-  reports, the webhooks). The alert rules have a page on neither: they are REST and `hmctl api`.
+  reports, the webhooks, the inbound webhooks). eDiscovery is read on both but worked only here:
+  the Control Panel's *Discovery* page reads the cases and changes nothing. The alert rules have a page on neither: they are REST and `hmctl api`.
 - **It keeps no state of its own.** A reinitialise ends its session, because the REST listener it
   was using restarts; sign in again.
 - **Arabic, Hebrew and Persian** are the webmail's three right-to-left languages and are not

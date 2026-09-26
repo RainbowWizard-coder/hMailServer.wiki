@@ -30,6 +30,8 @@
 **3. Operate it**
 - [[Monitoring and Health]]
 - [[Backup and Restore]]
+- [[Message Storage]]
+- [[Compliance and eDiscovery]]
 - [[Troubleshooting]]
 - [[Diagnosing Stalled Mail]]
 - [[Relocating an Installation]]
@@ -43,8 +45,10 @@
 **4. Extend it**
 - [[Rules and Sieve]]
 - [[Aliases Lists and Public Folders]]
+- [[Rooms and Equipment]]
 - [[Mailing Lists]]
 - [[Routes and Relays]]
+- [[Mail In to a Webhook]]
 - [[Outbound Shaping]]
 - [[The COM API and Scripting]]
 - [[The REST API]]
@@ -77,8 +81,8 @@
 ---
 
 **About this wiki**
-- hMailServer 6.3.3 is the latest release (schema 6040)
-- Pages also describe the tree after 6.3.3 (schema 6096), not yet released, and say so where they do
+- hMailServer 6.3.4 is the latest release (26 September 2026, schema 6103)
+- Pages say *since 6.3.4* where a feature is new in it
 - AGPL-3.0-or-later
 - [Repository](https://gitlab.com/Progressiverobot/hmailserver)
 - [Report a documentation error](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issuable_template=Default): a GitLab issue naming the page

@@ -1,6 +1,6 @@
 # Rules and Sieve
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The mail flow rules of the tree after 6.3.3 - a domain's own rules, the attachment and content conditions and the five transport actions - were added against master 540347500 on 24 September 2026 (§12.1a), labelled as not yet released.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The mail flow rules of **6.3.4, the latest release (26 September 2026, schema 6103)** - a domain's own rules, the attachment and content conditions and the five transport actions - are in §12.1a, and what else 6.3.4 changes for rules and Sieve (the Run function action, a legal hold, mail handed to a webhook) is marked *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026.
 
 
 Two independent systems, both running during delivery.
@@ -176,7 +176,7 @@ Ten of them. Every action of a matching rule runs, in order.
 | **Forward e-mail** | To | Queues a **second** message to the named address. Loop-count guarded; the copy carries an incremented `X-hMailServer-LoopCount`. With `RewriteEnvelopeFromWhenForwarding=1` the envelope sender becomes the account's own address | Both |
 | **Reply** | From (name), From (address), Subject, Body | Queues a new message back to the **envelope sender**, stamped `Auto-Submitted`. Never answers mail that is itself auto-submitted, and carries the triggering message's loop count forward | Both |
 | **Move to IMAP folder** | IMAP folder | Names a destination; the move happens at the end of local delivery. The path separator is the IMAP hierarchy delimiter, `.` by default, so `INBOX.Archive`. `#Public.Name` files into a public folder, subject to the insert permission. The name may contain `%YEAR%`, `%MONTH%` and `%DAY%`, replaced from the server's local date, so `INBOX.Archive.%YEAR%-%MONTH%` files by month. A missing folder is created | Both |
-| **Run script function** | Script function | Calls the named function in the event script as `<function>(HMAILSERVER_MESSAGE)`, then reloads the message from disk, so a script that edits and saves is seen by the rest of the rule set. Needs scripting enabled - see [[The COM API and Scripting]] | Both |
+| **Run script function** | Script function | Calls the named function in the event script as `<function>(HMAILSERVER_MESSAGE)`, then reloads the message from disk, so a script that edits and saves is seen by the rest of the rule set. Needs scripting enabled - see [[The COM API and Scripting]]. *Since 6.3.4* the name must be a plain identifier - ASCII letters, digits, `_` and `$`, not starting with a digit - or the function is not run and `HM5018` is logged each time the rule matches; before, the name was written into the script's call as it was, so whoever could edit a rule could run code of their own. Also since 6.3.4 it works on **Linux**, where event scripts are JavaScript | Both |
 | **Stop rule processing** | none | Stops the rule **set** after this rule's remaining actions have run | Both |
 | **Set header value** | Header name, Value | Rewrites the message file with that header set. `%MACRO_ORIGINAL_HEADER%` in the value is replaced with the header's current raw value, so you can prepend to it | Both |
 | **Create copy** | none | Queues a duplicate carrying `X-CopyRule: <rule name>` and an incremented loop count. A global rule copies the whole envelope's recipients; an account rule copies to that one account | Both |
@@ -186,17 +186,16 @@ Ten of them. Every action of a matching rule runs, in order.
 The two global-only actions are absent from the account-level dialog rather than
 refused afterwards (`RuleActionDialog.cs`, guarded on `serverLevel`).
 
-#### 12.1a Mail flow rules (in the tree after 6.3.3)
+#### 12.1a Mail flow rules (since 6.3.4)
 
-*Not yet released (schema 6063, 17 September 2026, and the outbound content policy of 18
-September).* The rules engine becomes what Exchange calls transport rules and Google calls
+*Schema 6063, with the outbound content policy beside it.* The rules engine becomes what Exchange calls transport rules and Google calls
 routing: **three collections** instead of two, more conditions and five more actions.
 
 | Collection | Where | Runs for |
 |---|---|---|
 | The server's (global) | `Application.Rules`, `/api/v1/rules`, the Control Panel's Rules page, the Deck's | every message, first |
 | **A domain's** | `Domain.Rules`, `/api/v1/domains/{name}/rules`, the same pages with the domain chosen at the top | every message with a recipient in the domain or a sender it hosts, after the server's - which is how a domain administrator has rules of their own; a domain-restricted API key reaches its domain's rules and no other's |
-| An account's | `Account.Rules`, and since 17 September `/api/v1/accounts/{address}/rules` | that account's mail, at local delivery |
+| An account's | `Account.Rules`, and since 6.3.4 `/api/v1/accounts/{address}/rules` | that account's mail, at local delivery |
 
 **New conditions.** **Attachment name** (`attachment_name`): every attachment's file name,
 `;` between them, so `contains .exe`, a wildcard `*.zip` or a regular expression reads as
@@ -224,6 +223,18 @@ and before DKIM signing, with the same conditions and actions. The repository's
 [MailFlowRules.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MailFlowRules.md)
 and [OutboundContentPolicy.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OutboundContentPolicy.md)
 have every field.
+
+#### 12.1b Rules, Sieve and a legal hold
+
+*Since 6.3.4.* An eDiscovery case can put an account, or a whole domain, on **legal hold**
+([[Compliance and eDiscovery]]). A hold does not overrule the account's own filters, and does not
+let what they drop disappear either: an **account rule's** Delete or Reject action, a Sieve
+`discard`, a `reject` or a `redirect` that keeps no local copy, and a forward that keeps no copy
+still keep the message out of the mailbox, but the copy is kept among the account's **deleted
+items** and the log says the hold kept it. When that copy cannot be kept, the message is
+delivered instead - a hold outranks the filter - and a Sieve `reject` is then not sent. A hold
+does **not** reach the **server's or a domain's rules**: they decide before a message is split
+between its recipients, and a Delete there drops it for everybody, held accounts included.
 
 #### Evaluation order, and the one thing nearly everyone gets wrong
 
@@ -368,7 +379,7 @@ the action is Delete.
 #### Rules over COM
 
 The whole engine is scriptable: `Application.Rules` is the global set,
-`Account.Rules` one account's - and, in the tree after 6.3.3, `Domain.Rules` a domain's. Over
+`Account.Rules` one account's - and, since 6.3.4, `Domain.Rules` a domain's. Over
 REST the same three are `/api/v1/rules`, `/api/v1/domains/{name}/rules` and
 `/api/v1/accounts/{address}/rules`, each with `PUT` and `DELETE` on `.../{id}`.
 
@@ -793,10 +804,11 @@ sequenceDiagram
 | Auto-reply while away | Either. The **Auto-reply** tab is simplest; Sieve `vacation` is portable and gives you `:addresses` and `:handle` |
 | Match on the decoded text of a base64 part | **Sieve** `body :text`. A rule's Body criterion sees the parsed plain and HTML bodies concatenated, not decoded MIME parts |
 | Call your own code | **Rule** with **Run script function** - see [[The COM API and Scripting]] |
+| *Since 6.3.4:* hand every message an address receives to an application - a helpdesk, a CRM | A **webhook route** for the address or the domain, which posts each message to a URL, parsed and signed, and retries ([[Mail In to a Webhook]]) - not a rule that runs a script |
 | Take a filter with you to another mail server | **Sieve**. That is what it is for |
-| *Tree after 6.3.3:* give a domain's administrator rules for their own domain alone | A **domain rule** (§12.1a) |
-| *Tree after 6.3.3:* refuse, quarantine or warn about what leaves - a card number, an executable, mail marked internal going outside | A global or domain rule with the **outbound content policy** conditions (§12.1a) |
-| *Tree after 6.3.3:* put a footer on some mail but not all | A rule with **Add a disclaimer**; the domain's disclaimer is for all of it |
+| *Since 6.3.4:* give a domain's administrator rules for their own domain alone | A **domain rule** (§12.1a) |
+| *Since 6.3.4:* refuse, quarantine or warn about what leaves - a card number, an executable, mail marked internal going outside | A global or domain rule with the **outbound content policy** conditions (§12.1a) |
+| *Since 6.3.4:* put a footer on some mail but not all | A rule with **Add a disclaimer**; the domain's disclaimer is for all of it |
 
 ---
 

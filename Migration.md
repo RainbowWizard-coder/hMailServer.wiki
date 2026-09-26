@@ -1,11 +1,11 @@
 # Migration
 
-> Written on 24 September 2026 from the repository at master 540347500:
-> `hmailserver/docs/Migration.md`. **6.3.3**, published 15 September 2026, is the latest release.
-> The routes from another IMAP server (a mirroring external account), from mbox files, from a
-> Maildir, from Outlook and from the upstream hMailServer are in 6.3.3; **the webmail's own
-> *Other accounts* with Gmail and Outlook.com sign-in, and the migration jobs (schema 6090), are
-> in the tree after 6.3.3 and not yet released.**
+> Written on 24 September 2026 and brought up to **6.3.4, the latest release (26 September 2026,
+> schema 6103)**, on 26 September 2026, from `hmailserver/docs/Migration.md`. The routes from
+> another IMAP server (a mirroring external account), from mbox files, from a Maildir, from Outlook
+> over IMAP and from the upstream hMailServer are in 6.3.3 and later; **the webmail's own *Other
+> accounts* with Gmail and Outlook.com sign-in, the migration jobs (schema 6090) and PST import are
+> new in 6.3.4.**
 
 How to bring existing **mailboxes** into this server. Moving an **installation** of hMailServer is
 elsewhere: [[Upgrading hMailServer]] for a release-to-release upgrade and the move from the
@@ -17,13 +17,14 @@ Which route
 
 | You are moving | Use | Keeps | Does not keep |
 |---|---|---|---|
-| **One person's own mailbox**, by that person | The webmail's **Other accounts** *(tree after 6.3.3)* | Folders brought over as copies, then new mail collected | Rules, signatures |
+| **One person's own mailbox**, by that person | The webmail's **Other accounts** *(6.3.4)* | Folders brought over as copies, then new mail collected | Rules, signatures |
 | **A few mailboxes** that must stay in step until the cut-over | An **external account with the mirror on** - the server collects every folder over IMAP until it is switched off | Folders, every message byte for byte, the five standard flags, the internal date | Subscriptions, custom keywords, ACLs |
-| **Many mailboxes** - hundreds - from an IMAP server, **Google Workspace** or **Microsoft 365**, with contacts, calendars and a report per mailbox | A **migration**: a job per mailbox *(tree after 6.3.3)* | Folders into their special-use counterparts, every message byte for byte, flags and keywords, the date; contacts and calendars | Rules, signatures, shared mailboxes, ACLs, Gmail's labels as labels |
+| **Many mailboxes** - hundreds - from an IMAP server, **Google Workspace** or **Microsoft 365**, with contacts, calendars and a report per mailbox | A **migration**: a job per mailbox *(6.3.4)* | Folders into their special-use counterparts, every message byte for byte, flags and keywords, the date; contacts and calendars | Rules, signatures, shared mailboxes, ACLs, Gmail's labels as labels |
 | **mbox files** (Thunderbird's profile, Apple Mail, a Unix spool) | The **Import Tool**, one folder per file | Every message, the date from the headers | Flags - mbox has no standard for them |
 | **A Maildir** (Dovecot, Courier) | The Import Tool's **Select Maildir** | The Maildir++ hierarchy, every message, the flags in the file names | Custom keywords |
-| **Outlook PST files** | **Outlook itself**, over IMAP: add this server as an IMAP account and drag the folders across | Whatever Outlook uploads: folders, messages, read and flagged state | Anything Outlook does not put on the wire. The server does not read PST, deliberately |
-| **The accounts themselves** | The Import Tool's text-file import, or a spreadsheet over REST and `hmctl` *(tree after 6.3.3)*, or SCIM from the identity provider *(tree after 6.3.3)* - **first**, since every route above needs the account to exist | Addresses, passwords, quotas | Mail |
+| **Outlook PST files** | **PST import** *(6.3.4)*: a migration of kind `pst`, a job per file into one account, the file copied into the server's PST import directory first | Folders and their special-use counterparts, messages rebuilt as Internet mail with flags, categories and dates; contacts, calendar items and tasks into the account's address books and calendars; notes and journal entries as messages | Attachments by reference and OLE objects, distribution lists, the 4K-page layout of newer OSTs, a cached Exchange OST, a file protected by Windows Information Protection |
+| **What PST import refuses or leaves out** | **Outlook itself**, over IMAP: add this server as an IMAP account and drag the folders across | Whatever Outlook uploads: folders, messages, read and flagged state | Anything Outlook does not put on the wire |
+| **The accounts themselves** | The Import Tool's text-file import, or a spreadsheet over REST and `hmctl` *(6.3.4)*, or SCIM from the identity provider *(6.3.4)* - **first**, since every route above needs the account to exist | Addresses, passwords, quotas | Mail |
 
 The external account and its mirror are on the account dialog's **External** tab in the Control
 Panel, and on the Deck's fetch-accounts view; *Mirror every folder* (`MirrorFolders`) is what turns
@@ -34,7 +35,7 @@ switched on.
 The person moving their own mailbox
 -----------------------------------
 
-*In the tree after 6.3.3, not yet released.* **Settings, Other accounts** in the webmail. The
+*Since 6.3.4.* **Settings, Other accounts** in the webmail. The
 person picks their old provider - Gmail, Outlook.com, Yahoo Mail and iCloud Mail fill in the server,
 port and encryption and say what each asks for - gives the user name and password, chooses whether
 to leave the mail there, and ticks **Bring the folders over too**. It is an external account like
@@ -54,7 +55,7 @@ arrives twice. The registration is `import_oauth_redirect_base_url` (the redirec
 Five hundred mailboxes: migration jobs
 --------------------------------------
 
-*Schema 6090, in the tree after 6.3.3, not yet released.* Moving an organisation needs something the
+*Schema 6090, since 6.3.4.* Moving an organisation needs something the
 server runs itself: **a job per mailbox** with a state, no more load on the source than it will
 bear, a job that goes on from where it was after a failure or a restart, a report per mailbox, and
 the contacts and calendars beside the mail. It is administered over REST under
@@ -63,7 +64,7 @@ Control Panel page.
 
 1. **Create the accounts first** - with a spreadsheet import, the Import Tool or SCIM.
 2. **Create the migration**, naming its source: `imap` (any IMAP server, a password per mailbox),
-   `google` or `microsoft365` (each mailbox signed in to by its owner). A migration runs
+   `google` or `microsoft365` (each mailbox signed in to by its owner) - or `pst`, below. A migration runs
    `concurrency` jobs at once (4 by default, up to 32) at `messages_per_minute` each.
 3. **Add the jobs** - a CSV of `sourceuser,secret,target`, up to 5,000 lines, every line checked
    before any job is made and the first bad line named:
@@ -107,6 +108,72 @@ server administrator creates a migration, and a domain administrator then sees a
 audit trail records migrations and jobs; a job's own progress is not recorded. Jobs are not carried
 by a backup: a restore is not a moment in a migration.
 
+Outlook data files: PST import
+------------------------------
+
+*Since 6.3.4.* The server reads a PST itself, with a reader of this project's own written from
+Microsoft's published specifications ([MS-PST] and the documents beside it) and no third-party PST
+code. It is a migration of kind `pst`: one job per file, each into one account, with the same state,
+throttle, resume marks, report and Deck view as every other migration.
+
+**Off until a directory is named.** A job names a file and never a path. The file is looked for only
+in the subdirectory named for the target account's domain, inside the directory the setting
+`pst_import_directory` names (`PstImportDirectory` in `hm_settings`, set with `PUT /api/v1/settings`
+or on the Control Deck's Settings page). It is **empty as shipped**, and while it is empty every PST
+job is refused with *No PST import directory is set on this server*.
+
+```text
+D:\PstImport\                          <- pst_import_directory
+D:\PstImport\example.com\archive.pst   <- a job for anna@example.com names archive.pst
+```
+
+1. Copy the file into the domain's subdirectory, where the service's account can read it. A share on
+   another machine is refused; so is a name that climbs out of the domain's directory by any spelling,
+   link or junction.
+2. Make the migration and its jobs - `POST /api/v1/migrations` with `{"name": "Archives", "kind":
+   "pst"}`, then a CSV of `file,password,target` lines (the password only for a file that has one) -
+   over REST, with `hmctl`, or in the Deck's **Migrations** view. There is no Import Tool button for
+   it on Windows and no COM route.
+3. Start it. It needs `manage_accounts` and `manage_mailbox` in the target's domain. The rule that a
+   job reads only its own domain's subdirectory holds for everyone, the server administrator
+   included, because the directory is shared between domains.
+
+**What comes in.** The folders a person sees in Outlook - the IPM subtree - each at its own path, with
+Sent Items, Deleted Items, Drafts and Junk E-mail found by what the store says they are rather than
+by their names and filed into the account's own folders of that use. Every message is rebuilt as
+Internet mail, deterministically, so a resumed job knows what it filed: headers, plain and HTML
+bodies (and HTML carried in RTF), attachments, embedded messages, S/MIME as it was. Read, flagged,
+replied, forwarded and draft state come across as IMAP flags, categories as keywords, and the
+delivery date as the internal date. **Contacts** go into the account's address book, **calendar
+items and tasks** into its calendars (recurrence included), **notes and journal entries** into mail
+folders as messages. ANSI files (Outlook 97 to 2002) are read, and an OST where it is a PST in all but
+its name.
+
+**What it refuses, with a sentence saying what to do.** The 4K-page layout Outlook 2013 and later
+write for an OST, which Microsoft has not published; an OST that caches an Exchange mailbox, whose
+folder identifiers the published format does not map; a file protected with Windows Information
+Protection, which only Outlook on the protecting machine can open; a missing or wrong password (give
+it as the job's secret and retry). A file Outlook still has open pauses the job until it is closed.
+Attachments by reference and OLE objects, distribution lists, a contact with no SMTP address, the
+attachments of appointments and tasks, and a message over the reader's limits (128 MB of text and data
+together) are left out and named in the report; a damaged message is counted `unreadable` and the
+rest of its folder comes in.
+
+**The reader runs in a process of its own.** Each phase of a job starts the server's own program as
+the reader (`hMailServer.exe --pst-read` on Windows, `hmailserver --pst-read` on Linux - not a command
+for an administrator), hands it the file it opened and checked and nothing else of the service's -
+no configuration, no database, no log - and kills it on a pause, a cancel, a restart or the service
+stopping, or when it has not answered a request in ten minutes. A file that crashes the reader costs
+the message it was on, not the service: a new reader is started and the job goes on. **This is crash
+containment, not a sandbox**: the reader runs as the service's own account with its privileges
+taken away, bounded in memory (2 GB committed on Windows, 4 GB of address space on Linux), at a lower
+priority and with no handle of the service's but the file's - and it can still reach whatever that
+account can reach on the machine. The fixture `API.PstImport`
+runs on Windows; nothing runs it on Linux yet.
+
+The full account, with every limit, refusal and code page, is the *Outlook data files (PST)* section
+of [Migration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Migration.md).
+
 What is not migrated
 --------------------
 
@@ -120,8 +187,8 @@ What is not migrated
   The star arrives as `\Flagged`.
 - **Contact groups**, and contacts with no address.
 - **From Microsoft 365**, the default contacts folder and the default calendar only.
-- **PST files**, which the server does not read - Outlook is the reliable reader of what Outlook
-  wrote.
+- **From a PST**, what the section above lists as left out or refused; for those, Outlook over IMAP
+  is still the route - add this server as an IMAP account in Outlook and drag the folders across.
 
 The full document, with every field, route and refusal, is
 [Migration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Migration.md).

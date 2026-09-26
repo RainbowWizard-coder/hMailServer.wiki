@@ -5,11 +5,11 @@
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
-> [[Settings Reference]], which is generated from the code, the reference is right. The
-> additions of the tree after 6.3.3 - masked addresses, verified send-as, the alias a mailbox
-> move leaves, lists that define themselves, the list manager, and shared address books and
-> calendars - were added against master 540347500 on 24 September 2026, labelled as not yet
-> released.
+> [[Settings Reference]], which is generated from the code, the reference is right. What
+> **6.3.4, the latest release (26 September 2026, schema 6103)**, adds - masked addresses,
+> verified send-as, the alias a mailbox move leaves, lists that define themselves, the list
+> manager, shared address books and calendars, rooms and equipment, and addresses routed to a
+> webhook - is labelled *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026.
 
 
 Three ways of making one address reach somewhere other than a mailbox of the same name, and
@@ -36,6 +36,14 @@ flowchart LR
 
 The full version of this, with every refusal and every early exit, is the flowchart in
 [[Your First Domain and Mailbox]] §6.3. Everything here fills in the boxes.
+
+*Since 6.3.4* one question is asked before every box above: **is the address, or its domain,
+routed to a webhook?** A route decides that the address exists, so `RCPT TO` is accepted for
+it whether or not an account, an alias or a list has it. A route that only posts takes the
+address's mail **instead of** its mailbox, alias or list - a list whose address is routed never
+sees the message, nor applies its posting rules to it - and one that also delivers posts the
+message and then delivers it as the address would have been without the route. Route a list's
+domain with care. [[Mail In to a Webhook]] has the whole of it.
 
 ### 13.1 Aliases
 
@@ -67,7 +75,7 @@ What actually happens (`RecipientParser`, `Alias.cpp`):
   ``!#$%&'*+-/=?^_`.{|}~@`` and requires all of them to be accepted
   (`test/RegressionTests/Infrastructure/Persistence/AliasNameValidation.cs`).
 
-*In the tree after 6.3.3, not yet released,* three more kinds of second address exist beside
+*Since 6.3.4,* three more kinds of second address exist beside
 the administrator's alias, and they are the person's own rather than the administrator's:
 
 - **The alias a mailbox move leaves.** Renaming a mailbox, or moving it to another domain
@@ -126,7 +134,7 @@ the membership.
 ![The distribution list editor for everyone@example.com: "List is active", the list address, a "Who may send to this list" dropdown reading "Public — anyone can send", a "Require SMTP authentication to send to the list" checkbox and a "Require sender address (empty = any)" box](images/cp-distribution-list.png)
 
 *This 6.2.10-era shot predates two fields the current dialog has: **Moderator** and **Bounce
-address**, both described below. In the tree after 6.3.3 the dialog also has a **membership
+address**, both described below. Since 6.3.4 the dialog also has a **membership
 query** (§13.2a) and the **list manager**'s fields (§13.2b).*
 
 #### Who may post
@@ -239,9 +247,9 @@ Cases where **nothing** is added, all logged rather than silent:
 | The list address has no local part or no domain | No valid identifier can be derived, so no `List-*` headers. Not an error |
 | The message file is missing, empty, or held open by another process | No headers, and error `5760` — because a message that loads *without* the `Received` header this server always writes was not really read, and rewriting it would produce a message with no body |
 
-#### 13.2a A list that defines itself (in the tree after 6.3.3)
+#### 13.2a A list that defines itself (since 6.3.4)
 
-*Not yet released (schema 6074).* A list can carry a **membership query** - one short text that
+*Schema 6074.* A list can carry a **membership query** - one short text that
 says who its members are, answered against the server's accounts **at the moment a message is
 sent to it**. Exchange calls the shape a dynamic distribution group. `everyone@example.com`
 with the query `domain` reaches every active account of the domain on the day, including the
@@ -266,9 +274,9 @@ recipient is refused `451 4.3.2` and the sender retries, rather than the list qu
 only its hand-kept rows. The Deck's list editor shows **Delivers to now**, each address marked
 *Kept by hand* or *From the query*.
 
-#### 13.2b The list manager: a mailing list (in the tree after 6.3.3)
+#### 13.2b The list manager: a mailing list (since 6.3.4)
 
-*Not yet released (schema 6092, 24 September 2026).* A distribution list with the **list
+*Schema 6092.* A distribution list with the **list
 manager** switched on is what a small organisation runs Mailman for: people join and leave
 themselves by mail or by page, every member gets a copy of their own with a way out that
 works, and the list keeps an archive, offers a daily digest and notices when an address has
@@ -291,13 +299,13 @@ change this page:
 **Accounts & domains → Public folders** creates shared IMAP folders visible to multiple
 users — a shared archive, or a team inbox.
 
-> *In the tree after 6.3.3, not yet released,* three other kinds of sharing sit beside public
+> *Since 6.3.4,* three other kinds of sharing sit beside public
 > folders, and each is the owner's to grant rather than the administrator's: **shared address
 > books** (schema 6079), shared with one account or a whole domain, read-only or writable,
 > which the other person sees in the webmail and syncs on a phone as another CardDAV
 > collection; **shared calendars** (schemas 6064 and 6086), shared with an account, a group or
 > a delegate who answers invitations on the owner's behalf; and an account's **own folders
-> shared by IMAP ACL**, which since 22 September are also announced to Outlook in the
+> shared by IMAP ACL**, which since 6.3.4 are also announced to Outlook in the
 > Autodiscover answer as delegated mailboxes. None of the three is a public folder, which
 > belongs to no account.
 
@@ -389,6 +397,17 @@ Three consequences that account for most "why can they not see it" questions:
 > trace, but their clients cannot track what they have read. (Design record in
 > `Common/Application/ACLManager.h`.)
 
+#### 13.3a Meeting rooms and equipment
+
+*Since 6.3.4 (schema 6101).* A meeting room or a projector is neither a public folder nor a
+shared calendar: it is an **account whose kind is `room` or `equipment`**, set on the Control
+Deck's account editor, over REST (`kind` on `/api/v1/accounts/{address}`) or over COM
+(`Account.Kind`). It cannot be signed into; it is invited to a meeting like any guest and
+**answers by itself** by its booking policy - who may book it, how far ahead, how long, in
+which hours, over another booking or not - and leaves what it does not decide to its
+**delegates**, who get a delegate share of its calendar. Nothing changes until an account is
+given a kind. [[Rooms and Equipment]] is the whole of it.
+
 ### 13.4 Choosing between them
 
 | You want | Use | Not |
@@ -399,9 +418,11 @@ Three consequences that account for most "why can they not see it" questions:
 | Per-sender filtering on one mailbox | **Plus addressing** | An alias per correspondent |
 | Several people reading and replying from the same folder | **Public folder** with `lrswi` rights, or a shared mailbox | A distribution list — every member gets a private copy and replies fork |
 | Mail for a domain going to a different server | **Route** | An alias per address; see [[Routes and Relays]] |
-| *Tree after 6.3.3:* "everyone in the domain", kept current by itself | A list with a **membership query** (§13.2a) | A list somebody has to edit every time a person joins or leaves |
-| *Tree after 6.3.3:* people joining and leaving by themselves, with archives and digests | A **managed** list ([[Mailing Lists]]) | A list the administrator edits for every request |
-| *Tree after 6.3.3:* a team's contacts, or a calendar, several people use | A **shared address book** or a **shared calendar**, shared from the owner's webmail read-only or writable ([[The Webmail]]) | A public folder of contacts, which phones do not sync |
-| *Tree after 6.3.3:* an address for one sign-up the person can switch off | A **masked address** (§13.1) | An alias the administrator must remove |
+| *Since 6.3.4:* "everyone in the domain", kept current by itself | A list with a **membership query** (§13.2a) | A list somebody has to edit every time a person joins or leaves |
+| *Since 6.3.4:* people joining and leaving by themselves, with archives and digests | A **managed** list ([[Mailing Lists]]) | A list the administrator edits for every request |
+| *Since 6.3.4:* a team's contacts, or a calendar, several people use | A **shared address book** or a **shared calendar**, shared from the owner's webmail read-only or writable ([[The Webmail]]) | A public folder of contacts, which phones do not sync |
+| *Since 6.3.4:* an address for one sign-up the person can switch off | A **masked address** (§13.1) | An alias the administrator must remove |
+| *Since 6.3.4:* a meeting room or a projector people book | An account of kind **room** or **equipment** with a booking policy (§13.3a) | A shared calendar somebody has to watch and answer |
+| *Since 6.3.4:* an address whose mail an application receives | A **webhook route** ([[Mail In to a Webhook]]) | A rule that runs a script |
 
 ---

@@ -1,6 +1,6 @@
 # Connecting a Mail Client
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The CardDAV, CalDAV, webmail and sign-in sections were brought up to the tree after 6.3.3 (master 540347500) on 24 September 2026.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The page was brought up to **6.3.4, the latest release (26 September 2026, schema 6103)**, on 26 September 2026 - with what 6.3.4 changed in IMAP's answers (§7.1.3) and what a new installation now asks of a password (§7.1).
 
 
 ### 7.1 The settings your users need
@@ -19,9 +19,21 @@
 > part, and using port 25 for sending. Users send on **587**.
 
 Ports 993, 995 and 465 do not exist on a fresh install — a new database is seeded with SMTP 25,
-SMTP 587, POP3 110 and IMAP 143, all *without encryption*. Create the TLS ports and pick a
-certificate before you hand these settings to anybody: [[Ports Reference]] and
+SMTP 587, POP3 110 and IMAP 143. Up to 6.3.3 all four were *without encryption*. Create the TLS
+ports and pick a certificate before you hand these settings to anybody: [[Ports Reference]] and
 [[Encryption and Certificates]].
+
+**A new installation of 6.3.4 is different, and an upgraded server is not.** When the installer
+(or, on Linux, the unit's first start after `--create-database`) made the database, the server is
+given a self-signed certificate, STARTTLS is *offered* on 25, 587, 110 and 143, and the *Internet*
+IP range requires TLS for authentication; *My computer* is left as it was. So from another
+machine SMTP `AUTH` is not offered before `STARTTLS` and is refused with
+`530 A SSL/TLS-connection is required for authentication.` if it is sent, IMAP `LOGIN` and
+`AUTHENTICATE` answer `BAD A SSL/TLS-connection is required for authentication.`, and POP3 `USER`
+and `AUTH` answer `-ERR`; after `STARTTLS` every one of them works. Set the client to STARTTLS,
+never to "none". The certificate is self-signed, so a client warns about it until it is replaced
+with one a client trusts, or ACME gets one ([[Encryption and Certificates]]). The full account is
+[SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md).
 
 #### 7.1.1 Which port a client should use, decided once
 
@@ -181,6 +193,33 @@ a local folder because it found nothing designated `\Sent`.
 `CREATE Sent (USE (\Sent))`. Without it — as older builds were — Apple Mail and Outlook mobile
 never ask the server to designate a sent folder and go back to naming one and hoping.
 
+#### 7.1.3 What 6.3.4 changed in IMAP's answers
+
+*6.3.4.* Dovecot's `imaptest` was run against this server for the first time on 25 September
+2026, on the project's Linux test lab, and 31 of its 71 scripts failed. 6.3.4 answers as the
+RFCs say where it found the server did not, and the scripted run went from 31 failing to 4 -
+the four left, each with its reason in the roadmap row, are `\Recent` in `FETCH FLAGS`, the zone
+of an `APPEND`'s internal date, `\NonExistent`, and transport padding after a MIME boundary. The
+capability list is unchanged. A client that relied on the old answers may notice these:
+
+| When the client | 6.3.4 answers |
+|---|---|
+| Names a mailbox that does not exist, or needs a right the account lacks | `NO`, where it used to answer `BAD`; and a failed `SELECT` or `EXAMINE` leaves no mailbox selected |
+| Sends an unknown `LIST` selection or return option | `BAD` |
+| Fetches `BODY[HEADER]`, `BODY[1.MIME]` or any other `BODY[<section>]` without `.PEEK` | Sets `\Seen`, as every `BODY[<section>]` without `.PEEK` now does |
+| Appends a message | Stores the literal **byte for byte**, where it used to add a CRLF after it - so `RFC822.SIZE` of a newly appended message is two octets smaller than the same message appended before |
+| Pipelines a command behind an `APPEND` with a non-synchronising literal | Answers it; it used to be thrown away, which stopped `mbsync` after one message |
+| Sorts | Uses every criterion; `REVERSE` reverses only its own; ties go to sequence order; an ASCII string folds ASCII letters only (a string beyond ASCII is compared as before) |
+| Threads with `ORDEREDSUBJECT` or `REFERENCES` | Builds the RFC's trees, so either can order messages differently from before |
+| Is the first session to be told of new messages | Counts them as `\Recent` (RFC 3501 2.3.2), where it said `* 0 RECENT` |
+| Puts `*` on the right of a UID range, or a UID above 2^31 | `*` is the highest UID, and the large UID parses |
+| Reads `ENVELOPE` | `NIL` for what is missing, and groups, comments and routes parsed |
+
+The fixes were built with clang and run against `imaptest` on the lab, and the regression suite's
+IMAP fixtures pass on the batch they were folded into. The whole list is 6.3.4's entry in the
+[CHANGELOG](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md), under
+*What changes on upgrade without a switch*.
+
 ### IMAP or POP3?
 
 - **IMAP** keeps mail on the server; every device sees the same mailbox, folders and
@@ -224,7 +263,7 @@ The domain the answer is built for is taken, in order, from an `autoconfig.` pre
 
 #### Delegated mailboxes in the Autodiscover answer
 
-Since 22 September 2026 the Outlook answer also names, after its three `Protocol` blocks, one
+Since 6.3.4 the Outlook answer also names, after its three `Protocol` blocks, one
 `AlternativeMailbox` element (Exchange calls this automapping) for every account that has opened
 a folder to the account asked about with a right it can read the folder with - the same owners
 the webmail lists under *Shared by*. Because who delegates to whom is not public, those elements
@@ -331,7 +370,7 @@ directory account at all. They are also unaffected by password expiry, so enabli
 
 #### Passkeys and single sign-on do not reach a mail client
 
-*In the tree after 6.3.3, not yet released.* A passkey, and single sign-on through the
+*Since 6.3.4.* A passkey, and single sign-on through the
 organisation's OpenID Connect or SAML identity provider, sign a person in to the **webmail
 and the Control Deck** and nothing else. IMAP, POP3, SMTP submission, CalDAV and CardDAV
 still take the account's password, or an app password, exactly as above. Minting an app
@@ -344,9 +383,19 @@ code**, set on the same page, stands in for the authenticator's one-time code at
 webmail's sign-in and when minting an app password; it is not a mail-client credential
 either. See [[Sign-in and Identity]].
 
+#### A mailbox encrypted at rest takes its own password only
+
+*Since 6.3.4.* An account whose messages an administrator has had encrypted at rest
+([[Message Storage]]) opens its key only with the account's own password. So such an account
+cannot enrol a TOTP second factor, and an account with one enrolled cannot be switched to
+encryption at rest; its app passwords are refused; and a client that was signed in when the
+switch was made is disconnected once, and signs in again with the password. Everything else a
+client does - IMAP, POP3, search - works as before, because the server reads the mail while the
+key is open.
+
 ### Contacts on the phone: CardDAV
 
-*New in 6.3.3.* The address book the
+*Since 6.3.3.* The address book the
 webmail keeps is served over CardDAV (RFC 6352) on the web-services listener, so a phone
 or a desktop client syncs it. A client given the mail address finds it by discovery:
 `/.well-known/carddav` redirects to `/dav/`, a PROPFIND there answers the principal, the
@@ -355,7 +404,7 @@ principal answers the address-book home, and in 6.3.3 the home holds one address
 HTTPS only; the IMAP logon's lockout and auto-ban apply. iOS, macOS Contacts, DAVx5 on
 Android and Thunderbird all speak it; the card a client sends is the card it reads back.
 
-*In the tree after 6.3.3, not yet released,* the home holds **one collection per address
+*Since 6.3.4,* the home holds **one collection per address
 book the account can see**, and a phone lists each as a book of its own:
 
 | Collection | What it is |
@@ -372,19 +421,19 @@ is on [[The Webmail]].
 
 ### Calendars on the phone: CalDAV
 
-*In the tree after 6.3.3, not yet released (since 15 September 2026).* The same listener,
+*Since 6.3.4.* The same listener,
 the same discovery and the same credentials as CardDAV above, for calendars: CalDAV
 (RFC 4791), with `/.well-known/caldav` redirecting to `/dav/` and a principal that answers
 a calendar home. Events and tasks both - each collection advertises `VEVENT` and `VTODO`,
 so a phone's calendar and its reminders list are the same collection.
 
 **Several calendars, and shared ones.** Every account starts with one, `Calendar`, at
-`/dav/calendars/<address>/calendar/`, made the first time it is asked for. Since 17
-September 2026 (schema 6064) an account can have more, each with a name and a colour -
+`/dav/calendars/<address>/calendar/`, made the first time it is asked for. An account can have more
+(schema 6064), each with a name and a colour -
 made in the webmail or with `MKCALENDAR` from the phone, at
 `/dav/calendars/<address>/<name>/`, with the colour carried as Apple's `calendar-color` so
 the phone shows the same one. A calendar the owner shares with another account - or,
-since 22 September (schema 6086), with a group - appears in that account's home as
+since schema 6086, with a group - appears in that account's home as
 `shared-<id>/`, read-only or read-write as the share says; a share can also make the other
 account a **delegate**, who answers the owner's invitations on the owner's behalf.
 
@@ -394,7 +443,7 @@ saving in any of the 592 zone names it knows. `calendar-query` with a time range
 `calendar-multiget` and `sync-collection` are all answered, with ETags and `If-Match` as
 CardDAV has them.
 
-**Invitations by mail (iMIP)** are there (since 17 September). An event saved with guests
+**Invitations by mail (iMIP)** are there. An event saved with guests
 in the webmail mails each of them an RFC 6047 invitation that Outlook, Gmail and Apple Mail
 turn into their own invitation card; an update steps the sequence and a deletion mails a
 cancellation. An invitation that arrives is filed into the guest's default calendar as not
@@ -402,11 +451,19 @@ yet answered (when it names the account as a guest and was not flagged as spam),
 that arrives is filed into the organiser's event, and a cancellation marks the guest's
 copy - so a phone syncing either calendar sees the answers without anybody opening the mail.
 
-**Free-busy** is there (since 22 September): the `free-busy-query` report on a calendar the
+**Free-busy** is there: the `free-busy-query` report on a calendar the
 account may read answers a bare `VFREEBUSY` over at most 62 days, and the webmail draws an
 availability strip for the guests of a meeting from the same computation. Only colleagues
 of the same domain are answered, only the busy times - no title, no place - and a person
 can choose in the webmail's settings that nobody sees theirs.
+
+**Rooms and equipment** (since 6.3.4) are accounts too, and a client finds them the way it finds
+a person: every principal says its `calendar-user-type` - `INDIVIDUAL`, `ROOM`, or `RESOURCE` for
+equipment - and the `principal-property-search` report on `/dav/principals/`, which is what a
+client's room finder sends, answers the domain's rooms and equipment. Apple Calendar searches
+for locations this way; Thunderbird has no room finder. A room is booked by inviting its
+address, and it answers by itself ([[Rooms and Equipment]]). Nobody can sign in as a room, over
+any protocol.
 
 What is **not** there, said plainly because a calendar that silently drops something is
 worse than one that never offered it: RFC 6638 scheduling (no `schedule-inbox` or
@@ -419,7 +476,7 @@ and task pages are on [[The Webmail]].
 
 ### Bringing contacts in, and taking them out
 
-*In the tree since 15 September 2026, unreleased.* The webmail's Contacts page
+*Since 6.3.4.* The webmail's Contacts page
 reads and writes the two files every address book speaks.
 
 **From Google Contacts.** Open contacts.google.com, tick the contacts (or a
@@ -460,7 +517,7 @@ Focused inbox, mute, pin, block and sweep, drag-and-drop to folders, a right-cli
 select-all across a whole folder. Contacts sync to phones and desktop clients over CardDAV
 from the same release.)*
 
-*(In the tree since 15 September 2026, unreleased - twelve more:* the page **installs as an
+*(6.3.4, twelve more:* the page **installs as an
 app** with the unread count on its icon, takes a share from another app and opens `mailto:`
 links; **contacts import and export** as vCard or CSV (above); **saved searches** kept as
 folders in the navigation; the reader's **own time zone**, chosen from the zones the browser
@@ -474,7 +531,7 @@ the text, completed from the address book, which add the person to the recipient
 Junk, which sends the message to the domain's postmaster, files it as junk and blocks the
 sender, all undoable.)*
 
-*(In the tree after 6.3.3, not yet released - added between 17 and 24 September 2026:* a
+*(Also 6.3.4:* a
 **calendar and task list** with several calendars, sharing and invitations by mail; **a
 second account** open beside the first in the same page; the last N days kept **offline**
 in the browser; **OpenPGP** in the page beside S/MIME, a domain's own **S/MIME authority**, **password-protected messages** to
@@ -483,8 +540,9 @@ proved by a code, **other accounts fetched** from Gmail or Outlook.com with OAut
 **recover deleted items** and **recall** an unread message sent within the server;
 **Subscriptions**, **brand logos**, **Important** and inbox sections, **emoji, pictures and
 tables** in compose; the organisation's **directory** and **shared address books**; and
-passkeys, a recovery address and codes on the Security page. Every one of them is on
-[[The Webmail]], with what it does not do.)*
+passkeys, a recovery address and codes on the Security page; and a folder of a hundred
+thousand messages paged, searched and selected whole without the page copying it - built,
+not yet measured. Every one of them is on [[The Webmail]], with what it does not do.)*
 
 **What 6.3.0 added**, which is the difference between a page that reads mail and a webmail:
 it has addresses, so `#/f/<id>`, `#/m/<id>`, `#/search` and `#/compose` can be linked to,
@@ -516,6 +574,8 @@ anywhere.
 | Works inside the office, not outside | *(nothing)* | Outbound 25 blocked by the ISP, or the listener bound to an internal address only | Use 587; bind the port to `0.0.0.0` |
 | Repeated logon failures then silence | `NO Too many invalid logon attempts.` and a `BYE` | Ten failures on one connection; or the per-name lockout; or the per-IP auto-ban | **Access & abuse protection → Auto-ban**; check the account lockout |
 | Sending is slow, then fails after a pause | replies arrive late | The logon or recipient tarpit is on | `LogonTarpitSeconds`, `SmtpTarpitCount`, `SmtpTarpitDelaySeconds` |
+| A new 6.3.4 installation refuses the password from another machine, and takes it on the server itself | `530 A SSL/TLS-connection is required for authentication.` (SMTP), `BAD A SSL/TLS-connection is required for authentication.` (IMAP) | The *Internet* IP range requires TLS for authentication, as a new installation is set up since 6.3.4 | Set the client to STARTTLS (or use 465, 993, 995 once created) |
+| An account that is a meeting room or equipment cannot sign in, whatever the password | `NO Invalid user name or password.` | A room or a piece of equipment is administered, never signed into | Nothing to fix: its delegates answer for it ([[Rooms and Equipment]]) |
 | Mail arrives but "Sent" is empty on other devices | — | No `\Sent` folder exists, so the client kept a local copy | Create the special-use folders, or turn the setting on |
 | Large attachment rejected | `552 5.3.4 Message size exceeds fixed maximum message size` | Domain or server maximum message size, default 20480 KB | **Connections & protocols → Protocols → SMTP**, *Max message size*, or the domain's own limit |
 
@@ -533,7 +593,7 @@ Server status** (which listeners are actually up).
 | **Outlook (desktop)** | Uses autodiscover; a stale `autodiscover.<domain>` record pointing at a previous host is the usual cause of it insisting on the wrong server. It will not use SCRAM — it needs `LOGIN` or `PLAIN`. |
 | **Apple Mail, iOS** | Wants `\Sent`, `\Drafts`, `\Trash` and `\Junk` designated; without them it keeps local copies. `CREATE-SPECIAL-USE` lets it designate them itself. |
 | **Anything mobile** | Prefers IMAP `IDLE` — on by default here — over polling. Battery life depends on it. |
-| **Migration and import tools** | `MULTIAPPEND`, `LITERAL-`, `BINARY` and `APPENDLIMIT` are all advertised; see [[Migration]] for the routes in and out, and the migration jobs of the tree after 6.3.3. |
+| **Migration and import tools** | `MULTIAPPEND`, `LITERAL-`, `BINARY` and `APPENDLIMIT` are all advertised, and since 6.3.4 a command pipelined behind an `APPEND` is answered (`mbsync` used to stop after one message) and the literal is stored byte for byte; see [[Migration]] for the routes in and out, the migration jobs and PST import. |
 | **Old clients that only do `AUTH PLAIN`** | Turn on *Allow plain text authentication*, and require TLS on the port so the credential is never in the clear. |
 
 ---
