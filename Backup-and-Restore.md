@@ -68,13 +68,13 @@ every per-account table and the role of every column in it. The backup writes ea
 account's rows through it, under the account's own element in the index, and the restore
 writes them back through the same declaration.
 
-> **In 6.3.4** the declaration names **60 per-account tables** (57 at master 540347500, and 9 carried and 16 exceptions at `3233b0cc4`):
+> **In 6.3.4** the declaration names **62 per-account tables** (57 at master 540347500, and 9 carried and 16 exceptions at `3233b0cc4`):
 > **24 carried** through it - the mailbox key of an account encrypted at rest, a room's or a piece of equipment's booking policy and its booking decisions, the address books, the contacts, the directory entry, the webmail
 > preferences, scheduled sends, sent-file records, the S/MIME keys, the OpenPGP public keys and
 > the in-page key ring, the zero-access key, the password history, verified send-as addresses,
 > masked addresses, the recovery address and codes, the calendars and their objects, the
 > first-contact memory, the quarantine digest's position, Web Push subscriptions and role
-> assignments - and **38 declared exceptions**, each with its reason in the code (the two added in 6.3.4 are a resource's booking answers and its booking queue). Some are
+> assignments - and **38 declared exceptions**, each with its reason in the code (the last two, added with rooms and equipment on 25 September 2026, are a resource's booking answers and its booking queue). Some are
 > carried another way: the folders, messages, rules, app passwords and fetch accounts by the
 > account's own record, journal rules under the domain, and the certificates a domain's S/MIME
 > authority issued beside the authority. The rest are left out on purpose: **passkeys** (a

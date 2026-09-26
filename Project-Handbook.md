@@ -10,7 +10,9 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 > checks, rulesets, release workflows, `gh` commands and security advisories - is the project as it was
 > on 4 September 2026. None of those workflows runs on GitLab; since 25 September 2026 GitLab CI
 > (`.gitlab-ci.yml`) defines their replacements, the cheap checks on GitLab's shared runners and the
-> builds and suites on the project's own two machines ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The
+> builds and suites on the project's own two machines ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)); no GitLab
+> job had run yet when that document was written, on 25 September 2026, so sections 7 and 8
+> describe the pipeline as written. The
 > process now is in [[Contributing]], [[Security Policy]], [[Governance]] and [[Release Process]],
 > which copy the repository's own documents, and sections 7 to 12 below say what has changed.
 

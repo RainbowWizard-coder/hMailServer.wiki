@@ -88,8 +88,9 @@ the service user and directories with the stated modes, and its binary read the
 packaged configuration. The AArch64 *packages*, up to 6.3.3's, were built by CI on an ARM
 runner until GitHub became unavailable on 18 September 2026, and have not yet been installed
 on ARM hardware by hand; the roadmap says so. 6.3.4 has none. Since 25 September 2026 GitLab
-CI's `linux-cross` job compiles every core translation unit for AArch64 on the project's own
-runner, and builds no package.
+CI has a `linux-cross` job, written to compile every core translation unit for AArch64 on
+the project's own runner and to build no package; no GitLab job had run yet when
+ContinuousIntegration.md was written, on 25 September 2026 ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)).
 
 What you get
 ------------
@@ -672,7 +673,7 @@ section, which is where the current state lives.
 
 | Gap | What it means for you |
 |---|---|
-| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error`, on GitHub Actions until GitHub became unavailable to the project on 18 September 2026; since 25 September 2026 `.gitlab-ci.yml` gives it a job, `linux-suite`, which runs it whole on the project's own runner for `master`, `batch*` branches and release tags. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,698 tests in 6.3.4 (2,302 in 6.3.3) |
+| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error`, on GitHub Actions until GitHub became unavailable to the project on 18 September 2026; since 25 September 2026 `.gitlab-ci.yml` gives it a job, `linux-suite`, written to run it whole on the project's own runner for `master`, `batch*` branches and release tags, which had not yet run when ContinuousIntegration.md was written. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,698 tests in 6.3.4 (2,302 in 6.3.3) |
 | **AArch64 on hardware, and in 6.3.4** | CI built and installed the packages on an ARM runner until GitHub became unavailable on 18 September 2026; nobody has installed one on ARM hardware by hand yet, and 6.3.4 has no AArch64 package or AppImage at all |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |
@@ -696,11 +697,11 @@ cmake --build build/linux --target package     # the .deb and the .rpm
 
 `clang` is a preference, not a requirement: GCC 13 and later builds the same
 tree (`export CC=gcc CXX=g++`), and CI built with both until 18 September 2026;
-GitLab CI's `linux-build` job builds with clang.
+GitLab CI's `linux-build` job is written to build with clang.
 
 `build/linux-tu-census.sh` compiles every core source on its own and prints how
 many a POSIX compiler accepts; `--target aarch64-linux-gnu` is the cross
 measurement. Until GitHub became unavailable on 18 September 2026, CI ran both on every push
 and failed when a single translation unit stopped compiling; since 25 September 2026 GitLab
-CI's `linux-cross` job compiles every core translation unit for AArch64 on the project's own
-runner.
+CI has a `linux-cross` job that does the AArch64 half on the project's own runner, which had
+not yet run when ContinuousIntegration.md was written.

@@ -175,7 +175,7 @@ news. The full argument is the [[Assurance Case]].
 
 | Class | Standing controls |
 |---|---|
-| Memory corruption in a parser | `/WX`, `/guard:cf`, ASan-backed libFuzzer harnesses for MIME, `CrashOracle` so a swallowed access violation fails a regression test; CodeQL `security-extended` on the C++ while CI ran on GitHub; since 25 September 2026 cppcheck, clang-tidy and Semgrep on the project's own GitLab runner, held to a committed baseline and not yet blocking |
+| Memory corruption in a parser | `/WX`, `/guard:cf`, ASan-backed libFuzzer harnesses for MIME, `CrashOracle` so a swallowed access violation fails a regression test; CodeQL `security-extended` on the C++ while CI ran on GitHub; since 25 September 2026 cppcheck, clang-tidy and Semgrep written into GitLab CI for the project's own runner, held to a committed baseline, not yet blocking and not yet run when ContinuousIntegration.md was written |
 | SQL injection | Parameterised statements exclusively; DDL only through the macro expanders; the rule is in `CONTRIBUTING.md` and enforced at review |
 | Authentication and authorisation | SCRAM-SHA-256 with optional channel binding, PBKDF2 by default with Argon2id and scrypt available, an optional pepper, per-account lockout, app passwords, TOTP whose secrets are sealed under the installation's stored-secrets key once it has one (6.3.4), and a build check that keeps every folder-access decision inside `ACLManager` |
 | TLS and certificate handling | `verify_peer` with `verify_fail_if_no_peer_cert`, DANE with in-process DNSSEC validation, MTA-STS, a TLS 1.2 floor on the REST listener, one shared `SslContextInitializer` so all listeners get the same policy |

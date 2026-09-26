@@ -117,8 +117,9 @@ without regard to case. What follows from that:
 > **Not yet run in a container.** The repository's own account says so at 6.3.4: the verb
 > has been run as `hMailServer.exe --apply-environment` on Windows, its Linux half has been
 > compiled, and the entrypoint as a whole, the chart and the Compose file have been read and
-> not executed. Since 25 September 2026 GitLab CI's `linux-image` job builds the image from
-> the `.deb` and inspects it, without running it. Try it on a scratch database first.
+> not executed. Since 25 September 2026 GitLab CI has a `linux-image` job, written to build
+> the image from the `.deb` and inspect it without running it; no GitLab job had run yet
+> when ContinuousIntegration.md was written, on 25 September 2026. Try it on a scratch database first.
 
 The sixteen variables the image has always taken keep their names and meanings in
 both generations. Since 6.3.4 the four `HM_REST_*` ones are aliases of
@@ -279,7 +280,7 @@ Kubernetes, with the chart
 > Since 6.3.4 (in the repository since 15 September 2026): the chart is at
 > `hmailserver/source/Server/platform/packaging/helm/hmailserver`, and was linted and
 > rendered by a workflow on every change until GitHub became unavailable on 18 September
-> 2026; since 25 September GitLab CI's `chart-and-compose` job does the same. It is not
+> 2026; since 25 September GitLab CI has a `chart-and-compose` job for the same, not yet run. It is not
 > published to a chart repository; install it from a checkout.
 
 A **StatefulSet of one**, because a message store is not something two pods may share:
@@ -312,8 +313,10 @@ proven in CI instead: a workflow linted it, rendered it with the values a real i
 needs, checked that it refuses to render without a database host and that it writes no
 Secret of its own beside an `existingSecret`, and resolved the Compose file - on every
 change to either, until GitHub became unavailable on 18 September 2026. Since 25 September
-2026 GitLab CI's `chart-and-compose` job lints and renders the chart and resolves the
-Compose file on a change to either, on GitLab's shared runners.
+2026 GitLab CI has a `chart-and-compose` job, on GitLab's shared runners, written to lint
+and render the chart and resolve the Compose file on a change to either; it had not yet run
+when that document was written
+([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)).
 
 Volumes, ports and the health check
 -----------------------------------
@@ -398,9 +401,10 @@ without an image, not a release with a broken one.
 
 That job is a GitHub Actions workflow (`.github/workflows/linux-build.yml`), and nothing
 has run it since GitHub became unavailable to the project on 18 September 2026. Since 25
-September 2026 GitLab CI's `linux-image` job builds the image from the `.deb` with kaniko on
-the project's own runner and inspects it, for `master`, `batch*` branches and release tags;
-it neither pushes nor runs it, so the smoke test above has no replacement yet.
+September 2026 GitLab CI has a `linux-image` job, written to build the image from the `.deb`
+with kaniko on the project's own runner and inspect it, for `master`, `batch*` branches and
+release tags; it had not yet run when ContinuousIntegration.md was written, and it neither pushes nor runs the
+image, so the smoke test above has no replacement yet.
 
 Building the image yourself
 ---------------------------
