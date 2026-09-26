@@ -1,6 +1,6 @@
 # The COM API and Scripting
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28; what the tree after 6.3.3 adds to the object model (section 23.3a, and the notes in 23.1 and 23.2) was read from the IDL at master `540347500` on 24 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28; what 6.3.4 adds to the object model (section 23.3a, and the notes in 23.1, 23.2 and 23.3) was read from the IDL at master `540347500` on 24 September 2026 and again at `92b8f9f63`, the tree 6.3.4 (26 September 2026) was cut from, which is also where the event-script sections (23.6 to 23.10) were brought up to date for the JScript escaping fix and the JavaScript engine of the Linux builds. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
 hMailServer exposes a full **COM API**. Anything the Control Panel can do, a script
@@ -14,21 +14,21 @@ apart:
 |---|---|---|
 | Who runs it | You, from PowerShell, VBScript, C#, anything that speaks COM | The server, in-process, while mail is moving |
 | When | Whenever you like | At fifteen defined points in the mail flow |
-| Runs as | You | The service account, usually **LocalSystem** |
+| Runs as | You | The service account: **LocalSystem** on an installation that began before 6.3.4, `NT SERVICE\hMailServer` on a new one from 6.3.4, the `hmailserver` user on Linux |
 | Failure costs | Your script | Delivery for every message behind it |
 | Turned on by | Nothing; it is always there | `Settings.Scripting.Enabled` |
 
 Everything up to section 23.5 is the API. Section 23.6 onwards is event scripts.
 
-For the full object-by-object reference - the coclasses (94 in 6.3.3, 100 in the tree
-after it), every route of the REST API, and what each `Settings` sub-object holds - see [[APIs Reference]].
+For the full object-by-object reference - the coclasses (94 in 6.3.3, 100 in
+6.3.4), every route of the REST API, and what each `Settings` sub-object holds - see [[APIs Reference]].
 
 ---
 
 ### 23.1 What you are connecting to
 
-- One type library, `hMailServer`, with **94 coclasses** in 6.3.3 and **100** in the tree
-  after it, not yet released (section 23.3a). The root is `Application` (ProgID
+- One type library, `hMailServer`, with **94 coclasses** in 6.3.3 and **100** in 6.3.4
+  (section 23.3a). The root is `Application` (ProgID
   `hMailServer.Application`).
 - Every interface is a **dual** `IDispatch` interface, so **late binding works
   without registering the type library**. `CreateObject`, `New-Object -ComObject`
@@ -113,7 +113,7 @@ caller got "success", and five of them had not written their out-parameter, so
 "success" came with uninitialized memory. **If you script against the COM API,
 be on 6.2.10 or later and check return values.**
 
-**In the tree after 6.3.3, not yet released, two things change here.** Seventy-two COM
+**Since 6.3.4, two things change here.** Seventy-two COM
 classes that raise an error had no `ISupportErrorInfo`, so a refusal they made reached the caller
 as a bare `Exception from HRESULT: 0x800403E9`; every class that raises one carries it now, and a refusal arrives
 with the server's own sentence, which a checker (`build/check-com-error-info.py`) keeps
@@ -184,20 +184,69 @@ them - offers the same shape: `Count`, `Item(index)`, `ItemByDBID(id)`, `Add()`,
 > properties, then call `Save()`. A script that forgets `Save()` looks as though
 > it worked and changes nothing.
 
-### 23.3a What the tree after 6.3.3 adds
+#### A change to a shared configuration object takes effect at `Save()` (6.3.4)
 
-**Not in a published release.** Read from `hMailServer.idl` at master `540347500`: six new
-interfaces, which make 100, and 502 more `HRESULT` declarations than 6.3.3's 1,375. An
-early-bound client built against 6.3.3 keeps working, because every member is appended;
-recompile it to reach the new ones, and on a hand-copied installation register the server
-again, elevated, so the new interfaces are known to COM. Late-bound scripts need nothing.
+Some collections are not loaded for your COM session alone: the running server reads
+the very same items while it works. They are the **routes and their addresses**, the
+**incoming relays**, the **DNS black lists**, the **SURBL servers**, the **remote domain
+policies**, the **server messages**, the **blocked attachments**, the **SSL
+certificates** and the **groups**. Up to 6.3.3 setting a property on one of those items
+wrote the live object every SMTP, IMAP and delivery thread was reading, while they read
+it - a string replaced under a reader frees the buffer the reader is copying, a
+use-after-free of the same family as the heap-corruption abort under concurrent IMAP
+`LIST` that 6.3.4 also fixes, and a range written in
+two halves could hand a session half of each. Since 6.3.4 (commit `15cfff25d`):
 
-| Interface | Members added in the tree after 6.3.3 (appended, so the vtable order of 6.3.3's members is kept) |
+- **The first property you set makes a copy**, held by your COM object, and every later
+  set writes the copy. Reading a property back from the same object reads what you set,
+  so a script that reads its own change before saving sees the same as before.
+- **Nothing is in effect until `Save()`.** `Save()` writes the copy to the database and
+  the server reads the collection again, swapping the new item in under the collection's
+  lock. The running server, and any COM object read from the collection before the save,
+  keep the values they had until then.
+- **A property set and never saved changes nothing at all.** Up to 6.3.3 it changed the
+  running server until the next restart while the database kept the old value; a script
+  that relied on that must now call `Save()`.
+- **An object read before the save keeps what it read.** After a `Save()`, read the item
+  again from its collection (`ItemByDBID`, `ItemByName`) to see the saved values. A
+  `RouteAddresses` read from a route before that route's save is the old route's list.
+- **A route's addresses** added or deleted through `Route.Addresses` are in effect at
+  once, as they always were.
+- **A save the database refuses** leaves the running item as it was; your object keeps
+  the refused values, to be corrected and saved again. A remote domain policy is the
+  exception: it is read back as the database holds it.
+- **A save whose re-read fails** still answers success, because the save succeeded, and
+  is reported as error `HM7390`: the change is in the database and not yet in effect,
+  until the next successful read of that collection (a reinitialise, a restart, or
+  another save).
+
+The Control Panel reads each item fresh, sets, saves and reads again, so it is not
+affected. The other collections - TCP/IP ports, security ranges, the white list, the
+greylisting lists, blocked senders and sender list entries, and everything loaded for
+the COM object itself (domains, accounts, aliases, lists, rules, fetch accounts, app
+passwords, folder permissions) - were never shared this way and behave as before. The
+rule and every class it covers are in the repository's
+[ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md)
+("A COM change to an item of a shared collection is written onto a copy"), and
+[Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md)
+says what an upgrader's scripts now see; `build/check-com-shared-copies.py` holds the
+shape.
+
+### 23.3a What 6.3.4 adds
+
+Read from `hMailServer.idl` at `92b8f9f63`, the tree 6.3.4 was cut from: six new
+interfaces, which make 100 coclasses, and 509 more `HRESULT` declarations than 6.3.3's
+1,375 (1,884 in all). An early-bound client built against 6.3.3 keeps working, because
+every member is appended; recompile it to reach the new ones, and on a hand-copied
+installation register the server again, elevated, so the new interfaces are known to
+COM. Late-bound scripts need nothing.
+
+| Interface | Members added in 6.3.4 (appended, so the vtable order of 6.3.3's members is kept) |
 |---|---|
 | `Application` | `Roles`, `CurrentRole`, `CurrentPermissions`, `RoleAssignments`, `AssignRole`, `ResetPassword`, `UnlockAccount` (administrator roles) |
-| `Settings` | `RemoteDomainPolicies`; the breach check (`BreachCheckEnabled`, `BreachCheckUrl`, `BreachCheckMinimumCount`, `BreachCheckUnreachableAction`, `TestBreachCheckEndpoint`); the quarantine digest (`QuarantineDigestBaseUrl`, `QuarantineDigestLinkHours`); bounces (`BounceProcessingEnabled`, `BounceHardBounceThreshold`, `BounceMailboxFullIsHard`, `BounceSuppressionAction`, `BounceSuppressionExpiryDays`, `BounceReadDeliveryReports`, `BounceCountRetentionDays`, `BounceReportWindowDays`); Web Push (`WebPushEnabled`, `WebPushSubject`, `WebPushVapidPublicKey`, `GenerateWebPushKeys`); `QuotaGracePercent`, `QuotaSendStopPercent`; OpenPGP publishing (`OpenPGPWebKeyDirectoryEnabled`, `OpenPGPKeyMaximumBytes`, `OpenPGPKeysPerAccount`, `OpenPGPRequireAddressInUserId`); webhooks (`WebhooksEnabled`, `WebhookMaxAttempts`, `WebhookMaxPerMinute`, `WebhookRetentionDays`); country blocking (`GeoIpDatabaseFile`, `GeoIpDatabaseMaxAgeDays`, `CountryBlockingExemptRanges`, `CountryPolicy`); session policy (`SessionIdleSeconds`, `SessionLifetimeSeconds`, `SessionOnePerDevice`, `SessionBindToAddress`); complaints (`ComplaintProcessingEnabled`, `ComplaintMailbox`, `ComplaintSuppressionThreshold`, `ComplaintRetentionDays`); `GetChangedFromDefault`, `GetSettingDefault`; the reputation watch (`ReputationWatchEnabled`, `ReputationWatchLists`, `ReputationWatchAddresses`); spam traps (`SpamTrapBanMinutes`, `SpamTrapBlockDays`, `SpamTrapHitRetentionDays`, `SpamTrapTeachSpamAssassin`); `HelpWikiBaseUrl`; outbound shaping (`OutboundBackoffMinutes`, `OutboundBackoffMaxMinutes`, `MaxOutboundConnectionsPerDestination`, `MaxOutboundConnectionsPerTenant`); a save that applies (`IniSettingApplies`, `IniSettingAppliesAll`, `PendingIniSettings`); profiles (`GetProfiles`, `GetProfile`, `ApplyProfile`, `RevertProfile`, `DiscardProfileSnapshot`, `AppliedProfile`, `DeclineProfiles`); the attachment sandbox (`SandboxEnabled`, `SandboxSubmitUrl`, `SandboxVerdictUrl`, `SetSandboxToken`, `SandboxTimeoutMinutes`, `SandboxTimeoutAction`, `SandboxMaxSizeKB`, `SandboxTypes`, `SandboxPollSeconds`, `SandboxScoreThreshold`, `SandboxCacheHours`, `SandboxInternalMail`, `SandboxMaxFiles`) |
+| `Settings` | `RemoteDomainPolicies`; the breach check (`BreachCheckEnabled`, `BreachCheckUrl`, `BreachCheckMinimumCount`, `BreachCheckUnreachableAction`, `TestBreachCheckEndpoint`); the quarantine digest (`QuarantineDigestBaseUrl`, `QuarantineDigestLinkHours`); bounces (`BounceProcessingEnabled`, `BounceHardBounceThreshold`, `BounceMailboxFullIsHard`, `BounceSuppressionAction`, `BounceSuppressionExpiryDays`, `BounceReadDeliveryReports`, `BounceCountRetentionDays`, `BounceReportWindowDays`); Web Push (`WebPushEnabled`, `WebPushSubject`, `WebPushVapidPublicKey`, `GenerateWebPushKeys`); `QuotaGracePercent`, `QuotaSendStopPercent`; OpenPGP publishing (`OpenPGPWebKeyDirectoryEnabled`, `OpenPGPKeyMaximumBytes`, `OpenPGPKeysPerAccount`, `OpenPGPRequireAddressInUserId`); webhooks (`WebhooksEnabled`, `WebhookMaxAttempts`, `WebhookMaxPerMinute`, `WebhookRetentionDays`); country blocking (`GeoIpDatabaseFile`, `GeoIpDatabaseMaxAgeDays`, `CountryBlockingExemptRanges`, `CountryPolicy`); session policy (`SessionIdleSeconds`, `SessionLifetimeSeconds`, `SessionOnePerDevice`, `SessionBindToAddress`); complaints (`ComplaintProcessingEnabled`, `ComplaintMailbox`, `ComplaintSuppressionThreshold`, `ComplaintRetentionDays`); `GetChangedFromDefault`, `GetSettingDefault`; the reputation watch (`ReputationWatchEnabled`, `ReputationWatchLists`, `ReputationWatchAddresses`); spam traps (`SpamTrapBanMinutes`, `SpamTrapBlockDays`, `SpamTrapHitRetentionDays`, `SpamTrapTeachSpamAssassin`); `HelpWikiBaseUrl`; outbound shaping (`OutboundBackoffMinutes`, `OutboundBackoffMaxMinutes`, `MaxOutboundConnectionsPerDestination`, `MaxOutboundConnectionsPerTenant`); a save that applies (`IniSettingApplies`, `IniSettingAppliesAll`, `PendingIniSettings`); profiles (`GetProfiles`, `GetProfile`, `ApplyProfile`, `RevertProfile`, `DiscardProfileSnapshot`, `AppliedProfile`, `DeclineProfiles`); the attachment sandbox (`SandboxEnabled`, `SandboxSubmitUrl`, `SandboxVerdictUrl`, `SetSandboxToken`, `SandboxTimeoutMinutes`, `SandboxTimeoutAction`, `SandboxMaxSizeKB`, `SandboxTypes`, `SandboxPollSeconds`, `SandboxScoreThreshold`, `SandboxCacheHours`, `SandboxInternalMail`, `SandboxMaxFiles`); storage compression and de-duplication (`MessageStoreCompression`, `MessageStoreDedupMinKB`, and the read-only `MessageStoreStatus`, the store's last measurement as the JSON `GET /api/v1/store` answers) |
 | `Domain` | `Rules` (a domain's own rules); the out-of-office window `VacationDays`; the quota policy (`QuotaWarningPercent`, `QuotaWarningSubject`, `QuotaWarningText`, `QuotaGracePercent`, `QuotaSendStopPercent`); the domain transforms (`ExternalTagSubject`, `ExternalTagHeader`, `ExternalTagText`, `FirstContactTip`, `DisclaimerEnabled`, `DisclaimerPlainText`, `DisclaimerHTML`); `SenderList`, `QuarantineDigest`, `QuarantineDigestHour`; DKIM rotation (`DKIMRotationEnabled`, `DKIMRotationIntervalDays`, `DKIMRotationPropagationHours`, `DKIMRotationRetentionDays`, `DKIMRotationKeyBits`, `DKIMRotationStatus`, `DKIMRotationStart`, `DKIMRotationCheck`, `DKIMRotationSwitch`, `DKIMRotationRetire`, `DKIMRotationCancel`); `CountryPolicy`; `OpenPGPPublishKeys`, `OpenPGPPublishNewAccounts`; `WebhooksEnabled`, `WebhookSubjects`; `ReportMailbox`; `RestrictedDomains`; impersonation protection (`ImpersonationAction`, `ProtectedPersons`, `ProtectedPartners`); `SpamTraps`, `AddSpamTrap`, `RemoveSpamTrap`; levels (`SettingOverride`, `EffectiveSetting`, `EffectiveSettingSource`) |
-| `Account` | mailbox move (`MoveTo`, `InUseReason`, `LastMove`); Web Push (`PushSubscriptionCount`, `RemovePushSubscriptions`); the out-of-office policy (`VacationMessageDays`, `VacationInternalSubject`, `VacationInternalMessage`, `VacationMessageInternalOnly`); `ExportArchive`; devices (`GetDevices`, `RevokeDevice`); its role (`RoleName`, `RoleDomains`, `RolePermissions`); `OpenPGPPublish`, `OpenPGPKeys`; recovery (`RecoveryAddress`, which answers the address masked, `RecoveryAddressVerified`, `RecoveryCodesUnused`, `ClearRecoveryAddress`, `ClearRecoveryCodes`); the directory (`DirectoryTitle`, `DirectoryDepartment`, `DirectoryPhone`, `DirectoryMobile`, `DirectoryOffice`, `DirectoryOptOut`, `DirectoryNote`, `DirectoryPhoto`, `DirectoryPhotoType`); `ZeroAccess`; `RestrictedDelivery`; levels (`SettingOverride`, `EffectiveSetting`, `EffectiveSettingSource`); `ExternalId` (the identity provider's id for an account SCIM made) |
+| `Account` | mailbox move (`MoveTo`, `InUseReason`, `LastMove`); Web Push (`PushSubscriptionCount`, `RemovePushSubscriptions`); the out-of-office policy (`VacationMessageDays`, `VacationInternalSubject`, `VacationInternalMessage`, `VacationMessageInternalOnly`); `ExportArchive`; devices (`GetDevices`, `RevokeDevice`); its role (`RoleName`, `RoleDomains`, `RolePermissions`); `OpenPGPPublish`, `OpenPGPKeys`; recovery (`RecoveryAddress`, which answers the address masked, `RecoveryAddressVerified`, `RecoveryCodesUnused`, `ClearRecoveryAddress`, `ClearRecoveryCodes`); the directory (`DirectoryTitle`, `DirectoryDepartment`, `DirectoryPhone`, `DirectoryMobile`, `DirectoryOffice`, `DirectoryOptOut`, `DirectoryNote`, `DirectoryPhoto`, `DirectoryPhotoType`); `ZeroAccess`; `RestrictedDelivery`; levels (`SettingOverride`, `EffectiveSetting`, `EffectiveSettingSource`); `ExternalId` (the identity provider's id for an account SCIM made); `Kind` (0 a person, the default, 1 a meeting room, 2 a piece of equipment; dispid 88, saved by `Save`), which makes the account answer the invitations it is sent by its booking policy - the policy itself is REST only |
 | `Utilities` | `RunReputationCheck`, `GetReputationReport`; `GetSpamTrapHits`, `ClearSpamTrapHits`; `GetJournalRules`, `SaveJournalRule`, `DeleteJournalRule`; `GetSessionPolicy`, `SetDomainSessionPolicy`; `LookupCountry`, `GeoIpDatabaseStatus`; `RunDkimRotation`; `GetWebhookSubscriptions`, `SaveWebhookSubscription`; `GetSuppressionList`, `AddSuppression`, `RemoveSuppression`, `GetBounceCounts`, `ClassifyBounce`, `RunBounceMaintenance`; `GetComplaints`, `GetComplaintRates`; `ImportOpenPGPKey`, `RemoveOpenPGPKey`; `GenerateWebPushKeyPair`, `WebPushDecrypt`; `GetAuditTrail`, `VerifyAuditTrail`, `RevertAuditedChange`; `EraseAddressLogLines`; `GetSetupChecklist`; `GetSampleDomain`, `CreateSampleDomain`, `RemoveSampleDomain`; `MoveMailbox`, `GetMailboxMoves`; `BackupArchiveIsEncrypted` |
 | `AntiSpam` | `SenderList`, `SendQuarantineDigests`, `SendQuarantineDigestsAtHour`; greylisting (`GreyListingBypassEntries`, `GreyListingSlideOnEarlyRetry`, `GreyListingAbuseThreshold`, `GreyListingAbuseLockMinutes`); SMTP policy (`UseSPFSoftFailScore`, `UseSPFTempErrorScore`, `UseSPFPermErrorScore`, `SPFTempErrorDefer`, `RejectMultiRcptNullSender`, `BanMultiRcptNullSender`, `BanMultiRcptNullSenderHours`, `DomainPolicyList`, `AddDomainPolicyListEntry`, `RemoveDomainPolicyListEntry`) |
 | `Logging` | syslog (`SyslogEnabled`, `SyslogHost`, `SyslogPort`, `SyslogTransport`, `SyslogFacility`, `SyslogMinimumSeverity`, `SyslogLogSMTP`, `SyslogLogPOP3`, `SyslogLogIMAP`, `SyslogLogApplication`, `SyslogLogTCPIP`, `SyslogLogDebug`) |
@@ -209,7 +258,7 @@ again, elevated, so the new interfaces are known to COM. Late-bound scripts need
 | `SenderListEntries`, `SenderListEntry` (new) | the collection (`Item`, `Count`, `Add`, `ItemByName`, `ItemByDBID`, `DeleteByDBID`, `Refresh`, `Clear`) and one entry (`ID`, `Value`, `Blocked`, `Reason`, `Expires`, `ExpiresTime`, `Scope`, `Save`, `Delete`) |
 | `GreyListingBypassEntries`, `GreyListingBypassEntry` (new) | the collection (`Item`, `Count`, `Add`, `ItemByName`, `ItemByDBID`, `DeleteByDBID`, `Refresh`) and one entry (`ID`, `Pattern`, `MatchOn`, `RequireSPF`, `RequireDKIM`, `RequireDMARC`, `Note`, `Save`, `Delete`) |
 
-Enumerations gain `hStateDraining` (5) in `eServerState`; the rule criteria `eFTAttachmentName` (9), `eFTSensitiveContent` (10), `eFTAttachmentType` (11), `eFTExternalRecipient` (12) and `eFTContent` (13); the rule actions `eRAAddDisclaimer` (11), `eRAReject` (12), `eRARequireTLS` (13), `eRAQuarantine` (14) and `eRAWarnSender` (15); and two new enumerations for remote domain policies, the outbound TLS level (`eRTNone` 0, `eRTEncrypted` 1, `eRTVerified` 2, `eRTDane` 3) and gateway encryption (`eREEncryptNone` 0, `eREEncryptOpenPgp` 1, `eREEncryptSmime` 2). Several features have **no COM surface at all and are REST only**: SCIM provisioning, SAML and OpenID Connect sign-in, passkeys, the S/MIME authority, the send API, migrations, IP warm-up, the attachment sandbox's held messages, outbound shaping's state and the list of settings with levels; the API key store has never been COM-visible.
+Enumerations gain `hStateDraining` (5) in `eServerState`; the rule criteria `eFTAttachmentName` (9), `eFTSensitiveContent` (10), `eFTAttachmentType` (11), `eFTExternalRecipient` (12) and `eFTContent` (13); the rule actions `eRAAddDisclaimer` (11), `eRAReject` (12), `eRARequireTLS` (13), `eRAQuarantine` (14) and `eRAWarnSender` (15); and two new enumerations for remote domain policies, the outbound TLS level (`eRTNone` 0, `eRTEncrypted` 1, `eRTVerified` 2, `eRTDane` 3) and gateway encryption (`eREEncryptNone` 0, `eREEncryptOpenPgp` 1, `eREEncryptSmime` 2). Several features have **no COM surface at all and are REST only**: SCIM provisioning, SAML and OpenID Connect sign-in, passkeys, the S/MIME authority, the send API, migrations (PST import among them), IP warm-up, the attachment sandbox's held messages, outbound shaping's state, the list of settings with levels, eDiscovery (`/api/v1/discovery/cases`), mail in to a webhook (`/api/v1/inbound-webhooks`), mailbox encryption at rest, a room's booking policy, the SNMP agent's settings and the object store's settings; the API key store has never been COM-visible. [[APIs Reference]] section 4 has their routes.
 
 ---
 
@@ -329,9 +378,13 @@ $app.Settings.SetIniSetting('ManageSieveServerPort', '4190')
 $app.Settings.DeleteIniSetting('HttpProxy')
 ```
 
-Most INI settings are read at service start, so a change through this route
-usually needs a restart before it does anything. The [[Settings Reference]] marks
-which are which.
+Up to 6.3.3 most INI settings were read at service start, so a change through this
+route usually needed a restart before it did anything. Since 6.3.4 the `[Settings]`
+keys are kept in the database, with the file's section their copy, and each says when a
+save applies it - 211 of the 241 at once, 28 at a reinitialise and 2 at a restart
+(`IniSettingsBaseline.h`); `Settings.IniSettingApplies(name)` answers for one key and
+`Settings.PendingIniSettings` lists the saved ones the server does not run on yet. The
+[[Settings Reference]] marks which are which.
 
 ---
 
@@ -346,7 +399,7 @@ scripts**, which edits the file.
 | Setting | Where | Default | Notes |
 |---|---|---|---|
 | `Settings.Scripting.Enabled` | Maintenance → Advanced → Scripting | off | Nothing fires while this is off |
-| `Settings.Scripting.Language` | Maintenance → Advanced → Scripting | `VBScript` | Or `JScript`. An unrecognised value gives an extension that names no file, so the script is empty and nothing fires |
+| `Settings.Scripting.Language` | Maintenance → Advanced → Scripting | `VBScript` | Or `JScript` on Windows; `JavaScript` on Linux (6.3.4). Since 6.3.4 all three words are accepted on both platforms, in any case, and stored as spelled here; any other word is refused and nothing is stored. A language the build does not run is refused when the script is loaded (below) |
 | `Settings.Scripting.Directory` | `[Directories] EventFolder` in the INI | `<install>\Events` | |
 | `Settings.Scripting.CurrentScriptFile` | derived | `<EventFolder>\EventHandlers.vbs` or `.js` | One file. There is no include mechanism |
 | `ScriptTimeout` | INI `[Settings]` | **60** seconds | 0 disables the watchdog |
@@ -354,7 +407,73 @@ scripts**, which edits the file.
 
 `Settings.Scripting.Reload()` re-reads the file, `CheckSyntax()` compiles it and
 returns the error text (empty means clean). The Control Panel's **Save & reload**
-button writes a `.bak` first, then does both.
+button writes a `.bak` first, then does both. Over REST the same are `PUT
+/api/v1/settings/scripting` (`enabled`, `language`), `POST
+/api/v1/settings/scripting/reload` and `POST /api/v1/settings/scripting/check`.
+
+#### Which language, where (6.3.4)
+
+| Language | Windows | Linux | Engine | File |
+|---|---|---|---|---|
+| `VBScript` | runs | refused at load | Windows Active Scripting (`vbscript.dll`) | `EventHandlers.vbs` |
+| `JScript` | runs | refused at load | Windows Active Scripting (`jscript.dll`), ECMAScript 3 | `EventHandlers.js` |
+| `JavaScript` | refused at load | runs | QuickJS 2025-04-26, vendored as source and built into the server, ES2023 | `EventHandlers.js` |
+
+Up to 6.3.3 a Linux server had no script engine at all and refused any script. From
+6.3.4 the Linux builds run event scripts in JavaScript, in Fabrice Bellard's QuickJS
+engine: **the same fifteen events, under the same function names, with the same objects
+under the same names**, and a rule's *Run function* action as on Windows. The Windows
+builds keep VBScript and JScript, untouched, and refuse `JavaScript` at load; the Linux
+builds refuse the other two. The setting is seeded `VBScript` on every platform, since
+the database scripts are shared, so a Linux server switching scripting on sets
+`JavaScript` first:
+
+```sh
+hmctl settings set scripting --set-string language=JavaScript
+sudo -u hmailserver tee /var/lib/hmailserver/events/EventHandlers.js <<'EOF'
+function OnAcceptMessage(client, message) {
+   if (message.Subject.includes('[URGENT]') && !client.Authenticated) {
+      Result.Value = 2;
+      Result.Message = 'Urgent mail comes from people who have logged on.';
+   }
+}
+EOF
+hmctl settings set scripting --set enabled=true
+```
+
+then `POST /api/v1/settings/scripting/reload`. `GET /api/v1/status` says which languages
+a build runs, under `build.script_languages` (`["VBScript","JScript"]` on Windows,
+`["JavaScript"]` on Linux). A language the build does not run is refused **when the
+script is loaded** - one line, `HM5016` at a start or `HM5710` at a reload (the earlier
+script then stays in force), naming the language to use - not once per event.
+
+**What a JavaScript handler cannot do**, which is the point of the engine:
+
+- **No file system, no network, no processes.** QuickJS's `std` and `os` modules
+  (`quickjs-libc.c`) are not in the tree, no module loader is installed (`import` is
+  refused), and there is no `print` or `console`. `CreateObject` and `new
+  ActiveXObject` exist only to throw a `TypeError`, since COM is Windows, so
+  `ScriptAllowedObjects` (23.9) has nothing to apply to on Linux. A handler changes
+  only what its objects change - a message's file through `Save()`, a copy through
+  `Copy()`, the event log through `EventLog.Write`.
+- **Not every COM member is there.** `Message.Attachments` and `Message.Headers` are
+  not (read and write a header with `HeaderValue(name)` and `SetHeaderValue(name,
+  value)`, a flag with `Flag(n)` and `SetFlag(n, on)`, since JavaScript has no
+  parameterised property assignment); a fetch account and an account are read-only,
+  and their secrets, collections and methods (`Password`, `Save`, `Delete`,
+  `MoveTo` and the rest) are not there. `InternalDate` is text, `yyyy-mm-dd
+  hh:mm:ss`. Names are case-sensitive and spelled as the IDL spells them, so JScript's
+  `message.FileName` is `message.Filename`. `null`, not `Nothing`, stands for an
+  object an event does not have.
+- **Bounded.** `ScriptTimeout` bounds each run (`HM7341` when a handler is stopped),
+  each run may allocate 64 MB (`HM7342`) and use 512 KB of stack; a fresh engine is
+  made for every event and freed after it, as on Windows. `Result.Value` and
+  `Result.Parameter` take a whole Number and nothing else - a string, `null` or a
+  fraction throws, and the event goes on with the `Result` it had.
+
+The member-by-member contract, a ported handler and every error code are in the
+repository's
+[EventScripts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md).
 
 #### How an event actually reaches your function
 
@@ -388,6 +507,53 @@ Two consequences of that picture, both of which surprise people:
 2. **Nothing is shared between events.** A fresh engine is created and terminated
    each time, so there are no globals that survive, and no state you can
    accumulate in memory. Use a file, or the database, or a header on the message.
+
+On VBScript and JScript the "one more line" is **source text the server builds**, with
+the event's values - a password, a remote UID, an error text, a recipient - written into
+it as string literals. On JavaScript (Linux, 6.3.4) nothing is built: the handler is
+called with the values as values, so no quote or backslash in a value can end a string.
+
+#### The JScript escaping fix (6.3.4): what an administrator should know
+
+**Up to 6.3.3 a password could run code inside the server.** On Windows, with scripting
+on, the language JScript and an `OnClientValidatePassword` handler in `EventHandlers.js`,
+any client that could reach a sign-in - SMTP AUTH, POP3, IMAP or anything else that
+checks an account's password - and name an existing, active account could have JScript of
+its own run inside `hMailServer.exe`, with the rights of the service's account, before it
+had authenticated. The server escaped the apostrophe in the value but not the backslash
+before it, and JScript's escape character is the backslash, so a password ending its
+string with `\'` ran whatever followed. With `ScriptAllowedObjects` at its shipped `*`
+(23.9) that code could create `WScript.Shell` and run any command the service's account
+may. The same shape was open to a remote POP3 server through the UID it answers
+(`OnExternalAccountDownload`), and to a remote mail server through the error text it
+refuses a delivery with and the failed recipient's address (`OnDeliveryFailed`), each on
+a JScript server with that handler. The code was there in every release from 6.0.0 to
+6.3.3. VBScript servers were not open through a password, a UID or an error text, and
+the Linux builds had no script engine.
+
+Since 6.3.4 (commit `5a3de9001`) every JScript value is escaped in one helper
+(`ScriptServer::EscapeForJScriptLiteral`): the backslash first, then both quotes, CR,
+LF, U+2028, U+2029 and NUL; `OnBackupFailed`'s reason, which neither language escaped,
+is escaped in both. What that means for you:
+
+- **Upgrade any Windows server that runs a JScript `EventHandlers.js`** with one of
+  those handlers; until you can, switch scripting off or move the handler to VBScript,
+  and consider narrowing `ScriptAllowedObjects` (23.9) from `*`.
+- **Your handlers now receive every value exactly as it was, backslashes included.** A
+  handler that undid the old half-escaping by hand - stripping a backslash before an
+  apostrophe - must stop doing so.
+- **A rule's *Run function* name must be a plain identifier**: ASCII letters, digits,
+  `_` and `$`, not starting with a digit, and nothing else - no brackets, no arguments,
+  no second statement. The name was written into the call unescaped in either language,
+  so whoever may edit a rule, a domain's own administrator included, could run code the
+  same way. A name that is not a plain identifier is refused as `HM5018` each time the
+  rule matches, and nothing is run. Check your rules' *Run function* actions after the
+  upgrade and rename any function that does not qualify.
+
+Reporting a security problem goes through a
+[GitLab confidential issue](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true)
+or the Service Desk address `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`
+([[Security Policy]]).
 
 #### The fifteen events
 
@@ -532,7 +698,11 @@ End Function
 It is invoked as `StampReceivedDate(HMAILSERVER_MESSAGE)`, with `Result`
 published but ignored, and the message is reloaded from disk afterwards, so
 anything you save is visible to the rest of the rule set. See
-[[Rules and Sieve]].
+[[Rules and Sieve]]. Since 6.3.4 the action names **the function alone, as a plain
+identifier** - `StampReceivedDate`, not `StampReceivedDate(x)` or anything after it -
+and any other name is refused as `HM5018` each time the rule matches (23.6, *The JScript
+escaping fix*). On Linux the function is a JavaScript one in `EventHandlers.js`, called
+with the message as its argument.
 
 ---
 
@@ -548,6 +718,9 @@ Event scripts run **inside the mail flow**, on the thread that is doing the work
 | The script file does not compile on reload | **HM5710**: the previous script stays in force, whole - contents, language and handler flags together. On a cold start it is **HM5016** instead: nothing is registered until it is fixed |
 | Top-level code in the file hangs | **HM5021**, and the load is abandoned: "Code outside a function runs when the file is loaded, so it must return promptly. The script has not been loaded." Handler discovery would otherwise run the file another fifteen times |
 | An exception escapes the load | **HM5017**; whatever was loaded before is untouched |
+| The language is one this build does not run (VBScript or JScript on Linux, JavaScript on Windows) | **HM5016** at a start, **HM5710** at a reload with the earlier script kept - once per load, naming the language to use (6.3.4) |
+| A rule's *Run function* name is not a plain identifier | **HM5018** each time the rule matches; the function is not run (6.3.4) |
+| A JavaScript handler runs past `ScriptTimeout`, or past its 64 MB | **HM7341**, or **HM7342**; the event goes on with the `Result` the handler had set (Linux, 6.3.4) |
 
 A load is deliberately **all or nothing**. The handler flags gate
 security-relevant events - `OnClientLogon` and `OnClientValidatePassword` among
@@ -560,8 +733,8 @@ not silently switch off an anti-spam or a logon hook on a running server.
 ### 23.8 Test on a server that is not carrying your mail
 
 The advice is old and it is still the advice, for a reason this page can now
-name: an event script is code running as **LocalSystem** on the thread that
-delivers your mail, re-executed from the top for every event, with the power to
+name: an event script is code running as the service's account - **LocalSystem** on
+most Windows installations older than 6.3.4 - on the thread that delivers your mail, re-executed from the top for every event, with the power to
 accept a logon and to delete a message. Try it somewhere else first.
 
 ---
@@ -614,6 +787,9 @@ behind a running script's back. It applies after a service restart.
 > `MSXML2.ServerXMLHTTP`. If you tighten this setting, those two are the names to
 > start your list with.
 
+`ScriptAllowedObjects` is a Windows setting: the JavaScript engine of the Linux builds
+creates no COM object of any kind, so there is nothing for it to allow (23.6).
+
 ---
 
 ### 23.10 When something does not work
@@ -630,6 +806,10 @@ behind a running script's back. It applies after a service restart.
 | Mail is slow, and the slowness scales with volume | Top-level code in the script file, executed once per event | Move it inside a function |
 | HM5019 in the log | A handler hit `ScriptTimeout` | Make the handler faster, or raise `ScriptTimeout`. An interrupt cannot release a handler blocked inside a COM call |
 | `CreateObject` fails with 429 for a class that exists | `ScriptAllowedObjects` does not list it | Add its ProgID, or set `*`, then restart the service |
+| A rule's *Run function* stopped working after the upgrade to 6.3.4, with HM5018 | The action's name is not a plain identifier (brackets, arguments, a space) | Put the function's bare name in the action |
+| A JScript handler that compared a value with a backslash in it behaves differently after 6.3.4 | Values now arrive exactly as they were; before, a backslash before an apostrophe was mangled | Remove any code that compensated for the old escaping |
+| A property set over COM on a route, relay, DNS black list, SURBL server, remote domain policy, server message, blocked attachment, SSL certificate or group does nothing since 6.3.4 | The change is on the object's own copy until `Save()` (23.3) | Call `Save()`, then read the item again from its collection |
+| No script runs on Linux, and HM5016 or HM5710 names JavaScript | The language is still the seeded `VBScript` | Set the language to `JavaScript` and reload |
 
 ---
 
@@ -640,7 +820,9 @@ behind a running script's back. It applies after a service restart.
 | Interfaces, coclasses, enumerations, help strings | `hmailserver/source/Server/hMailServer/hMailServer.idl` |
 | Authentication, anonymous administrator, the refusal text | `Server/COM/COMAuthentication.cpp`, `COMAuthenticator.h` |
 | The `LoadSettings` / `GetAccessDenied` pattern | any `Server/COM/Interface*.cpp` |
-| Event dispatch, the per-event re-execution, the watchdog, the all-or-nothing load | `Server/Common/Scripting/ScriptServer.cpp` and `.h` |
+| Event dispatch, the per-event re-execution, the watchdog, the all-or-nothing load, the JScript and VBScript escaping helpers, the rule function name check | `Server/Common/Scripting/ScriptServer.cpp` and `.h` |
+| The JavaScript engine on Linux and what each object has there | `Server/quickjs` (QuickJS 2025-04-26), `Server/Common/Scripting/ScriptBinding.cpp`, `hmailserver/docs/EventScripts.md` |
+| A COM change to a shared configuration object written onto a copy | `Server/COM/COMCollection.h` (`AttachSharedParent`, `Writable_`, `PublishSaved_`), `ARCHITECTURE.md` |
 | Which events exist and what `Result` means | `Server/Common/Scripting/Events.cpp`, `Server/SMTP/SMTPConnection.cpp`, `Server/Common/TCPIP/TCPServer.cpp`, `Server/Common/Util/PasswordValidator.cpp`, `Server/ExternalFetcher/ExternalFetchClientBase.cpp`, `Server/Common/Application/ErrorManager.cpp`, `BackupManager.cpp` |
 | The object-creation policy and how a refusal is produced | `Server/Common/Scripting/ScriptObjectPolicy.cpp`, `ScriptSite.h` |
 | `ScriptTimeout`, `ScriptAllowedObjects`, `EventFolder` | `Server/Common/Application/IniFileSettings.cpp` |
