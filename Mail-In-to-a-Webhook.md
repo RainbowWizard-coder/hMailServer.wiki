@@ -1,7 +1,7 @@
 # Mail In to a Webhook
 
 > Written on 26 September 2026 from `hmailserver/docs/InboundWebhooks.md` in **6.3.4, the latest
-> release (26 September 2026, schema 6103)**. **Everything on this page is new in 6.3.4** (schema
+> release (26 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
 > 6100), and **nothing is on until a route is made**.
 
 An address - or a whole domain this server hosts - whose mail the server **posts to a URL**:

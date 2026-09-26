@@ -1,7 +1,7 @@
 # The Webmail
 
 > Written on 24 September 2026 and brought up to **6.3.4, the latest release (26 September
-> 2026, schema 6103)**, on 26 September 2026, from the root README's *Self-service portal and
+> 2026, schema 6104)**, on 26 September 2026, from the root README's *Self-service portal and
 > webmail* and the operator documents under `hmailserver/docs` that each section links. What
 > is marked *6.3.4* is in 6.3.4 and not in 6.3.3.
 

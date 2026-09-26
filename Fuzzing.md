@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`, and brought up the same day to the repository document as batch40 changes it: the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history; the note marked *Now* under *The nightly job* is this wiki's, saying what starts it.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`, and brought up the same day to the repository document as batch40 changes it: the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history; and to the tag v6.3.4 (8adce850a), the release, which names CalDAV as 6.3.4's; the note marked *Now* under *The nightly job* is this wiki's, saying what starts it.
 
 
 Fuzzing the parsers
@@ -424,7 +424,7 @@ What is not covered yet
 
 * **HTML**, reached through the HTML-to-text conversion and message rewriting.
 * **iCalendar and vCard**, reached through attachment handling - and, since
-  CardDAV (6.3.3) and CalDAV (15 September 2026, in the tree), reached directly
+  CardDAV (6.3.3) and CalDAV (6.3.4), reached directly
   by an authenticated `PUT` of a card or a calendar object, which is a shorter
   path to `Common/Util/VCard.cpp` and `Common/Util/ICalendar.cpp` than an
   attachment is. `ICalendar` is the more exposed of the two: it parses a

@@ -8,8 +8,9 @@
 > [[Settings Reference]], which is generated from the code, the reference is right. The
 > profile page, the service-account page, the secure defaults of a new installation, the
 > stored-secrets key, the first-hour checklist and the upgrade notes were checked against
-> 6.3.4, the latest release (26 September 2026, schema 6103), in its installer script at
-> master 92b8f9f63.
+> 6.3.4, the latest release (26 September 2026, schema 6104), in its installer script at
+> master 92b8f9f63, and the administrator password's hand-off, the download links and the
+> checks of a download against the tag v6.3.4 (8adce850a), the release.
 
 Everything on this page is drawn from the installer script itself — `hmailserver/installation/`,
 an Inno Setup project whose logic lives in `hMailServerInnoExtension.iss`. Where a claim
@@ -26,9 +27,8 @@ Get `hMailServer-6.3.4-x64.exe` from the
 <https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
 GitLab picks that release by date and has no pre-release flag, so the project's own download link,
 <https://updates.progressiverobot.com/download/hMailServer-x64.exe>, always leads to the newest stable
-release, never a pre-release, and `/download/` to that release's page. **It works once that site serves
-HTTPS**, whose certificate was still pending on 26 September 2026
-([issue #30](https://gitlab.com/Progressiverobot/hmailserver/-/issues/30)); until then use the link above.
+release, never a pre-release, and `/download/` to that release's page; the site has had its certificate
+since 26 September 2026.
 The releases up to 6.3.3 were first published on GitHub. Since GitHub suspended the project's account on
 18 September 2026, they are re-published on GitLab under their original dates, each file the same, byte for
 byte; 6.3.4 is the first release published on GitLab alone.
@@ -42,9 +42,32 @@ The releases up to 6.3.3 also carry:
 | `hmailserver.cyclonedx.json` | SBOM in CycloneDX format | Only if you audit your supply chain |
 | `<asset>.cosign.bundle` | A Sigstore signature and certificate bundle for *every* asset | Recommended — it is how you prove the file came from this repository's build |
 
+6.3.4 carries:
+
+| Asset | What it is | Do you need it? |
+|---|---|---|
+| `hMailServer-6.3.4-x64.exe` | The installer | Yes |
+| `hMailServer-6.3.4-x64.exe.cdx.json` | The installer's own SBOM, CycloneDX 1.6, whose subject is the installer by its SHA-256 and SHA-512 | Only if you audit your supply chain |
+| `hmailserver.spdx.json`, `hmailserver.cyclonedx.json` | The source tree's SBOMs | Only if you audit your supply chain |
+| `hmailserver-6.3.4-SHA256SUMS.txt` | The SHA-256 of every file of the release but itself and its signature | Recommended |
+| `hmailserver-6.3.4-SHA256SUMS.txt.sig` | An SSH signature of the sums, made with the key that signs the release tags | Recommended — it is how you prove the files are the project's |
+
+beside the Linux packages and their SBOMs ([[Installing on Linux]]).
+
 **6.3.4 carries no `.cosign.bundle`.** It was built and Authenticode-signed by hand, after
 GitHub's suspension and before the project's GitLab CI signing job existed, so there is no
-Sigstore signature to check: verify its Authenticode signature instead (below). For the same
+Sigstore signature to check. Check the signed sums instead, with OpenSSH 8.1 or later, in a
+clone of the repository (for `.gitlab/allowed_signers`) and with the downloads beside you:
+
+```bash
+ssh-keygen -Y verify -f .gitlab/allowed_signers -I christopher.j.holloway@outlook.com -n file -s hmailserver-6.3.4-SHA256SUMS.txt.sig < hmailserver-6.3.4-SHA256SUMS.txt
+sha256sum -c --ignore-missing hmailserver-6.3.4-SHA256SUMS.txt
+```
+
+The first must say `Good "file" signature for christopher.j.holloway@outlook.com`, and the
+second `OK` for each file you downloaded ([[Security Policy]], *Verifying a release*; the same
+page says how to check that an SBOM describes its file). Then the installer's Authenticode
+signature (below). For the same
 reason **no server's live update installs 6.3.4** - a server offered it says it cannot be
 verified and downloads nothing - so every server is upgraded to it by hand, by running the
 installer ([[Upgrading hMailServer]]). The releases after 6.3.4 are to be signed by the
@@ -97,8 +120,9 @@ project's id, `86730559`, so that a server keeps updating after the move.
 > a published release is immutable. Up to 6.3.3, Sigstore is the check that proves
 > provenance for every asset, Linux packages included: `cosign verify-blob` against the
 > `.cosign.bundle` beside each file (the GitHub workflow `sign-release.yml`, in the git history at `v6.3.3`). 6.3.4 has the
-> Authenticode signature alone, on the Windows installer; its Linux packages carry no
-> signature.
+> Authenticode signature on the Windows installer, and its files - the Linux packages
+> included - are covered by its SHA-256 sums file, signed with the release tags' SSH key
+> (above).
 
 **`winget` and `choco` — the manifests are in 6.3.4's tree, and not usable yet.**
 The repository builds a winget manifest set (`ProgressiveRobot.hMailServer`) and a
@@ -131,7 +155,7 @@ puzzled five minutes:
 
 | Check | What you see when it fires | Result |
 |---|---|---|
-| `/adminpassword` shorter than 5 characters | *"The password given with /adminpassword must be at least 5 characters long."* | **Setup stops** |
+| `/adminpassword`, or `HM_ADMIN_PASSWORD` *(since 6.3.4)*, shorter than 5 characters | *"The password given with /adminpassword or HM_ADMIN_PASSWORD must be at least 5 characters long."* | **Setup stops** |
 | A window titled **hMailServer Control Panel** is open | *"…You must close down this application before starting the installation."* | **Setup stops** |
 | A window titled **hMailServer Administrator** is open (a legacy version's GUI) | the same message | **Setup stops** |
 | A window titled **hMailServer Database Setup**, **hMailServer Database Upgrader** or **DBSetup** is open | the same message | **Setup stops** |
@@ -212,7 +236,10 @@ server. Minimum five characters, and the two boxes must match.
 
 **This page is skipped** when the `server` component is not selected, when a password is
 already present in the ini (you cannot change it here — use the Control Panel), or when one
-arrived on the command line with `/adminpassword`.
+arrived on the command line with `/adminpassword` or, since 6.3.4, in the environment variable
+`HM_ADMIN_PASSWORD`. Since 6.3.4 the password may hold any character, a space or a double quote
+included: the installer has the server store it as PBKDF2 and hands it to the database tools in
+`HM_ADMIN_PASSWORD`, never on a command line (step 4 below).
 
 > **Set one.** Use a long, unique password and store it in a password manager. Anyone with
 > it owns every mailbox on the server. And an installation with *no* administrator password
@@ -316,7 +343,7 @@ them.
 | 2 | Initialise the database backend | `msiexec /I "{tmp}\SSCERuntime_x64-ENU.msi" /quiet /norestart`, only for a fresh built-in install or an upgrade already on `MSSQLCE` | Error dialog; **step 4 is then skipped entirely**, because the tools cannot possibly succeed without it |
 | 3 | Create the hMailServer service | `hMailServer.exe --service-account <choice> /Register`, then `sc failure` and `sc description`. A service to be moved to `NT SERVICE\hMailServer` is registered as LocalSystem here and moved after step 4; one that already runs as an account of its own is granted its folders again (`/GrantServiceAccess`) | Error dialog naming the exit code; step 5 is skipped |
 | 3a | Set the administrator password *(since 6.3.4)* | `hMailServer.exe --set-admin-password`, with the password in the installer's environment (`HM_ADMIN_PASSWORD`), never on a command line; the server writes it as PBKDF2. Only when a password was collected and the file has none | The installer says so and the install **fails**; the server is left with no administrator password until one is set on *Administrative access* |
-| 4 | Create or upgrade the database | `DBSetupQuick.exe` for the built-in engine or an existing configuration, `DBSetup.exe` when an external engine is being chosen for the first time. `/silent` and `password:<value>` are forwarded | Error dialog naming the exit code, and the install **fails** |
+| 4 | Create or upgrade the database | `DBSetupQuick.exe` for the built-in engine or an existing configuration, `DBSetup.exe` when an external engine is being chosen for the first time. `/silent` is forwarded, and since 6.3.4 the password - or the live update's token, as `token:<hex>` - reaches the tool in its environment, `HM_ADMIN_PASSWORD`, emptied as soon as it has finished, and DBSetupQuick hands it to `DBUpdater.exe` the same way; until then it was `password:<value>` on their command lines, unquoted, and a password with a space, a double quote or backslashes before one failed this step with exit code 3 | Error dialog naming the exit code, and the install **fails** |
 | 4a | Secure a new installation *(since 6.3.4)* | `hMailServer.exe --apply-new-install-defaults`, on a database this installation created: a self-signed certificate, STARTTLS on 25, 587, 110 and 143, and TLS required for authentication on the Internet IP range ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)) | Said in a message box, and logged - except an exit 5 after `DBSetup.exe`, a database it attached rather than created, which is only logged; the installation succeeds either way, and the setup checklist says what is left |
 | 4b | Apply the chosen profile *(since 6.3.4)* | `hMailServer.exe --apply-profile NAME --once --if-new --confirm` (below) | Said, naming the profile as not applied; the installation succeeds with the shipped settings |
 | 4c | Make the stored-secrets key *(since 6.3.4)* | `hMailServer.exe --create-stored-secrets-key`, on a new installation only; a message then asks you to export it (§4.6) | Said, with the command to run by hand; the installation succeeds, and each account's second factor and the secret settings are kept as written until a key is made |
@@ -413,8 +440,9 @@ and one is used by the server's own update helper.
 | `/DIR="<path>"` | Destination folder | On a machine with a previous install, `OverrideInstallationFolder()` puts the recorded `InstallLocation` into the directory box during `InitializeWizard`, so an upgrade goes back to the original folder |
 | `/COMPONENTS="…"` | Comma-separated: `server`, `admintools`, `controlpanel` | Omit to get the full installation |
 | `/useinternaldbms=true\|false` | `true` (the default) uses the bundled SQL Server Compact database; `false` when pointing at an existing MySQL, MariaDB, PostgreSQL or MS SQL server | Read in `InitializeWizard` |
-| `/adminpassword=<password>` | Sets the administrator password the wizard page would have asked for | At least five characters, or setup refuses to start. Without it the key is left out of the ini entirely |
-| `/upgradetoken=<token>` | The single-use token the server issues to its own update helper, forwarded to the database tool as `password:token:<token>` | Not something you pass by hand. It is **never** written to the ini |
+| `/adminpassword=<password>` | Sets the administrator password the wizard page would have asked for | At least five characters, or setup refuses to start. Without it, and without `HM_ADMIN_PASSWORD`, the key is left out of the ini entirely. Inno Setup drops every double quote from its command line, and anybody listing processes can read the switch while setup runs |
+| `HM_ADMIN_PASSWORD` *(an environment variable, since 6.3.4)* | The same password, read when neither `/adminpassword` nor `/upgradetoken` is given | Takes any character. Set it in an elevated prompt: setup started without administrator rights elevates itself through the UAC prompt, and the variable does not cross it |
+| `/upgradetoken=<token>` | The single-use token the server issues to its own update helper, handed to the database tool as its credential (`token:<token>` in `HM_ADMIN_PASSWORD` since 6.3.4; `password:token:<token>` on its command line before) | Not something you pass by hand. It is **never** written to the ini |
 | `/profile=<name>` | *Since 6.3.4.* The setting profile a **new** installation starts in: `office`, `gateway`, `relay`, `sender`, or `none` for the shipped settings (below) | Ignored on an upgrade and on a database that is already in service. A profile that could not be applied is said in the log, and the installation still succeeds with the shipped settings |
 | `/serviceaccount=virtual\|localsystem\|keep` | *Since 6.3.4.* The account the service runs as, the service account page's answer | Without it, a new installation gets `NT SERVICE\hMailServer` and an upgrade keeps what it has. A silent move leaves the service on LocalSystem when the configuration names a folder or key file outside the folders it may grant, since nobody is there to approve it. Anything else is ignored, and said in the log |
 
@@ -447,7 +475,9 @@ successful install. The tools' own codes, which end up in the log:
 > `/silent` — so a silent upgrade had no password, fell through to a modal dialog nobody was
 > there to answer, and hung the install indefinitely. Both paths forward it now, and the
 > shared `Authenticator` *fails* rather than prompting under `/silent`, so the worst case is
-> a reported exit code instead of a wait with no end.
+> a reported exit code instead of a wait with no end. Since 6.3.4 it goes in the tools'
+> environment, `HM_ADMIN_PASSWORD`, not on their command lines, so every character arrives as it
+> was typed.
 
 #### The setting profile page (since 6.3.4)
 
@@ -633,10 +663,10 @@ sequenceDiagram
     S->>SCM: Stop hMailServer, then poll until STOPPED
     SCM-->>S: STOPPED, or the wait expires and setup refuses to continue
     S->>S: Copy files, preserving Events, Addons and the INI keys marked createkeyifdoesntexist
-    S->>Q: DBSetupQuick.exe /silent password:...
+    S->>Q: DBSetupQuick.exe /silent, the password in HM_ADMIN_PASSWORD
     Q->>Q: Database.DatabaseExists is true, so this is an upgrade
-    Q->>D: DBUpdater.exe /SilentIfOk /silent password:...
-    D->>D: Compare CurrentVersion with RequiredVersion, 6103 for 6.3.4
+    Q->>D: DBUpdater.exe /SilentIfOk /silent, the password in HM_ADMIN_PASSWORD
+    D->>D: Compare CurrentVersion with RequiredVersion, 6104 for 6.3.4
     D-->>Q: 0 up to date or upgraded, 1 failed, 2 no upgrade path, 3 auth refused
     Q-->>S: the same code, forwarded
     S->>SCM: net START hMailServer
@@ -649,7 +679,7 @@ Three things follow from that picture:
   That ordering is why setup refuses to proceed when the service will not stop: the old
   binary left in place against a new schema makes the server refuse to start at all
   (*"The database is too new for this version of hMailServer"*).
-- **The schema version for 6.3.4 is 6103** (6040 for 6.3.3, 63 steps before it). `DBUpdater` compares
+- **The schema version for 6.3.4 is 6104** (6040 for 6.3.3, 64 steps before it). `DBUpdater` compares
   `Database.CurrentVersion` with `Database.RequiredVersion` and exits `0` immediately when
   they match, so re-running the installer over an up-to-date installation costs nothing.
 - **Back up first.** See [[Backup and Restore]] and [[Upgrading hMailServer]] for the full

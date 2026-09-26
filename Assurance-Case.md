@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written and have not run, and the live update trusts the group path the project is to move to. 6.3.4 itself carries an Authenticode signature and no Sigstore bundle, so no server's live update installs it: it is installed by hand ([Upgrading Guide](Upgrading-Guide)). Where it points at the changelog's *Unreleased* section, that entry is now under 6.3.4.
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (8adce850a), the release, has it: the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written and have not run, and the live update trusts the group path the project is to move to. 6.3.4 itself carries an Authenticode signature and no Sigstore bundle, so no server's live update installs it: it is installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*).
 
 
 Assurance case
@@ -366,7 +366,7 @@ this boundary, in support of this claim, and the evidence is here.*
 | A4 Authenticated user | Everything A2 reaches, plus authenticated IMAP, POP3 and submission | B3, B4, B6 | C2, C6 | Per-account scoping in the BO layer; `ACLManager` as the sole folder-access decider | `Common/BO/`, `build/check-authz-choke-point.py` |
 | A5 Malicious upstream | DNS answers, TLSA records, remote MTA behaviour | B5 | C4, C5 | In-process DNSSEC validation; DANE matching; MTA-STS policy caching; every external call time-bounded | `DnssecResolver.cpp`, `DaneVerifier.cpp`, `SMTP/TlsPolicy.cpp` |
 | A6 Local attacker | Files the service can read; process memory | outside B1–B5 | C3 | PBKDF2 by default, Argon2id and scrypt available; an optional server-wide pepper kept outside the database | `Hashing/HashCreator.cpp`, `IniFileSettings.cpp` |
-| Anyone downloading | The published artefacts | — | C7 | Signed annotated tags; keyless Sigstore signatures recorded in Rekor; SPDX and CycloneDX SBOMs; a reproducible binary hash | `sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml` |
+| Anyone downloading | The published artefacts | — | C7 | Signed annotated tags; keyless Sigstore signatures recorded in Rekor up to 6.3.3; for 6.3.4, built by hand, a SHA-256 sums file signed with the release tags' SSH key; SPDX and CycloneDX SBOMs, and from 6.3.4 one beside every compiled file; a reproducible binary hash | `sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml` (git history, `v6.3.3`); `SECURITY.md` *Verifying a release*; `build/asset-sbom.py` |
 
 ### Which weakness class each claim answers
 
@@ -437,7 +437,7 @@ credible.
   server's line coverage was measured on 15 September 2026: 73.48% (67,790 of
   92,260 lines under `hmailserver/source/Server`), by OpenCppCoverage 0.9.9
   over the whole Windows regression suite, run against the 6.3.3 shipping
-  binary as a console server ([CHANGELOG.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md), *Unreleased*,
+  binary as a console server ([CHANGELOG.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md), *6.3.4*,
   *Build and tests*; `test_statement_coverage80` in
   [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md)). That is line coverage only - the tool has no
   branch mode, so branch coverage is not quantified - and below the 80% the
@@ -468,10 +468,13 @@ credible.
   CFG is a mitigation, not a boundary: a defect that overwrites data rather
   than a pointer is unaffected.
 - **Bus factor is still effectively 1.** Since September 2026 the project has
-  two maintainers, both at Progressive Robot Ltd, but until the second has
-  access to private vulnerability reports and a key in
-  `.gitlab/allowed_signers`, security triage and release tagging rest on one
-  person, and so far only one person has a record of changes to the codebase —
+  two maintainers, one from Progressive Robot Ltd and one independent of it,
+  and from the first change after 6.3.4 every merge request is approved by
+  one before the other merges it, but release tagging is the
+  owner's alone (the only member with GitLab's Maintainer role, and the one
+  key `.gitlab/allowed_signers` may hold), security triage rests on him until
+  the second takes that duty on, and so far only one person has a record of
+  changes to the codebase —
   see [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md#continuity). A slow security response
   remains a realistic failure mode.
 - **Administrators are inside the boundary.** Anyone who can administer the

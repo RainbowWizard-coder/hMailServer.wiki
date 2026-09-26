@@ -1,7 +1,7 @@
 # Message Storage
 
 > Written on 26 September 2026 from `hmailserver/docs/MessageStore.md`, `EncryptionAtRest.md` and
-> `ObjectStorage.md` in **6.3.4, the latest release (26 September 2026, schema 6103)**. **Everything
+> `ObjectStorage.md` in **6.3.4, the latest release (26 September 2026, schema 6104)**. **Everything
 > on this page is new in 6.3.4, and all three features are off until an administrator turns them
 > on**: storage compression and attachment de-duplication is schema 6098, mailbox encryption at rest
 > schema 6099, and object storage has no schema step. A server that turns none of them on stores

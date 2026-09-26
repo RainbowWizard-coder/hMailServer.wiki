@@ -1,7 +1,7 @@
 Relocating an installation
 ==========================
 
-*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - steps 1, 4 and 9 - and the DKIM key rotation's paths in steps 1 and 9 are new in 6.3.4. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026.*
+*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - steps 1, 4 and 9 - and the DKIM key rotation's paths in steps 1 and 9 are new in 6.3.4. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (8adce850a), the release.*
 
 Moving a configured installation from one directory to another - `C:\Program
 Files (x86)\hMailServer` to `C:\Program Files\hMailServer`, or onto another

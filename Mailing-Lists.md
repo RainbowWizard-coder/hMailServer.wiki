@@ -2,7 +2,7 @@
 
 > Written on 24 September 2026 from `hmailserver/docs/MailingLists.md`, `DistributionLists.md`
 > and `BounceSuppression.md`, and brought up to **6.3.4, the latest release (26 September 2026,
-> schema 6103)**, on 26 September 2026. The distribution list itself is in every release; **the
+> schema 6104)**, on 26 September 2026. The distribution list itself is in every release; **the
 > membership query (schema 6074) and the list manager (schema 6092) are new in 6.3.4.**
 
 A **distribution list** sends one message to its members - `everyone@example.com`, kept by an

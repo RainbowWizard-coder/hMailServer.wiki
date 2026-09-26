@@ -1,7 +1,7 @@
 Third-party binaries
 ====================
 
-> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
+> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (8adce850a), the release, whose container image installs `7zip` and `python3` with the package. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
 
 This repository commits no executable binary. Until 11 September 2026 it held
 forty - DLLs, two MSIs, an EXE and two type libraries - and a committed binary
@@ -321,8 +321,8 @@ Not pinned, and why:
   list's own VERSION and COMMIT lines, so the review of that diff is the pin;
   `-ListFile` regenerates it from a saved copy.
 * **The container image's packages.** The Dockerfile pins `ubuntu:24.04` by
-  digest and installs `ca-certificates` and `libcap2-bin` from the archive at
-  whatever version it has that day.
+  digest and installs `ca-certificates`, `libcap2-bin`, `7zip` and `python3`
+  from the archive at whatever version it has that day.
 * **The toolchains.** Visual Studio (toolset v145, which the project names),
   the Windows SDK, Inno Setup 6 - whose setup loader is part of every
   installer - Strawberry Perl, Meson, Ninja and winflexbison are installed on

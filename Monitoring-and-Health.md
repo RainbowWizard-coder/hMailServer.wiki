@@ -1,6 +1,6 @@
 # Monitoring and Health
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The parts new in 6.3.4, the latest release (26 September 2026, schema 6103), were brought up to master 92b8f9f63 on 26 September 2026: syslog, the new metric families, eleven alert conditions, the audit trail and its put-back and roles, per-domain spam and storage in the reports, the places mail can now wait (§16.1a), and the SNMP agent (§16.7c).
+> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The parts new in 6.3.4, the latest release (26 September 2026, schema 6104), were brought up to master 92b8f9f63 on 26 September 2026 (the release is the tag v6.3.4, `8adce850a`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e): syslog, the new metric families, eleven alert conditions, the audit trail and its put-back and roles, per-domain spam and storage in the reports, the places mail can now wait (§16.1a), and the SNMP agent (§16.7c).
 
 
 ### 16.0 If you do only three things
@@ -1010,6 +1010,7 @@ was not re-read line by line.
 **Brought up to 6.3.4 (master `92b8f9f63`) on 26 September 2026**: the labels now say what
 is in 6.3.4, the metric families were counted again (38 `# TYPE` names, as at `540347500`),
 the alert conditions are still the eleven the create scripts seed, and §16.7c is new, from
-`hmailserver/docs/Snmp.md`. The Windows suite at that commit has 3,698 `[Test]` attributes.
+`hmailserver/docs/Snmp.md`. The Windows suite at that commit has 3,698 `[Test]` attributes, and
+3,809 at the tag v6.3.4 (`8adce850a`), the release.
 
 ---

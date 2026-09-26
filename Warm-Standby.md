@@ -8,7 +8,7 @@ the shape of the whole thing. Everything here was verified against the code on
 against the code* section at the end says where. This wiki copy of
 [hmailserver/docs/WarmStandby.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/WarmStandby.md)
 adds the diagrams, the worked commands and the recovery-window table; everything
-else is the repository document verbatim. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the settings store it
+else is the repository document verbatim. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (8adce850a), the release; the settings store it
 describes is schema 6042, new in 6.3.4, and where 6.3.3 differs the page says so.
 
 The one-sentence version: **share the database, replicate the data directory,

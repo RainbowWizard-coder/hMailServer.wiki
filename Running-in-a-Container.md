@@ -251,7 +251,7 @@ The database is at schema version 6031, which is what this build needs. Nothing 
 ```
 
 The schema version in that excerpt is from a build at 6031 (6.3.0 to 6.3.1); a 6.3.3 build reports
-6040, and a 6.3.4 build 6103. A 6.3.4 build also prints one line per
+6040, and a 6.3.4 build 6104. A 6.3.4 build also prints one line per
 `HM_SETTING_`/`HM_PROPERTY_` variable it stored, the profile's lines when `HM_PROFILE` is
 set, and what `--create-database` did about the stored-secrets key.
 

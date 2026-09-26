@@ -7,7 +7,8 @@
 > since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. The
 > Linux, container, service-account, secure-defaults and first-hour notes describe 6.3.4, the
-> latest release (26 September 2026, schema 6103), checked against master 92b8f9f63.
+> latest release (26 September 2026, schema 6104), checked against master 92b8f9f63
+> (the release is the tag v6.3.4, `8adce850a`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e).
 
 > **Not Windows?** Since 6.3.0 the server itself also runs on **Linux**, on x86-64 and
 > AArch64, and as a **container** built from the `.deb`. 6.3.4 carries the x86-64 `.deb`

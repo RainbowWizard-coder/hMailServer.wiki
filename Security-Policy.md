@@ -1,6 +1,6 @@
 # Security Policy
 
-> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written, and the identity the releases from 6.3.5 are to carry is given, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; and GitLab's secret detection is described. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. It still calls 6.3.3 the 6.3 line's latest release, as the repository document does; the latest is 6.3.4, published on 26 September 2026, Authenticode-signed and with no Sigstore bundle. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
+> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (8adce850a), the release, has it: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written, and the identity the releases from 6.3.5 are to carry is given, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key, and *Verifying a release* has the two commands that check a download against it; every compiled file of a release from 6.3.4 has an SBOM of its own (*Software bills of materials*); a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
 
 ## Supported versions
 
@@ -9,7 +9,7 @@
 | 6.3.x   | :white_check_mark: |
 | < 6.3   | :x:                |
 
-The 6.3 line is the one that receives security fixes. Its latest release is 6.3.3, published on 15 September
+The 6.3 line is the one that receives security fixes. Its latest release is 6.3.4, published on 26 September
 2026. A fix for a confirmed vulnerability ships in the next release; it is not back-ported to 6.2 or anything
 older, because there are no maintenance branches. That is less of a burden than it sounds: an upgrade in place
 keeps the configuration and the mail, and the database upgrade chain runs from every earlier hMailServer version,
@@ -176,12 +176,12 @@ news. The full argument is the [[Assurance Case]].
 
 | Class | Standing controls |
 |---|---|
-| Memory corruption in a parser | `/WX`, `/guard:cf`, ASan-backed libFuzzer harnesses for MIME, `CrashOracle` so a swallowed access violation fails a regression test; CodeQL `security-extended` on the C++ while CI ran on GitHub; since 25 September 2026 cppcheck, clang-tidy and Semgrep written into GitLab CI for the project's own runner, held to a committed baseline, not yet blocking and not yet run when ContinuousIntegration.md was written |
+| Memory corruption in a parser | `/WX`, `/guard:cf`, ASan-backed libFuzzer harnesses for MIME, `CrashOracle` so a swallowed access violation fails a regression test; CodeQL `security-extended` on the C++ while CI ran on GitHub; since 25 September 2026 cppcheck, clang-tidy and Semgrep in GitLab CI on the project's own runner, held to a committed baseline, and GitLab's own SAST (`semgrep-sast`) on the shared runners; they do not stop a push's pipeline, and since 26 September 2026 they hold a release (*Before a release*) |
 | SQL injection | Parameterised statements exclusively; DDL only through the macro expanders; the rule is in `CONTRIBUTING.md` and enforced at review |
 | Authentication and authorisation | SCRAM-SHA-256 with optional channel binding, PBKDF2 by default with Argon2id and scrypt available, an optional pepper, per-account lockout, app passwords, TOTP whose secrets are sealed under the installation's stored-secrets key once it has one (6.3.4), and a build check that keeps every folder-access decision inside `ACLManager` |
 | TLS and certificate handling | `verify_peer` with `verify_fail_if_no_peer_cert`, DANE with in-process DNSSEC validation, MTA-STS, a TLS 1.2 floor on the REST listener, one shared `SslContextInitializer` so all listeners get the same policy |
 | Resource exhaustion | Bounded thread pools, absolute session ceilings rather than idle timeouts, absolute per-request and per-connection deadlines on `HttpServer`, tarpits, per-IP submission limits |
-| Supply chain | Signed annotated tags, keyless Sigstore signatures in Rekor on every release from 6.2.19 to 6.3.3 (6.3.4 carries an Authenticode signature and no Sigstore bundle), SPDX and CycloneDX SBOMs, every third-party binary the build fetches checked against its recorded SHA-256, and a reproducible binary hash |
+| Supply chain | Signed annotated tags, keyless Sigstore signatures in Rekor on every release from 6.2.19 to 6.3.3 (6.3.4 carries an Authenticode signature and no Sigstore bundle; its SHA-256 sums file is signed with the release tags' SSH key), SPDX and CycloneDX SBOMs, and from 6.3.4 an SBOM of its own beside every compiled file, every third-party binary the build fetches checked against its recorded SHA-256, and a reproducible binary hash |
 
 ## Verifying a release
 
@@ -197,6 +197,22 @@ verified the original.
   ```
   git -c gpg.ssh.allowedSignersFile=.gitlab/allowed_signers verify-tag v6.2.23-alpha2
   ```
+
+- **The signed sums of a release built by hand** (from 6.3.4 on). Such a release carries
+  `hmailserver-<v>-SHA256SUMS.txt`, which names every file of the release but itself and its `.sig` with its
+  SHA-256, and
+  `hmailserver-<v>-SHA256SUMS.txt.sig`, an SSH signature of it made with the key that signs the release tags - the
+  one key in `.gitlab/allowed_signers`, under the principal `christopher.j.holloway@outlook.com`. With OpenSSH 8.1
+  or later, in a clone (for `.gitlab/allowed_signers`) and with the downloads beside you:
+
+  ```
+  ssh-keygen -Y verify -f .gitlab/allowed_signers -I christopher.j.holloway@outlook.com -n file -s hmailserver-<v>-SHA256SUMS.txt.sig < hmailserver-<v>-SHA256SUMS.txt
+  sha256sum -c hmailserver-<v>-SHA256SUMS.txt
+  ```
+
+  The first must say `Good "file" signature for christopher.j.holloway@outlook.com`, and the second `OK` for every
+  file (`--ignore-missing` when you downloaded only some). A release made by the GitLab pipeline, from 6.3.5, has
+  no `.sig`: the pipeline cannot hold that key, so its files are signed by Sigstore instead, as below.
 
 - **The assets of every release from 6.2.19 on** (the withdrawn 6.2.22-pre4 and the superseded -pre5 aside) carry
   Sigstore bundles (`<asset>.cosign.bundle`), keyless and recorded in the public Rekor log. For the releases up to
@@ -245,6 +261,66 @@ which -pre6 superseded, aside). Up to 6.3.3 they were made by the GitHub workflo
 `v6.3.3`), which added the native libraries to the .NET dependency graph
 (`build/merge-native-dependencies-into-sbom.ps1`); on GitLab the `linux-sbom` job makes them.
 
+The five GitLab releases before 6.2.3 that carry an installer - `v6.0.0-B1`, `v6.0.0`, `v6.1.0`, `v6.2.1` and
+`v6.2.2` - carry `<installer>.cdx.json` too, attached on 26 September 2026 and made afterwards from each installer
+itself: innoextract 1.9 unpacked it and Syft 1.52.0 read what came out, every file listed by its SHA-256. Each was
+checked by downloading it anonymously from its release page.
+
+### Software bills of materials
+
+From 6.3.4 on, every compiled file a release carries goes out with a software bill of materials of its own, in
+CycloneDX 1.6, beside it on the release page and named after it:
+
+| The file | Its SBOM | What the SBOM lists |
+|---|---|---|
+| `hMailServer-<version>-x64.exe`, the Windows installer | `hMailServer-<version>-x64.exe.cdx.json` | OpenSSL, Boost and libpq, which the server is linked against, and the zlib compiled into it, at the versions `hMailServer.vcxproj` builds with; every third-party file the installer packs (the .NET runtime, the MSVC runtime, 7-Zip, the MariaDB client, SQL Server Compact), each file by the SHA-256 [third-party-binaries.json](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json) pins it by; and every NuGet package of the tools it installs, at the version and with the SHA-512 their `packages.lock.json` resolves |
+| `hmailserver_<version>_amd64.deb`, `hmailserver-<version>-1.x86_64.rpm` | `<package>.cdx.json` | The libraries the Linux server needs from the distribution (glibc, libstdc++, OpenSSL, zlib, libpq, OpenLDAP), each with the development package and version it was built against; Boost, linked into the binary, at its exact version; the QuickJS compiled into it; and what the package itself declares it depends on |
+| the container image, once one is published | an attestation on the image (predicate type `cyclonedx`) | Every distribution package in the image, as Syft reads it, and what the `.deb`'s own SBOM names inside the binary |
+| the source tree | `hmailserver.spdx.json`, `hmailserver.cyclonedx.json` | Syft's inventory of the tree, with the native libraries it cannot see added |
+
+Each document's subject (`metadata.component`) is its file, by SHA-256 and SHA-512, so it cannot be mistaken for
+another file's. `build/asset-sbom.py` makes them: the release jobs of `.gitlab-ci.yml` make the packages' in
+`linux-build`, where the build ran, and the installer's in `release-sbom`, from the bytes Authenticode signed, and
+refuse to publish a release whose compiled file has no SBOM or one that describes other bytes. The apt and dnf
+repositories serve the release's own packages, so their SBOMs are those on the release page.
+
+To check one, download the file and its `.cdx.json` from the release page, then:
+
+1. **That it is the project's.** From 6.3.5 the SBOM carries a Sigstore bundle like every other file
+   (`<file>.cdx.json.cosign.bundle`); check it with the `cosign verify-blob` command in *Verifying a release*
+   above. For 6.3.4, the release's `SHA256SUMS` file lists the SBOMs' SHA-256 with the rest.
+2. **That it describes your file.** From a clone of the repository at the release's tag:
+
+   ```
+   python3 build/asset-sbom.py verify hMailServer-x.y.z-x64.exe.cdx.json hMailServer-x.y.z-x64.exe
+   ```
+
+   checks that the document is well formed and that its subject's SHA-256 is the file's, and lists the components.
+   Without the repository, compare the two by hand:
+
+   ```
+   jq -r '.metadata.component.hashes[] | select(.alg == "SHA-256") | .content' hmailserver_x.y.z_amd64.deb.cdx.json
+   sha256sum hmailserver_x.y.z_amd64.deb
+   ```
+
+3. **What is in it.** `jq -r '.components[] | [.name, (.version // "-"), .purl] | @tsv' <file>.cdx.json`, or any
+   tool that reads CycloneDX, such as a vulnerability scanner or Dependency-Track.
+
+For the container image, once one is published ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
+"The container image"), the SBOM is an attestation stored beside the image in the registry, signed by the same
+pipeline identity as its signature:
+
+```
+cosign verify-attestation --type cyclonedx \
+  --certificate-identity https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/v<version> \
+  --certificate-oidc-issuer https://gitlab.com \
+  registry.gitlab.com/progressiverobot/hmailserver@sha256:<digest> | jq -r .payload | base64 -d | jq .predicate
+```
+
+What an SBOM cannot say: the Linux libraries other than Boost are the distribution's, found at run time, so their
+version is whatever the machine has installed; the SBOM names the one the package was built against and the range
+the package requires.
+
 ## For a security questionnaire
 
 A buyer's security or procurement team will find the answers a vendor questionnaire asks for - where mail and
@@ -260,9 +336,11 @@ blocking. GitHub has been unavailable since 18 September 2026. Since 25 Septembe
 replacements for the source and dependency scans and for OpenSSF Scorecard, which run on the project's own
 runner for `master`, `batch*` branches and release tags
 ([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#security-scanning), "Security
-scanning"). They are not blocking yet: until their first findings are triaged, the thresholds below are held by
-hand, and what runs is stated under each heading. A finding that is not fixed is suppressed only with a written
-reason.
+scanning"). They do not stop a push's pipeline yet: until their first findings are triaged, the thresholds below are
+held by hand for a change, and what runs is stated under each heading. **A release is held by them** since 26
+September 2026: the release job reads the reports of four of them and refuses while one did not finish or found
+something the policy counts ([Before a release](#before-a-release)). A finding that is not fixed is suppressed only
+with a written reason.
 
 ### Dependencies (software composition analysis)
 
@@ -293,7 +371,10 @@ reason.
   with the next dependency refresh. A licence finding (a dependency whose licence is not compatible with
   AGPL-3.0-or-later) is treated as high.
 - **Before a release.** A release is not cut while a known advisory of high or critical severity against a
-  shipped dependency is open. The *dependency-scan* report of the release's commit is read first, and every
+  shipped dependency is open. The release job refuses one that has a fixed version
+  ([Before a release](#before-a-release)); one with no fixed version yet is not refused by the job, and is read
+  from the report by hand before the release: the dependency replaced, the advisory dismissed in the VEX document
+  with its reason, or the release waits. The *dependency-scan* report of the release's commit is read first, and every
   component it marks UNKNOWN, with any the SBOM lists and the scan does not, is checked by hand against the
   components the release's SBOM lists (`hmailserver.spdx.json`, `hmailserver.cyclonedx.json`), which are also
   what a reader checks the shipped versions against.
@@ -324,20 +405,63 @@ reason.
   fixed before merge. A medium finding is fixed within 30 days; a low or note-level one with the next change to
   that file, or dismissed with a reason. A release is not cut with an open error-level finding.
 - **Suppressions.** A finding is dismissed only with a reason that says why it is a false positive or not
-  exploitable, recorded beside the finding.
+  exploitable, recorded beside the finding: in `.gitlab/security-exceptions.yml`, with an expiry, for a finding
+  that would hold a release ([Before a release](#before-a-release)).
+
+### Before a release
+
+The release job of a `v*` tag's pipeline (`build/ci/release-chain.py collect`) evaluates the security scans of
+the tagged commit before it collects, let alone signs, anything, with `build/ci/security-gate.py`, and **refuses
+the release** while:
+
+- any of the four scans it needs did not finish: *static-analysis*, *semgrep*, *dependency-scan* (which must also
+  have scanned the CI image's packages) and GitLab's *semgrep-sast*. Its report is missing, or says its status is
+  not success. The pipeline of a tag without one of them is not created at all;
+- *static-analysis* (cppcheck, clang-tidy) or *semgrep* found something that is not in its committed baseline;
+- *semgrep-sast* found something of severity critical or high;
+- *dependency-scan* found a vulnerability of severity critical or high that has a fixed version and that the VEX
+  document does not dismiss as not affecting the project (one with no fixed version yet is read by hand:
+  [Dependencies](#dependencies-software-composition-analysis), "Before a release");
+
+unless `.gitlab/security-exceptions.yml` accepts that finding - `master`'s copy, which the job reads as it reads
+`master`'s allow-list of tag keys, never the tagged tree's. An entry there names the scan and the finding (the
+fingerprint the gate prints; for a dependency the advisory's id and the package), what it is, why it is accepted -
+not exploitable as the code stands, or waiting on an upstream fix - the GitLab user of the maintainer who read it,
+the day, and an expiry no more than a year later, after which the finding holds the release again. The file is
+the owner's (`.gitlab/CODEOWNERS`), is held to that shape on every pipeline by `build/check-release-chain.py`,
+and today accepts 169 *semgrep-sast* findings judged not exploitable, each read on 26 September 2026 by two AI
+review agents under the owner's delegation, as the file says; for those, the reviewer it names is the owner, who
+delegated the reading. A dependency finding that does not affect the project at all goes in the VEX document
+instead.
+
+This holds releases, not changes: the scans run after a push, for the protected refs, and a finding a change
+brings stops the next release until it is fixed or accepted. A release made by hand runs the same
+scans on the project's Linux machine against the release's commit and the same gate over their reports before
+anything is published.
 
 ### Secrets and credentials
 
 - The repository holds no credential that opens anything: no token, no password, no signing key. The
   certificates and private keys under `hmailserver/test/SSL examples` are throwaway fixtures the regression suite
   uses to exercise TLS, trusted by nothing outside it.
-- On GitHub, secret scanning with push protection refused a push that carried a real secret. On GitLab nothing
-  refuses the push itself (push protection is GitLab Ultimate): the `secret_detection` job scans the commits a
-  push to `master` or a merge request brings, after the push, and fails the pipeline on a finding that
+- On GitHub, secret scanning with push protection refused a push that carried a real secret. On GitLab push
+  protection is GitLab Ultimate, so the refusal happens before the push instead, on the pushing machine: the
+  repository ships a pre-commit and a pre-push hook (`build/hooks/`; [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md#secrets))
+  that run `build/scan-secrets.py` - gitleaks from the image the `secret_detection` job pins, with GitLab's rules
+  and `.gitleaksignore` - and refuse the commit or the push on a finding, or when no scanner can run. git runs no
+  hook a clone has not turned on, so each clone turns them on once (`git config core.hooksPath build/hooks`); a
+  clone that has not is not refused by them. The maintainer's landing, the way changes reach `master`, runs the
+  same scan over every commit a batch brings to `master` and pushes nothing when it finds one or cannot run. `.gitignore` leaves the usual key and credential files
+  out of a `git add` (the test fixtures' directories apart). After the push, the `secret_detection` job scans the
+  commits a push to `master` or a merge request brings (not a push to another branch without a merge request)
+  and fails the pipeline on a finding that
   `.gitleaksignore` does not name. It has not run on GitLab yet: `master` is still pushed with `ci.skip`. The
   whole history was scanned once, on 26 September 2026, with the job's own image on the project's Linux machine:
   thirty findings, each read and none a secret (test fixtures, the key parsers' test armour, AWS's documented
-  example key), which `.gitleaksignore` names. The same scan on GitLab is a schedule the owner runs once
+  example key), which `.gitleaksignore` names. The scans of a batch before its landing, the same day, found
+  twelve more in the batch's commits - ten the first time, and two in folds made after it - all that same example
+  key quoted in a document and the help pages made from it; the document describes it since, and the twelve are
+  named too. The same scan on GitLab is a schedule the owner runs once
   ([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "Security scanning").
 - The one credential the release automation needed, for the Azure identity that Authenticode-signs the
   installer, was held in GitHub Actions' secrets; the identity itself is in Azure. Release signatures are keyless

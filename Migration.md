@@ -1,7 +1,7 @@
 # Migration
 
 > Written on 24 September 2026 and brought up to **6.3.4, the latest release (26 September 2026,
-> schema 6103)**, on 26 September 2026, from `hmailserver/docs/Migration.md`. The routes from
+> schema 6104)**, on 26 September 2026, from `hmailserver/docs/Migration.md`. The routes from
 > another IMAP server (a mirroring external account), from mbox files, from a Maildir, from Outlook
 > over IMAP and from the upstream hMailServer are in 6.3.3 and later; **the webmail's own *Other
 > accounts* with Gmail and Outlook.com sign-in, the migration jobs (schema 6090) and PST import are

@@ -2,7 +2,7 @@
 
 > Written on 24 September 2026 from `hmailserver/docs/OutboundShaping.md`, `IpWarmup.md`,
 > `BounceSuppression.md`, `Complaints.md` and `ReputationWatch.md`, and brought up to **6.3.4, the
-> latest release (26 September 2026, schema 6103)**, on 26 September 2026. **Everything on this
+> latest release (26 September 2026, schema 6104)**, on 26 September 2026. **Everything on this
 > page is new in 6.3.4**, except `MaxOutboundPerDestinationPerMinute`, a fixed per-destination rate
 > that 6.3.3 already has. The remote domain policies are schema 6045, the back-off and the ceilings
 > have no schema step, and the IP warm-up is schema 6093.

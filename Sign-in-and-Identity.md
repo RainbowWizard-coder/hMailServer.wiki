@@ -2,7 +2,7 @@
 
 > Written on 24 September 2026 from `hmailserver/docs/PasskeysAndSingleSignOn.md`, `Scim.md`,
 > `AccountRecovery.md`, `DevicesAndSessions.md`, `Roles.md` and `PasswordBreachCheck.md`, and
-> brought up to **6.3.4, the latest release (26 September 2026, schema 6103)**, on 26 September
+> brought up to **6.3.4, the latest release (26 September 2026, schema 6104)**, on 26 September
 > 2026. Apart from the second factor, the password policy and app passwords (§1), **everything on
 > this page is new in 6.3.4.**
 
@@ -93,6 +93,14 @@ sent that could be captured and replayed.
   compromised-account hold or the domain's country policy.
 - **Behind several names**, `passkey_relying_party` set to the registrable parent
   (`example.com`) lets a passkey made at `mail.example.com` work at `webmail.example.com`.
+  **Since 6.3.4 it needs `passkey_allowed_origins` beside it**, the origins this server's pages
+  are served at, comma separated as the browser writes them
+  (`https://mail.example.com, https://webmail.example.com`); until that is set no passkey is
+  registered or taken. Every registration and sign-in must come from an origin it names, and a
+  credential made in a frame of another site's page is refused: a parent-domain relying party is
+  one a page at any host under it may ask the browser for, and before the audit of 6.3.4 such a
+  page could collect a person's assertion and sign in as them
+  ([PasskeysAndSingleSignOn.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PasskeysAndSingleSignOn.md)).
 - **Not verified:** the attestation statement - the manufacturer's word on what kind of device
   it is. So an installation cannot insist on hardware keys of one make.
 - **Not in the backup.** A passkey is bound to this server's name and to the device; enrol it

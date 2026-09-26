@@ -1,6 +1,6 @@
 # The COM API and Scripting
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28; what 6.3.4 adds to the object model (section 23.3a, and the notes in 23.1, 23.2 and 23.3) was read from the IDL at master `540347500` on 24 September 2026 and again at `92b8f9f63`, the tree 6.3.4 (26 September 2026) was cut from, which is also where the event-script sections (23.6 to 23.10) were brought up to date for the JScript escaping fix and the JavaScript engine of the Linux builds. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28; what 6.3.4 adds to the object model (section 23.3a, and the notes in 23.1, 23.2 and 23.3) was read from the IDL at master `540347500` on 24 September 2026 and again at `92b8f9f63` on 26 September 2026 (the tag v6.3.4, `8adce850a`, changes only a help string in it), which is also where the event-script sections (23.6 to 23.10) were brought up to date for the JScript escaping fix and the JavaScript engine of the Linux builds. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
 hMailServer exposes a full **COM API**. Anything the Control Panel can do, a script
@@ -234,7 +234,7 @@ shape.
 
 ### 23.3a What 6.3.4 adds
 
-Read from `hMailServer.idl` at `92b8f9f63`, the tree 6.3.4 was cut from: six new
+Read from `hMailServer.idl` at `92b8f9f63`, which the tag v6.3.4 changes only in one help string: six new
 interfaces, which make 100 coclasses, and 509 more `HRESULT` declarations than 6.3.3's
 1,375 (1,884 in all). An early-bound client built against 6.3.3 keeps working, because
 every member is appended; recompile it to reach the new ones, and on a hand-copied

@@ -6,7 +6,7 @@ Installing on Linux
 > 6.3.3 every release carried a `.deb`, an `.rpm` and an AppImage for x86-64
 > and AArch64, built by the tag's own GitHub workflow. **6.3.4, the
 > [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
-> (26 September 2026, schema 6103), carries the x86-64 `.deb` and `.rpm` only**: it was
+> (26 September 2026, schema 6104), carries the x86-64 `.deb` and `.rpm` only**: it was
 > built by hand after GitHub's suspension, with no ARM machine to build on, and the tool the
 > AppImage is made with is published only on GitHub. For AArch64, or for an AppImage, take
 > 6.3.3's, or build from source as below.
@@ -15,7 +15,8 @@ Installing on Linux
 > This page says exactly how far that goes: what is packaged, what is proven, what is not
 > there yet, and how a Linux installation is administered without a Control Panel. Every
 > claim on it was checked against the tree that day, and brought up to 6.3.4 (master
-> 92b8f9f63) on 26 September 2026; section 5 of
+> 92b8f9f63, and the tag v6.3.4, 8adce850a, for the schema and the checks of a download) on
+> 26 September 2026; section 5 of
 > [Roadmap2](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md#5-the-linux-port-beyond-compiling),
 > *The Linux port beyond compiling*, is the running record of the rows still open, and the
 > [packaging README](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Server/platform/packaging/README.md)
@@ -78,9 +79,9 @@ On 8 September 2026, against a live PostgreSQL 18:
 | IMAP `SELECT INBOX` / `FETCH` | The same message, subject intact |
 
 The schema version in the first row is the one the binary of 8 September carried: 6.3.0
-and 6.3.1 shipped 6031, 6.3.2 6038, 6.3.3 6040 and 6.3.4 - the latest release - 6103
+and 6.3.1 shipped 6031, 6.3.2 6038, 6.3.3 6040 and 6.3.4 - the latest release - 6104
 ([Changes Since 6.2.10](Changes-Since-6210) section 2), so a database created by 6.3.4 is
-stamped 6103.
+stamped 6104.
 
 Both architectures compile every one of the 496 core translation units (x86-64
 natively, AArch64 cross-compiled); the `.deb` was installed on a machine, created
@@ -124,8 +125,20 @@ checker still looks for the versioned names above.
 
 Up to 6.3.3 each has a Sigstore `.cosign.bundle` beside it, signed by the same workflow that
 signs the installer; verify one the same way ([[Installing hMailServer]] has the
-`cosign verify-blob` line). **6.3.4's packages carry no bundle and no signature**, so no
-server's live update installs them: install the package by hand, as below. The names are
+`cosign verify-blob` line). **6.3.4's packages carry no bundle**, so no server's live update
+installs them: install the package by hand, as below. Their SHA-256 are in the release's
+`hmailserver-6.3.4-SHA256SUMS.txt`, whose signature, `hmailserver-6.3.4-SHA256SUMS.txt.sig`, is
+made with the key that signs the release tags; with OpenSSH 8.1 or later, in a clone of the
+repository and with the downloads beside you:
+
+```sh
+ssh-keygen -Y verify -f .gitlab/allowed_signers -I christopher.j.holloway@outlook.com -n file -s hmailserver-6.3.4-SHA256SUMS.txt.sig < hmailserver-6.3.4-SHA256SUMS.txt
+sha256sum -c --ignore-missing hmailserver-6.3.4-SHA256SUMS.txt
+```
+
+The first must say `Good "file" signature for christopher.j.holloway@outlook.com`, the second
+`OK` for each file you downloaded. Each package also has an SBOM of its own beside it,
+`<package>.cdx.json` ([[Security Policy]], *Software bills of materials*). The names are
 not cosmetic: a Linux server's update checker builds the name its own package manager and
 architecture would install and looks for exactly that on the release page.
 
@@ -552,9 +565,10 @@ sudo -u hmailserver hmailserver --upgrade-database    # safe to run by hand; "no
 
 **6.3.4 is installed by hand**: its packages carry no Sigstore bundle, so no server's
 live update installs them. The configuration is a conffile and is never overwritten.
-*Upgrading to 6.3.4:* `--upgrade-database` moves the schema to 6103 - on MySQL and
+*Upgrading to 6.3.4:* `--upgrade-database` moves the schema to 6104 - on MySQL and
 MariaDB the 6102 step rebuilds every table as `utf8mb4`, which takes time on a large
-database and needs the ALTER privilege ([[Upgrading hMailServer]]) - and the server's next start - the maintainer script's `try-restart`, if it was running -
+database and needs the ALTER privilege, and a MySQL older than 5.7.9 or a MariaDB older
+than 10.2.2 stops the upgrade at 6041 with error 1071, having changed nothing ([[Upgrading hMailServer]]) - and the server's next start - the maintainer script's `try-restart`, if it was running -
 makes the database the settings store: keys the 6.3.3 mirror already held keep their
 stored values, and any `[Settings]` key of `/etc/hmailserver/hMailServer.ini` it never
 held is taken in from the file. A `[Settings]` line edited after the old
@@ -680,7 +694,7 @@ section, which is where the current state lives.
 
 | Gap | What it means for you |
 |---|---|
-| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error`, on GitHub Actions until GitHub became unavailable to the project on 18 September 2026; since 25 September 2026 `.gitlab-ci.yml` gives it a job, `linux-suite`, written to run it whole on the project's own runner for `master`, `batch*` branches and release tags, which had not yet run when ContinuousIntegration.md was written. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,698 tests in 6.3.4 (2,302 in 6.3.3) |
+| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error`, on GitHub Actions until GitHub became unavailable to the project on 18 September 2026; since 25 September 2026 `.gitlab-ci.yml` gives it a job, `linux-suite`, written to run it whole on the project's own runner for `master`, `batch*` branches and release tags, which had not yet run when ContinuousIntegration.md was written. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,809 tests in 6.3.4 (2,302 in 6.3.3) |
 | **AArch64 on hardware, and in 6.3.4** | CI built and installed the packages on an ARM runner until GitHub became unavailable on 18 September 2026; nobody has installed one on ARM hardware by hand yet, and 6.3.4 has no AArch64 package or AppImage at all |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |

@@ -1,7 +1,7 @@
 Diagnosing slow or stalled mail
 ===============================
 
-> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the additions this copy makes are listed at the end.
+> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (8adce850a), the release; the additions this copy makes are listed at the end.
 
 This guide covers the case where mail is not moving and the server appears
 healthy: no crash, no error, the service is running, and the logs seem to stop
@@ -520,5 +520,5 @@ defaults from the same scripts; and `ServerStatus::GetUnsortedMessageStatus` for
 field order of `Status.UndeliveredMessages`. The wiki copy of this page differs from
 [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md)
 only in these additions, in its links, which point at GitLab, and in the labels that say
-what is new in 6.3.4. The repository text was re-copied from master 92b8f9f63, the 6.3.4
-release, on 26 September 2026.
+what is new in 6.3.4. The repository text was re-copied from master 92b8f9f63 on 26 September 2026,
+and is the same at the tag v6.3.4 (8adce850a), the release.

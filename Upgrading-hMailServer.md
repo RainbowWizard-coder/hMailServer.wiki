@@ -1,6 +1,6 @@
 # Upgrading hMailServer
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4, the latest release (26 September 2026, schema 6103), from the tree it was cut from (92b8f9f63) and its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`; §18.4c is what is particular to upgrading to 6.3.4.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4, the latest release (26 September 2026, schema 6104), from master 92b8f9f63 and, for what the release's last batch changed - step 6104, the installer's `HM_ADMIN_PASSWORD`, the download links and the checks of a download - from the tag v6.3.4 (8adce850a), with its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`; §18.4c is what is particular to upgrading to 6.3.4.
 
 
 ### 18.1 How upgrades work
@@ -13,8 +13,8 @@ Two things change during an upgrade:
 
 1. **Program files** in `C:\Program Files\hMailServer\Bin` are replaced.
 2. **The database schema** is upgraded by `DBUpdater`, which the installer runs
-   automatically. Schema version of 6.3.4, the current release: **6103** (6.3.3's was
-   **6040**, so an upgrade from 6.3.3 applies 63 steps).
+   automatically. Schema version of 6.3.4, the current release: **6104** (6.3.3's was
+   **6040**, so an upgrade from 6.3.3 applies 64 steps).
 
 Your **data directory** (the messages) and **`hMailServer.INI`** are left alone by the
 installer. *Since 6.3.4*, the first **start** of a server at
@@ -80,7 +80,7 @@ flowchart LR
     I --> J["6031<br/>6.2.27 to 6.3.1"]
     J --> K["6032 - 6038<br/>6.3.2"]
     K --> L["6039 - 6040<br/>6.3.3"]
-    L --> M["6041 - 6103<br/>6.3.4, the current release"]
+    L --> M["6041 - 6104<br/>6.3.4, the current release"]
 ```
 
 DBUpdater walks every intermediate step for you, one at a time, in one
@@ -90,14 +90,14 @@ and refused rather than discovered halfway.
 
 | Coming from | Its schema | Path | Notes |
 |---|---|---|---|
-| **6.3.4** | 6103 | Nothing to do: it is the current release | |
-| **6.3.3** | 6040 | Run the 6.3.4 installer, by hand - see 18.4c | Sixty-three steps, to 6103. 6101 adds two columns to `hm_messages`, and on MySQL and MariaDB 6102 rebuilds every table - see 18.2a |
-| **6.3.2** | 6038 | Run the current installer | Sixty-five steps |
-| **6.2.27 - 6.3.1** | 6031 | Run the current installer | Seventy-two steps. Two of them add columns to `hm_messages` (6036, 6101) - see 18.2a |
-| **6.2.25 / 6.2.26** | 6030 | Run the current installer | Seventy-three steps |
-| **6.2.24** | 6025 | Run the current installer | Seventy-eight steps. One of them reads every child table - see 18.2a |
-| **6.2.19 - 6.2.21** | 6011 | Run the current installer | Ninety-two steps |
-| **6.2.10 - 6.2.18** | 6005 | Run the current installer | Ninety-eight steps |
+| **6.3.4** | 6104 | Nothing to do: it is the current release | |
+| **6.3.3** | 6040 | Run the 6.3.4 installer, by hand - see 18.4c | Sixty-four steps, to 6104. 6101 adds two columns to `hm_messages`, and on MySQL and MariaDB 6102 rebuilds every table - see 18.2a |
+| **6.3.2** | 6038 | Run the current installer | Sixty-six steps |
+| **6.2.27 - 6.3.1** | 6031 | Run the current installer | Seventy-three steps. Two of them add columns to `hm_messages` (6036, 6101) - see 18.2a |
+| **6.2.25 / 6.2.26** | 6030 | Run the current installer | Seventy-four steps |
+| **6.2.24** | 6025 | Run the current installer | Seventy-nine steps. One of them reads every child table - see 18.2a |
+| **6.2.19 - 6.2.21** | 6011 | Run the current installer | Ninety-three steps |
+| **6.2.10 - 6.2.18** | 6005 | Run the current installer | Ninety-nine steps |
 | **6.0 / 6.1** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically |
 | **5.6 / 5.7** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically. Read 18.5 - the GUI has changed |
 | **5.3 - 5.5** | read `hm_dbversion` | Run the current installer | As above. Very old installs: back up first and test the restore |
@@ -166,6 +166,7 @@ will it take and what should I watch".
 | 6100 to 6101 | 6.3.4 | `hm_accounts.accountkind` (0, a person); new tables `hm_bookingpolicies`, `hm_bookinganswers`, `hm_bookingqueue`, `hm_bookingdecisions` (rooms and equipment); **two columns on `hm_messages`**, `messagesubmitterid` (0) and `messageauthdomains` ('') | **The step that touches `hm_messages`**, which has a row for every stored message. As with 6036, how long an added column with a default takes depends on the backend and its version: on a large store, time it on a copy first |
 | 6101 to 6102 | 6.3.4 | **MySQL and MariaDB: every table converted to `utf8mb4`** under `utf8mb4_general_ci`, InnoDB and `ROW_FORMAT=DYNAMIC`, and the database's default with them. SQL Server, SQL Server Compact and PostgreSQL only move the version | **On MySQL and MariaDB, the slowest step since 6025: every table is rebuilt**, the message tables taking the time, with free disk of the order of the largest table. It needs MySQL 5.7.9 or MariaDB 10.2.2 and the ALTER privilege on the database, and it can stop on error 1062 - see 18.4c |
 | 6102 to 6103 | 6.3.4 | `hm_accounts.accounttotpsecret` widened to 1024 characters, to hold a sealed second factor (secrets at rest) | Fast; accounts are few. Nothing is sealed by the step - see 18.4c |
+| 6103 to 6104 | 6.3.4 | `hm_fetchaccounts.faorigin`, 0 on every row: who set a fetch account's server and user name, so that one a person makes in the webmail is fetched only from a public address (unless `ReaderFetchPrivateHosts` is on) and one made without the server's authority is never given the server's own OAuth2 token | Fast; fetch accounts are few. An existing fetch account behaves as it did |
 
 So: from 6.2.24 or later, the upgrade is quick whatever the size of your store, with
 the caveats of 6036 and 6101 on a very large `hm_messages`, 6072 on a very large
@@ -248,12 +249,15 @@ DBUpdater's exit codes, which is what a scripted install reads:
 
 ### 18.4 Doing it
 
-1. Download the installer from the [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
-   ([`hMailServer-x64.exe`](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe)
-   always fetches the latest; for 6.3.4 the file is `hMailServer-6.3.4-x64.exe`). Once
-   https://updates.progressiverobot.com serves HTTPS, the project's own link,
-   `https://updates.progressiverobot.com/download/hMailServer-x64.exe`, always fetches the
-   newest stable release's installer, never a pre-release's.
+1. Download the installer: `https://updates.progressiverobot.com/download/hMailServer-x64.exe`
+   always fetches the newest stable release's installer, never a pre-release's, and
+   `https://updates.progressiverobot.com/download/` leads to that release's page; for 6.3.4 the
+   file is `hMailServer-6.3.4-x64.exe`. GitLab's own
+   [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
+   follows the release published last, a pre-release included. Check the download: for 6.3.4,
+   against the release's `hmailserver-6.3.4-SHA256SUMS.txt` and its SSH signature
+   ([[Security Policy]], *Verifying a release*), and `Get-AuthenticodeSignature` on the installer
+   should answer `Valid`, signed by Progressive Robot Ltd.
 2. Run it **as administrator**. For 6.3.4 this is the only way: no server's live update
    installs it (18.4c).
 3. The installer detects the existing installation and offers to upgrade. Accept.
@@ -273,7 +277,14 @@ $p = Start-Process -Wait -PassThru -FilePath .\hMailServer-6.3.4-x64.exe `
 if ($p.ExitCode -ne 0) { throw "hMailServer upgrade failed with exit code $($p.ExitCode)" }
 ```
 
-- **With an administrator password set, `/adminpassword=` is required.** DBUpdater
+- **With an administrator password set, the installer needs it** - `/adminpassword=` or, from
+  6.3.4, the environment variable `HM_ADMIN_PASSWORD`, set in an elevated prompt, because it
+  does not cross the UAC prompt. A password with a double quote goes in the variable: Inno
+  Setup drops every double quote from its command line, and `/adminpassword=` is readable by
+  anybody listing processes while setup runs. From 6.3.4 the installer hands the password to
+  `DBSetupQuick.exe`, and DBSetupQuick to `DBUpdater.exe`, in `HM_ADMIN_PASSWORD`; until then
+  it went on their command lines unquoted, and a password with a space, a double quote or
+  backslashes before one failed the database step with exit code 3. DBUpdater
   has to authenticate before it can move the schema. Without it the database
   upgrade fails and the installer reports the non-zero exit code rather than
   waiting - which is the fix for a real defect: until 6.2.23 a silent upgrade of
@@ -333,7 +344,7 @@ a restart is still a restart, and the listeners are closed while the binary is r
 
 #### 18.4c Upgrading to 6.3.4
 
-6.3.4 (26 September 2026, build 43, schema 6103) is the first release built after GitHub
+6.3.4 (26 September 2026, build 43, schema 6104) is the first release built after GitHub
 suspended the project's account, and it is upgraded to differently from every release
 since 6.2.28.
 
@@ -345,7 +356,9 @@ published beside it, so a server of any version that is offered 6.3.4 reports *R
 nothing. So:
 
 - **On Windows**, run `hMailServer-6.3.4-x64.exe` over the existing installation (18.4),
-  or silently (18.4a).
+  or silently (18.4a). Check it first against the release's SHA-256 sums file, which is signed
+  with the release tags' SSH key: `ssh-keygen -Y verify` and `sha256sum -c`, as
+  [[Security Policy]] *Verifying a release* gives them.
 - **On Linux**, install `hmailserver_6.3.4_amd64.deb` with `apt` or
   `hmailserver-6.3.4-1.x86_64.rpm` with `dnf`; the package runs `hmailserver
   --upgrade-database` itself. **6.3.4's Linux packages are x86-64 only**: it has no
@@ -390,9 +403,10 @@ checks its Authenticode signature and runs it (the copy the server downloaded is
   `utf8mb4_general_ci`, InnoDB and `ROW_FORMAT=DYNAMIC`, so that an emoji or any character
   outside the Basic Multilingual Plane is stored instead of refused. It rebuilds every
   table, so it takes about as long as copying the database, and needs free disk space of
-  the order of the largest table. It needs **MySQL 5.7.9 or MariaDB 10.2.2** or later (on
-  an older server its first statement fails with error 1071 and nothing has been changed)
-  and the **ALTER privilege on the database itself**, which `GRANT ALL PRIVILEGES ON
+  the order of the largest table. It needs **MySQL 5.7.9 or MariaDB 10.2.2** or later, as 6041 and
+  6101 before it do: each opens with a probe, so on an older server the upgrade stops at 6041
+  with error 1071 and nothing has been changed. It needs
+  the **ALTER privilege on the database itself**, which `GRANT ALL PRIVILEGES ON
   <database>.*` gives (without it, error 1044). It can **stop on error 1062**, naming an
   index and a value, where two rows the old collation told apart are one to the new - on
   MariaDB 11.8 `straße` and `strase` in one address book, on MySQL 8.4 two names that
@@ -400,6 +414,10 @@ checks its Authenticode signature and runs it (the copy the server downloaded is
   of the step can be run twice, so a step stopped part of the way is finished by running it
   again. Afterwards a `text` column may read `mediumtext`; the server reads both alike. SQL
   Server, SQL Server Compact and PostgreSQL only move the version.
+- **6104** adds `hm_fetchaccounts.faorigin`, 0 on every existing row, so every fetch account
+  there is behaves as it did; accounts a person makes from then on are fetched only from a
+  public address, unless `ReaderFetchPrivateHosts` is on, and never with the server's own
+  OAuth2 token.
 
 **What stays as it was on an upgrade**, where a new installation differs:
 

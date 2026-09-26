@@ -1,7 +1,7 @@
 # The Control Panel
 
 > **The Control Panel was redesigned on 15 September 2026, and the redesign is in 6.3.4, the latest
-> release (26 September 2026, schema 6103).** The page keeps 6.3.3 as its base: a paragraph that says
+> release (26 September 2026, schema 6104).** The page keeps 6.3.3 as its base: a paragraph that says
 > *since 6.3.4* describes the redesigned shell, the first-run tour, the new pages or the settings
 > store, which a reader still running 6.3.3 will not see. What did **not** change in the redesign is
 > the part you have learned or scripted: the navigation map, every page title, every tab header,

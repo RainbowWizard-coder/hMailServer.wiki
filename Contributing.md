@@ -1,6 +1,6 @@
 # Contributing
 
-> Source of truth: [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: `.github/` is gone from the tree, its three files that are not GitHub's are in `.gitlab/`, the issue board and the forum are in the table of where things are, and no build step downloads from GitHub. The file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026, and since 25 September it describes the checks GitLab CI runs on the project's own runners. It still calls 6.3.3 the latest release, as the repository document does; the latest is 6.3.4, published on 26 September 2026, and what it calls in the tree after 6.3.3 is in 6.3.4. The table of rules that are not style preferences, the section on the templates, the Service Desk, the board and the labels, and the pointer to the drawings on the [[Architecture]] page, are this wiki's own additions. The repository document still says only a security report can go by email; since 26 September 2026 SUPPORT.md sends any report or question from someone without a GitLab account to the Service Desk address, and this copy says so; it also still calls a tag's *release* job a placeholder, where the release jobs are written. The renovate schedule chosen by its description, and the runners taking no job for a push of Markdown alone, are from the CI branch batch40 takes (ci-hyg).
+> Source of truth: [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (8adce850a), the release, has it: `.github/` is gone from the tree, its three files that are not GitHub's are in `.gitlab/`, the issue board and the forum are in the table of where things are, and no build step downloads from GitHub; a change lands through a merge request, signed off, from the first landing after 6.3.4; and the two git hooks the repository ships refuse a secret before it is committed or pushed. The file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026, and since 25 September it describes the checks GitLab CI runs on the project's own runners. The table of rules that are not style preferences, the section on the templates, the Service Desk, the board and the labels, and the pointer to the drawings on the [[Architecture]] page, are this wiki's own additions. The repository document still says only a security report can go by email; since 26 September 2026 SUPPORT.md sends any report or question from someone without a GitLab account to the Service Desk address, and this copy says so; it also still calls a tag's *release* job a placeholder, where the release jobs are written. The renovate schedule chosen by its description, and the runners taking no job for a push of Markdown alone, are from the CI branch batch40 takes (ci-hyg).
 
 hMailServer is a free, open-source mail server: SMTP, IMAP and POP3, with a webmail, a REST API, the desktop
 Control Panel and the browser Control Deck. It runs on Windows and, since 6.3.0, on Linux for x86-64 and
@@ -17,8 +17,8 @@ change is held to, and how a change reaches `master`. By taking part you agree t
 18 September 2026, so every link to github.com/Progressiverobot - in older notes, commit messages and
 documents - answers 404. **GitLab CI runs the platform-neutral checks** (`.gitlab-ci.yml`) on every push and
 every merge request: the Python checkers, the generators' check modes, the Deck's and the webmail's harnesses,
-editorconfig, the packaging and package-manager checks when their files change, and the sign-off of a merge
-request from a fork. **The builds, both regression suites, the .NET build and tests, the packages, the
+editorconfig, the packaging and package-manager checks when their files change, and the sign-off of every
+commit a merge request or a `batch*` branch adds. **The builds, both regression suites, the .NET build and tests, the packages, the
 schema-upgrade gate and the rest of what the old GitHub workflows ran happen on the project's own two machines,
 for `master`, `batch*` branches and `v*` tags only** - never for a merge request, and never for a fork
 ([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). So for your branch
@@ -37,6 +37,7 @@ Contents:
 * [Code style and licence headers](#code-style-and-licence-headers)
 * [Change checklists](#change-checklists)
 * [Commits](#commits)
+* [Secrets](#secrets)
 * [Sign-off](#sign-off)
 * [Merge requests](#merge-requests)
 * [Governance, conduct and licence](#governance-conduct-and-licence)
@@ -55,9 +56,10 @@ Contents:
 | The issue board | <https://gitlab.com/Progressiverobot/hmailserver/-/boards> |
 | The forum | <https://www.hmailserver.co.uk/> |
 | A security problem | [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md). Never a public issue. |
+| Copies off GitLab | The repository by a push mirror to a second forge, and the issues, merge requests, releases and wiki by the weekly `forge-export` job: [hmailserver/docs/Mirroring.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Mirroring.md), which has the owner's checklist for setting both up |
 
-The latest release is **6.3.3, published on 15 September 2026**. Anything this repository describes that
-arrived after it is in the tree after 6.3.3 and not yet released.
+The latest release is **6.3.4, published on 26 September 2026**. Anything this repository describes that
+arrived after it is in the tree after 6.3.4 and not yet released.
 
 The documents at the repository root:
 
@@ -401,7 +403,8 @@ reads.
 
 **What GitLab CI runs.** `.gitlab-ci.yml` runs on every push to a branch and on every merge request, on
 GitLab's shared runners. *checkers* (a Python image with git) runs every Python checker below except
-`check-package-manifests.py`, the seven `--self-test` modes, `add-license-headers.py --check`, every
+`check-package-manifests.py`, the `--self-test` modes (the release chain's, the release's security gate's and
+the secret scan's among them), `add-license-headers.py --check`, every
 generator's `--check`, `generate-portal-languages.py` and `check-deck-parity.py` held to the files they write
 staying as committed, and `check-linux-version-stamp.sh`, and it reports every failure at the end rather than
 stopping at the first. *harnesses* (a Node image with Python, OpenSSL and GnuPG) runs `check-deck-script.py`,
@@ -409,8 +412,8 @@ stopping at the first. *harnesses* (a Node image with Python, OpenSSL and GnuPG)
 editorconfig-checker. Four more run when their files change: *chart-and-compose* (the Helm chart and the
 Compose file), *update-helper* (`build/test-hmailserver-update.sh` and the units under `systemd-analyze`),
 *package-templates* (`make-package-manifests.ps1 -Check` and `check-package-manifests.py --offline` on
-placeholder values) and *roadmap* (`check-roadmap.ps1`). *sign-off* runs on a merge request from a fork (see
-[Sign-off](#sign-off)). Each script is started as `python3 build/...`, `node build/...`, `bash build/...` or
+placeholder values) and *roadmap* (`check-roadmap.ps1`). *sign-off* runs on every merge request and every
+`batch*` branch (see [Sign-off](#sign-off)); *checkers* runs its self-test and `build/land-via-mr.py`'s. Each script is started as `python3 build/...`, `node build/...`, `bash build/...` or
 `pwsh -File build/...`, never by its shebang, because the tree checks out CRLF.
 
 **On the project's own runners**, for a push to `master`, to a `batch*` branch or of a `v*` tag, and for
@@ -420,8 +423,11 @@ PostgreSQL), *linux-cross* (every core file compiled for AArch64), *linux-saniti
 AddressSanitizer, once the option exists), *linux-db-upgrade-pgsql* and *-mysql* (`build/db-upgrade-gate.sh`),
 *linux-package-deb* and *-rpm* (the packages installed in clean containers, the `.deb` started and asked for
 the Deck), *linux-image* (the container image built, not pushed), *linux-sbom*, and five
-security-scanning jobs, not yet blocking: *static-analysis* (cppcheck and clang-tidy), *semgrep*,
-*dependency-scan* (Trivy and OSV, fed by *ci-image-packages*) and *repo-hygiene*. On the second Windows bench:
+security-scanning jobs, which do not stop a push's pipeline: *static-analysis* (cppcheck and clang-tidy),
+*semgrep*, *dependency-scan* (Trivy and OSV, fed by *ci-image-packages*) and *repo-hygiene*. Three of them,
+with GitLab's *semgrep-sast*, hold a release instead: the release job reads their reports and refuses while a
+scan did not finish or found something `SECURITY.md`'s policy counts that no baseline and no entry of
+`.gitlab/security-exceptions.yml` accepts ([Before a release](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#before-a-release-the-scans-hold-it)). On the second Windows bench:
 *windows-gate* (the whole Windows suite, in the bench's own checkout) and *windows-dotnet* (the Control Panel and
 the tools built with warnings as errors and tested, `generate-settings-index.ps1` held to its file, and
 `dotnet format --verify-no-changes`). A `v*` tag also gets the *release* jobs, written for 6.3.5 onwards and not
@@ -463,12 +469,13 @@ Run each as `python build/<name>.py` (`python3` on Linux).
 | `check-deck-parity.py` | A census of the desktop Control Panel's writes against the REST API and the Deck | **Rewrites** `hmailserver/docs/DeckParity.md` by default; `--no-doc` prints only; `--strict` exits 1 when anything is missing. After a change, run it and commit `DeckParity.md` if it moved |
 | `check-deck-script.py` | Runs the Deck's script against a small DOM and a recorded server | Needs `node`; `--extract-only` does without |
 | `check-environment-names.py` | Every `HM_SETTING_` and `HM_PROPERTY_` name in the container files and documents is a real setting | |
+| `check-forge-export.py` | The weekly `forge-export` job runs for the `export` schedule alone, on linix, with its artifact for Developers only and no token in any CI file, and `build/ci/forge-export.py` passes its self-test ([Mirroring.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Mirroring.md)) | Proves its own negative controls on every run |
 | `check-help-map.py` | Every page of the three surfaces has help, and every help entry names a real document and heading | `--self-test` |
 | `check-ini-coverage.py` | Every `[Settings]` key the server reads has a Control Panel editor or a recorded reason for having none, no new `[Settings]` key appears (see [a new setting](#a-new-setting-goes-in-the-database)), and no section beyond the three it records is read around `IniFileSettings` | **Rewrites** `build/ini-settings-baseline.txt` and `IniSettingsBaseline.h` with `--write-baseline`, for a key legitimately removed |
 | `check-installer-scripts.py` | The Windows installer runs each uninstall step once, waits for the server's process before it replaces or deletes a file, marks every file that process loads `uninsrestartdelete`, and starts the service for an upgrade's database step with the argument the server reads; `hMailServer.exe /Unregister` creates nothing and removes the event source | Proves its own negative controls on every run |
 | `check-localisation.py` | The Control Panel's catalogues agree with the translation marks, and the 17 complete languages are complete | **Rewrites** `Strings.resx` and every catalogue with `--write`; `--inventory` lists what is untranslated |
 | `check-mnemonics.py` | Every static Control Panel caption has an Alt-key mnemonic, with no clash on one screen | `--list` |
-| `check-mysql-charset.py` | Every MySQL table is `utf8mb4` under `utf8mb4_general_ci`, InnoDB and DYNAMIC: every CREATE TABLE in the create script and in the upgrade scripts from 6102 on, the 6102 step's conversion of every table, the index lengths at four bytes a character, and the table and database the server creates itself | `--self-test` |
+| `check-mysql-charset.py` | Every MySQL table is `utf8mb4` under `utf8mb4_general_ci`, InnoDB and DYNAMIC: every CREATE TABLE in the create script and in the upgrade scripts from 6102 on, the 6102 step's conversion of every table, the probe that opens each step from 6040 to 6102 making a utf8mb4 table (and those tables InnoDB and DYNAMIC), the index lengths at four bytes a character, and the table and database the server creates itself | `--self-test` |
 | `check-openapi-blocks.py` | Exactly one comma between the OpenAPI path blocks | |
 | `check-package-manifests.py` | The winget and Chocolatey manifests against their schemas | Needs the `jsonschema` and `pyyaml` packages (pinned with their hashes in `build/requirements-dev.txt`) and manifests rendered by `build/make-package-manifests.ps1`, and checks that the installer URL is a release's file in the project's package registry on GitLab. It refuses a schema download that is on GitHub or redirects there: put a copy in the `.schema-cache` directory beside the manifests, or pass `--offline`, which skips the schema fetch and the URL check |
 | `check-password-choice-sites.py` | Every place a password is chosen asks the policy and the breach check | `--self-test` |
@@ -476,7 +483,7 @@ Run each as `python build/<name>.py` (`python3` on Linux).
 | `check-portal-script.py` | Runs the webmail's script against a small DOM and a stubbed API | Needs `node`; `--no-node` runs the static checks only |
 | `check-project-items.py` | No file listed twice in a project, and every listed file exists | |
 | `check-roadmap2.py` | The counter line at the top of `Roadmap2.md` equals the rows' marks | **Rewrites** the counter with `--write` |
-| `check-release-chain.py` | The release jobs of `.gitlab-ci.yml`, their scripts and `SigstoreVerifier.cpp`'s GitLab identity agree: the ID tokens' audiences, cosign's flags, the order of the jobs, the two manual starts, and every other job refusing the feed's pipeline | `--self-test` |
+| `check-release-chain.py` | The release jobs of `.gitlab-ci.yml`, their scripts and `SigstoreVerifier.cpp`'s GitLab identity agree: the ID tokens' audiences, cosign's flags, the order of the jobs, the two manual starts, and every other job refusing the feed's pipeline; the release waits for the four security scans and reads their reports before it collects anything, and `.gitlab/security-exceptions.yml` is well formed and the owner's | `--self-test` |
 | `check-role-choke-point.py` | `RoleManager` is the only decider of what a credential may do; every `RouteKind` is classified | `--self-test` |
 | `check-sbom-inputs.py` | Every input the build pins - in `third-party-binaries.json`, `native-dependencies.ps1`, `get-installer-binaries.ps1` and `get-dotnet-runtime.ps1`, and every library `CMakeLists.txt` finds - is in the SBOM's component list, at its pinned version and with its pinned hash | `--self-test`; `--sbom FILE` (repeatable) holds a finished SPDX or CycloneDX document to it. Runs `native-dependencies.ps1` when `pwsh` or `powershell` is present, and reads its tables when neither is |
 | `check-setting-levels.py` | A setting with domain or account levels is read only through `EffectiveSetting`, and its marks agree with `build/settings-levels.txt` | Proves its own negative controls on every run |
@@ -739,7 +746,7 @@ And, for any new setting:
 * The documents at the repository root, `hmailserver/docs/README.md` and the wiki are not compiled into
   anything. The wiki copies several of the root documents; a change to one of those is a wiki change too.
 * House style: British English, plain declarative prose, and every claim true of the tree it describes. Nothing
-  after 6.3.3 is written with a version number until it is released: it is "in the tree after 6.3.3, not yet
+  after 6.3.4 is written with a version number until it is released: it is "in the tree after 6.3.4, not yet
   released".
 
 ### Roadmap2 rows
@@ -767,10 +774,46 @@ As practised on `master`:
   hand, the commit message and the merge request are the only record of what passed.
 * A commit that adds a key to a bootstrap section of `hMailServer.ini` says so, and why, in its message.
 * A commit that flips a Roadmap2 row carries the counter line with it.
+* **Every commit is signed off**, `git commit -s`, the maintainers' included ([Sign-off](#sign-off)).
 * The history is linear: `master` has had no merge commit since 15 September 2026.
 * Commits on `master` are not signed. Release **tags** from `v6.2.23-alpha2` on are annotated and SSH-signed
   with a key listed in `.gitlab/allowed_signers`.
 * Numbers and names follow [the convention above](#issue-numbers-from-github-and-from-gitlab).
+
+## Secrets
+
+Nothing that opens anything - a token, a password, a private key that is not a throwaway test fixture - goes
+into a commit. Three things stand in the way, as GitLab's push protection is not available on the Free tier:
+
+* **The hooks.** Turn them on once in your clone:
+
+  ```
+  git config core.hooksPath build/hooks
+  ```
+
+  `build/hooks/pre-commit` scans the lines a commit adds, and `build/hooks/pre-push` the commits a push brings,
+  with `build/scan-secrets.py`. It runs gitleaks from the image the `secret_detection` job pins, with GitLab's
+  rules and the repository's `.gitleaksignore`, in Docker when Docker runs on your machine; without Docker, a
+  gitleaks 8 on `PATH` (or named by `HM_GITLEAKS`), with gitleaks' own rules, which are close to GitLab's but not
+  the same; or `HM_SECRET_SCAN_SSH` pointing at a machine with Docker that sees your
+  repository's git directory (`user@host:/path/to/.git`, with `HM_SECRET_SCAN_SSH_KEY` for the key). With none
+  of them the hooks refuse the commit or the push, because a scan that did not run has not said anything is
+  clean. `python build/scan-secrets.py --range master..HEAD` scans a branch by hand.
+* **`.gitignore`** leaves out the usual key and credential files (`*.pem`, `*.key`, `*.pfx`, `*.p12`, `*.jks`,
+  SSH private keys, `.env`, `.netrc`, `.npmrc`, `.pypirc`, `credentials.json`), but for the directories of the
+  test fixtures. Adding one elsewhere takes `git add -f`, which is the moment to ask whether it should be there.
+* **The pipeline.** The `secret_detection` job fails the pipeline of a merge request, or of a push to `master`, on
+  a finding `.gitleaksignore` does not name (not of a push to another branch: open a merge request, or turn the
+  hooks on); and the maintainer's landing scans every commit of a batch before it reaches `master`, which is
+  pushed with `ci.skip` today, so that scan, not the job, is what reads the commits `master` gets.
+
+A finding that is a real secret is revoked where it was issued, and taken out of the commits before they are
+pushed; once pushed, assume it is known ([SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md#secrets-and-credentials)). A finding that is
+not a secret - a key made for a test and used for nothing else, an example key from a standard - is named in
+`.gitleaksignore` by the fingerprint the range scan prints (`<commit>:<file>:<rule>:<line>`), in a commit that
+says what it is; a staged finding has no commit yet, so commit it with `--no-verify` after reading it and add the
+line the pre-push scan then prints. `.gitleaksignore` is the owner's to accept (`.gitlab/CODEOWNERS`). A
+throwaway key is better generated by the test at run time than committed.
 
 ## Sign-off
 
@@ -780,13 +823,27 @@ project's licence: the [Developer Certificate of Origin](https://developercertif
 must be the commit's author email. There is no CLA, so the sign-off is the record that a contribution may be
 distributed under AGPL-3.0-or-later.
 
-Sign-off is required of every commit in a merge request from someone outside the project. The maintainers'
-own commits are exempt, as they were under the GitHub check (the workflow `dco.yml`, in the git history at `v6.3.3`), which is why most
-commits on `master` carry none. **GitLab CI checks it**: the *sign-off* job runs on a merge request whose
-source branch is in a fork, and fails unless every commit from the merge request's base to its head carries a
-`Signed-off-by` trailer with the commit's author email (compared without regard to case). A merge request from a
-branch of this project does not run it. A commit that lacks it is fixed with `git commit --amend -s` (or
-`git rebase --signoff` for several) and a push.
+**Sign-off is required of every commit that reaches `master`, the maintainers' own included**, from the first
+batch that lands through `build/land-via-mr.py` (written on 26 September 2026; none has landed yet). Until then
+the maintainers' commits were exempt, as they were under the GitHub check (the workflow `dco.yml`, in the git
+history at `v6.3.3`), which is why the commits on `master` before it carry none. A direct push to `master`,
+which Maintainers can make until its push rule becomes *No one*, is checked by nothing
+([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "Landing on master"). Two things hold
+it, and both ask the same question through `build/sign-off.py`:
+
+* **GitLab CI.** The *sign-off* job runs in every merge request's pipeline - a fork's, and a branch of this
+  project's - and in the pipeline of every `batch*` branch, which stands for the merge request a batch lands
+  through (a merge request from a `batch*` branch runs no pipeline of its own). It fails unless every commit the
+  merge request or the batch adds to `master` carries a `Signed-off-by` trailer with the commit's author email
+  (compared without regard to case). For a `batch*` branch it leaves out the commits the project's own `v*`
+  release tags already hold, which a trailer could be added to only by rewriting a release; a merge request's
+  range exempts nothing.
+* **The landing script.** `build/land-via-mr.py` refuses to push a batch with a commit that lacks it
+  ([Merge requests](#merge-requests)).
+
+A commit that lacks it is fixed with `git commit --amend -s` (or `git rebase --signoff master` for several) and
+a push. Only sign off what you wrote or may submit: `git rebase --signoff` adds *your* name to every commit it
+rewrites. To sign off without remembering the flag, `git config alias.cs "commit -s"` and commit with `git cs`.
 
 ## Merge requests
 
@@ -796,11 +853,35 @@ branch of this project does not run it. A commit that lacks it is fixed with `gi
 3. **Keep it to one logical change.** Add or update regression tests for a change of behaviour. Say in the
    description which checks you ran and on what; the merge-request template asks.
 4. **Open the merge request against `master`** of `Progressiverobot/hmailserver`, and sign off every commit.
-5. **Review.** The maintainer reads the change, may ask for changes on the merge request, and runs the full
-   Windows regression gate on the bench before anything lands. No approval rule is configured: GitLab requires
-   none on this project, and the maintainer decides.
-6. **Landing.** `master` is protected, and changes reach it by fast-forward, so history stays linear. The
-   maintainer may rebase your branch onto the current `master`, or squash it into one commit, before landing.
+5. **Review.** Zain Ul Abidin, the second maintainer, reviews the change - or, for a merge request of his own,
+   the owner does - asks for changes in threads on the merge request, and presses **Approve** when it is right.
+   GitLab will not merge a merge request with an unresolved thread or a pipeline that has not passed (both are
+   project settings). From the first change after 6.3.4 no change lands without that approval, the maintainers'
+   own included ([GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), "Review"). On GitLab's Free tier anyone with the Developer role
+   can approve, but no rule can require an approval, and whether an author may approve their own is a setting of
+   the paid tiers; so the landing script below holds the rule, and it never counts an author's approval.
+6. **The gate.** A merge request's own pipeline runs the shared runners' checks only. The builds and both suites
+   run on the project's machines for a `batch*` branch, which only a Maintainer can push: the maintainer puts
+   your commits on one - rebased onto the current `master`, your authorship and your `Signed-off-by` kept, or
+   squashed into one commit of yours that keeps them - with other changes ready to land.
+7. **Landing.** A `batch*` branch lands through a merge request of its own, by fast-forward, so history stays
+   linear: `python3 build/land-via-mr.py batchN` checks that the batch is on top of `master`, adds no merge
+   commit, is signed off throughout and holds no possible secret (`build/scan-secrets.py` over every commit it
+   adds, which must run: see [Secrets](#secrets)), pushes it, opens the merge request, waits for the branch's
+   pipeline,
+   and merges only when it passed and GitLab calls the merge request mergeable. It never squashes. It records on
+   the merge request, and in `land-via-mr.log` in the git directory, the pipeline, the sign-off and whether
+   somebody other than the author approved the tip it lands (an approval given before a later push does not
+   count), and without such an approval it refuses to merge (exit 7). The owner alone may override that for
+   one landing that cannot wait - a security fix inside its disclosure window, a broken `master` - with
+   `--land-without-approval "<reason>"`: the script refuses the override unless it runs as one of the owner's
+   accounts, records the reason on the merge request and in its log, and the change is reviewed afterwards. Run
+   with `--dry-run` it checks and changes nothing, with `--no-wait` it stops once the merge request is open, and
+   run again it finds the open merge request and carries on. Your merge request is then merged or closed with a
+   link to the batch's. `master` is protected: only the owner can merge to it, and once the pipeline on
+   `master` is green it is to be closed to direct pushes, so that a merge request is the only way in. (On
+   GitHub, until 14 September 2026, a pull request was merged by rebase once the other maintainer had approved
+   it, as the master ruleset required; from then until 6.3.4 no approval was required.)
 
 If a change spans more than about three rows of ARCHITECTURE.md's *Where to start* table, or touches the schema,
 the COM interface or the release path, open an issue to discuss it before writing it.
