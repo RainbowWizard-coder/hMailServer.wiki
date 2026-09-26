@@ -1,6 +1,6 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026, checked against master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: Zain Ul Abidin's GitLab account, the owner's rule that release tags are created by the `Progressiverobot` account alone, who sees a confidential report, and the release chain's move to `.gitlab-ci.yml` and `.gitlab/allowed_signers`. Its status note says that where it describes the GitHub repository - the ruleset and its approvals, repository admin, private vulnerability reporting - it describes how the project ran there, but its body still says so in the present tense; this copy puts those passages in the past tense and says what happens now, from that status note and from CONTRIBUTING.md and SECURITY.md at the same commit. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026, checked against master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: Zain Ul Abidin's GitLab account, the owner's rule that release tags are created by the `Progressiverobot` account alone, who sees a confidential report, and the release chain's move to `.gitlab-ci.yml` and `.gitlab/allowed_signers`. The members' GitLab roles as they stood on 26 September 2026, all three Owner, are this copy's: the repository document does not give them. Its status note says that where it describes the GitHub repository - the ruleset and its approvals, repository admin, private vulnerability reporting - it describes how the project ran there, but its body still says so in the present tense; this copy puts those passages in the past tense and says what happens now, from that status note and from CONTRIBUTING.md and SECURITY.md at the same commit. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
 
 
 Governance
@@ -79,8 +79,13 @@ Who holds which today:
 Christopher Holloway owns the GitLab project and holds the signing and release
 path. On GitHub, until 18 September 2026, he held admin rights on the
 repository, and Zain Ul Abidin held write access, which was enough to review and
-merge pull requests and to run the release workflows. Two of the duties above
-need more than that, and neither is in place yet:
+merge pull requests and to run the release workflows. On GitLab, on 26
+September 2026, all three members of the project held the Owner role -
+`Progressiverobot`, `zainulabidin1990` and `chrisholloway5` - so GitLab lets
+Zain Ul Abidin change the project's settings and access as well; the table
+above gives the duties as the maintainers hold them, not GitLab's roles, and
+whether to lower those roles is the owner's decision. Two of the duties above
+need more than write access, and neither is in place yet:
 
 1. **Releasing** needs Zain Ul Abidin's SSH signing key in
    [.gitlab/allowed_signers](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.gitlab/allowed_signers): the `release` job of
@@ -238,8 +243,9 @@ What remains true, stated as plainly as the single-maintainer position was:
   review rule under [How decisions are made](#how-decisions-are-made) is what
   builds that record.
 - **Administration rests on one person.** Only Christopher Holloway holds
-  repository admin and the credentials under
-  [Critical assets](#critical-assets); while Christopher Holloway is
+  the credentials under
+  [Critical assets](#critical-assets) (GitLab's Owner role is also held by
+  Zain Ul Abidin's account, as said under [Maintainers](#maintainers)); while Christopher Holloway is
   unavailable, settings, the protected branch, access and security reports
   wait on the arrangement above.
 - **Two of the duties rest on one person.** Release tags are created by

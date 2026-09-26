@@ -1,6 +1,6 @@
 # Security Policy
 
-> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written, and the identity the releases from 6.3.5 are to carry is given, at the project's path and at the group's it is to move to. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. It still calls 6.3.3 the 6.3 line's latest release, as the repository document does; the latest is 6.3.4, published on 26 September 2026, Authenticode-signed and with no Sigstore bundle. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
+> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written, and the identity the releases from 6.3.5 are to carry is given, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; and GitLab's secret detection is described. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. It still calls 6.3.3 the 6.3 line's latest release, as the repository document does; the latest is 6.3.4, published on 26 September 2026, Authenticode-signed and with no Sigstore bundle. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
 
 ## Supported versions
 
@@ -219,8 +219,8 @@ verified the original.
   issuer `https://gitlab.com`; none of them has run yet. The project is to move to the group
   [`hmailserver`](https://gitlab.com/hmailserver), and the releases signed after the move will carry the identity
   `https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v<version>`, with the same issuer and the
-  project's id, `86730559`, in the certificate. A server from 6.3.4 on trusts both paths, the group's only with that id
-  ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
+  project's id, `86730559`, in the certificate. A server from 6.3.4 on trusts both paths, the group's only with that id,
+  whatever its update settings say ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
 
 - **Authenticode.** Since 6.3.1 the Windows installer is also Authenticode-signed; the Linux packages are not.
   Neither signature above replaces it: Windows SmartScreen and the UAC prompt read only Authenticode. In
@@ -331,8 +331,14 @@ reason.
 - The repository holds no credential that opens anything: no token, no password, no signing key. The
   certificates and private keys under `hmailserver/test/SSL examples` are throwaway fixtures the regression suite
   uses to exercise TLS, trusted by nothing outside it.
-- On GitHub, secret scanning with push protection refused a push that carried a real secret. Nothing scans pushes
-  to GitLab yet.
+- On GitHub, secret scanning with push protection refused a push that carried a real secret. On GitLab nothing
+  refuses the push itself (push protection is GitLab Ultimate): the `secret_detection` job scans the commits a
+  push to `master` or a merge request brings, after the push, and fails the pipeline on a finding that
+  `.gitleaksignore` does not name. It has not run on GitLab yet: `master` is still pushed with `ci.skip`. The
+  whole history was scanned once, on 26 September 2026, with the job's own image on the project's Linux machine:
+  thirty findings, each read and none a secret (test fixtures, the key parsers' test armour, AWS's documented
+  example key), which `.gitleaksignore` names. The same scan on GitLab is a schedule the owner runs once
+  ([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "Security scanning").
 - The one credential the release automation needed, for the Azure identity that Authenticode-signs the
   installer, was held in GitHub Actions' secrets; the identity itself is in Azure. Release signatures are keyless
   (Sigstore, bound to the workflow's own identity), so there is no signing key to protect. Release tags are signed

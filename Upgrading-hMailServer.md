@@ -551,7 +551,10 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   that still has the three GitLab values `UpdateSigningIdentity`, `UpdateSigningIssuer` and
   `UpdateSourceRepository` set to the GitLab signer's values, which let a server from 6.2.28 to
   6.3.3 install a GitLab-signed release, trusts the present path alone and would refuse what
-  is signed after the move: clear them once the new version is running
+  is signed after the move: clear them once the new version is running. No setting relaxes
+  the project's id for the group's path. Never point the three at the group's path on a
+  server from 6.2.28 to 6.3.3, which checks no project id and would install whatever anyone
+  who holds that path signs; once the project has moved, such a server is upgraded by hand
   ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
 - **If this machine reaches the web through a forward proxy**, set
   `HttpProxy=<host>:<port>` (or `[ipv6]:<port>`) in the `[Settings]` section of
