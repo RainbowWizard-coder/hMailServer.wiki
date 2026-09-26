@@ -1,6 +1,6 @@
 # Security Policy
 
-> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; it moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
+> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; it moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. It still calls 6.3.3 the 6.3 line's latest release, as the repository document does; the latest is 6.3.4, published on 26 September 2026, Authenticode-signed and with no Sigstore bundle. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
 
 ## Supported versions
 

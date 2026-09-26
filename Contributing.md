@@ -1,6 +1,6 @@
 # Contributing
 
-> Source of truth: [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026, and since 25 September it describes the checks GitLab CI runs on the project's own runners. The table of rules that are not style preferences, and the pointer to the drawings on the [[Architecture]] page, are this wiki's own additions.
+> Source of truth: [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026, and since 25 September it describes the checks GitLab CI runs on the project's own runners. It still calls 6.3.3 the latest release, as the repository document does; the latest is 6.3.4, published on 26 September 2026, and what it calls in the tree after 6.3.3 is in 6.3.4. The table of rules that are not style preferences, and the pointer to the drawings on the [[Architecture]] page, are this wiki's own additions.
 
 hMailServer is a free, open-source mail server: SMTP, IMAP and POP3, with a webmail, a REST API, the desktop
 Control Panel and the browser Control Deck. It runs on Windows and, since 6.3.0, on Linux for x86-64 and

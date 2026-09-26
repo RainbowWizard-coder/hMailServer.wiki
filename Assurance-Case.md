@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026. 6.3.4 itself carries an Authenticode signature and no Sigstore bundle, so no server's live update installs it: it is installed by hand ([Upgrading Guide](Upgrading-Guide)).
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026. 6.3.4 itself carries an Authenticode signature and no Sigstore bundle, so no server's live update installs it: it is installed by hand ([Upgrading Guide](Upgrading-Guide)). Where it points at the changelog's *Unreleased* section, that entry is now under 6.3.4.
 
 
 Assurance case
