@@ -1,7 +1,7 @@
 Setting up the regression environment
 ======================================
 
-> Source of truth: [hmailserver/docs/RegressionEnvironment.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026. The repository document writes the 7-Zip path in step 10 with a control character where `\7` belongs; this copy reads `installation\Extras\7za.exe`. The CI jobs it names ran on GitHub Actions until 18 September 2026; since 25 September 2026 their place is taken by GitLab CI's jobs on the project's own runners, which the document now names ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). Where it says GitLab CI runs a suite, it describes the jobs as written: no GitLab job had run yet when ContinuousIntegration.md was written, on 25 September 2026.
+> Source of truth: [hmailserver/docs/RegressionEnvironment.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the one line batch40 changes, where the GitHub workflow it names is now in the git history. The repository document writes the 7-Zip path in step 10 with a control character where `\7` belongs; this copy reads `installation\Extras\7za.exe`. The CI jobs it names ran on GitHub Actions until 18 September 2026; since 25 September 2026 their place is taken by GitLab CI's jobs on the project's own runners, which the document now names ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). Where it says GitLab CI runs a suite, it describes the jobs as written: no GitLab job had run yet when ContinuousIntegration.md was written, on 25 September 2026.
 
 The regression suite (`hmailserver/test/RegressionTests`, 3,698 tests in 6.3.4 and 2,302 in
 6.3.3)
@@ -380,7 +380,7 @@ keeps under that on its own.
 The server it runs against is any hMailServer with the REST listener on, on any
 host; the defaults are the PostgreSQL-backed tree the CI job lays out
 (`build/ci/linux-suite.sh`, run by the `linux-suite` job of `.gitlab-ci.yml`;
-before that, `.github/workflows/linux-build.yml`'s `regression-on-linux`), which is also
+before that, the GitHub workflow `linux-build.yml`'s `regression-on-linux`, in the git history at `v6.3.3`), which is also
 the recipe for a hand-made one: `DBScripts` from the checkout beside the binary,
 `tlds.txt` and `dh2048.pem` from `installation/Extras`, an INI with
 `Type=PostgreSQL` and `RestApiPort=8045`, `--create-database`, the SMTP, POP3

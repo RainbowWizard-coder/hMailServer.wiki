@@ -669,10 +669,12 @@ draining" while somebody else's drain is in progress. A rolled-back update's out
 soon as the service is back. **On Linux** the install applies too: the server writes a request into
 `/run/hmailserver`, and a root path unit runs `/usr/lib/hmailserver/hmailserver-update`, which
 verifies the package again as root, installs it and rolls back when the service does not come back
-([[Installing on Linux]]). The default feed is still `https://api.github.com/repos/Progressiverobot/hmailserver/releases/latest`,
-which has answered 404 since GitHub suspended the project's account on 18 September 2026, so a check
-fails with `The update feed answered HTTP 404.` until `UpdateFeedUrl` names a feed that answers. Moving
-the default feed off GitHub is planned roadmap work and not yet done.
+([[Installing on Linux]]). Since 6.3.4 the default feed is `https://updates.progressiverobot.com`, which
+GitLab Pages serves from the project's releases. Up to 6.3.3 it is
+`https://api.github.com/repos/Progressiverobot/hmailserver/releases/latest`, which has answered 404
+since GitHub suspended the project's account on 18 September 2026, so such a server's check fails with
+`The update feed answered HTTP 404.` until `UpdateFeedUrl` names
+`https://updates.progressiverobot.com/releases.json`.
 
 ## 7. Every status code this listener can return
 

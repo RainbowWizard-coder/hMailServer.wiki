@@ -6,16 +6,20 @@ Running in a Container
 > `ghcr.io/progressiverobot/hmailserver:<version>` on every release tag from 6.3.2. That
 > registry belongs to the project's GitHub organisation, which has been unavailable to
 > the project since 18 September 2026, so this wiki cannot say whether an image can
-> still be pulled from it, and **GitLab's container registry holds no image yet**. The x86-64
-> `.deb` the image is made from is on every GitLab release, 6.3.4's included
-> ([latest](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb)),
-> so until an image is published on GitLab, build it yourself - see
+> still be pulled from it. The Compose file and the chart in the tree now name
+> `registry.gitlab.com/progressiverobot/hmailserver`, the project's GitLab container
+> registry, which is switched on and **holds no image yet**: GitLab CI's `linux-image` job
+> builds the image without pushing it, and publishing it is the release chain's work still
+> to do. The x86-64 `.deb` the image is made from is on every GitLab release, 6.3.4's included
+> ([latest](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb);
+> `https://updates.progressiverobot.com/download/hmailserver_amd64.deb` once that site
+> serves HTTPS), so until an image is published on GitLab, build it yourself - see
 > [Building the image yourself](#building-the-image-yourself) - and put your own tag
-> wherever this page, the Compose file and the chart say `ghcr.io/...`. Moving the image, and the
-> Compose file's and the chart's `ghcr.io` names, off GitHub is planned roadmap work and not yet done.
+> wherever this page, the Compose file and the chart say `registry.gitlab.com/...` or `ghcr.io/...`.
 
 The Linux server ([[Installing on Linux]]) as a container image:
-`ghcr.io/progressiverobot/hmailserver:<version>` as the release workflow named it,
+`registry.gitlab.com/progressiverobot/hmailserver:<version>` as the Compose file and the chart
+name it (`ghcr.io/progressiverobot/hmailserver:<version>` as the release workflow on GitHub named it),
 and `:latest` for a stable release only, so `latest` never points at an alpha. It is
 the x86-64 `.deb` the release's workflow built, installed on Ubuntu 24.04 (the distribution release the
 package was built on; since Boost is linked statically the package also installs on
@@ -199,7 +203,7 @@ services:
     restart: unless-stopped
 
   mail:
-    image: ghcr.io/progressiverobot/hmailserver:6.3.2
+    image: registry.gitlab.com/progressiverobot/hmailserver:6.3.4
     depends_on:
       - db
     environment:
@@ -399,7 +403,7 @@ password and 201 to a domain created through it, and the administrator password
 appears in no file in clear. A tag whose image fails any of that is a release
 without an image, not a release with a broken one.
 
-That job is a GitHub Actions workflow (`.github/workflows/linux-build.yml`), and nothing
+That job was a GitHub Actions workflow (`linux-build.yml`, in the git history at `v6.3.3`), and nothing
 has run it since GitHub became unavailable to the project on 18 September 2026. Since 25
 September 2026 GitLab CI has a `linux-image` job, written to build the image from the `.deb`
 with kaniko on the project's own runner and inspect it, for `master`, `batch*` branches and
@@ -428,5 +432,5 @@ The Dockerfile copies `packages/hmailserver_*_amd64.deb` (the `HM_DEB` build arg
 names another path) and pins its Ubuntu base by digest. A 6.3.3 package carries a Sigstore
 bundle to check it against before you build, as [[Installing on Linux]] describes; 6.3.4's
 carries none. Then use `hmailserver:6.3.4` wherever this page, the Compose file or the chart's
-`image.repository` names `ghcr.io/progressiverobot/hmailserver`. The image is x86-64
+`image.repository` names `registry.gitlab.com/progressiverobot/hmailserver`. The image is x86-64
 only: the Dockerfile takes the amd64 package.

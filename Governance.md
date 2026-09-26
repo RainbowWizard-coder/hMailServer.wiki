@@ -1,6 +1,6 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026, and checked against master 92b8f9f63, the 6.3.4 release, on 26 September 2026: the repository document has not changed since. Its status note says that where it describes the GitHub repository - the ruleset and its approvals, repository admin, private vulnerability reporting - it describes how the project ran there, but its body still says so in the present tense; this copy puts those passages in the past tense and says what happens now, from that status note and from CONTRIBUTING.md and SECURITY.md at the same commit. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026, checked against master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: Zain Ul Abidin's GitLab account, the owner's rule that release tags are created by the `Progressiverobot` account alone, who sees a confidential report, and the release chain's move to `.gitlab-ci.yml` and `.gitlab/allowed_signers`. Its status note says that where it describes the GitHub repository - the ruleset and its approvals, repository admin, private vulnerability reporting - it describes how the project ran there, but its body still says so in the present tense; this copy puts those passages in the past tense and says what happens now, from that status note and from CONTRIBUTING.md and SECURITY.md at the same commit. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
 
 
 Governance
@@ -20,11 +20,12 @@ release signing through GitHub's token service - it describes how the project
 ran there. On GitLab, no approval is required (the GitHub ruleset had stopped
 requiring one on 14 September 2026), `master` is protected, and a change that
 has passed the regression gate lands on it by fast-forward. Security reports go
-by the routes in [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md). The release chain runs on GitHub
-Actions and the installer's fetched build inputs come from a GitHub release, so
-no release can be signed and published, and the installer cannot be built on a
-new machine, until both move; that is planned roadmap work and not yet done.
-Until then, *Critical assets* below overstates what is committed.
+by the routes in [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md). The release chain ran on GitHub
+Actions; its replacement, the release jobs of `.gitlab-ci.yml`, is written and
+has not run yet, so 6.3.4 was built and signed by hand. The installer's fetched
+build inputs come from the project's package registry on GitLab. Until a
+release has been made by those jobs, *Critical assets* below overstates what is
+committed.
 
 The short version
 -----------------
@@ -47,7 +48,8 @@ Roles and responsibilities
 ### Maintainers
 
 **Currently: Christopher Holloway (`Progressiverobot` on GitLab, `chrisholloway5`
-on GitHub) and Zain Ul Abidin (`Zainulabidin90` on GitHub).**
+on GitHub) and Zain Ul Abidin (`zainulabidin1990` on GitLab, `Zainulabidin90` on
+GitHub).**
 
 The maintainers are accountable for the project. In practice this means:
 
@@ -74,29 +76,36 @@ Who holds which today:
 | Direction | Yes | Yes |
 | Infrastructure | Yes | No |
 
-On GitHub, Christopher Holloway held admin rights on the repository and the
-signing and release path, and Zain Ul Abidin held write access, which was
-enough to review and merge pull requests and to run the release workflows.
-On GitLab the project is `Progressiverobot/hmailserver`, and `Progressiverobot`
-is Christopher Holloway's account; GOVERNANCE.md does not yet say what access
-Zain Ul Abidin holds there. Two of the duties above need more than write
-access, and neither is in place yet:
+Christopher Holloway owns the GitLab project and holds the signing and release
+path. On GitHub, until 18 September 2026, he held admin rights on the
+repository, and Zain Ul Abidin held write access, which was enough to review and
+merge pull requests and to run the release workflows. Two of the duties above
+need more than that, and neither is in place yet:
 
 1. **Releasing** needs Zain Ul Abidin's SSH signing key in
-   [.github/allowed_signers](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/allowed_signers): the signing workflow
-   refuses a tag that does not verify against that file (it is a GitHub Actions
-   workflow and cannot run now; see the status note above). A release also needs
+   [.gitlab/allowed_signers](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.gitlab/allowed_signers): the `release` job of
+   `.gitlab-ci.yml` refuses a tag that does not verify against that file, as
+   GitHub's signing workflow did before it. A release also needs
    a machine set up to run [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md) steps 4 to 11 — the
-   regression suite, the fuzz runs and the installer build. Until both are in
-   place, releases are tagged by Christopher Holloway.
-2. **Security response** needs access to the private reports. They now
-   arrive as confidential issues on the GitLab project, by either route in
-   [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md),
-   and one maintainer, Christopher Holloway, receives them, so security
-   response rests on Christopher Holloway in practice. On GitHub the reports
-   came through private vulnerability reporting, which notified repository
-   admins and security managers only; Zain Ul Abidin held neither role and saw
-   a report only when Christopher Holloway added Zain Ul Abidin to it.
+   regression suite, the fuzz runs and the installer build. **Release tags are
+   created by Christopher Holloway, as the `Progressiverobot` account, alone**
+   (decided on 26 September 2026). GitLab's Free tier cannot hold tag creation
+   to one account - a protected-tag rule names a role, and `v*` allows
+   Maintainers - so the rule is held where a release is made: `.gitlab/allowed_signers`
+   lists his key alone, the `release` job refuses a tag that does not verify
+   against it, and the Azure federated credential that signs the installer is
+   issued for one tag at a time.
+2. **Security response** needs to see every report. Reports arrive as
+   confidential issues on GitLab, opened directly or by mail to the Service
+   Desk address ([SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md)), and GitLab shows a confidential
+   issue only to its author, its assignees and the project's members with the
+   Planner role or above. Zain Ul Abidin has been a member of the GitLab
+   project since 24 September 2026 (`zainulabidin1990`), so he can see every
+   report; taking the duty on is the maintainers' decision, and until it is
+   made, security response rests on Christopher Holloway. (On GitHub, until 18
+   September 2026, reports arrived through private vulnerability reporting,
+   which showed every advisory only to repository admins, security managers and
+   organisation owners.)
 
 ### Contributor
 
@@ -155,9 +164,9 @@ not a preference — an upgrade must preserve configuration and mail.
 **Security.** Security decisions are made under the disclosure timetable in
 [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), not by consensus. They are the
 maintainers' to make, and either maintainer may decide alone when waiting for
-the other would miss that timetable. Until the second note under
-[Maintainers](#maintainers) is resolved, only Christopher Holloway receives a
-report, so in practice those decisions are Christopher Holloway's.
+the other would miss that timetable. Until the maintainers decide otherwise
+(the second note under [Maintainers](#maintainers)), security response rests on
+Christopher Holloway, so in practice those decisions are Christopher Holloway's.
 
 Becoming a maintainer
 ---------------------
@@ -184,7 +193,7 @@ so that a successor knows what to look for:
 | Asset | What it is for |
 |---|---|
 | Ownership of the GitLab project | The project's settings, the protected `master` branch, the confidential issues and the Service Desk address that security reports arrive by, and granting access. On GitHub this was repository admin: settings and rulesets, secrets and variables, private vulnerability reports and advisories |
-| Release signing path | Sigstore cosign keyless signing of release assets, and the SSH keys listed in `.github/allowed_signers` that sign release tags (one today, Christopher Holloway's) |
+| Release signing path | Sigstore cosign keyless signing of release assets, and the SSH keys listed in `.gitlab/allowed_signers` that sign release tags (one today, Christopher Holloway's) |
 | Code-signing material | Signing the Windows installer |
 | Build environment recipe | Visual Studio 2026 / v145 plus the external libraries under `hMailServerLibs` |
 | Test environment recipe | The database, ClamAV, SpamAssassin and INI configuration the full regression suite needs |
@@ -192,17 +201,16 @@ so that a successor knows what to look for:
 Everything needed to *build, test, release and verify* the product is
 committed to this repository and documented — in
 [README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/README.md), [Architecture](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md),
-[Release Process](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), the scripts under `build/`, and the workflows under
-`.github/workflows/` (GitHub Actions workflows, which do not run on GitLab; see
-the status note above). Deliberately, nothing about producing a release depends
+[Release Process](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), the scripts under `build/`, and the pipeline in
+`.gitlab-ci.yml`. Deliberately, nothing about producing a release depends
 on knowledge that exists only in one maintainer's head.
 
-Note that release-asset signing has been **keyless** (Sigstore, through
-GitHub's OIDC token service, for every release up to 6.3.3), so
+Note that release-asset signing is **keyless** (Sigstore, via the CI's OIDC
+token: GitHub's for the releases up to 6.3.3, GitLab's from 6.3.5), so
 there is no private key behind it to inherit or to lose, which removes the
 single most common continuity failure for a small project. Release *tags* are
 signed with a maintainer's own SSH key, which must be listed in
-[.github/allowed_signers](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/allowed_signers) — today only Christopher
+[.gitlab/allowed_signers](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.gitlab/allowed_signers) — today only Christopher
 Holloway's is; a lost key is replaced by adding a new one there, not inherited.
 
 Continuity
@@ -234,9 +242,11 @@ What remains true, stated as plainly as the single-maintainer position was:
   [Critical assets](#critical-assets); while Christopher Holloway is
   unavailable, settings, the protected branch, access and security reports
   wait on the arrangement above.
-- **Two of the duties need more than write access.** Releasing needs a second
-  tag-signing key and a release machine, and security response needs access to
-  private reports; see the notes under [Maintainers](#maintainers).
+- **Two of the duties rest on one person.** Release tags are created by
+  Christopher Holloway alone, and a second maintainer would release only with a
+  second tag-signing key and a release machine; security response rests on
+  Christopher Holloway until the maintainers decide otherwise; see the notes
+  under [Maintainers](#maintainers).
 - **One organisation.** Both maintainers work for Progressive Robot Ltd, so
   the project still depends on one organisation; only a maintainer from
   outside it would remove that dependence.
@@ -301,7 +311,10 @@ certificates against an organisation identity validation of Progressive Robot Lt
 and the release workflow signed through an Azure app registration whose secret was
 held in GitHub Actions' secrets, so that workflow cannot sign while GitHub is
 unavailable (see the status note at the top); 6.3.4 was Authenticode-signed by hand,
-outside it. What a successor would need is the Azure subscription, the signing account and the identity
+outside it. From 6.3.5 the `release-authenticode` job of `.gitlab-ci.yml` signs it
+with no secret at all: the job's GitLab ID token is accepted by Microsoft Entra ID
+through a federated credential, issued for one release tag at a time
+([[Release Process]], *Authenticode*). What a successor would need is the Azure subscription, the signing account and the identity
 validation, which lapses and must be renewed - RELEASE.md records all three.
 
 Changing this document

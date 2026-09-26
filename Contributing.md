@@ -1,6 +1,6 @@
 # Contributing
 
-> Source of truth: [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026, and since 25 September it describes the checks GitLab CI runs on the project's own runners. It still calls 6.3.3 the latest release, as the repository document does; the latest is 6.3.4, published on 26 September 2026, and what it calls in the tree after 6.3.3 is in 6.3.4. The table of rules that are not style preferences, and the pointer to the drawings on the [[Architecture]] page, are this wiki's own additions.
+> Source of truth: [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: `.github/` is gone from the tree, its three files that are not GitHub's are in `.gitlab/`, the issue board and the forum are in the table of where things are, and no build step downloads from GitHub. The file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026, and since 25 September it describes the checks GitLab CI runs on the project's own runners. It still calls 6.3.3 the latest release, as the repository document does; the latest is 6.3.4, published on 26 September 2026, and what it calls in the tree after 6.3.3 is in 6.3.4. The table of rules that are not style preferences, the section on the templates, the Service Desk, the board and the labels, and the pointer to the drawings on the [[Architecture]] page, are this wiki's own additions. The repository document still says only a security report can go by email; since 26 September 2026 SUPPORT.md sends any report or question from someone without a GitLab account to the Service Desk address, and this copy says so.
 
 hMailServer is a free, open-source mail server: SMTP, IMAP and POP3, with a webmail, a REST API, the desktop
 Control Panel and the browser Control Deck. It runs on Windows and, since 6.3.0, on Linux for x86-64 and
@@ -52,6 +52,8 @@ Contents:
 | Merge requests | <https://gitlab.com/Progressiverobot/hmailserver/-/merge_requests> |
 | Releases | <https://gitlab.com/Progressiverobot/hmailserver/-/releases>; the latest is always at <https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest> |
 | The wiki | <https://gitlab.com/Progressiverobot/hmailserver/-/wikis/home> |
+| The issue board | <https://gitlab.com/Progressiverobot/hmailserver/-/boards> |
+| The forum | <https://www.hmailserver.co.uk/> |
 | A security problem | [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md). Never a public issue. |
 
 The latest release is **6.3.3, published on 15 September 2026**. Anything this repository describes that
@@ -84,22 +86,24 @@ The tree:
 | `build/` | The build, test and check scripts |
 | `libraries/` | The scripts that build OpenSSL, Boost and libpq, and vendored third-party code |
 | `fuzz/` | The libFuzzer harnesses |
-| `.gitlab/` | The issue and merge-request templates GitLab offers |
+| `.gitlab/` | The issue and merge-request templates GitLab offers, and three files that are not GitLab's: `allowed_signers`, the SSH keys release tags are signed with; `hmailserver.openvex.json`, the project's VEX document; and `upstream-sync`, the upstream hMailServer commit this tree was last compared against |
 | `.gitlab-ci.yml` | The checks GitLab CI runs on a push and a merge request ([the checkers](#the-checkers)) |
 | `renovate.json` | What Renovate, the project's dependency-update bot, keeps current, and how ([Dependency updates](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#dependency-updates)) |
-| `.github/` | GitHub's workflows, templates and settings, kept in case GitHub returns. GitLab reads none of it and none of it runs. Two files there are not GitHub's: `allowed_signers`, the SSH keys release tags are signed with, and `hmailserver.openvex.json`, the project's VEX document |
 
 ## Reporting, asking and proposing
 
-Everything goes through GitLab issues, which need a GitLab account; only a security report can also go by
-email, as below. GitLab has no equivalent of GitHub's
+Everything goes through GitLab issues. Without a GitLab account, email the report or the question to the
+project's Service Desk address instead, which GitLab files as a confidential issue
+([SUPPORT.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SUPPORT.md); *Templates, the Service Desk, the board and the labels* below).
+GitLab has no equivalent of GitHub's
 Discussions: a question is an issue with the `question` label. Each kind of issue has a template; choose it
 from the description-template list when you open the issue.
 
 * **A defect**: the **Bug** template. The log matters more than anything else in the report;
   [SUPPORT.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SUPPORT.md) says which log and how to get it.
-* **A question**: the **Question** template. General hMailServer questions that are not about this fork are
-  often better answered on the long-running [hMailServer forum](https://www.hmailserver.com/forum/).
+* **A question**: the **Question** template, or the forum at <https://www.hmailserver.co.uk/>, where this
+  fork's releases are announced. General hMailServer questions that are not about this fork are often better
+  answered on the long-running [hMailServer forum](https://www.hmailserver.com/forum/).
 * **A feature**: the **Feature** template. Read [Roadmap2.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md) first: it may already be a row, and
   [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md) records what was deliberately not done, with the reason. A concrete problem with a
   log beats a list of wishes.
@@ -132,6 +136,65 @@ are real, bounded pieces of work, each of which closes a gap recorded in the roa
 says what it is for, where to look, how to check it, and what "done" means. Comment on one to claim it. If it
 turns out to be larger than it looked, say so on the issue rather than growing the change. The ones filed under
 that label on GitHub are out of reach while GitHub is, so if the list is empty, ask on an issue.
+
+## Templates, the Service Desk, the board and the labels
+
+*This section is the wiki's own addition, read from the templates in
+[`.gitlab/`](https://gitlab.com/Progressiverobot/hmailserver/-/tree/master/.gitlab) and from the project's labels and boards on GitLab on
+26 September 2026.*
+
+**The issue templates.** Choose one from the description-template list when you open an issue. Text between
+the comment markers in a template is guidance and is not shown once the issue is saved.
+
+| Template | For | What it asks | Label |
+|---|---|---|---|
+| **Bug** | A defect | What happened and what you expected; the steps and whether they reproduce; the version, the operating system (and, on Linux, how it was installed; in a container, the image and what runs it), the database backend and whether it was a new installation or an upgrade; and the log, with debug logging on (Control Panel: *Monitoring & troubleshooting > Logging > Debug messages*) and the `ERROR_hmailserver_<date>.log` of the same window | `bug` |
+| **Feature** | A new capability, or a change to one | The problem and who meets it; what you propose; the alternatives, including a setting, a rule or a script; the version, platform and backend; and the Roadmap2.md row, if there is one | `enhancement` |
+| **Question** | A question rather than a defect | The question; what you have tried; the version, platform and backend; and the log lines, if it is about something the server did | `question` |
+| **Security** | Only inside a confidential issue | A summary; the affected versions, platform, backend and component, and the attacker's position; how to reproduce; the impact; and how you intend to disclose and want to be credited | `security`, and it asks for the issue to be confidential |
+| **Default** | What is offered when none is chosen | It names the four above, and asks what the issue is about, the steps, the version and platform, and a log excerpt | none |
+
+A template adds its label, and the Security template asks for confidentiality, with a quick action, which GitLab
+runs only for someone allowed to do what it does. **Look for the tick in *This issue is confidential* before you
+submit a security report**; if you cannot set it, do not submit, and email the Service Desk address instead.
+
+**The merge-request template.** A merge request has one, **Default**: what the change is and why, the type of
+change, how it was tested (the regression suite, whole or the `-Where` subset, on which bench, after
+`build\preflight-tests.ps1`; the Linux suite if it applies), a checklist - the sign-off on every commit, a
+warning-free build, a regression test (one that fails without a fix), new test files listed in the test
+projects, parameterised SQL, the whole of a schema change, a new setting in the database with a Control Panel
+editor and no new `hMailServer.ini` key, mnemonics and translations for a new caption, the documents (the page
+under `hmailserver/docs/`, `CHANGELOG.md`'s Unreleased section, and the wiki page that copies a changed root
+document), the help pages and other generated files regenerated, licence headers and the Roadmap2 counter - and
+the checkers you ran. GitLab CI runs the checkers, the page harnesses, editorconfig and the sign-off; what you
+ran by hand is recorded only there.
+
+**The Service Desk.** Anyone without a GitLab account can email `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`.
+GitLab files the message as a confidential issue, which only the maintainers see, and sends an automatic reply
+with the issue's reference; the maintainers' replies arrive by email, and replying to one answers them. It is
+a maintained open-source project, not a support contract: every message is read, and there is no
+response-time guarantee but the targets for a security report in [[Security Policy]] (an acknowledgement
+within 5 working days, an initial assessment within 10). The address contains the project's path, so it may
+change if the project moves to the group `hmailserver`.
+
+**The board.** <https://gitlab.com/Progressiverobot/hmailserver/-/boards> has two boards. *Development* has a
+column for each `workflow::` label below, from triage to blocked. *Owner actions* lists the issues labelled
+`owner-action`: the things only the project's owner can do. Dragging a card from one column to another changes
+its `workflow::` label; on GitLab's Free tier a scoped label is not exclusive, so when a label is changed on the
+issue itself, remove the old one by hand.
+
+**The labels.** Beside the labels in the table above, the project uses:
+
+| Label | Meaning |
+|---|---|
+| `area::anti-spam`, `area::ci`, `area::com-api`, `area::control-deck`, `area::control-panel`, `area::database`, `area::docs`, `area::imap`, `area::installer`, `area::linux`, `area::packaging`, `area::pop3`, `area::rest-api`, `area::security`, `area::smtp`, `area::update-feed`, `area::webmail`, `area::windows` | The part of the project an issue concerns; each label's description on GitLab says what it covers |
+| `priority::1`, `priority::2`, `priority::3` | Do next (a release waits on it, or users are affected now); soon (the next release or the one after); when there is time |
+| `workflow::triage`, `workflow::ready`, `workflow::in progress`, `workflow::review`, `workflow::blocked` | The Development board's columns: new and not yet looked at; decided and described; being worked on; being reviewed or gated before it lands; waiting on something outside the work |
+| `owner-action` | Only the project's owner can do it: an account, a credential, a machine, a setting or a decision |
+| `release` | A release's checklist, or a step of publishing one |
+| `roadmap` | Tracks a row of [Roadmap2.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md); the row on `master` is the record |
+| `deferred` | Paused, with the reason written down; not planned until the reason changes |
+| `tests` | A test, a fixture or a gate: a flaky test, a thin margin, a missing negative control |
 
 ## Issue numbers from GitHub and from GitLab
 
@@ -180,20 +243,21 @@ so a tool that normalises the tree to LF breaks all three.
 third-party files the installer carries (7-Zip's `7za.exe`, the MariaDB client and its nine plugins, and the
 SQL Server Compact 4.0 runtime), and a second copy of the MariaDB client and its plugins under
 `libraries\mariadb-connector-c-3.4.9\`, which the post-build step copies beside the server.
-`build\get-installer-binaries.ps1` downloads them from the project's `build-inputs-1` release and checks
-each against the SHA-256 in `hmailserver/docs/third-party-binaries.json`. The script still downloads from the
-release's GitHub address (`$releaseBase`), which is unreachable; the same release is re-published on GitLab, byte
-for byte, at <https://gitlab.com/Progressiverobot/hmailserver/-/releases/build-inputs-1>. Download its three
-assets into the script's cache, `%LOCALAPPDATA%\hmailserver\build-inputs`, and the script checks each against the
-manifest and uses it without downloading anything
+`build\get-installer-binaries.ps1` downloads them from the project's `build-inputs-1` release, whose files are in
+the project's package registry on GitLab (<https://gitlab.com/Progressiverobot/hmailserver/-/releases/build-inputs-1>,
+the same bytes GitHub served until 18 September 2026), and 7-Zip's console from 7-zip.org, and checks each against
+the SHA-256 in `hmailserver/docs/third-party-binaries.json`
 ([ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md#where-the-build-gets-them)). The server, the
 tools, the Control Panel and the test assembly compile without them; a regression bench and the installer need
 them.
 
-Some build steps reach other projects' GitHub repositories: `libraries\build-openssl.ps1` downloads the OpenSSL
-release archive from OpenSSL's, `build-appimage.sh` downloads linuxdeploy from its own, and `build-pgsql.ps1`
-and the fuzz build point at winflexbison's and LLVM's releases. Those are other projects' repositories, not this
-one's.
+No build step downloads from GitHub, the owner's rule since GitHub suspended the project's account.
+OpenSSL publishes its release archives only there, so `libraries\build-openssl.ps1` takes the same archive from
+Debian's archive, which ships it unchanged as `openssl_<version>.orig.tar.gz`, and holds it to OpenSSL's own
+SHA-256 pinned in the script (`-Archive` takes a copy you have instead). `build-appimage.sh` uses linuxdeploy and
+its AppImage plugin only when they are already in `TOOLS_DIR` and refuses otherwise; which non-GitHub source to
+take them from is the owner's decision. `build-pgsql.ps1` names
+winflexbison's SourceForge page, and the fuzz build takes clang from the Visual Studio component.
 
 ### Linux
 
@@ -376,7 +440,7 @@ the change; everywhere, `check-package-manifests.py` against a released installe
 `check-schema-versions.ps1` and `check-db-scripts.ps1`. Run those from the repository root before you open a
 merge request, and say in it which ones you ran; the ones CI runs are worth running first too, since they take
 a few minutes here and a round trip there. They need nothing but Python unless their row says otherwise, and
-ran on Linux under `python3` in the GitHub workflow `.github/workflows/style.yml` before they ran on GitLab.
+ran on Linux under `python3` in the GitHub workflow `style.yml` (in the git history at `v6.3.3`) before they ran on GitLab.
 **Rewrites** marks a mode that changes files.
 
 ### Python checkers
@@ -405,12 +469,13 @@ Run each as `python build/<name>.py` (`python3` on Linux).
 | `check-mnemonics.py` | Every static Control Panel caption has an Alt-key mnemonic, with no clash on one screen | `--list` |
 | `check-mysql-charset.py` | Every MySQL table is `utf8mb4` under `utf8mb4_general_ci`, InnoDB and DYNAMIC: every CREATE TABLE in the create script and in the upgrade scripts from 6102 on, the 6102 step's conversion of every table, the index lengths at four bytes a character, and the table and database the server creates itself | `--self-test` |
 | `check-openapi-blocks.py` | Exactly one comma between the OpenAPI path blocks | |
-| `check-package-manifests.py` | The winget and Chocolatey manifests against their schemas | Needs the `jsonschema` and `pyyaml` packages (pinned with their hashes in `build/requirements-dev.txt`) and manifests rendered by `build/make-package-manifests.ps1`, and checks that the installer URL is a release asset on GitHub. Not usable until the release host moves |
+| `check-package-manifests.py` | The winget and Chocolatey manifests against their schemas | Needs the `jsonschema` and `pyyaml` packages (pinned with their hashes in `build/requirements-dev.txt`) and manifests rendered by `build/make-package-manifests.ps1`, and checks that the installer URL is a release's file in the project's package registry on GitLab. It refuses a schema download that is on GitHub or redirects there: put a copy in the `.schema-cache` directory beside the manifests, or pass `--offline`, which skips the schema fetch and the URL check |
 | `check-password-choice-sites.py` | Every place a password is chosen asks the policy and the breach check | `--self-test` |
 | `check-portal-languages.py` | The webmail's catalogues against its page, and `PortalLanguagesData.cpp` equal to what the generator writes | `--keys`, `--print` |
 | `check-portal-script.py` | Runs the webmail's script against a small DOM and a stubbed API | Needs `node`; `--no-node` runs the static checks only |
 | `check-project-items.py` | No file listed twice in a project, and every listed file exists | |
 | `check-roadmap2.py` | The counter line at the top of `Roadmap2.md` equals the rows' marks | **Rewrites** the counter with `--write` |
+| `check-release-chain.py` | The release jobs of `.gitlab-ci.yml`, their scripts and `SigstoreVerifier.cpp`'s GitLab identity agree: the ID tokens' audiences, cosign's flags, the order of the jobs, the two manual starts, and every other job refusing the feed's pipeline | `--self-test` |
 | `check-role-choke-point.py` | `RoleManager` is the only decider of what a credential may do; every `RouteKind` is classified | `--self-test` |
 | `check-sbom-inputs.py` | Every input the build pins - in `third-party-binaries.json`, `native-dependencies.ps1`, `get-installer-binaries.ps1` and `get-dotnet-runtime.ps1`, and every library `CMakeLists.txt` finds - is in the SBOM's component list, at its pinned version and with its pinned hash | `--self-test`; `--sbom FILE` (repeatable) holds a finished SPDX or CycloneDX document to it. Runs `native-dependencies.ps1` when `pwsh` or `powershell` is present, and reads its tables when neither is |
 | `check-setting-levels.py` | A setting with domain or account levels is read only through `EffectiveSetting`, and its marks agree with `build/settings-levels.txt` | Proves its own negative controls on every run |
@@ -703,7 +768,7 @@ As practised on `master`:
 * A commit that flips a Roadmap2 row carries the counter line with it.
 * The history is linear: `master` has had no merge commit since 15 September 2026.
 * Commits on `master` are not signed. Release **tags** from `v6.2.23-alpha2` on are annotated and SSH-signed
-  with a key listed in `.github/allowed_signers`.
+  with a key listed in `.gitlab/allowed_signers`.
 * Numbers and names follow [the convention above](#issue-numbers-from-github-and-from-gitlab).
 
 ## Sign-off
@@ -715,7 +780,7 @@ must be the commit's author email. There is no CLA, so the sign-off is the recor
 distributed under AGPL-3.0-or-later.
 
 Sign-off is required of every commit in a merge request from someone outside the project. The maintainers'
-own commits are exempt, as they were under the GitHub check (`.github/workflows/dco.yml`), which is why most
+own commits are exempt, as they were under the GitHub check (the workflow `dco.yml`, in the git history at `v6.3.3`), which is why most
 commits on `master` carry none. **GitLab CI checks it**: the *sign-off* job runs on a merge request whose
 source branch is in a fork, and fails unless every commit from the merge request's base to its head carries a
 `Signed-off-by` trailer with the commit's author email (compared without regard to case). A merge request from a

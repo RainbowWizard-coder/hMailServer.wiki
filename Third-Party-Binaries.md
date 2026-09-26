@@ -1,7 +1,7 @@
 Third-party binaries
 ====================
 
-> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
+> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
 
 This repository commits no executable binary. Until 11 September 2026 it held
 forty - DLLs, two MSIs, an EXE and two type libraries - and a committed binary
@@ -65,15 +65,17 @@ Where the build gets them
   `build/generate-com-wrapper.ps1`, which `build.ps1` and `build-tools.ps1` run
   themselves.
 
-The download address in the script (`$releaseBase`) is still GitHub's, which has
-answered 404 since GitHub suspended the project's account on 18 September 2026.
-The same release is re-published on GitLab, byte for byte, as
-<https://gitlab.com/Progressiverobot/hmailserver/-/releases/build-inputs-1>, and
-pointing the script there belongs to the Roadmap2 row *The release chain off a
-single forge*. Until then, download the three assets from that page into the
-script's cache (`%LOCALAPPDATA%\hmailserver\build-inputs`, or the folder given to
-`-Cache`): the script checks each against the manifest's hash and uses it
-without downloading anything.
+The script downloads a `build-inputs-<n>` release's files from the project's
+generic package registry on GitLab
+(`https://gitlab.com/api/v4/projects/86730559/packages/generic/build-inputs/<n>/<asset>`),
+where `build-inputs-1` was re-published byte for byte after GitHub suspended the
+project's account on 18 September 2026
+(<https://gitlab.com/Progressiverobot/hmailserver/-/releases/build-inputs-1>).
+Until 26 September 2026 it downloaded from GitHub's address, which has answered
+404 since. A file already in the script's cache
+(`%LOCALAPPDATA%\hmailserver\build-inputs`, or the folder given to `-Cache`)
+with the manifest's hash is used without downloading anything, and every
+download is checked against the hash whatever its address.
 
 The server, the tools, the Control Panel and the test assembly compile without
 the fetched and gathered files. The installer and a regression bench need them.
@@ -226,8 +228,8 @@ Grouped by component. Per-file hashes are in
 What checks it
 --------------
 
-The `Binary provenance` workflow
-([.github/workflows/verify-binary-provenance.yml](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/verify-binary-provenance.yml))
+The `Binary provenance` workflow (`verify-binary-provenance.yml`, a GitHub
+workflow, in the git history at `v6.3.3`)
 ran on every push and pull request to master on GitHub until 18 September 2026,
 and answered three questions:
 
@@ -254,8 +256,11 @@ Updating the manifest
 
 When you add, update or remove a build input:
 
-1. Publish the new file as an asset of a new `build-inputs-<n>` release, leaving
-   the old one as it is, or change where it is gathered from.
+1. Upload the new file to the generic package `build-inputs/<n>` of the
+   project's package registry, for a new `<n>`, which is where
+   `get-installer-binaries.ps1` fetches a `build-inputs-<n>` release's files
+   from, and make the release `build-inputs-<n>` link to it, leaving the old one
+   as it is; or change where it is gathered from.
 2. Update its entry in `third-party-binaries.json` - `sha256`, `size`,
    `version`, `upstream`, `source`, and `authenticode` if the signing status
    changed - and the `build_inputs` hash of the release asset.
@@ -291,10 +296,10 @@ CycloneDX document to the same rule.
 
 | Input | Fetched by, from | Pinned by | In the SBOM |
 |---|---|---|---|
-| OpenSSL 4.0.2, Boost 1.92.0 and PostgreSQL 18.3's libpq, as source | `libraries/build-openssl.ps1`, `build-boost.ps1` and `build-pgsql.ps1`, from each project's own release server (OpenSSL's is its GitHub releases) | The archive's SHA-256, in the script; the version, by the include paths in `hMailServer.vcxproj` | Yes, at the include paths' version |
+| OpenSSL 4.0.2, Boost 1.92.0 and PostgreSQL 18.3's libpq, as source | `libraries/build-openssl.ps1`, `build-boost.ps1` and `build-pgsql.ps1`, Boost's and PostgreSQL's from each project's own release server; OpenSSL's release archive from Debian's archive (`deb.debian.org`'s pool, or `snapshot.debian.org` once a version has left it), which ships it unchanged as `openssl_<version>.orig.tar.gz` - OpenSSL publishes its archives only on GitHub, which the project does not download from - or from a copy passed with `-Archive` | The archive's SHA-256, in the script; the version, by the include paths in `hMailServer.vcxproj` | Yes, at the include paths' version |
 | zlib 1.3.2 and QuickJS 2025-04-26 | Vendored as source in the tree | git | Yes; zlib since 25 September 2026 |
 | 7-Zip 26.03 | `build/get-installer-binaries.ps1`, from `https://www.7-zip.org/a/7z2603-extra.7z` | SHA-256 in `third-party-binaries.json`, of the package and of the member | Yes, with the package's SHA-256 |
-| MariaDB Connector/C 3.4.9, SQL Server Compact 4.0 SP1 | `build/get-installer-binaries.ps1`, from the `build-inputs-1` release (the script still names its GitHub address; the copy on GitLab is byte for byte) | SHA-256 in `third-party-binaries.json`, of each archive and each file | Yes, with the archive's SHA-256, since 25 September 2026 |
+| MariaDB Connector/C 3.4.9, SQL Server Compact 4.0 SP1 | `build/get-installer-binaries.ps1`, from the `build-inputs-1` release's files in the project's package registry on GitLab (from GitHub until 26 September 2026; the copy is byte for byte) | SHA-256 in `third-party-binaries.json`, of each archive and each file | Yes, with the archive's SHA-256, since 25 September 2026 |
 | The MSVC v145 runtime, 14.51.36231.0 | The same script, from the build machine's Visual Studio | Its version (major.minor), against the toolset | Yes, by version, since 25 September 2026 |
 | The .NET Desktop Runtime 10.0.12 | `build/get-dotnet-runtime.ps1`, from builds.dotnet.microsoft.com | The SHA-512 in Microsoft's release metadata, in `third-party-binaries.json`. Until 25 September 2026: whatever aka.ms/dotnet/10.0 served that day, if it was larger than 40 MB | Yes, with the SHA-512, since 25 September 2026 |
 | The Linux packages' libraries: glibc, libstdc++, OpenSSL 3.0 or later, zlib, libpq, OpenLDAP, and Boost 1.83 or later (static) | The distribution, and the build image's Boost | Not pinned: the Linux build's log records the versions it built against (RELEASE.md, step 8) | Yes, by name and with no version, since 25 September 2026 |
@@ -303,11 +308,13 @@ CycloneDX document to the same rule.
 Not pinned, and why:
 
 * **The AppImage tools.** `hmailserver/source/Server/platform/packaging/build-appimage.sh`
-  downloads linuxdeploy and its AppImage plugin from their GitHub releases'
-  `continuous` tag, which moves, and checks no hash; the plugin's runtime is
-  inside every AppImage built. A pin needs a release and a hash read from a
-  copy, and this project cannot reach GitHub. It is the input most in need of
-  one.
+  no longer downloads linuxdeploy and its AppImage plugin: they are published
+  only on GitHub, which the project does not download from, so the script
+  uses copies already in `TOOLS_DIR` and refuses otherwise, and checks no
+  hash. Until 18 September 2026 it took them from their GitHub releases'
+  `continuous` tag, which moves. The plugin's runtime is inside every AppImage
+  built. A pin needs a chosen non-GitHub source and a hash read from a copy;
+  it is the input most in need of one.
 * **The Public Suffix List.** `build/generate-public-suffix-list.ps1` downloads
   the current list from publicsuffix.org, as its maintainers ask. What the
   build compiles is the generated `PublicSuffixListData.h`, committed with the
@@ -322,7 +329,7 @@ Not pinned, and why:
   the build machine, not fetched by a script. Only the .NET SDK is pinned, by
   `global.json`.
 * **What the GitHub workflows fetched.** They have not run since
-  18 September 2026. The two inputs they left unpinned were the SLSA generator,
+  18 September 2026, and are in the git history at `6399e08a5`. The two inputs they left unpinned were the SLSA generator,
   referenced by tag because its verifier requires it (`sign-release.yml`), and
   wingetcreate's `latest` (`package-managers.yml`, which refused it unless its
   Authenticode signature was valid).
@@ -405,9 +412,6 @@ Not yet done
 
 Honest list of what this document does not cover.
 
-- **The fetched files are downloaded from GitHub's address**, which answers 404.
-  The release is on GitLab; the script is not pointed at it yet (the release-chain
-  row), so a clean machine fetches them by hand, as above.
 - **Nothing re-verifies anything automatically.** The provenance workflow and its
   Windows signature job ran on GitHub only.
 - **The Connector/C files are placed twice.** One installer line pointed at

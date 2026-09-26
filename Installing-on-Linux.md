@@ -109,7 +109,13 @@ x86-64 packages for 6.3.4**:
 
 On GitLab the two x86-64 packages also have a version-less address that always fetches the
 latest release's file, `https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/`
-followed by `hmailserver_amd64.deb` or `hmailserver.x86_64.rpm`. The AArch64 packages and
+followed by `hmailserver_amd64.deb` or `hmailserver.x86_64.rpm`. GitLab picks that release by
+date and has no pre-release flag, so the project's own download links,
+`https://updates.progressiverobot.com/download/hmailserver_amd64.deb` and
+`/download/hmailserver.x86_64.rpm`, always lead to the newest stable release's file instead,
+never a pre-release's; **they work once that site serves HTTPS**
+([issue #30](https://gitlab.com/Progressiverobot/hmailserver/-/issues/30)), and until then the
+addresses above do. The AArch64 packages and
 the AppImages have none while the latest release lacks them: the links in the table are
 6.3.3's own, `https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/`
 followed by `hmailserver_arm64.deb`, `hmailserver.aarch64.rpm`,
@@ -125,11 +131,11 @@ architecture would install and looks for exactly that on the release page.
 
 One more thing exists and is **not** a release asset: a `PKGBUILD` for Arch in the
 tree (`hmailserver/source/Server/platform/packaging/PKGBUILD`), which builds from the
-tag on your own machine, which is what Arch asks for. Its `source` line still fetches
-the tag from the GitHub repository (its `url`), unavailable since 18 September 2026; moving it
-off GitHub is planned roadmap work and not yet done, so until it is changed point it at
-`https://gitlab.com/Progressiverobot/hmailserver.git`. The AppImage
-(`build-appimage.sh` makes one from a built tree) is a try-it-out artefact for a daemon
+tag on your own machine, which is what Arch asks for. Its `source` line clones the tag
+from the project's repository on GitLab (its `url`, `https://gitlab.com/Progressiverobot/hmailserver`).
+The AppImage (`build-appimage.sh` makes one from a built tree, with linuxdeploy and its
+AppImage plugin put in `build/.appimage-tools` by hand, since the script no longer downloads
+them from GitHub) is a try-it-out artefact for a daemon
 that is not meant to run out of a home directory, and is labelled as such on its way out.
 
 Installing the package
@@ -606,10 +612,11 @@ In a container
 --------------
 
 > In the tree since 11 September 2026; the release workflow on GitHub pushed the image to
-> `ghcr.io/progressiverobot/hmailserver` from 6.3.2, and GitLab's registry holds none yet,
-> so for now the image is built from the release's `.deb` ([[Running in a Container]]). GitHub has
-> been unavailable since 18 September 2026, and moving the image off GitHub's registry is planned
-> roadmap work and not yet done.
+> `ghcr.io/progressiverobot/hmailserver` from 6.3.2, which has answered 404 since GitHub became
+> unavailable on 18 September 2026. The Compose file and the chart now name
+> `registry.gitlab.com/progressiverobot/hmailserver`, the project's GitLab container registry,
+> which is switched on and holds no image yet, so for now the image is built from the release's
+> `.deb` ([[Running in a Container]]).
 
 The same package as a container image, with the database, the REST listener and the
 administrator password written from the environment on start - and, since 6.3.4,

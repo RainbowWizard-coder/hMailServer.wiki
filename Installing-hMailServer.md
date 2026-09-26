@@ -24,6 +24,11 @@ Get `hMailServer-6.3.4-x64.exe` from the
 [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest) - 6.3.4, published on
 26 September 2026 - or by the link that always fetches the latest installer:
 <https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
+GitLab picks that release by date and has no pre-release flag, so the project's own download link,
+<https://updates.progressiverobot.com/download/hMailServer-x64.exe>, always leads to the newest stable
+release, never a pre-release, and `/download/` to that release's page. **It works once that site serves
+HTTPS**, whose certificate was still pending on 26 September 2026
+([issue #30](https://gitlab.com/Progressiverobot/hmailserver/-/issues/30)); until then use the link above.
 The releases up to 6.3.3 were first published on GitHub. Since GitHub suspended the project's account on
 18 September 2026, they are re-published on GitLab under their original dates, each file the same, byte for
 byte; 6.3.4 is the first release published on GitLab alone.
@@ -38,7 +43,7 @@ The releases up to 6.3.3 also carry:
 | `<asset>.cosign.bundle` | A Sigstore signature and certificate bundle for *every* asset | Recommended — it is how you prove the file came from this repository's build |
 
 **6.3.4 carries no `.cosign.bundle`.** It was built and Authenticode-signed by hand, after
-GitHub's suspension and before the project's GitLab CI signing job exists, so there is no
+GitHub's suspension and before the project's GitLab CI signing job existed, so there is no
 Sigstore signature to check: verify its Authenticode signature instead (below). For the same
 reason **no server's live update installs 6.3.4** - a server offered it says it cannot be
 verified and downloads nothing - so every server is upgraded to it by hand, by running the
@@ -79,7 +84,9 @@ https://updates.progressiverobot.com, which GitLab Pages serves from the project
 without being told, and trusts two signers: the GitHub workflow, for a certificate issued
 before the suspension and a release no later than 6.3.3, and the project's GitLab CI
 pipeline for the `v*` tag of the release being installed, which is to sign the releases
-after 6.3.4 and has signed none yet.
+after 6.3.4 and has signed none yet - at the project's present path, and at the path of
+the group `hmailserver` it is to move to, where the certificate must also carry the
+project's id, `86730559`, so that a server keeps updating after the move.
 
 > **Signed from 6.3.1.** The installer carries an Authenticode signature from Azure Artifact
 > Signing, countersigned with an RFC 3161 timestamp, so the UAC prompt names *Progressive
@@ -89,7 +96,7 @@ after 6.3.4 and has signed none yet.
 > PC* with the publisher's real name on it. Releases before 6.3.1 are unsigned and stay so -
 > a published release is immutable. Up to 6.3.3, Sigstore is the check that proves
 > provenance for every asset, Linux packages included: `cosign verify-blob` against the
-> `.cosign.bundle` beside each file (`.github/workflows/sign-release.yml`). 6.3.4 has the
+> `.cosign.bundle` beside each file (the GitHub workflow `sign-release.yml`, in the git history at `v6.3.3`). 6.3.4 has the
 > Authenticode signature alone, on the Windows installer; its Linux packages carry no
 > signature.
 
@@ -102,12 +109,11 @@ those bytes, because signing changes the bytes and a hash copied by hand between
 windows is eventually wrong. Neither identifier is in the public repositories yet:
 `winget install hMailServer` and `choco install hmailserver` will not work until a person
 at Microsoft and a person at Chocolatey have reviewed a first submission, which is by hand.
-Until then, download the installer. Both are also still wired to GitHub: the manifests
-name the installer by its GitHub release address (`build/make-package-manifests.ps1`),
-and the workflow that renders and submits them is a GitHub Actions workflow, which has not
-run since GitHub became unavailable to the project on 18 September 2026 - so nothing can be
-submitted until both point at the GitLab release. Moving them off GitHub is planned roadmap work
-and not yet done. The full account is in
+Until then, download the installer. The manifests name the installer by its file in the
+project's package registry on GitLab (`build/make-package-manifests.ps1`), and the
+workflow that rendered and submitted them was a GitHub Actions workflow, which has not run
+since GitHub became unavailable to the project on 18 September 2026 and was not ported to
+GitLab, so they are rendered and submitted by hand. The full account is in
 [PackageManagers.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
 note that an unattended install through either **deliberately leaves the administrator
 password unset**, and you must set one before the server is reachable from anywhere but the

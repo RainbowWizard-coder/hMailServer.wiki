@@ -250,7 +250,10 @@ DBUpdater's exit codes, which is what a scripted install reads:
 
 1. Download the installer from the [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
    ([`hMailServer-x64.exe`](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe)
-   always fetches the latest; for 6.3.4 the file is `hMailServer-6.3.4-x64.exe`).
+   always fetches the latest; for 6.3.4 the file is `hMailServer-6.3.4-x64.exe`). Once
+   https://updates.progressiverobot.com serves HTTPS, the project's own link,
+   `https://updates.progressiverobot.com/download/hMailServer-x64.exe`, always fetches the
+   newest stable release's installer, never a pre-release's.
 2. Run it **as administrator**. For 6.3.4 this is the only way: no server's live update
    installs it (18.4c).
 3. The installer detects the existing installation and offers to upgrade. Accept.
@@ -543,7 +546,13 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   bundle and the signers compiled into the server. 6.3.4 carries no bundle, so no
   server's live update installs it (18.4c); the releases after it are to be signed by the
   project's GitLab CI, which a 6.3.4 server trusts beside the GitHub workflow that signed
-  every release up to 6.3.3.
+  every release up to 6.3.3 - at the project's present path, and at the path of the group
+  `hmailserver` it is to move to, where the certificate must carry the project's id. A server
+  that still has the three GitLab values `UpdateSigningIdentity`, `UpdateSigningIssuer` and
+  `UpdateSourceRepository` set to the GitLab signer's values, which let a server from 6.2.28 to
+  6.3.3 install a GitLab-signed release, trusts the present path alone and would refuse what
+  is signed after the move: clear them once the new version is running
+  ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
 - **If this machine reaches the web through a forward proxy**, set
   `HttpProxy=<host>:<port>` (or `[ipv6]:<port>`) in the `[Settings]` section of
   `hMailServer.INI` - empty, the default, means a direct connection. The update check,

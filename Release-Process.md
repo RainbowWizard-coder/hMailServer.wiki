@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; its status note at the top says why no release can be completed while the chain is on GitHub, and the notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, repeating it where a reader of one step would otherwise miss it. The note is older than 6.3.4, which was built and Authenticode-signed by hand, outside that chain, and published as a GitLab release on 26 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)); the releases after 6.3.4 are to be signed by the project's GitLab CI.
+> Source of truth: [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it: *The release on GitLab*, the release jobs of `.gitlab-ci.yml` for 6.3.5 onwards, written and not yet run, and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 26 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
 
 
 The order below is not advisory. Each rule exists because violating it has
@@ -9,17 +9,100 @@ already cost a release cycle or nearly shipped a defect.
 **Status since 18 September 2026.** GitHub has been unavailable to the project
 since 18 September 2026, and its home has been
 [GitLab](https://gitlab.com/Progressiverobot/hmailserver) since 22 September
-2026. The release chain this checklist describes runs on GitHub: the installer's
-fetched inputs come from the `build-inputs-1` GitHub release (step 11), and the
-draft release, the Linux packages, the SBOMs, Sigstore and Authenticode signing,
-the installer smoke test and the package managers are GitHub Releases and GitHub
-Actions (steps 11 to 13). So no release can be completed until that chain moves,
-which is planned roadmap work and not yet done. The bench steps run as written,
-except that step 9's Code Scanning and Dependabot pages are GitHub's. Step 12's
-commit rule is out of date as well: since 24 September 2026 commits are made as
-Christopher Holloway, the identity of the GitLab account `Progressiverobot`, and
-since 14 September 2026 no approval is required, so a tree that has passed the
-gate lands on `master` by fast-forward, with no pull request.
+2026. Steps 11 to 13 below describe the release chain as it ran on GitHub -
+the draft release, the Linux packages, the SBOMs, Sigstore and Authenticode
+signing, the installer smoke test and the package managers as GitHub Releases
+and GitHub Actions - and are kept as the history of how releases up to 6.3.3
+were made. From 6.3.5 a release is made by the tag's GitLab pipeline instead:
+[The release on GitLab](#the-release-on-gitlab), below, replaces steps 11 and 12
+from the tag on. 6.3.4 was built and Authenticode-signed by hand, between the
+two, and carries no Sigstore bundle. The bench steps run as written; step 9
+reads the scan reports of the commit's GitLab pipeline where it read GitHub's
+Code Scanning and Dependabot pages up to 6.3.3. Step 12's commit rule is out of
+date as well: since 24 September 2026 commits are made as Christopher
+Holloway, the identity of the GitLab account `Progressiverobot`, and since 14
+September 2026 no approval is required, so a tree that has passed the gate lands
+on `master` by fast-forward, with no pull request.
+
+## The release on GitLab
+
+For 6.3.5 onwards. Written on 26 September 2026 and not yet run: the first
+release made this way is also the first test of it, and
+`hmailserver/docs/ContinuousIntegration.md` ("The release") lists what only that
+run can show and the one-time steps the owner takes first. The jobs are in
+`.gitlab-ci.yml`, and `build/check-release-chain.py` holds them to what a server
+built after 6.3.3 needs.
+
+Before the first release, and whenever the project's members or settings
+change, check the protected tag rule (Settings, Repository, Protected tags):
+`v*`, allowed to create: Maintainers, and nobody else. Every server built after
+6.3.3 trusts a bundle signed by any pipeline of a `v` tag of this project,
+whatever `.gitlab-ci.yml` that tag's commit has, so whoever can push such a tag
+can sign a release the servers accept. Nothing in the pipeline can check this.
+
+1. **Steps 1 to 10 below, as written**, with one change: the release notes are
+   the version's section of `CHANGELOG.md`, headed `## [X.Y.Z](...) - <date>`,
+   committed before the tag, because `release-publish` makes the release's notes
+   from it as the tag's own tree has it and refuses a version without one - a
+   pre-release's too, `## [X.Y.Z-rc1](...)`. The installer is not built by hand
+   (step 11): the pipeline builds it, in bench150's checkout, and refuses to if
+   that checkout has a change of its own to a tracked file, or a file git does
+   not track where a build would take it in (`build/ci/windows-installer.ps1`
+   says which).
+2. **Tag the release on `master`**, annotated and signed, and push the tag:
+
+   ```
+   git tag -s vX.Y.Z -m "hMailServer X.Y.Z"
+   git -c gpg.ssh.allowedSignersFile=.gitlab/allowed_signers verify-tag vX.Y.Z
+   git push gitlab vX.Y.Z
+   ```
+
+   A pre-release's tag carries a suffix, `vX.Y.Z-rc1` (step 12 says why).
+   The tag's pipeline runs every gate - the checks, both suites, the package
+   jobs, the SBOMs - and `windows-installer`, which builds the installer on
+   bench150 after `windows-gate` and signs nothing.
+3. **Start `release`** once every job before it has passed, within three days of
+   the tag's pipeline (`linux-build`'s artifact is kept three days; retry
+   `linux-build` otherwise). GitLab offers the button only when every job that
+   can fail the pipeline has passed; it does not wait for the scans that are
+   `allow_failure` (`static-analysis`, `semgrep`, `ci-image-packages`,
+   `dependency-scan`, `repo-hygiene`) or for the manual `db-matrix`, so read the
+   scans first. It refuses, naming why, a tag that is lightweight, not signed by
+   a key in `.gitlab/allowed_signers`, or moved to another commit since the
+   pipeline started, a `Version.h` that does not say the tag's version, a cosign
+   image that is not `gcr.io`'s pinned by digest, a missing Azure setting, and a
+   missing file. Nothing has been signed or sent when it refuses.
+4. **`release-authenticode`, `release-sign` and `release-verify` follow by
+   themselves.** Read `release-verify`'s `verification.md`: the identity must
+   be `https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/vX.Y.Z`,
+   or, once the project has moved to the group, `https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/vX.Y.Z`.
+   Note the repository id it gives: until one release signed before the move
+   shows `86730559`, the project does not move (hmailserver/docs/UpdateFeed.md).
+5. **The installer smoke test**, on the signed installer: download
+   `release-signed/` from `release-sign`'s artifacts to the VMware host and run
+   `bash build/ci/installer-smoke-run.sh <the previous release's installer>
+   release-signed/hMailServer-X.Y.Z-x64.exe`
+   (`hmailserver/docs/ContinuousIntegration.md`, "The installer smoke test").
+   It must pass before the next step.
+6. **Start `release-publish`.** It uploads the six files and their bundles to
+   the package `hmailserver/X.Y.Z`, reads them back, creates the release with a
+   link per file named after it, and checks that the feed the API now gives
+   offers the release to Windows, Debian and RPM servers. `update-feed` then
+   runs `pages` on `master`. Check the site:
+
+   ```
+   python3 build/generate-update-feed.py --check --site https://updates.progressiverobot.com
+   ```
+
+7. **The package managers** (step 13) are still by hand: the manifests job was
+   not ported.
+
+A tag is spent once here too. Before `release-publish`, a job that failed for
+a reason outside the tree - a setting, a tool on bench150, the network - is
+retried at the same tag once the cause is put right. A fault in the tree needs a
+new commit and so a new version. After `release-publish`, a release that is
+wrong is corrected by the next version, not by editing this one: servers may
+already hold its files.
 
 ## The release at a glance
 
@@ -43,8 +126,8 @@ flowchart TB
     FUZZ --> GATE["9. Full regression suite on the<br/>STAMPED binary. Nothing skipped.<br/>Any later change voids it"]
     GATE --> NOTES["10. Release notes - every claim<br/>checked against the diff"]
     NOTES --> INST["11. ISCC on hMailServer64.iss.<br/>Never run the installer here"]
-    INST --> SHIP["12. Land on master, signed annotated tag;<br/>then draft release, SBOM, sign, publish -<br/>GitHub Releases and Actions,<br/>which cannot run now"]
-    SHIP --> PM["13. The package managers,<br/>once the release is published -<br/>a GitHub Actions workflow"]
+    INST --> SHIP["12. Land on master, signed annotated tag;<br/>up to 6.3.3: draft release, SBOM, sign, publish<br/>on GitHub; from 6.3.5: the tag's GitLab pipeline -<br/>release, sign, verify, smoke test, publish"]
+    SHIP --> PM["13. The package managers,<br/>once the release is published -<br/>by hand since the GitHub workflow"]
     PM --> LOOP["14. Close the loop on every issue"]
 
     style F stroke-width:3px
@@ -145,14 +228,16 @@ flowchart TB
    `hmailserver/source/Server/CMakeLists.txt` is **not** on the list, and this
    is the one line of this step worth reading twice: it used to be, and a stamp
    missed there produced Linux packages named at the wrong version, which
-   `sign-release.yml` and the server's own update checker - both of which match
-   those file names by exact equality - would simply never find. It now reads
+   the release jobs (`build/ci/release-chain.py`; the GitHub workflow
+   `sign-release.yml` up to 6.3.3) and the server's own update checker - all of
+   which match those file names by exact equality - would simply never find. It now reads
    `Version.h` with `file(STRINGS)` before `project()`, so there is nothing
    there to stamp.
 
    Then run **`build/check-linux-version-stamp.sh`** (Git Bash, WSL or the
-   runner; it needs no toolchain, which is why the Linux workflow runs it as its
-   first job before anything is compiled). It proves Version.h agrees with
+   runner; it needs no toolchain, which is why the `checkers` job of
+   `.gitlab-ci.yml` runs it before anything is compiled, and `linux-build` again
+   before it packages). It proves Version.h agrees with
    itself, that the CMakeLists still derives rather than declares, that
    `pkgver` matches, and that no version literal has crept back into anything
    else under `platform/packaging/`.
@@ -196,13 +281,16 @@ flowchart TB
    The Linux packages keep the same promise by a different mechanism, and
    what is proven is narrower, so it is stated narrowly. `CMakeLists.txt`
    passes `-ffile-prefix-map=<source>=.` so no absolute path reaches the
-   binary, and the *Linux build* workflow exports `SOURCE_DATE_EPOCH` from
-   the tagged commit's own date, which is what `__DATE__`, the archiver,
-   `dpkg-deb` and `rpmbuild` stamp instead of the clock. Two builds of the
-   same tag on the same runner image therefore produce the same `hmailserver`
-   binary. What is *not* pinned is the image: `ubuntu-latest` moves, and a
-   compiler or a Boost that moved between two runs changes the binary
-   legitimately. The workflow log records the versions it built with, and the
+   binary, and the `linux-build` job of `.gitlab-ci.yml`
+   (`build/ci/linux-build.sh`, as the *Linux build* workflow did on GitHub up
+   to 6.3.3) exports `SOURCE_DATE_EPOCH` from the commit's own date, which is
+   what `__DATE__`, the archiver, `dpkg-deb` and `rpmbuild` stamp instead of
+   the clock. Two builds of the same tag in the same image therefore produce
+   the same `hmailserver` binary. What is *not* pinned is what the image
+   holds: its Ubuntu packages are the archive's of the day it was built (on
+   GitHub, `ubuntu-latest` moved the same way), and a compiler or a Boost that
+   moved between two builds changes the binary legitimately. The job log
+   records the versions it built with, and the
    release notes say "reproducible on the runner image of the day" and give
    the binary's SHA-256 from that log, rather than claiming what the MSVC line
    above can claim. Measured on 8 September 2026: commit 8926f5c3f built twice
@@ -234,14 +322,15 @@ flowchart TB
    with no `-StopOnError`) — every test, nothing skipped. If *anything* changes after this run, the run is void: rebuild
    and re-run. Never abort a run; if one must be stopped, expect step 4 to
    fail and clean up before trusting any result.
-   At this point the Code Scanning and Dependabot alert pages show no open
-   high or critical finding - the thresholds in `SECURITY.md` - or the
-   release waits.
+   At this point the reports of the commit's pipeline - *dependency-scan*,
+   *static-analysis* and *semgrep* (`hmailserver/docs/ContinuousIntegration.md`,
+   "Security scanning") - show no open high or critical finding - the
+   thresholds in `SECURITY.md` - or the release waits. Up to 6.3.3 these were
+   GitHub's Code Scanning and Dependabot alert pages.
 
-   *Now:* those two pages are GitHub's and cannot be read while GitHub is
-   unavailable. Until an automated check runs again, the thresholds are
-   checked by hand, as [[Security Policy]] says under *Vulnerability
-   management policy*.
+   *Now:* no pipeline has run those scans on the project's own runners yet, so
+   until one has, the thresholds are checked by hand, as [[Security Policy]]
+   says under *Vulnerability management policy*.
 10. **README release notes** — every claim checked against the diff. "Fixed"
    means reproduced-then-fixed or negative-control-tested; anything else is
    described as hardening or diagnostics. Unfixed known issues are named as
@@ -259,23 +348,27 @@ flowchart TB
    runtime fetched from the `build-inputs-1` release -
    none of which is in git since 11 September 2026 (run it with `-Verify` to
    check; every file is matched against `hmailserver/docs/third-party-binaries.json`). Never run the installer on
-   the dev machine — validation is the CI smoke-test workflow
-   (`installer-smoke.yml`), which installs it on a throwaway runner, and it is
-   dispatched by hand: after the draft release exists and its installer asset
-   is uploaded, `gh workflow run "Installer smoke test" -f release_tag=vX.Y.Z`,
-   and it must be green **before** the release is published.
+   the dev machine — validation is the installer smoke test, which installs it
+   on a throwaway machine and must pass **before** the release is published:
+   on GitLab, step 5 of [The release on GitLab](#the-release-on-gitlab)
+   (`hmailserver/docs/ContinuousIntegration.md`, "The installer smoke test").
+   Up to 6.3.3 it was the GitHub workflow `installer-smoke.yml` (in the git
+   history at `v6.3.3`), dispatched by hand on a hosted runner once the draft
+   release carried its installer:
+   `gh workflow run "Installer smoke test" -f release_tag=vX.Y.Z`.
 
-   *Now:* the `build-inputs-1` release is on GitHub and unreachable, so a
-   machine that does not already hold those files cannot build the
-   installer, and the smoke test is a GitHub Actions workflow that cannot run.
-12. *Now:* this step is the chain as it ran on GitHub. Since 14 September 2026
-    no approval is required, and since 24 September 2026 commits are made as
-    Christopher Holloway, the identity of the GitLab account `Progressiverobot`;
-    a tree that has passed the gate lands on `master` by fast-forward, with no
-    pull request. The draft release, the Linux packages, the SBOMs, the
-    signing and the smoke test are GitHub Releases and GitHub Actions, and
-    cannot run until the chain moves, which is planned roadmap work and not
-    yet done.
+   *Now:* `build\get-installer-binaries.ps1` fetches the `build-inputs-1` files
+   from the project's package registry on GitLab, where they were re-published
+   byte for byte, so a new machine can build the installer again.
+12. *History: how a release up to 6.3.3 was committed, tagged, published and
+    signed on GitHub, by the workflows that are in the git history at
+    `v6.3.3`. From 6.3.5, [The release on GitLab](#the-release-on-gitlab)
+    replaces this step from the tag on.*
+
+    *Now:* since 14 September 2026 no approval is required, and since 24
+    September 2026 commits are made as Christopher Holloway, the identity of the
+    GitLab account `Progressiverobot`; a tree that has passed the gate lands on
+    `master` by fast-forward, with no pull request.
 
     **Commit** (as chrisholloway5, no co-author trailers - history has been
     rewritten once to remove them, and will be again). `master` is protected:
@@ -299,13 +392,14 @@ flowchart TB
 
     ```
     git tag -s vX.Y.Z -m "hMailServer X.Y.Z"
-    git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag vX.Y.Z
+    git -c gpg.ssh.allowedSignersFile=.gitlab/allowed_signers verify-tag vX.Y.Z
     git push origin vX.Y.Z
     ```
 
     Signing is SSH-based (`git config gpg.format ssh` and `user.signingkey`
     pointing at the public key, set once in the repository's config), and the
-    key must be listed in `.github/allowed_signers` - the signing workflow
+    key must be listed in `.gitlab/allowed_signers` (`.github/allowed_signers`
+    until the move to GitLab) - the signing workflow
     below refuses to sign anything for a tag that is lightweight or that does
     not verify against that file, so an unsigned tag stops the release before
     it has any assets. Every tag up to `v6.2.23-alpha1` was either lightweight or annotated but
@@ -410,7 +504,12 @@ flowchart TB
     And a tag is spent once: a tag that has backed an immutable release cannot back
     another, even after that release is deleted. There is no re-cutting a broken
     release under the same version - it needs the next number.
-13. **The package managers**, once the release is published and its installer
+13. *History: the GitHub workflow `package-managers.yml`, in the git history
+    at `6399e08a5`; it was never ported to GitLab
+    (`hmailserver/docs/ContinuousIntegration.md`, "From GitHub Actions to
+    GitLab CI"), so the manifests are rendered and submitted by hand.*
+
+    **The package managers**, once the release is published and its installer
     signed. The *Package managers* workflow runs itself on `release: published`:
     it downloads the installer the release actually attached, refuses it unless
     its Authenticode signature is valid, computes the SHA-256 from those bytes,
@@ -432,9 +531,10 @@ flowchart TB
     package manager handing out a mismatched hash is a broken install for every
     user of it.
 
-    *Now:* the *Package managers* workflow is a GitHub Actions workflow and
-    cannot run, and the manifests' installer URL is a release asset on GitHub,
-    so neither half of this step can be done until the chain moves.
+    *Now:* the *Package managers* workflow was not ported to GitLab, so both
+    halves of this step are done by hand; `check-package-manifests.py` now
+    checks that the installer URL is a release's file in the project's package
+    registry on GitLab ([[Contributing]], *The checkers*).
 14. **Close the loop**: answer every issue the release resolves (and close
     them), update the ones it does not resolve saying so plainly.
 
@@ -512,8 +612,8 @@ now, carrying the same files, byte for byte, as when they were published on GitH
 these checks work exactly as they did; nothing in them contacts GitHub:
 
 ```
-# the tag was signed by the key in .github/allowed_signers
-git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.28
+# the tag was signed by the key in .gitlab/allowed_signers (.github/ until the move to GitLab)
+git -c gpg.ssh.allowedSignersFile=.gitlab/allowed_signers verify-tag v6.2.28
 
 # the installer is the blob the workflow signed, from this repository's OIDC identity
 cosign verify-blob \
@@ -525,9 +625,9 @@ cosign verify-blob \
 
 Every release up to 6.3.3 was signed keylessly, through GitHub's OIDC identity, and
 recorded in Rekor; there is no long-lived private key to steal. Only GitHub Actions can
-issue that identity, so no later release can carry it while GitHub is unavailable, and
-[[Security Policy]] will say which identity a later release carries when the chain
-moves. What Sigstore does **not** give you is a SmartScreen-quiet download, because
+issue that identity, so no later release can carry it; 6.3.4 carries no bundle, and
+[[Security Policy]] gives the identity the releases from 6.3.5 are to carry, from the
+project's GitLab CI, at its present path and at the group's it is to move to. What Sigstore does **not** give you is a SmartScreen-quiet download, because
 Windows does not read Sigstore bundles; that is Authenticode, which the installer has
 carried since 6.3.1 (see *Authenticode* below).
 
@@ -577,8 +677,83 @@ refuses unsigned binaries outright stops being a wall. For a mail server, whose
 users are disproportionately administrators on policy-managed Windows, the second
 is the one that matters.
 
-The `authenticode` job in `sign-release.yml` signs the installer with **Azure
-Artifact Signing** - the service formerly called Trusted Signing - and does
+### On GitLab, from 6.3.5
+
+The `release-authenticode` job (`build/ci/windows-authenticode.ps1`, on bench150)
+signs the installer with **Azure Artifact Signing** through SignTool and
+Microsoft's Artifact Signing plugin, with an RFC 3161 timestamp from
+`http://timestamp.acs.microsoft.com`, and holds no secret: the job's GitLab ID
+token, with the audience `api://AzureADTokenExchange`, is what Microsoft Entra
+ID accepts through a federated credential in place of a client secret. It stops
+before sending anything while a setting is missing, naming it, and when Entra
+refuses the token it prints Entra's own answer, which names the subject the
+token carried. What the owner creates, once:
+
+1. **The federated credential**, on the app registration that holds the
+   *Artifact Signing Certificate Profile Signer* role on the certificate profile
+   (the one used for 6.3.1 to 6.3.4 will do). A GitLab ID token's subject for a
+   tag is `project_path:Progressiverobot/hmailserver:ref_type:tag:ref:vX.Y.Z`,
+   and its issuer `https://gitlab.com`. An ordinary federated credential matches
+   one subject exactly - Entra ID allows no wildcard in it - so either:
+
+   * **a flexible federated credential** (in preview on 26 September 2026),
+     which matches every release tag at once and, as Entra requires for GitLab,
+     the project's id as well. Save this as `credential.json` and post it to the
+     app registration with the Azure CLI, as someone who may edit it:
+
+     ```json
+     {
+       "name": "gitlab-hmailserver-release-tags",
+       "issuer": "https://gitlab.com",
+       "audiences": ["api://AzureADTokenExchange"],
+       "claimsMatchingExpression": {
+         "value": "claims['sub'] matches 'project_path:Progressiverobot/hmailserver:ref_type:tag:ref:v*' and claims['project_id'] eq '86730559'",
+         "languageVersion": 1
+       }
+     }
+     ```
+
+     ```
+     az rest --method POST --uri "https://graph.microsoft.com/beta/applications/<the app registration's object id>/federatedIdentityCredentials" --headers "Content-Type=application/json" --body "@credential.json"
+     ```
+
+     The portal offers the same under the app registration's Certificates &
+     secrets, Federated credentials, *Other issuer*. `v*` matches any tag the
+     project protects as a release tag, and only a Maintainer can push one;
+   * or, without the preview, **one ordinary credential per release**, made
+     before its tag is pushed: issuer `https://gitlab.com`, subject
+     `project_path:Progressiverobot/hmailserver:ref_type:tag:ref:vX.Y.Z`,
+     audience `api://AzureADTokenExchange`. An app registration holds at most
+     twenty, so remove the old ones.
+
+   Setting the project's ID token subject to begin with its id instead of its
+   path (the project's `ci_id_token_sub_claim_components`, `["project_id",
+   "ref_type", "ref"]`, through GitLab's API) makes the subject
+   `project_id:86730559:ref_type:tag:ref:vX.Y.Z`, which no rename or transfer
+   can give to another project; the credential's expression then matches
+   `project_id:86730559:ref_type:tag:ref:v*`. Sigstore does not use the subject,
+   so this changes nothing for the bundles.
+2. **Five CI/CD variables** of the project (Settings, CI/CD, Variables), each
+   *protected*, so that only a protected ref's pipeline - a `v*` tag - reads
+   them. None is a secret: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` (the app
+   registration's application id), `ARTIFACT_SIGNING_ENDPOINT`
+   (`https://neu.codesigning.azure.net`), `ARTIFACT_SIGNING_ACCOUNT` and
+   `ARTIFACT_SIGNING_PROFILE`. The pipeline needs no client secret; the
+   `AZURE_CLIENT_SECRET` of the GitHub workflow has no counterpart here.
+3. **The Artifact Signing Client Tools on bench150**, for the machine, as an
+   administrator: `winget install --exact --id
+   Microsoft.Azure.ArtifactSigningClientTools --scope machine`.
+
+The job then checks the signature is `Valid`, carries the timestamp, and left
+the version resource as it was, before `release-sign` signs the same bytes with
+Sigstore. What signing buys and what it does not is the same as below.
+
+### On GitHub, up to 6.3.3
+
+The `authenticode` job in `sign-release.yml` (the GitHub workflow, in the git
+history at `v6.3.3`) signed the installer with **Azure Artifact Signing** - the
+service formerly called Trusted Signing. The rest of this section is written as
+it stood then. The job does
 nothing at all until these exist. It is deliberately silent-but-visible: it
 writes a notice on every release saying the installer is unsigned, and lets the
 release proceed. It runs BEFORE the cosign job, which is not arbitrary: it

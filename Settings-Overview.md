@@ -584,7 +584,9 @@ fails with `The update feed answered HTTP 404.` until `UpdateFeedUrl` names
 repository's release workflow on GitHub, which signed no release after 6.3.3. **Since 6.3.4** the default
 feed is `https://updates.progressiverobot.com`, which GitLab Pages serves from the project's releases, and
 the server trusts two signers: that GitHub workflow, for a release no later than 6.3.3, and the project's
-GitLab CI pipeline for a `v*` tag, which is to sign the releases after 6.3.4 and has signed none yet. 6.3.4
+GitLab CI pipeline for a `v*` tag, which is to sign the releases after 6.3.4 and has signed none yet - at
+the project's present path, and at the path of the group `hmailserver` it is to move to, where the
+certificate must also carry the project's id. 6.3.4
 itself carries no Sigstore bundle, so no server's live update installs it; it is installed by hand
 ([[Upgrading hMailServer]] 18.4c,
 [UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).

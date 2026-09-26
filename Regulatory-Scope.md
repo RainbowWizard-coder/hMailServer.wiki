@@ -1,7 +1,7 @@
 Regulatory scope determination
 ==============================
 
-> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the repository document has since caught up with four of the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries and what runs on GitLab. **One thing it says is out of date, in the repository document too:** the paragraph on what the release half of its list depends on says that until the GitHub workflows run somewhere else a release can be re-hosted but not cut, and that no release after 6.3.3 can be signed either way. 6.3.4 was built and Authenticode-signed by hand, without them, and published on GitLab on 26 September 2026 with no Sigstore bundle, so no server's live update installs it and it is installed by hand; the update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages, and the releases after 6.3.4 are to be signed by the project's GitLab CI. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions.
+> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, and brought up the same day to the repository document as batch40 changes it, which has caught up with the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries, what runs on GitLab and, last, what the release half of its list depends on: 6.3.4 was built and Authenticode-signed by hand, with no Sigstore bundle, and the GitLab release jobs that replace the GitHub workflows, for 6.3.5 onwards, are written and have not run. The GitHub workflows it names are in the git history at `v6.3.3`. The update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions.
 
 **Status: out of scope as a manufacturer. Reviewed 12 August 2026.**
 
@@ -220,7 +220,8 @@ for a security-relevant product and they would be prerequisites if scope ever
 changed:
 
 * SPDX and CycloneDX SBOMs attached to every release up to 6.3.3
-  ([`sbom.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/sbom.yml)), including the native
+  (the GitHub workflow `sbom.yml`, in the git history at `v6.3.3`; on GitLab the
+  `linux-sbom` job makes them), including the native
   dependencies — OpenSSL, Boost and libpq — that a source-tree scan does not see.
   That matters for exactly the purpose an SBOM has: without them, anyone checking a
   release against a CVE feed would have concluded this server does not link OpenSSL.
@@ -233,15 +234,15 @@ changed:
   needs it ([`third-party-binaries.json`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json),
   explained in [Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md)). Until 18 September
   2026 every push and pull request ran
-  [`verify-binary-provenance.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/verify-binary-provenance.yml),
-  which failed if a binary appeared that the inventory did not describe, or one it
+  the GitHub workflow `verify-binary-provenance.yml` (in the git history at
+  `v6.3.3`), which failed if a binary appeared that the inventory did not describe, or one it
   lists as fetched was committed after all. The SBOM answers "what does this link
   against"; this answers the separate question "what unreviewable files are in
   the source tree, and who made them".
 * **Every release asset up to 6.3.3 signed**, with Sigstore cosign, keyless via
   OIDC, the signature recorded in the public Rekor transparency log and verified in
   the same job so a malformed bundle cannot reach a user
-  ([`sign-release.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/sign-release.yml)). Keyless
+  (the GitHub workflow `sign-release.yml`, in the git history at `v6.3.3`). Keyless
   deliberately: for a single-maintainer project a long-lived signing key held in CI
   is itself the thing most worth stealing.
 * **The Windows installer Authenticode-signed since 6.3.1** (11 September 2026),
@@ -276,16 +277,19 @@ changed:
   configured window after a backup. The Roadmap's Product Liability Directive row
   was closed on 7 September 2026 against this document's determination.
 
-What the release half of this list now depends on: the SBOMs, the Sigstore
-signatures, the Authenticode signature and the provenance check are all made by
-GitHub Actions workflows, the Azure identity that signs the installer was reached
-through GitHub Actions' secrets, and an installed server accepts an update only
-when its Sigstore bundle names that workflow's GitHub identity. None of the
-workflows has run since GitHub suspended the project's account on 18 September
-2026, so until they run somewhere else a release can be re-hosted but not cut:
-the releases up to 6.3.3 are on GitLab with their original signatures, and no
-later one can be signed either way. Moving the chain off a single forge is its own
-row in [Roadmap2.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md), *The release chain off a single forge*.
+What the release half of this list now depends on: up to 6.3.3 the SBOMs, the
+Sigstore signatures, the Authenticode signature and the provenance check were all
+made by GitHub Actions workflows, the Azure identity that signs the installer was
+reached through GitHub Actions' secrets, and a server up to 6.3.3 accepts an
+update only when its Sigstore bundle names that workflow's GitHub identity. None
+of the workflows has run since GitHub suspended the project's account on 18
+September 2026. The releases up to 6.3.3 are on GitLab with their original
+signatures; 6.3.4 was built and Authenticode-signed by hand and carries no
+Sigstore bundle or provenance; and the GitLab release jobs that replace the
+workflows, for 6.3.5 onwards, are written and have not run
+([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#the-release)). Moving the
+chain off a single forge is its own row in [Roadmap2.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md),
+*The release chain off a single forge*.
 
 What in this document is checkable, and what is not
 --------------------------------------------------
@@ -308,7 +312,9 @@ asset, then `verify-blob` in the same job), `.github/workflows/codeql.yml`,
 `.github/workflows/verify-binary-provenance.yml` (run against this tree: 40
 manifest entries, 40 binaries found, 0 unlisted, every hash matching the bytes
 stored in git), `.github/SECURITY.md`, and
-`WebServicesServer`'s `/.well-known/security.txt` handler.
+`WebServicesServer`'s `/.well-known/security.txt` handler. (Those paths are as they
+were that day: the workflows are in the git history at `v6.3.3`, and the policy
+is `SECURITY.md` at the repository root.)
 
 Re-checked 25 September 2026, for the move off GitHub: no tracked file is a binary
 by the provenance workflow's own detector (its extension set, and its PE, ELF and

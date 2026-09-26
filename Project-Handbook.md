@@ -234,12 +234,13 @@ bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is
 
 ## 8. CI workflows and required checks
 
-*Now:* none of these runs. They are GitHub Actions workflows, kept in `.github/workflows/` in case
-GitHub returns, and GitLab reads none of them. Since 25 September 2026 `.gitlab-ci.yml` ports what
-they checked to GitLab CI - the checkers listed in [[Contributing]] under *The checkers* on GitLab's
+*Now:* none of these runs. They were GitHub Actions workflows, and since 26 September 2026 `.github/` is gone
+from the tree: they are in the git history at `v6.3.3`. Since 25 September 2026 `.gitlab-ci.yml` ports
+what they checked to GitLab CI - the checkers listed in [[Contributing]] under *The checkers* on GitLab's
 shared runners, and the Linux build, both regression suites, the packages, the SBOMs and the
-security scans on the project's own runners - except the release chain, whose `release` job is a
-placeholder ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
+security scans on the project's own runners - and since 26 September 2026 the release chain too, as the `release`
+jobs for 6.3.5 onwards, written and not yet run
+([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
 GitHub repository's: on GitLab `master` is protected, no approval is required, and changes land by
 fast-forward. This section is the GitHub repository as it stood on 4 September 2026.
 
@@ -384,10 +385,11 @@ Two structural facts about that table:
 ## 9. Release process (outline)
 
 *Now:* the draft release, the Linux packages, the SBOMs, the signing, the installer smoke test and
-the package managers were GitHub Releases and GitHub Actions, and the installer's fetched inputs come
-from the `build-inputs-1` release, which the script still fetches from GitHub, so steps 11 and 12 do
-not run as written until the chain moves, which is planned roadmap work and not yet done. 6.3.4 was
-built and Authenticode-signed by hand outside that chain, and published as a GitLab release on
+the package managers were GitHub Releases and GitHub Actions. Since 26 September 2026 the installer's fetched
+inputs come from the `build-inputs-1` files in the project's package registry on GitLab, and from 6.3.5
+a release is to be made by the tag's GitLab pipeline, whose release jobs are written and have not run
+([[Release Process]], *The release on GitLab*); steps 11 and 12 below are how the releases up to 6.3.3
+were made. 6.3.4 was built and Authenticode-signed by hand outside either chain, and published as a GitLab release on
 26 September 2026 with no Sigstore bundle. Since 14 September
 2026 no approval is required, and since 24 September 2026 commits are made as Christopher Holloway;
 a tree that has passed the gate lands on `master` by fast-forward, with no pull request.
@@ -426,9 +428,11 @@ Mechanics that are facts rather than advice:
 release up to 6.3.3 was first published on GitHub, and GitLab's releases page carries the same files,
 byte for byte, with the same signatures and Sigstore bundles, so the checks below verify them exactly
 as they did. The signing identity names GitHub's workflow because that is where those files were
-signed; only GitHub Actions can issue it, so no later release can carry it while GitHub is
-unavailable ([[Security Policy]], *Verifying a release*). 6.3.4 carries an Authenticode signature
-and no Sigstore bundle; the releases after 6.3.4 are to be signed by the project's GitLab CI.
+signed; only GitHub Actions can issue it, so no later release can carry it ([[Security Policy]],
+*Verifying a release*, which gives the identity the releases from 6.3.5 are to carry). 6.3.4 carries
+an Authenticode signature and no Sigstore bundle; the releases after 6.3.4 are to be signed by the
+project's GitLab CI. Since 26 September 2026 the tag-signing keys are in `.gitlab/allowed_signers`, so the tag
+check below reads `gpg.ssh.allowedSignersFile=.gitlab/allowed_signers` in a current clone.
 
 - Tag signature: `git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.24` (source: SECURITY.md:86-92; .github/allowed_signers:5)
 - Asset signature: `cosign verify-blob --bundle hMailServer-x.y.z-x64.exe.cosign.bundle --certificate-identity-regexp '^https://github\.com/Progressiverobot/hmailserver/' --certificate-oidc-issuer https://token.actions.githubusercontent.com hMailServer-x.y.z-x64.exe` (source: SECURITY.md:94-104; sign-release.yml:30-36)
@@ -451,7 +455,8 @@ and no Sigstore bundle; the releases after 6.3.4 are to be signed by the project
 ## 12. Governance
 
 *Now:* GOVERNANCE.md at master 540347500 names two maintainers, Christopher Holloway and Zain Ul
-Abidin, and its status note says that where it describes the GitHub repository - the ruleset and its
+Abidin (`zainulabidin1990` on GitLab), and since 26 September 2026 it says release tags are
+created by Christopher Holloway, as the `Progressiverobot` account, alone. Its status note says that where it describes the GitHub repository - the ruleset and its
 approvals, repository admin, private vulnerability reporting - it describes how the project ran
 there; on GitLab no approval is required, `master` is protected, and a change that has passed the
 gate lands by fast-forward. [[Governance]] copies it. The bullets below are GOVERNANCE.md on
