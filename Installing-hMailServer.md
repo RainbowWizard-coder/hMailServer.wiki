@@ -237,9 +237,9 @@ server. Minimum five characters, and the two boxes must match.
 **This page is skipped** when the `server` component is not selected, when a password is
 already present in the ini (you cannot change it here — use the Control Panel), or when one
 arrived on the command line with `/adminpassword` or, since 6.3.4, in the environment variable
-`HM_ADMIN_PASSWORD`. Since 6.3.4 the password may hold any character, a space or a double quote
-included: the installer has the server store it as PBKDF2 and hands it to the database tools in
-`HM_ADMIN_PASSWORD`, never on a command line (step 4 below).
+`HM_ADMIN_PASSWORD`. Since 6.3.4 a space, a double quote or a backslash in the password reaches
+the database step as it was typed: the installer has the server store it as PBKDF2 and hands it
+to the database tools in `HM_ADMIN_PASSWORD`, never on a command line (step 4 below).
 
 > **Set one.** Use a long, unique password and store it in a password manager. Anyone with
 > it owns every mailbox on the server. And an installation with *no* administrator password
@@ -441,7 +441,7 @@ and one is used by the server's own update helper.
 | `/COMPONENTS="…"` | Comma-separated: `server`, `admintools`, `controlpanel` | Omit to get the full installation |
 | `/useinternaldbms=true\|false` | `true` (the default) uses the bundled SQL Server Compact database; `false` when pointing at an existing MySQL, MariaDB, PostgreSQL or MS SQL server | Read in `InitializeWizard` |
 | `/adminpassword=<password>` | Sets the administrator password the wizard page would have asked for | At least five characters, or setup refuses to start. Without it, and without `HM_ADMIN_PASSWORD`, the key is left out of the ini entirely. Inno Setup drops every double quote from its command line, and anybody listing processes can read the switch while setup runs |
-| `HM_ADMIN_PASSWORD` *(an environment variable, since 6.3.4)* | The same password, read when neither `/adminpassword` nor `/upgradetoken` is given | Takes any character. Set it in an elevated prompt: setup started without administrator rights elevates itself through the UAC prompt, and the variable does not cross it |
+| `HM_ADMIN_PASSWORD` *(an environment variable, since 6.3.4)* | The same password, read when neither `/adminpassword` nor `/upgradetoken` is given | Carries a double quote, which `/adminpassword` cannot, and is on no command line. Set it in an elevated prompt: setup started without administrator rights elevates itself through the UAC prompt, and the variable does not cross it |
 | `/upgradetoken=<token>` | The single-use token the server issues to its own update helper, handed to the database tool as its credential (`token:<token>` in `HM_ADMIN_PASSWORD` since 6.3.4; `password:token:<token>` on its command line before) | Not something you pass by hand. It is **never** written to the ini |
 | `/profile=<name>` | *Since 6.3.4.* The setting profile a **new** installation starts in: `office`, `gateway`, `relay`, `sender`, or `none` for the shipped settings (below) | Ignored on an upgrade and on a database that is already in service. A profile that could not be applied is said in the log, and the installation still succeeds with the shipped settings |
 | `/serviceaccount=virtual\|localsystem\|keep` | *Since 6.3.4.* The account the service runs as, the service account page's answer | Without it, a new installation gets `NT SERVICE\hMailServer` and an upgrade keeps what it has. A silent move leaves the service on LocalSystem when the configuration names a folder or key file outside the folders it may grant, since nobody is there to approve it. Anything else is ignored, and said in the log |
@@ -476,7 +476,7 @@ successful install. The tools' own codes, which end up in the log:
 > there to answer, and hung the install indefinitely. Both paths forward it now, and the
 > shared `Authenticator` *fails* rather than prompting under `/silent`, so the worst case is
 > a reported exit code instead of a wait with no end. Since 6.3.4 it goes in the tools'
-> environment, `HM_ADMIN_PASSWORD`, not on their command lines, so every character arrives as it
+> environment, `HM_ADMIN_PASSWORD`, not on their command lines, so the password arrives as it
 > was typed.
 
 #### The setting profile page (since 6.3.4)

@@ -438,9 +438,12 @@ flowchart TB
    what they wrote (`python3 build/ci/security-gate.py --artifacts <dir>`).
    Up to 6.3.3 these were GitHub's Code Scanning and Dependabot alert pages.
 
-   *Now:* no pipeline has run those scans on the project's own runners yet, so
-   until one has, the thresholds are checked by hand, as [[Security Policy]]
-   says under *Vulnerability management policy*.
+   *Now:* the first pipeline of 26 September 2026, on master `40c7d3e0c`, ran
+   *dependency-scan*, *static-analysis* and *semgrep* on the project's own runners, and all three
+   failed, which they may do without failing the pipeline: GitLab refused the reports of two,
+   and *static-analysis* and *semgrep* reported findings beyond their baselines
+   ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). *semgrep-sast* came in the batch after it. No pipeline has run on a release tag
+   yet, so for a release made by hand the scans are run on linix and gated as above.
 10. **README release notes** — every claim checked against the diff. "Fixed"
    means reproduced-then-fixed or negative-control-tested; anything else is
    described as hardening or diagnostics. Unfixed known issues are named as
@@ -477,8 +480,11 @@ flowchart TB
 
     *Now:* since 14 September 2026 no approval is required, and since 24
     September 2026 commits are made as Christopher Holloway, the identity of the
-    GitLab account `Progressiverobot`; a tree that has passed the gate lands on
-    `master` by fast-forward, with no pull request.
+    GitLab account `Progressiverobot`; up to 6.3.4 a tree that passed the gate landed on
+    `master` by fast-forward, with no pull request. From the first landing after 6.3.4 a
+    batch reaches `master` through a GitLab merge request, signed off, once somebody other
+    than its author has approved it, unless the owner overrides that for one landing, which
+    is recorded ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "Landing on master").
 
     **Commit** (as chrisholloway5, no co-author trailers - history has been
     rewritten once to remove them, and will be again). `master` is protected:
