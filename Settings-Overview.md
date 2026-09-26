@@ -1,21 +1,20 @@
 # Settings Overview
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The sections on the tree after 6.3.3 were read again against master `540347500` on 24 September 2026.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The sections on what 6.3.4 changed were read again against master `540347500` on 24 September 2026, and against `92b8f9f63`, the tree 6.3.4 (the latest release, 26 September 2026, schema 6103) was cut from, when 6.3.4 was published; the new `hm_settings` rows of 6.3.4, and the secrets now sealed in the database, are in the last two subsections of *Two stores*.
 
 
 Everything here is also editable in the Control Panel. On 6.3.3 a change is saved at
-once and applies at the next start or reinitialise; in the tree after 6.3.3 most apply
+once and applies at the next start or reinitialise; since 6.3.4 most apply
 the moment they are saved, and each field says when it applies
-([below](#in-the-tree-after-633-a-save-applies-it)). File: `Bin\hMailServer.INI`,
+([below](#since-634-a-save-applies-it)). File: `Bin\hMailServer.INI`,
 section `[Settings]`. Values shown are the defaults.
 
-> **In the tree after 6.3.3 and not yet released, the file stops being the place these are
-> changed.** From schema 6042 the database is the store for every key shown on this page in
-> an `[Settings]` block, and the section in the file is a copy the server keeps current. The
-> `ini` blocks below still show each key under the name it has always had, and on 6.3.3 -
-> the current release - editing the file is still how it works. What changes, and how a
-> setting is changed instead, is under
-> [In the tree after 6.3.3: the database is the store](#in-the-tree-after-633-the-database-is-the-store).
+> **Since 6.3.4, the file is no longer the place these are changed.** From schema 6042 the
+> database is the store for every key shown on this page in an `[Settings]` block, and the
+> section in the file is a copy the server keeps current. The `ini` blocks below still show
+> each key under the name it has always had; on 6.3.3 and earlier, editing the file is still
+> how it works. What changes, and how a setting is changed instead, is under
+> [Since 6.3.4: the database is the store](#since-634-the-database-is-the-store).
 
 This page is the tour. The [[Settings Reference]] is the map: every one of the 242
 `[Settings]` keys, plus `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]`,
@@ -36,15 +35,14 @@ A setting on this page lives in one of two places, and which one is history rath
   REST route (`/api/v1/settings/ini/{name}`). **In 6.3.3** they live in
   `[Settings]` in `hMailServer.ini`, and since schema 6011 every one is **mirrored** into `hm_inisettings`
   so that a backup and a Control Panel on another machine can see it - but the file is what the server
-  reads. **In the tree after 6.3.3 and not yet released** the table is the store and the file is its copy;
-  see [below](#in-the-tree-after-633-the-database-is-the-store).
+  reads. **Since 6.3.4** the table is the store and the file is its copy;
+  see [below](#since-634-the-database-is-the-store).
 
 The consequence to know on 6.3.3: a change to a file setting is saved now and applied when the service
-next starts, and two servers cannot share one file. **In the tree after 6.3.3 and not yet released both
-halves have gone.** The database is the store (schema 6042), and a save publishes: 211 of the keys are in
+next starts, and two servers cannot share one file. **Since 6.3.4 both halves have gone.** The database is the store (schema 6042), and a save publishes: 211 of the keys are in
 effect when the save returns, 28 wait for a reinitialise - the listeners, their TLS contexts and a few
 more - and 2 for a restart, each marked, listed while it waits, and applied with one click
-([below](#in-the-tree-after-633-a-save-applies-it); the Roadmap2 row was closed on 23 September 2026).
+([below](#since-634-a-save-applies-it); the Roadmap2 row was closed on 23 September 2026).
 
 **The direction is settled, and dated: from 15 September 2026 a new setting goes in the database.** The
 rule is written where a contributor meets it, in
@@ -62,11 +60,11 @@ the next service start, where a change in the database can be published to the r
 
 On every release up to and including 6.3.3, **these keys are read from the file**, and if this page tells
 you a key lives in the file, on 6.3.3 it lives in the file. The migration that flips which store is the
-truth is in the tree after 6.3.3 and not yet released, and is the next section.
+truth is in 6.3.4, and is the next section.
 
-### In the tree after 6.3.3: the database is the store
+### Since 6.3.4: the database is the store
 
-**Not in a published release.** Schema 6042 carries no table change - `hm_inisettings` has had the right
+**New in 6.3.4.** Schema 6042 carries no table change - `hm_inisettings` has had the right
 shape since 6011 - and the version step is the whole of it: a 6.3.3 server, which would let the file win,
 refuses a database at 6042 or later (HM5011, "too new"), and the new server refuses one that is older.
 `IniSettingStore` (`Common/Application/IniSettingStore.cpp`) is the code behind every sentence here.
@@ -128,8 +126,9 @@ What that means for an administrator:
 * **`PasswordPepper` is the exception that stays in the file.** It exists to be somewhere the password
   hashes are not, so it is never stored in the database and never written into a backup; it is changed in
   the file, or over COM or REST, which write only the file. See [[Security Hardening]] §17.2.
-* **The file keeps what is needed before the database is open**: `[Directories]`, `[Database]`,
-  `[Security]` (the administrator password and its second factor) and `[GUILanguages]`, which are read
+* **The file keeps what is needed before the database is open**: `[Directories]`, `[Database]`
+  (with, since 6.3.4, `UpgradeOnStart`, `TlsMode` and `TlsCaFile`), `[Security]` (the administrator
+  password, its second factor and, since 6.3.4, the stored-secrets key) and `[GUILanguages]`, which are read
   from the file and nowhere else. `[LDAP]`, `[SendingLimits]` and `[SendingLimitsOverrides]` also stay in
   the file for now, read by their own code and not through the store. The server adds a
   `[SettingsStore]` section of two keys, `Store=database` and a `ReadMe` sentence saying all of this, so
@@ -138,21 +137,21 @@ What that means for an administrator:
   mistaken for an edit at every start.
 * **The rule is held by a checker.** `build/check-ini-coverage.py` compares the keys the server reads with
   `build/ini-settings-baseline.txt` and fails a new `[Settings]` key, with the rule quoted. The baseline
-  held 263 keys when the store landed - 238 `[Settings]` keys, the literal reads - and holds 267 at
-  master of 24 September 2026: 241 `[Settings]` keys, the three `PasswordHash*` work factors now counted,
-  and 26 in the four bootstrap sections, among them `[Database] UpgradeOnStart`, the one key added since.
-  `UseLanguage`, read per call, is the 242nd `[Settings]` key and has no line. Each line now also carries
-  the key's shipped default, when a save applies it and the deepest level it may be set at. The checkers
-  ran in GitHub's workflows, which have not run since 18 September 2026; they are run by hand until the
-  project has CI on GitLab.
+  held 263 keys when the store landed - 238 `[Settings]` keys, the literal reads - 267 at master of 24
+  September 2026, and **270 in 6.3.4**: 241 `[Settings]` keys, the three `PasswordHash*` work factors now
+  counted, and 29 in the four bootstrap sections, among them the four added since the store, each to be
+  read before the database can be - `[Database] UpgradeOnStart`, `TlsMode` and `TlsCaFile` and
+  `[Security] StoredSecretsKey`. `UseLanguage`, read per call, is the 242nd `[Settings]` key and has no
+  line. Each line also carries the key's shipped default, when a save applies it and the deepest level it
+  may be set at. The checkers ran in GitHub's workflows until 18 September 2026 and by hand after; the
+  project's own `.gitlab-ci.yml` defines a `checkers` job for them.
 
-The regression fixture for the store is `IniSettingsMirror`; it ran in the full Windows gate of the tree at
-`3233b0cc4` - 2,410 tests, 2,402 passed, none failed, 8 skipped - and in every gate since, the latest batch
-33's of 24 September 2026: 3,390 tests in two halves, none failing.
+The regression fixture for the store is `IniSettingsMirror`; it ran in the full Windows gate at
+`3233b0cc4` - 2,410 tests, 2,402 passed, none failed, 8 skipped - and in every gate since.
 
-### In the tree after 6.3.3: a save applies it
+### Since 6.3.4: a save applies it
 
-**Not in a published release.** Since 23 September 2026 the `[Settings]` values are one immutable block the
+**New in 6.3.4.** The `[Settings]` values are one immutable block the
 server swaps in one step, and **a save publishes**: the store takes the value, the server rebuilds its
 settings from the rows, and every key whose readers can take a new value is in effect when the save returns,
 whether it came over COM, REST, `hmctl`, the Deck or the Control Panel. Each key carries a mark, the fifth field of
@@ -162,7 +161,7 @@ its line in `build/ini-settings-baseline.txt`, decided from the code that reads 
 |---|---|---|
 | `now` | 211 | Applies on save. Its readers ask for the value when they use it, or a subscriber takes the new one - the greylist cleaner's period, the backup schedule, the OpenTelemetry exporters, the CalDAV and CardDAV redirects, the two per-minute rate limits |
 | `reinitialize` | 28 | Waits for a reinitialise, because it is bound into something the servers build when they start: the REST, metrics, web-services and ManageSieve listeners' addresses, ports, credentials and certificates, the six TLS context keys, `MaxNumberOfExternalFetchThreads`, `DatabaseStatementTimeout`, `AcmeEnabled` and `AcmeCertificateDirectory` |
-| `restart` | 2 | Waits for the service to restart: `ServiceAccountName` and `ServiceAccountPassword`, which `hMailServer.exe /Register` reads with no database open. Every bootstrap key - `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]` - is `restart` too, and is never in the store |
+| `restart` | 2 | Waits for the service to restart: `ServiceAccountName` and `ServiceAccountPassword`. `hMailServer.exe /Register` read them with no database open up to the service-account change of 6.3.4; since then it takes the account from its command line alone, and the two keys are still read and no longer used for it ([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). Every bootstrap key - `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]` - is `restart` too, and is never in the store |
 
 A key marked `reinitialize` or `restart` whose stored value is not the value the server runs on is
 **pending**, recomputed at every request rather than remembered:
@@ -186,9 +185,9 @@ this is told apart by the COM member being unknown, and the Control Panel then m
 restart**, as that server behaves. `hmailserver/docs/SettingsApply.md` has the reason for every key that is
 not `now`.
 
-### In the tree after 6.3.3: one value, three levels
+### Since 6.3.4: one value, three levels
 
-**Not in a published release** (schema 6088, 23 September 2026). Twenty-seven settings may be set for the
+**New in 6.3.4** (schema 6088). Twenty-seven settings may be set for the
 server, for a domain and for an account, and every place that shows one shows the value **in effect** and
 **where it came from**: for an account, its own value, else its domain's, else the server's. Every setting on
 the list is one of three kinds, and the kind decides how the levels combine and who may set them:
@@ -221,15 +220,15 @@ COM's `SettingOverride`. Of the store's keys only `QuotaWarningPercent` has leve
 every level. `hmailserver/docs/SettingLevels.md` has the table of all twenty-seven, with where each level is
 held, the code that resolves it and the test that proves it.
 
-### In the tree after 6.3.3: every setting from the environment
+### Since 6.3.4: every setting from the environment
 
-**Not in a published release** (23 September 2026). Every setting has a name in the environment, by one rule
+**New in 6.3.4.** Every setting has a name in the environment, by one rule
 and no table:
 
 | Variable | Sets |
 |---|---|
 | `HM_SETTING_<key>` | the `[Settings]` key `<key>`, one of the 241 of the baseline, matched without case - `HM_SETTING_MaxSubmissionsPerIPPerMinute=30` |
-| `HM_PROPERTY_<name>` | the `hm_settings` row `<name>`, one of the 250 this build reads - `HM_PROPERTY_maxmessagesize=20480` |
+| `HM_PROPERTY_<name>` | the `hm_settings` row `<name>`, one of the rows this build reads - `HM_PROPERTY_maxmessagesize=20480` |
 | `HM_SETTING_<key>_FILE`, `HM_PROPERTY_<name>_FILE` | the same, with the value read from the file the variable names - a Kubernetes Secret or a Compose secret mounted as a file; at most 64 KB of UTF-8 |
 
 `hmailserver --apply-environment` (and `hMailServer.exe --apply-environment` on Windows) reads the variables,
@@ -249,11 +248,11 @@ The environment sets the server level only; a domain's or an account's own value
 not the environment's, and the `_FILE` form of such a setting is refused.
 `hmailserver/docs/EnvironmentConfiguration.md`, and [[Running in a Container]].
 
-### In the tree after 6.3.3: profiles
+### Since 6.3.4: profiles
 
-**Not in a published release** (23 September 2026). A **profile** is the set of settings that makes a server
-the kind it is, named, with the reason for each. Four ship, as documents in the tree
-(`Common/Application/Profiles/<name>.json`):
+**New in 6.3.4.** A **profile** is the set of settings that makes a server
+the kind it is, named, with the reason for each. Four ship, as documents built into the server
+(`Common/Application/Profiles/<name>.json` in the source):
 
 | Profile | For | Entries |
 |---|---|---|
@@ -274,9 +273,9 @@ leaving alone a setting an administrator has changed since (`POST /api/v1/settin
 checklist's first item, the Deck, the Control Panel, the installer's last page, and the container's
 `HM_PROFILE`. `hmailserver/docs/Profiles.md` has every entry of the four, with its reason.
 
-### In the tree after 6.3.3: what this server has changed from stock
+### Since 6.3.4: what this server has changed from stock
 
-**Not in a published release.** Every setting whose value is not the one this version ships, with the shipped
+**New in 6.3.4.** Every setting whose value is not the one this version ships, with the shipped
 value beside it, in one list: `GET /api/v1/settings/changed`, COM `Settings.GetChangedFromDefault`,
 `hmctl config changed`, `Get-HmChangedSetting` and the Deck's **Changed from stock** page - the REST route and
 the COM call answer the same document, byte for byte. The shipped default of a `[Settings]` key is the one its read in `IniFileSettings.cpp` names, extracted
@@ -284,15 +283,56 @@ into the baseline, and that of an `hm_settings` row is what the create script in
 `Common/Application/SettingsDefaults.h`; a checker fails when either drifts from the code. A secret is listed as `(set)`, a value `[SettingsOverride]` forces is
 said to be forced, and a setting the environment manages is marked. `hmailserver/docs/ChangedFromStock.md`.
 
-### The settings added since 6.3.3
+### The settings added in 6.3.4
 
-No `[Settings]` key has been added since 6.3.3, and by the rule above none will be. The features of the tree
-after it added **164 rows of `hm_settings`** - the audit trail and the alerts, syslog, the quarantine digest,
+No `[Settings]` key has been added since 6.3.3, and by the rule above none will be. The features of 6.3.4
+added **191 rows of `hm_settings`** - the audit trail and the alerts, syslog, the quarantine digest,
 bounces and complaints, webhooks, country blocking, Web Push, the reputation watch, spam traps, the breach
 check, single sign-on and passkeys, account recovery, compromised-account detection, the greylisting and SMTP
 policy switches, the reader maximums, outbound shaping, the sandbox and the rest - each with its default in
-`SettingsDefaults.h`, each writable over COM and REST, and each with an `HM_PROPERTY_` name.
-[[Settings Reference]] section 17 lists them by feature, with their defaults.
+`SettingsDefaults.h`, each writable over REST (most over COM too), and each with an `HM_PROPERTY_` name.
+The last twenty-seven, all off or empty as shipped, belong to five features of 6.3.4's last days:
+
+| Feature | Rows (default) | Over COM? |
+|---|---|---|
+| Storage compression and attachment de-duplication (schema 6098) | `MessageStoreCompression` (0, off), `MessageStoreDedupMinKB` (256) | Yes: `Settings.MessageStoreCompression`, `MessageStoreDedupMinKB`, and the read-only `MessageStoreStatus` |
+| Object storage for the message store (no schema step) | `MessageStoreBackend` (`file`), `MessageStoreObjectService` (empty: none), and ten more `MessageStoreObject*` rows for the endpoint, region, bucket, addressing, prefix, credentials, CA file and cache. **Off until a store is named** | No; REST `message_store_*` and the Deck |
+| Mailbox encryption at rest (schema 6099) | `MailboxKeyIdleMinutes` (15); encryption itself is per account and off on every one | No; REST and the Deck |
+| PST import (no schema step) | `PstImportDirectory` (empty, which takes **no PST job** until an administrator names a directory) | No; REST `pst_import_directory` |
+| The SNMP agent (no schema step) | `SnmpEnabled` (0), `SnmpPort` (161), `SnmpAllowedAddresses` (empty, which **answers nobody**) and eight more; applied at a restart | No; REST `snmp_*`, the Deck and `hmctl` |
+
+[[Settings Reference]] section 17 lists every row by feature, with its default.
+
+### The secrets that are sealed in the database (6.3.4)
+
+An account's TOTP second factor and ten `[Settings]` secrets - `SRSSecret`, `BATVSecret`,
+`OAuth2HmacSecret`, `OAuth2IntrospectionClientSecret`, `OutboundOAuth2ClientSecret`,
+`OutboundOAuth2FixedToken`, `MetricsServerAuthToken`, `MetricsServerAuthPassword`,
+`ServiceAccountPassword` and `GssapiServicePassword` - live in the database, and a database can be read on
+more than one machine. Since 6.3.4 (schema 6103) they are **sealed** there, and in the file's copy, as
+`HMK1:<key id>:<base64>` (AES-256-GCM), under the installation's **stored-secrets key**: 32 random bytes that
+every server sharing the database holds in its own `hMailServer.ini` as `[Security] StoredSecretsKey`, under
+that machine's DPAPI (or the Linux key file). The key is never in the database and never in a backup
+archive; the database records only its id (`StoredSecretsKeyId`). What this changes for an administrator:
+
+* **A new installation** gets its key from the Windows installer (or the container's `--create-database`), which
+  then says to export it. **An upgrade gets no key**: nothing is sealed, exactly as before, one line at each
+  start says so, and the setup checklist offers the step - `hMailServer.exe --create-stored-secrets-key` from
+  an elevated prompt, `sudo hmailserver --create-stored-secrets-key` on Linux.
+* **Export the key at once and keep the file apart from the backups**
+  (`--export-stored-secrets-key <file>`); the checklist stays open until it has been exported. Import it on
+  every other server of the installation (`--import-stored-secrets-key <file>`). A database-level backup
+  restored without the key opens none of those secrets; a backup **archive** carries them opened, and a
+  restore seals them under the restoring server's own key.
+* **A lost key** is not recoverable: `--forget-sealed-secrets <key id>` clears what that key sealed, and those
+  settings and second factors are set again.
+* **`ProtectStoredSecretsWithDPAPI=0`** keeps everything as written.
+* **`PasswordPepper` is not sealed**: it stays in the file only, on purpose. The administrator password is a
+  PBKDF2 hash in `[Security] AdministratorPassword`, and since 6.3.4 an older MD5 or SHA-256 value is hashed
+  again at the next administrator sign-in.
+
+[SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)
+has the whole account, and [[Upgrading hMailServer]] 18.4c what an upgrade does.
 
 ## How the file is found, read and applied
 
@@ -302,8 +342,8 @@ exists, otherwise the directory the running `hMailServer.exe` sits in. COM
 `Application.InitializationFile` returns the resolved path, which is the quickest way to
 be certain which file you are editing.
 
-Three things write it, and one thing reads it into the running server. This is 6.3.3; in the tree
-after 6.3.3 the Control Panel writes over COM wherever it runs, a text editor's change to `[Settings]` is
+Three things write it, and one thing reads it into the running server. This is 6.3.3; since
+6.3.4 the Control Panel writes over COM wherever it runs, a text editor's change to `[Settings]` is
 undone at the next start, and the database row is what `LoadSettings` takes (section above):
 
 ```mermaid
@@ -330,10 +370,10 @@ account settings reach the SCM.
 **The house rule on 6.3.3 is: persist now, apply on the next start.** Nothing in `SetIniSetting`
 re-runs `LoadSettings`. So whichever way you make a change, the reliable sequence is
 *edit, then restart the service* (or call COM `Application.Reinitialize`, which is what
-the regression suite does). **In the tree after 6.3.3 the rule is gone**: a `[Settings]` key is
+the regression suite does). **Since 6.3.4 the rule is gone**: a `[Settings]` key is
 stored through the Control Panel, the REST API, `hmctl` or COM, not typed into the file, and the
 save applies it, or says it waits for a reinitialise or a restart
-([above](#in-the-tree-after-633-a-save-applies-it)). A handful of things are exceptions and are read live:
+([above](#since-634-a-save-applies-it)). A handful of things are exceptions and are read live:
 `[Settings] UseLanguage`, `[Directories] LogFolder` (once, then cached), the whole of
 `[SendingLimits]`/`[SendingLimitsOverrides]` and `[LDAP]` (re-read when the file's
 timestamp changes, checked at most every two seconds), and the separate
@@ -342,15 +382,15 @@ timestamp changes, checked at most every two seconds), and the separate
 Two read mechanics that catch people out, both consequences of the Windows profile API:
 
 - A key that is present but empty — `LogDeleteDays=` — reads as **0**, not as "absent".
-  On 6.3.3, deleting the line is how you return a setting to its default. In the tree after
-  6.3.3 a deleted `[Settings]` line is written back from the stored row, and the default comes
+  On 6.3.3, deleting the line is how you return a setting to its default. Since
+  6.3.4 a deleted `[Settings]` line is written back from the stored row, and the default comes
   back through `DeleteIniSetting`, `DELETE /api/v1/settings/ini/{name}` or `hmctl ini delete`.
 - Booleans are `== 1`. Only the literal `1` is true; `2`, `yes` and `true` are all false.
   A value such as `5x` reads as `5`, and `x` reads as `0`.
 
 ### The database mirror, and who wins (6.3.3)
 
-This is how 6.3.3 and every release since schema 6011 reconcile the two; in the tree after 6.3.3 the
+This is how 6.3.3 and every release since schema 6011 reconcile the two; since 6.3.4 the
 database wins instead, as drawn in the section above.
 
 Since schema 6011 the `[Settings]` section is mirrored into a table, `hm_inisettings`,
@@ -382,7 +422,7 @@ only the database changed; and deleting a line really does delete the setting.**
 table cannot be read at all, the server runs on the file alone and reports HM5802, and a
 backup that includes settings fails with "The server settings could not be written to the
 backup" and creates no archive until it is fixed (`BackupExecuter`, `Configuration::XMLStore`).
-The same is true in the tree after 6.3.3.
+The same is true since 6.3.4.
 
 ---
 
@@ -398,7 +438,7 @@ TlsRptFromAddress=            ; sender for daily TLS-RPT reports (empty = disabl
 TlsRptOrganizationName=hMailServer
 ```
 
-The *When it takes effect* columns on this page are 6.3.3's. In the tree after 6.3.3 every key on this page
+The *When it takes effect* columns on this page are 6.3.3's. Since 6.3.4 every key on this page
 whose column says *Next start* applies when it is saved; the listener keys marked *Restart* - `RestApiPort`,
 `RestApiBindAddress`, the REST certificate pair, `MetricsServerPort`, `MetricsServerBindAddress` and
 `ManageSieveServerPort` - wait for a reinitialise; and `ServiceAccountName` waits for a restart.
@@ -524,7 +564,8 @@ JsonLogging=0                 ; write logs as JSON lines
 UpdateCheckEnabled=0          ; read the project's release feed every UpdateCheckHours
 UpdateCheckHours=24
 UpdateChannel=stable          ; or prerelease
-UpdateFeedUrl=                ; empty = this project's GitHub releases; set for a mirror
+UpdateFeedUrl=                ; empty = the project's feed (6.3.4: updates.progressiverobot.com;
+                              ; up to 6.3.3: GitHub's API, which answers 404); set for a mirror
 HttpProxy=                    ; forward proxy (host:port, or [ipv6]:port) for the web requests this server
                               ; makes as a client; empty = direct; no proxy credentials
 UpdateAutoDownload=0          ; fetch and Sigstore-verify the installer as soon as one is found
@@ -535,13 +576,18 @@ UpdateServiceWaitSeconds=180  ; how long the helper waits for the service before
 ```
 
 The trust settings (`UpdateTrustRootsFile`, `UpdateLogPublicKeyFile`, `UpdateSigningIdentity`,
-`UpdateSigningIssuer`, `UpdateSourceRepository`) default to the public Sigstore instance and
-this repository's release workflow on GitHub; see the [[Settings Reference]]. The default feed is
-GitHub's API, which has answered 404 since GitHub suspended the project's account on 18 September 2026, so a check fails with
-`The update feed answered HTTP 404.` until `UpdateFeedUrl` names a feed that answers. Only GitHub Actions
-can issue the default signing identity, so no release after 6.3.3 can carry it while GitHub is
-unavailable. Moving the release chain, the feed and these defaults off GitHub is planned roadmap work and
-not yet done.
+`UpdateSigningIssuer`, `UpdateSourceRepository`) default to the public Sigstore instance and the signers
+compiled into the server; see the [[Settings Reference]]. **Up to 6.3.3** the default feed is GitHub's
+API, which has answered 404 since GitHub suspended the project's account on 18 September 2026, so a check
+fails with `The update feed answered HTTP 404.` until `UpdateFeedUrl` names
+`https://updates.progressiverobot.com/releases.json`, and the one signer such a server trusts is this
+repository's release workflow on GitHub, which signed no release after 6.3.3. **Since 6.3.4** the default
+feed is `https://updates.progressiverobot.com`, which GitLab Pages serves from the project's releases, and
+the server trusts two signers: that GitHub workflow, for a release no later than 6.3.3, and the project's
+GitLab CI pipeline for a `v*` tag, which is to sign the releases from 6.3.5 and has signed none yet. 6.3.4
+itself carries no Sigstore bundle, so no server's live update installs it; it is installed by hand
+([[Upgrading hMailServer]] 18.4c,
+[UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
 
 | Key | Default | What you see when it is wrong |
 |---|---|---|
@@ -563,11 +609,38 @@ direct connection. Its editor is beside the feed URL on the Control Panel's Upda
 ACME issuance and the outbound-relay XOAUTH2 token request build their own connections
 and do **not** go through it.
 
+### The connection to the database (new in 6.3.4)
+
+```ini
+[Database]
+TlsMode=                          ; empty = prefer; or disable, require, verify-full
+TlsCaFile=                        ; PEM file of CA certificates, read by verify-full only
+```
+
+These two are `[Database]` keys, in the file and never in the store, because they say how the store is
+reached; they are read at the service's start. With nothing set, a 6.3.4 server's connection to **MySQL and
+MariaDB** uses TLS whenever the database server offers it and connects without it when it offers none -
+through MariaDB Connector/C, the client bundled on Windows and the one Ubuntu packages, it had never used
+TLS at all, whatever the documents said - and **SQL Server** through MSOLEDBSQL 18 or SQL Native Client
+encrypts the whole session; **PostgreSQL** is unchanged (`PostgreSQLSslMode` and `PostgreSQLSslRootCert`
+win when set). The application log says at every start what the connection got, and `hmailserver
+--check-database` makes one connection and says the same.
+
+| Key | Default | What you see when it is wrong |
+|---|---|---|
+| `TlsMode` | empty (`prefer`) | Anything but the four words - `verify-ca` among them - refuses the connection without an attempt (HM7530), so that a typo in the one setting meant to require verification cannot switch it off. `require` checks no certificate; `verify-full` checks the chain and the name or address against `Server=` |
+| `TlsCaFile` | empty | Read by `verify-full` only. A file that is not there refuses the connection (HM7531) rather than falling back to the system's store. SQL Server does not read it and checks against the Windows store (HM7532, once) |
+
+`AllowUnencryptedConnection` is still read and changes nothing: what it described is the default now
+([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)).
+
 ### Secret protection and least privilege
 
 ```ini
-ProtectStoredSecretsWithDPAPI=1   ; machine-scoped DPAPI for reversible stored secrets
-ServiceAccountName=               ; run the service as this account (empty = LocalSystem)
+ProtectStoredSecretsWithDPAPI=1   ; machine-scoped DPAPI for reversible stored secrets; since 6.3.4, 0 also
+                                  ; keeps second factors and the [Settings] secrets unsealed
+ServiceAccountName=               ; up to 6.3.3, the account /Register runs the service as (empty = LocalSystem);
+                                  ; since 6.3.4 not used by /Register
 ServiceAccountPassword=           ; empty for virtual/managed accounts
 ```
 
@@ -579,7 +652,7 @@ and service-account rows quoted above are further down it than this capture reac
 | Key | Default | What you see when it is wrong |
 |---|---|---|
 | `ProtectStoredSecretsWithDPAPI` | `1` | Protection is **machine-scoped** (`CRYPTPROTECT_LOCAL_MACHINE`). A `DPAPI:`-prefixed value copied to a different machine cannot be decrypted there — which matters when you restore a configuration onto new hardware. Legacy Blowfish values stay readable either way, and if DPAPI fails the server falls back to Blowfish rather than losing a secret. |
-| `ServiceAccountName` | empty (LocalSystem) | Applied **only** by `hMailServer.exe /Register`. Editing the key alone changes nothing; the service keeps logging on as whatever the SCM already records. `/Register` reads the file with no database open, which is why, in the tree after 6.3.3, the store still writes every `[Settings]` value into the file: store the account name, then run `/Register`. A name typed into the file instead reaches the SCM on that `/Register`, and the next start then reports HM5804 and puts the stored value back into the file, where the next `/Register` would find it. |
+| `ServiceAccountName` | empty (LocalSystem) | Up to 6.3.3, applied **only** by `hMailServer.exe /Register`; editing the key alone changes nothing, and the service keeps logging on as whatever the SCM already records. **Since 6.3.4 `/Register` no longer reads it** (nor `ServiceAccountPassword`): it takes the account from its command line alone, `hMailServer.exe --service-account virtual\|localsystem\|keep\|DOMAIN\name$ /Register`, because the key is a row of the settings store that people who are not Windows administrators can set. Any other account with a password is set in `services.msc`, and every upgrade keeps it. A new installation runs the service as `NT SERVICE\hMailServer`; an upgrade keeps its account ([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). |
 | `ServiceAccountPassword` | empty | Leave empty for virtual and managed accounts. |
 
 A related trap that belongs here: `[Database] Passwordencryption` is read with a
@@ -610,14 +683,14 @@ need no configuration. Legacy `HELO` sessions keep the classic non-enhanced repl
 
 ## "I set it and nothing happened"
 
-Nearly every report of this shape is one of seven things - eight in the tree after 6.3.3, where a
+Nearly every report of this shape is one of seven things - eight since 6.3.4, where a
 value typed into the file is the new one. Work down the list:
 
 ```mermaid
 flowchart TD
-    A["A setting appears to do nothing"] --> B{"Did the service restart after the edit? In the tree after 6.3.3: is it pending?"}
-    B -- no --> B1["6.3.3: restart, or call Application.Reinitialize. In the tree: Apply now, or a restart for a restart key."]
-    B -- yes --> Z{"In the tree after 6.3.3: was it typed into hMailServer.ini?"}
+    A["A setting appears to do nothing"] --> B{"Did the service restart after the edit? Since 6.3.4: is it pending?"}
+    B -- no --> B1["6.3.3: restart, or call Application.Reinitialize. 6.3.4: Apply now, or a restart for a restart key."]
+    B -- yes --> Z{"Since 6.3.4: was it typed into hMailServer.ini?"}
     Z -- yes --> Z1["The stored value wins and HM5804 names the key. Store it in the Control Panel, with PUT /api/v1/settings/ini/name, hmctl ini set or COM SetIniSetting."]
     Z -- no --> C{"Is the value literally 1 for a boolean?"}
     C -- no --> C1["Only 1 is true. 2, yes and true all read as false."]
@@ -628,7 +701,7 @@ flowchart TD
     E -- no --> F{"Does it need a companion value?"}
     F -- yes --> F1["SRSEnabled needs SRSSecret. ACME needs AcmeDomains. Outbound XOAUTH2 needs a token URL or a fixed token. Metrics off loopback needs a credential."]
     F -- no --> G{"Was it edited on a remote Control Panel while the database mirror disagreed?"}
-    G -- yes --> G1["Check the log for HM5802, HM5803 and HM5804 - and, in the tree after 6.3.3, HM5807 and HM5808, which mean a SettingsOverride section is forcing a value."]
+    G -- yes --> G1["Check the log for HM5802, HM5803 and HM5804 - and, since 6.3.4, HM5807 and HM5808, which mean a SettingsOverride section is forcing a value."]
     G -- no --> H["Read the key's row in the Settings Reference: its validation may be clamping or rejecting the value."]
 ```
 
@@ -654,7 +727,7 @@ RestApiPort=8443
 RestApiBindAddress=127.0.0.1
 ```
 
-That is 6.3.3. **In the tree after 6.3.3 and not yet released**, typing the `[Settings]` half of
+That is 6.3.3. **Since 6.3.4**, typing the `[Settings]` half of
 that block into the file works only while the database holds no value for those keys, which are
 then adopted; once they are stored - after anyone has set them, or a first start has taken them
 in from the file - set `RestApiPort` and `RestApiBindAddress` on
@@ -686,7 +759,7 @@ curl -u Administrator:your-admin-password http://127.0.0.1:8443/api/v1/status
 ```
 
 To reach it from another machine you must add TLS, because the listener refuses a
-non-loopback bind without it (in the tree after 6.3.3, stored as above rather than typed
+non-loopback bind without it (since 6.3.4, stored as above rather than typed
 into the file; once the listener is up, `PUT /api/v1/settings/ini/{name}` and `hmctl ini set`
 reach these too):
 

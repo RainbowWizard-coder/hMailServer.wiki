@@ -8,8 +8,8 @@ the shape of the whole thing. Everything here was verified against the code on
 against the code* section at the end says where. This wiki copy of
 [hmailserver/docs/WarmStandby.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/WarmStandby.md)
 adds the diagrams, the worked commands and the recovery-window table; everything
-else is the repository document verbatim. Re-copied from master 540347500 on 24 September 2026; the settings store it now
-describes is schema 6042, in the tree after 6.3.3 and not yet released, and where 6.3.3 differs the page says so.
+else is the repository document verbatim. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the settings store it
+describes is schema 6042, new in 6.3.4, and where 6.3.3 differs the page says so.
 
 The one-sentence version: **share the database, replicate the data directory,
 keep the standby's service stopped, and know that DPAPI-protected passwords do
@@ -85,15 +85,16 @@ What is where
 | The delivery queue | the database (`hm_messages` rows) + spool files on disk | database + data-directory replication |
 | Greylisting triplets, auto-ban ranges, login-failure state | the database | sharing the database |
 | **Message files (.eml)** | the **data directory** on disk | **replication — see below** |
-| `[Settings]` section of hMailServer.INI | both — mirrored into `hm_inisettings` (6.3.3). In the tree after 6.3.3 and not yet released: **the database** (`hm_inisettings`) from schema 6042, and the INI section is a cache | 6.3.3: **copying the section by hand** - the mirror does not do it (see below). In the tree after 6.3.3: sharing the database |
+| `[Settings]` section of hMailServer.INI | both — mirrored into `hm_inisettings` (6.3.3). Since 6.3.4: **the database** (`hm_inisettings`) from schema 6042, and the INI section is a cache | 6.3.3: **copying the section by hand** - the mirror does not do it (see below). Since 6.3.4: sharing the database |
 | `[Directories]`, `[Database]` sections of the INI | each machine's own INI | configured per machine, deliberately |
 | `[Security]`, `[GUILanguages]` sections of the INI | each machine's own INI | configured per machine, as above |
-| `PasswordPepper` in `[Settings]` | 6.3.3: mirrored like the rest. In the tree after 6.3.3: **each machine's own INI only**, never in the database or a backup | 6.3.3: with the `[Settings]` section copy. In the tree after 6.3.3: **copied by hand, the same value on both machines** |
-| `[SettingsOverride]` section of the INI *(in the tree after 6.3.3)* | each machine's own INI, and nothing else | **not** shared — it is per-machine on purpose |
+| `PasswordPepper` in `[Settings]` | 6.3.3: mirrored like the rest. Since 6.3.4: **each machine's own INI only**, never in the database or a backup | 6.3.3: with the `[Settings]` section copy. Since 6.3.4: **copied by hand, the same value on both machines** |
+| `[SettingsOverride]` section of the INI *(since 6.3.4)* | each machine's own INI, and nothing else | **not** shared — it is per-machine on purpose |
 | TLS certificates and private keys | **files on disk** — `hm_sslcertificates` stores *paths* (`sslcertificatefile`, `sslprivatekeyfile`) | replicate the files to the same paths |
 | DKIM signing keys | **files on disk** — `hm_domains` stores *paths* (`domaindkimprivatekeyfile`); keys the DKIM key rotation generates are in `<DataDirectory>\DKIM` | replicate the files to the same paths — the `DKIM` folder with the rest of the data directory |
 | DKIM key rotation state | the database (`hm_dkimrotations`) | sharing the database |
 | Route / external-fetch / per-domain-relay passwords | the database, **DPAPI-protected** | **they do not travel — see below** |
+| An account's second factor, and the `[Settings]` secrets (`SRSSecret`, `BATVSecret`, `OAuth2HmacSecret`, the metrics listener's credentials and the rest) | the database, **sealed under the installation's stored-secrets key** from schema 6103 ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)), a key that is not the machine's | sharing the database - **once the standby holds the key**: `hMailServer.exe --export-stored-secrets-key FILE` on the primary, `--import-stored-secrets-key FILE` on the standby (setup step 5). Without it every second factor refuses every code on the standby, and those settings read as not set |
 
 Two rows in that table do more work than the rest:
 
@@ -116,7 +117,7 @@ in the other direction before a failback. The mirror deliberately does not carry
 the database connection are per-machine facts, and they are exactly what you want
 to differ or verify on the standby, not inherit.
 
-*In the tree after 6.3.3 and not yet released:* **The settings store is what makes the standby's configuration stay
+*Since 6.3.4:* **The settings store is what makes the standby's configuration stay
 current.** From schema 6042 those settings live in `hm_inisettings` and the
 `[Settings]` section of each machine's INI is a cache the server writes to match
 at every start. A standby that shares the database therefore *inherits the
@@ -148,7 +149,7 @@ primary never had is adopted the same way. Neither is a reason to copy the
 primary's INI over the standby's — see the DPAPI section for why that breaks
 the standby's database connection outright.
 
-*Wiki addition.* **Moving from 6.3.3 to the tree's build, check `PasswordPepper` on both
+*Wiki addition.* **Moving from 6.3.3 to 6.3.4, check `PasswordPepper` on both
 machines first.** On 6.3.3 the pepper is one of the `[Settings]` lines the section copy above
 carries, so the line may be there already - but the first start of the new build on *either*
 machine writes the stored pepper into that machine's file, if the line there is missing or
@@ -300,7 +301,20 @@ Building the standby
    `PasswordPepper` from the primary's `[Settings]` into the standby's file at
    the same time, if the primary has one: it is the one `[Settings]` key that
    lives in the file only, and with a different value - or none - no account
-   whose password is an Argon2id or scrypt hash signs in on the standby.
+   whose password is an Argon2id or scrypt hash signs in on the standby. And
+   carry the **stored-secrets key** across, where the installation has one, which
+   is not in the database either: `hMailServer.exe --export-stored-secrets-key
+   FILE` on the primary (elevated; `sudo hmailserver ...` on Linux) - or the file
+   exported when the key was made - then `--import-stored-secrets-key FILE` on the
+   standby, and keep the file with the database backups. The import is checked
+   against the key the database records. If the standby's installer made a key of
+   its own for an empty database it installed with before it was pointed at the
+   shared one, remove the standby's `[Security] StoredSecretsKey` line first, or the
+   import is refused. Do not copy the primary's line itself: it is sealed under the
+   primary's own DPAPI. Without the key every account's second factor refuses every
+   code on the standby, and SRS, BATV, HS256 tokens and `/metrics` stop working
+   there; the standby says so as `HM7495` at each start and makes no key of its own
+   - no service start ever makes one.
 6. Rehearse the failover below at least once before it is real. A standby that
    has never been started is a hope, not a topology. One rehearsal is recorded
    below.
@@ -450,8 +464,8 @@ credentials on the primary, and re-establish primary → standby replication.
 build it as the standby was built, and mind what its fresh `hMailServer.INI` holds
 before its service first starts. On 6.3.3, copy the running machine's `[Settings]`
 section into it: a file with no `[Settings]` keys makes the mirror drop every agreeing
-row from `hm_inisettings` and start on defaults. In the tree after 6.3.3 and not yet
-released, the settings come from the shared database and are written into the new file
+row from `hm_inisettings` and start on defaults. Since 6.3.4
+the settings come from the shared database and are written into the new file
 at that first start; write `[Database]`, `[Directories]`, `[Security]` and
 `[GUILanguages]` by hand as for any new machine, and the `PasswordPepper` line, which is
 in no database and no backup. The DPAPI walk applies to it as to any other machine.
@@ -500,7 +514,7 @@ foreach ($p in 25,110,143,465,587,993,995) {
 
 # 6. Is the message store there, and do the rows agree with it? Set
 #    MessageStoreConsistencyCheck=1 and restart to have this answered hourly
-#    (in the tree after 6.3.3, store it - Control Panel, PUT /api/v1/settings/ini,
+#    (since 6.3.4, store it - Control Panel, PUT /api/v1/settings/ini,
 #    hmctl ini set - rather than typing it into the INI, which is undone once the
 #    key has a stored value).
 (Invoke-RestMethod http://127.0.0.1:9100/metrics) -split "`n" |

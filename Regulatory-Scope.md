@@ -1,7 +1,7 @@
 Regulatory scope determination
 ==============================
 
-> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. **Five things it says are out of date, in the repository document too:** the Windows installer has been Authenticode-signed since 6.3.1, so the two places that call that signing outstanding are wrong; the source and the releases have been on GitLab since 22 September 2026, the releases re-published under their original dates, after GitHub suspended the project's account on 18 September 2026, so *Released as an installer and source on GitHub* under *Who is asking* no longer says where they are; no third-party binary has been in git since 11 September 2026, so the inventory of forty committed files describes the tree before that; the workflows it names under `.github/workflows/` are GitHub Actions workflows that have not run since 18 September, and GitLab has no CI yet, so the provenance check it says runs on every push and pull request, and the CodeQL and Scorecard it places in CI, do not run for now ([Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) says what runs instead); and the release feed the server reads by default and the release-workflow identity its update verifies against are GitHub's - the feed has answered 404 since 18 September, and no release after 6.3.3 can carry that identity - and moving them off GitHub is planned roadmap work, not yet done. `.github/SECURITY.md` is now the root `SECURITY.md`.
+> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the repository document has since caught up with four of the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries and what runs on GitLab. **One thing it says is out of date, in the repository document too:** the paragraph on what the release half of its list depends on says that until the GitHub workflows run somewhere else a release can be re-hosted but not cut, and that no release after 6.3.3 can be signed either way. 6.3.4 was built and Authenticode-signed by hand, without them, and published on GitLab on 26 September 2026 with no Sigstore bundle, so no server's live update installs it and it is installed by hand; the update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages, and from 6.3.5 the releases are to be signed by the project's GitLab CI. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions.
 
 **Status: out of scope as a manufacturer. Reviewed 12 August 2026.**
 
@@ -22,8 +22,13 @@ This fork is distributed as follows, and every conclusion below depends on these
 facts staying true:
 
 * AGPLv3, source public, no paid edition, no paid support, no hosted service.
-* Released as an installer and source on GitHub. No charge, no licence key, no
-  mandatory registration, no telemetry.
+* Released as an installer and source on GitLab
+  (<https://gitlab.com/Progressiverobot/hmailserver>), and on GitHub until GitHub
+  suspended the project's account on 18 September 2026; every release up to 6.3.3
+  is re-published on GitLab, byte for byte, with its original signatures. No
+  charge, no licence key, no mandatory registration, no telemetry. Where the
+  project is hosted is not one of the review triggers below, and the move changed
+  nothing else on this list.
 * Maintained by one individual, not a company or foundation.
 * Donations, sponsorship and paid consulting: **none currently**, and see the
   triggers below before that changes.
@@ -154,13 +159,13 @@ also a fair summary of why the "What we do anyway" list is worth the effort.
 
 | Annex I theme, as summarised above | Today | Where |
 |---|---|---|
-| Secure-by-default configuration | Largely met: TLS 1.2/1.3 only, outbound MTA-STS and DANE with DNSSEC on from the first start, PBKDF2 by default, every optional listener off until given a port | [[Capabilities and Configuration]] |
-| No known exploitable vulnerabilities at release | A full regression gate on the exact shipped binary, an assertion build before it, a timed fuzz run, CodeQL, and release notes that name unfixed issues rather than omitting them | [[Release Process]] steps 8b, 8c, 9, 10 |
-| Security update distribution with integrity verification | **New in 6.2.28.** The server checks the release feed, fetches a newer installer with its Sigstore bundle, verifies the bundle in-process against this repository's release-workflow identity, and applies it inside a configured window after a backup | [[Changes-Since-6210]] section 4a |
+| Secure-by-default configuration | Largely met: TLS 1.2/1.3 only, outbound MTA-STS and DANE with DNSSEC on from the first start, PBKDF2 by default, every optional listener off until given a port; and since 6.3.4 a new installation's database is given a self-signed certificate, STARTTLS on 25, 587, 110 and 143 and TLS required for authentication on the Internet IP range, and on Windows the service runs as `NT SERVICE\hMailServer` rather than LocalSystem - an upgraded installation keeps what it had ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)) | [[Capabilities and Configuration]] |
+| No known exploitable vulnerabilities at release | A full regression gate on the exact shipped binary, an assertion build before it, a timed fuzz run, CodeQL while CI ran on GitHub, and cppcheck, clang-tidy and Semgrep written into GitLab CI on 25 September 2026 (not yet blocking, and not yet run when ContinuousIntegration.md was written), and release notes that name unfixed issues rather than omitting them | [[Release Process]] steps 8b, 8c, 9, 10 |
+| Security update distribution with integrity verification | **New in 6.2.28.** The server checks the release feed, fetches a newer installer with its Sigstore bundle, verifies the bundle in-process against this project's release signers, and applies it inside a configured window after a backup. 6.3.4 carries no Sigstore bundle, so no server's live update installs it: it is installed by hand | [[Changes-Since-6210]] section 4a |
 | An SBOM | SPDX and CycloneDX on every release, with the native dependencies merged in — without which a CVE-feed check would conclude this server does not link OpenSSL | `sbom.yml` |
 | Coordinated vulnerability disclosure | Published policy, private advisory route, and a machine-readable `security.txt` (RFC 9116) served at `/.well-known/security.txt` | [[Security Policy]] |
-| A defined support period | **Not defined.** [[Security Policy]] says 6.2.x is supported and anything below 6.2 is not; there is no dated end-of-support commitment | — |
-| Authenticode signing | **Outstanding**, tracked in the Roadmap. Cosign and Authenticode are complementary, not alternatives: SmartScreen and UAC know nothing about Sigstore | — |
+| A defined support period | **Not defined.** [[Security Policy]] says 6.3.x is supported and anything below 6.3 is not; there is no dated end-of-support commitment | — |
+| Authenticode signing | **Met since 6.3.1**: the Windows installer is signed with Azure Artifact Signing, 6.3.4 by hand. Cosign and Authenticode are complementary, not alternatives: SmartScreen and UAC know nothing about Sigstore | [[Release Process]], *Authenticode* |
 
 Review triggers, and what each one would change
 -----------------------------------------------
@@ -214,27 +219,39 @@ Not because either instrument compels it, but because they are the right shape
 for a security-relevant product and they would be prerequisites if scope ever
 changed:
 
-* SPDX and CycloneDX SBOMs attached to every release
+* SPDX and CycloneDX SBOMs attached to every release up to 6.3.3
   ([`sbom.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/sbom.yml)), including the native
   dependencies — OpenSSL, Boost and libpq — that a source-tree scan does not see.
   That matters for exactly the purpose an SBOM has: without them, anyone checking a
   release against a CVE feed would have concluded this server does not link OpenSSL.
-* An inventory of **every binary committed to the repository** — 40 files, each
-  with a SHA-256, an upstream, a version, a licence and a reason it is in the
-  tree ([`third-party-binaries.json`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json), explained in
-  [Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md)). Checked on every push and
-  pull request by
+* **No executable binary is committed to the repository.** Forty were until 11
+  September 2026. The ones the build still needs are fetched at build time from the
+  project's `build-inputs-1` release and checked against a SHA-256, gathered from
+  the build machine's Visual Studio and checked by version, copied from Windows
+  itself, or generated from this repository's own IDL, and every one is
+  inventoried with an upstream, a version, a licence and the reason the build
+  needs it ([`third-party-binaries.json`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json),
+  explained in [Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md)). Until 18 September
+  2026 every push and pull request ran
   [`verify-binary-provenance.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/verify-binary-provenance.yml),
-  which fails the build if a committed binary changes hash *or* if one appears
-  that the inventory does not describe. The SBOM answers "what does this link
+  which failed if a binary appeared that the inventory did not describe, or one it
+  lists as fetched was committed after all. The SBOM answers "what does this link
   against"; this answers the separate question "what unreviewable files are in
   the source tree, and who made them".
-* **Every release asset signed**, with Sigstore cosign, keyless via OIDC, the
-  signature recorded in the public Rekor transparency log and verified in the same
-  job so a malformed bundle cannot reach a user
+* **Every release asset up to 6.3.3 signed**, with Sigstore cosign, keyless via
+  OIDC, the signature recorded in the public Rekor transparency log and verified in
+  the same job so a malformed bundle cannot reach a user
   ([`sign-release.yml`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.github/workflows/sign-release.yml)). Keyless
   deliberately: for a single-maintainer project a long-lived signing key held in CI
   is itself the thing most worth stealing.
+* **The Windows installer Authenticode-signed since 6.3.1** (11 September 2026),
+  with Azure Artifact Signing against a certificate profile issued to Progressive
+  Robot Ltd, by the `authenticode` job of the same workflow
+  ([RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), *Authenticode*). Cosign and Authenticode are
+  complementary rather than alternatives — SmartScreen and the UAC prompt read
+  Authenticode and know nothing about Sigstore. The Linux packages carry no
+  Authenticode, and the releases before 6.3.1 stay unsigned because a published
+  release is immutable.
 * A documented security policy and private disclosure route
   ([Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md)), plus a machine-readable `security.txt`
   (RFC 9116) served at `/.well-known/security.txt` by the web services listener.
@@ -244,7 +261,12 @@ changed:
   `/.well-known/openpgpkey/` - the OpenPGP Web Key Directory, which publishes
   public keys only and is off until an administrator, a domain and an account
   each say otherwise ([OpenPGP.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OpenPGP.md)).
-* Static analysis, CodeQL and OpenSSF Scorecard in CI; a full regression suite
+* Static analysis with CodeQL, and OpenSSF Scorecard, on every push to master on
+  GitHub until 18 September 2026; neither runs on GitLab. Since 25 September 2026
+  GitLab CI runs replacements for `master`, `batch*` branches and release tags,
+  not yet blocking: cppcheck, clang-tidy and Semgrep, dependency scanning with
+  Trivy and OSV, and a check of the repository settings Scorecard read
+  ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#security-scanning)). A full regression suite
   gating every release.
 * Release notes that name unfixed known issues rather than omitting them.
 * Security-update distribution with integrity verification, shipped in 6.2.28
@@ -254,12 +276,16 @@ changed:
   configured window after a backup. The Roadmap's Product Liability Directive row
   was closed on 7 September 2026 against this document's determination.
 
-Still outstanding, and tracked in [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md): **Authenticode**
-signing of the installer. Cosign and Authenticode are complementary rather than
-alternatives — SmartScreen and the UAC prompt care about Authenticode and know
-nothing about Sigstore, so a downloaded installer is verifiable by anyone who checks
-and Windows still shows an unknown-publisher warning. Azure Trusted Signing is the
-realistic route.
+What the release half of this list now depends on: the SBOMs, the Sigstore
+signatures, the Authenticode signature and the provenance check are all made by
+GitHub Actions workflows, the Azure identity that signs the installer was reached
+through GitHub Actions' secrets, and an installed server accepts an update only
+when its Sigstore bundle names that workflow's GitHub identity. None of the
+workflows has run since GitHub suspended the project's account on 18 September
+2026, so until they run somewhere else a release can be re-hosted but not cut:
+the releases up to 6.3.3 are on GitLab with their original signatures, and no
+later one can be signed either way. Moving the chain off a single forge is its own
+row in [Roadmap2.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md), *The release chain off a single forge*.
 
 What in this document is checkable, and what is not
 --------------------------------------------------
@@ -282,6 +308,19 @@ asset, then `verify-blob` in the same job), `.github/workflows/codeql.yml`,
 `.github/workflows/verify-binary-provenance.yml` (run against this tree: 40
 manifest entries, 40 binaries found, 0 unlisted, every hash matching the bytes
 stored in git), `.github/SECURITY.md`, and
-`WebServicesServer`'s `/.well-known/security.txt` handler. This half is the one to
-re-read before quoting the page: the signing line was wrong for a while precisely
-because a capability shipped and the paragraph saying it had not was never revisited.
+`WebServicesServer`'s `/.well-known/security.txt` handler.
+
+Re-checked 25 September 2026, for the move off GitHub: no tracked file is a binary
+by the provenance workflow's own detector (its extension set, and its PE, ELF and
+OLE sniff over `git ls-files`); every one of the manifest's 35 entries is marked as
+not in git - 22 fetched, 10 gathered, 2 system, 1 generated - and none is tracked;
+the `build-inputs-1` release is on GitLab with the three assets the manifest
+hashes; `SECURITY.md` is at the repository root, and the `Policy:` line of the
+served `security.txt` names it there on GitLab. The workflows named above are in
+the tree, and none of them runs on GitLab.
+
+This half is the one to re-read before quoting the page. A signing line in it has
+been wrong twice for the same reason - a capability shipped and the paragraph
+saying it had not was never revisited - the second time the Authenticode
+paragraph, which called the signing outstanding for two weeks after 6.3.1 shipped
+signed.

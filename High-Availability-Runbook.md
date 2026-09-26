@@ -1,6 +1,6 @@
 # High Availability Runbook
 
-> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 540347500 on 24 September 2026; what it now says about stored settings, the drain and `UpgradeOnStart` is in the tree after 6.3.3 and not yet released, and the page says what 6.3.3 does instead.
+> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; what it now says about stored settings, the stored-secrets key, the drain and `UpgradeOnStart` is new in 6.3.4, and the page says what 6.3.3 does instead.
 
 
 This runbook describes a supported, operationally simple **active/passive**
@@ -119,8 +119,8 @@ inside hMailServer.
 
 hMailServer exposes Kubernetes-style probes on the metrics listener. Enable it on
 **both** nodes. On 6.3.3 these are lines of each node's `hMailServer.INI`, as shown
-(see section 4 for keeping the two files' `[Settings]` sections the same). In the tree
-after 6.3.3 and not yet released they are stored settings: set them in the Control Panel, over
+(see section 4 for keeping the two files' `[Settings]` sections the same). Since
+6.3.4 they are stored settings: set them in the Control Panel, over
 `/api/v1/settings/ini`, with `hmctl`, or on a Linux node whose REST listener is
 not yet on with `hmailserver --set-setting NAME=VALUE`, then reinitialise the server (the
 Control Panel's or the Deck's **Apply now**, or `POST /api/v1/server/reinitialize`) or restart
@@ -302,8 +302,20 @@ while ($true) {
   `[Security]` in each node's INI (the paths, the connection, the administrator
   password and its second factor); `PasswordPepper`, the one `[Settings]` key
   that lives in the file only and must be identical on both nodes or no
-  account whose password is an Argon2id or scrypt hash signs in on B; and the
-  certificate and DKIM key files at the paths the database names. Do not copy
+  account whose password is an Argon2id or scrypt hash signs in on B; the
+  **stored-secrets key**, `[Security] StoredSecretsKey`, which every account's
+  second factor and the `[Settings]` secrets in the shared database are sealed
+  under once the installation has one, and which must be the database's key on
+  both nodes or every second factor refuses every code on B and SRS, BATV, HS256
+  tokens and `/metrics` stop working there ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+  It is made once, by an elevated step - `--create-stored-secrets-key`, or the
+  installer on a new installation - never by a service's start, and the database
+  records which key it is, so B can neither make one of its own beside A's nor
+  have one imported that is not the database's. Carry it with `hMailServer.exe
+  --export-stored-secrets-key FILE` on A and `--import-stored-secrets-key FILE`
+  on B, never by copying the line, which is sealed under A's own DPAPI, and keep
+  the exported file with the database backups; and the certificate and DKIM key
+  files at the paths the database names. Do not copy
   A's INI over B's wholesale - on Windows `[Database] Password` is normally
   sealed with the machine's own DPAPI key, and a `[SettingsOverride]` section, if
   A has one, is per node on purpose.
@@ -313,7 +325,7 @@ while ($true) {
   mirrored in `hm_inisettings` as one shared record of what "the file" last held, so B
   starting with an older section takes its own old values and writes them over A's
   ([[Warm Standby]] has the mechanism). On 6.3.3, copy A's `[Settings]` section into B's
-  INI after every change to it. The store in the database is schema 6042, in the tree after 6.3.3 and not yet released;
+  INI after every change to it. The store in the database is schema 6042, since 6.3.4;
   with it too, `[LDAP]`, `[SendingLimits]` and `[SendingLimitsOverrides]` stay in each node's
   file, because the store has not taken them over (RelocatingAnInstallation.md, step 4), so
   keep them the same on both nodes by hand.
@@ -322,7 +334,7 @@ while ($true) {
 
 ## 5. Planned failover (maintenance)
 
-*The drain as a state of its own (step 1) and `UpgradeOnStart` (step 5) are in the tree after 6.3.3 and not yet released.
+*The drain as a state of its own (step 1) and `UpgradeOnStart` (step 5) are new in 6.3.4.
 On 6.3.3, step 1 is a plain stop of A with `ShutdownDrainSeconds` set: A reports `/readyz` =
 503 and waits up to the drain window for the sessions in flight before it shuts down.*
 
@@ -349,15 +361,29 @@ On 6.3.3, step 1 is a plain stop of A with `ShutdownDrainSeconds` set: A reports
    schema, B refuses to start (`HM5011`) unless its `hMailServer.ini` says
    `[Database] UpgradeOnStart=1`, in which case B applies the chain at its own
    start - see [Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window). Take the
-   database backup before this step, not after. **One node at a time:** start B
+   database backup before this step, not after. An upgrade to a version that
+   seals stored secrets makes no stored-secrets key: sealing stays off until you
+   make one on one node (`--create-stored-secrets-key`), export it and import it
+   on the other ([Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md)). A node that starts without the
+   database's key once there is one says so as `HM7495` at each start, seals
+   nothing and makes no key of its own. **One node at a time:** start B
    and let it finish the chain before A's binaries are replaced and A is
    started again; A then reads the new version and does nothing. Two nodes that
    start together are serialised on the version row and the second finds each
    step done, but a warm-standby pair should never need that.
-6. **Confirm:** send a test message through the VIP and confirm delivery; check
+6. **Check the key on B before the VIP is B's for good:** B's error log has no
+   `HM7495`, `HM7492` or `HM7493` from this start. `/readyz` is 200 either way -
+   a node without the key serves mail, and only its users with a second factor,
+   and SRS, BATV and HS256, fail - so this is the check that finds it. If B says
+   `HM7495`, stop it, run `hMailServer.exe --import-stored-secrets-key FILE` on B
+   with the file exported from A (or kept with the backups), and start it again.
+7. **Confirm:** send a test message through the VIP and confirm delivery; check
    `/healthz` reports `database: up` and `state: running`.
 
-Reverse the steps to fail back. To take A off the air for a moment without a
+Reverse the steps to fail back - step 6 included, on A: after an upgrade the
+installer starts A on its own before you can import anything, so when A comes back
+check its error log for `HM7495`, `HM7492` and `HM7493` before the VIP moves back,
+and import the key there first if it asks for it. To take A off the air for a moment without a
 failover at all - a certificate on disk to swap, a disk to grow - step 1, then
 `DELETE /api/v1/server/drain` to reopen the same ports: that is maintenance mode,
 and nothing was stopped.
@@ -444,7 +470,7 @@ wait at all.
 first starts depends on the release. On 6.3.3, copy B's `[Settings]` section into it
 (and write its own `[Database]` and `[Directories]`): a fresh file with no `[Settings]`
 keys makes the mirror drop every agreeing row from the shared `hm_inisettings` and run
-on defaults. In the tree after 6.3.3 and not yet released, the `[Settings]` values come
+on defaults. Since 6.3.4, the `[Settings]` values come
 from the shared database and are written into the new file at that first start; what
 has to be written by hand is the per-node sections of section 4 and the
 `PasswordPepper` line, which no database and no backup holds - without it, every account
@@ -508,9 +534,15 @@ delete-after-download splits the mail arbitrarily between two stores.
 * [ ] `ShutdownDrainSeconds` is set so planned failovers drain gracefully.
 * [ ] `PasswordPepper` is identical in both nodes' `hMailServer.INI` (or absent
       from both), and neither node has a `[SettingsOverride]` section.
+* [ ] Both nodes hold the database's stored-secrets key: the key id each prints when
+      it exports it is the same, the setup checklist's `stored_secrets_key` item is
+      done on both, and neither node's error log has `HM7495`, `HM7492` or `HM7493`.
+* [ ] The exported stored-secrets key is kept with the database backups, apart from
+      them: without it a database restored after both nodes are lost opens no
+      second factor and no `[Settings]` secret.
 * [ ] Passive node's service is stopped and set to Manual/Disabled.
-* [ ] *(Wiki addition.)* On 6.3.3, both nodes' `[Settings]` sections are identical. In the
-      tree after 6.3.3, both nodes carry the same `PasswordPepper` line (if any) and
+* [ ] *(Wiki addition.)* On 6.3.3, both nodes' `[Settings]` sections are identical. Since
+      6.3.4, both nodes carry the same `PasswordPepper` line (if any) and
       neither carries a `[SettingsOverride]` section.
 * [ ] A documented fencing step exists for unplanned failover.
 * [ ] A test message sent through the VIP is delivered after a planned failover in

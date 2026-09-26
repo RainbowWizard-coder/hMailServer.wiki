@@ -1,6 +1,6 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. Its status note says that where it describes the GitHub repository - the ruleset and its approvals, repository admin, private vulnerability reporting - it describes how the project ran there, but its body still says so in the present tense; this copy puts those passages in the past tense and says what happens now, from that status note and from CONTRIBUTING.md and SECURITY.md at the same commit. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026, and checked against master 92b8f9f63, the 6.3.4 release, on 26 September 2026: the repository document has not changed since. Its status note says that where it describes the GitHub repository - the ruleset and its approvals, repository admin, private vulnerability reporting - it describes how the project ran there, but its body still says so in the present tense; this copy puts those passages in the past tense and says what happens now, from that status note and from CONTRIBUTING.md and SECURITY.md at the same commit. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
 
 
 Governance
@@ -300,7 +300,8 @@ no certificate file to inherit or lose: Microsoft holds the key and issues short
 certificates against an organisation identity validation of Progressive Robot Ltd,
 and the release workflow signed through an Azure app registration whose secret was
 held in GitHub Actions' secrets, so that workflow cannot sign while GitHub is
-unavailable (see the status note at the top). What a successor would need is the Azure subscription, the signing account and the identity
+unavailable (see the status note at the top); 6.3.4 was Authenticode-signed by hand,
+outside it. What a successor would need is the Azure subscription, the signing account and the identity
 validation, which lapses and must be renewed - RELEASE.md records all three.
 
 Changing this document

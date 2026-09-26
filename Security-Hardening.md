@@ -1,26 +1,34 @@
 # Security Hardening
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4, the latest release (26 September 2026, schema 6103), against master 92b8f9f63.
 
-> **Where the `[Settings]` blocks on this page are set.** On 6.3.3, the current release, they are keys
+> **Where the `[Settings]` blocks on this page are set.** On 6.3.3 and earlier they are keys
 > of `hMailServer.ini`, changed in the file or on the Control Panel page named beside them, and applied
-> at the next service start. **In the tree after 6.3.3 and not yet released**, schema 6042 makes the
+> at the next service start. **Since 6.3.4**, schema 6042 makes the
 > database the store for them: a value typed into the file for a key the database holds is reported as
 > HM5804 and put back at the next start, so each is changed on its Control Panel page, with
 > `PUT /api/v1/settings/ini/{name}`, with `hmctl ini set <name> <value>`, or with COM
-> `Settings.SetIniSetting` - and, since 23 September 2026, **applies when it is saved** for 211
+> `Settings.SetIniSetting` - and **applies when it is saved** for 211
 > of the 241 keys, the rest waiting for a reinitialise or a restart as the field says. Every
 > setting can also be set by the server's **environment** (`HM_SETTING_<key>`,
 > `HM_PROPERTY_<name>`), which then refuses an administrator's change to it
 > ([[Profiles and Environment]]). Two exceptions stay in the file:
 > `PasswordPepper` (§17.2) and the `[SendingLimits]` sections (§17.5). The whole change is in [[Settings Overview]].
 >
-> **What else the tree after 6.3.3 adds to this page**, each off or inert until set and none of
-> it released yet: passkeys, single sign-on over OpenID Connect and SAML, SCIM provisioning,
-> account recovery, the breach check and devices and sessions (§17.2a); administrator roles
-> and passkeys for the administrator (§17.4); compromised-account detection and country
-> blocking (§17.5a); verified send-as, masked addresses and restricted delivery (§17.7a). The
-> checklist in §17.10 has a row for each.
+> **What 6.3.4 changes on this page.** Three things apply without a switch: **a new
+> installation is secure before anyone configures it** - a self-signed certificate, STARTTLS on
+> 25, 587, 110 and 143, and TLS required for authentication on the Internet range (§17.1) - and
+> **runs the Windows service as `NT SERVICE\hMailServer`** rather than LocalSystem (§17.3), while
+> an upgrade keeps its listeners, ranges and account; and **the JScript escaping fix** closes a
+> way for a password to run code inside the server (§17.11). Each account's second factor and
+> the `[Settings]` secrets are sealed under a **stored-secrets key** once the installation has
+> one (§17.2b), and the database connection is encrypted whenever the database server offers
+> TLS (§17.12). The rest is off or inert until set: passkeys, single sign-on over OpenID
+> Connect and SAML, SCIM provisioning, account recovery, the breach check and devices and
+> sessions (§17.2a); administrator roles and passkeys for the administrator (§17.4);
+> compromised-account detection (in watch mode) and country blocking (§17.5a); verified
+> send-as, masked addresses and restricted delivery (§17.7a); and mailbox encryption at rest
+> ([[Encryption and Certificates]]). The checklist in §17.10 has a row for each.
 
 
 ### 17.1 The essentials
@@ -42,7 +50,12 @@
 
 - **Require TLS.** Disable plaintext logins on ports reachable from the internet — that is
   §9.5 of [[Encryption and Certificates]], plus the "Require TLS for auth" range option
-  below.
+  below. A new installation since 6.3.4 starts that way: the installer (or, on Linux, the
+  unit's first start) gives a database it created a self-signed certificate, STARTTLS on
+  every seeded listener and "Require TLS for auth" on the Internet range, and leaves *My
+  computer* as it was ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
+  An upgraded server is never changed; the setup checklist's *Passwords only over TLS* item
+  judges it, and offers the range's change once every listener can start TLS.
 - **Strong passwords everywhere.** Use the generator in the account dialog, and consider
   the password policy in §17.2.
 
@@ -75,7 +88,7 @@ The four combinations are configured independently, twice — once as "may they"
 | Deliver remote → remote (relay) | allowed, **auth required** | allowed, **auth required** |
 | Enable anti-spam | **on** | **on** |
 | Enable anti-virus | **on** | **on** |
-| Require TLS for auth | **off** | **off** |
+| Require TLS for auth | **off** as the create script seeds it; **on** once a 6.3.4 installer or first start has secured a new installation | **off** |
 
 *(Decoded from the `rangeoptions` bitmask in the `hm_securityranges` seed rows: 96203 for
 Internet, 71627 for My computer. The bit values are in
@@ -163,13 +176,12 @@ PasswordHashTimeCost=0           ; Argon2id passes. 0 = 2. Range 1 to 20
   every existing password. It only affects Argon2id and scrypt hashes (`Crypt::ApplyPepper_`
   is called for those two schemes and no other), so PBKDF2 stays usable as the SCRAM salted
   password.
-- **Where the pepper lives decides what a restore needs.** On 6.3.3 it is a `[Settings]` key
+- **Where the pepper lives decides what a restore needs.** On 6.3.3 and earlier it is a `[Settings]` key
   like the rest, mirrored into `hm_inisettings`, so a copy of the database and a built-in backup
   that includes settings both carry it - beside the hashes it is meant to be kept apart from.
-  **In the tree after 6.3.3 and not yet released it is the one `[Settings]` key kept out of the
-  database**: it stays in `hMailServer.ini` only, is never adopted into the store, and is left out
+  **Since 6.3.4 it is the one `[Settings]` key kept out of the database**: it stays in `hMailServer.ini` only, is never adopted into the store, and is left out
   of every backup; setting it over COM or `PUT /api/v1/settings/ini/PasswordPepper` writes the
-  file alone, and the first start of that build deletes a row a 6.3.3 server stored, once the file
+  file alone, and the first start of 6.3.4 deletes a row a 6.3.3 server stored, once the file
   holds the value in use. The consequence is the one to plan for: **keep a copy of the file, or of
   this one value, with the backups.** A database or an archive restored onto a machine whose
   `hMailServer.ini` has no pepper, or a different one, refuses the password of every account
@@ -197,10 +209,9 @@ PasswordPolicyHistoryCount=5        ; refuse the last N passwords
 PasswordPolicyMaximumAgeDays=0      ; 0 = passwords never expire
 ```
 
-#### 17.2a Sign-in in the tree after 6.3.3
+#### 17.2a Sign-in since 6.3.4
 
-*Not yet released.* [[Sign-in and Identity]] is the whole walk; the part that bears on
-hardening:
+[[Sign-in and Identity]] is the whole walk; the part that bears on hardening:
 
 | Feature | What it adds | Off, or inert, until |
 |---|---|---|
@@ -214,31 +225,87 @@ hardening:
 None of these reaches IMAP, POP3 or SMTP: those still take the password, or an app password,
 and the protections in §17.5.
 
+#### 17.2b Secrets at rest, since 6.3.4
+
+Until 6.3.4 three kinds of secret were kept as written: the administrator password as the
+Windows installer wrote it (unsalted MD5), each account's TOTP second factor, and the
+`[Settings]` keys that hold secrets. What changed
+([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)):
+
+| Secret | Since 6.3.4 |
+|---|---|
+| The administrator password (`[Security] AdministratorPassword`) | The installer has the server write it as PBKDF2 (`hMailServer.exe --set-admin-password`, the password in the environment, never on a command line). An older MD5 or SHA-256 value is written again as PBKDF2 at the first successful administrator sign-in - where the service can write the file; where it cannot (`NT SERVICE\hMailServer`, the Linux package's root-owned file) the old value stays and `HM7494` says so once, and `--set-admin-password` from an elevated prompt (or `sudo`) rewrites it. A browser session started before the re-hash ends once |
+| Each account's TOTP second factor, and `SRSSecret`, `BATVSecret`, `OAuth2HmacSecret`, `OAuth2IntrospectionClientSecret`, `OutboundOAuth2ClientSecret`, `OutboundOAuth2FixedToken`, `MetricsServerAuthToken`, `MetricsServerAuthPassword`, `ServiceAccountPassword` and `GssapiServicePassword` | Sealed with AES-256-GCM under the installation's **stored-secrets key** (`HMK1:`), in the database row and in the file's line, **once the installation has a key** |
+
+The key is kept in each server's `hMailServer.ini` as `[Security] StoredSecretsKey`, under
+DPAPI on Windows or the Linux key file, and **never in the database or a backup**; the
+database records only its id. The Windows installer makes one on a new installation, and
+the container's `--create-database` on Linux; an upgraded installation, and a package
+installation on Linux, **seal nothing until an administrator runs
+`--create-stored-secrets-key`**, which the setup checklist offers. Then:
+
+```powershell
+# Windows, elevated, in the Bin folder
+.\hMailServer.exe --export-stored-secrets-key D:\keys\hmailserver-stored-secrets.key
+# Linux:  sudo hmailserver --export-stored-secrets-key /root/hmailserver-stored-secrets.key
+```
+
+Keep the exported file with the database backups, **stored apart from them**: a database
+restored without the key opens no account's second factor and no `[Settings]` secret. The
+checklist's *The stored-secrets key* item stays open until the key has been exported. A
+second node or a warm standby takes the same key with `--import-stored-secrets-key FILE`
+([[Warm Standby]], [[High Availability Runbook]]); a node without it says so as `HM7495` at
+every start and makes no key of its own. A key lost for good is recovered from by
+`--forget-sealed-secrets <key id>`, which clears only what it sealed - every second factor
+to enrol again, every `[Settings]` secret to enter again.
+`ProtectStoredSecretsWithDPAPI=0` keeps everything as written.
+
 ---
 
 ### 17.3 Run as a least-privilege account
 
-By default the service runs as `LocalSystem`, which is more privilege than it needs:
+**Since 6.3.4 a new Windows installation runs the service as `NT SERVICE\hMailServer`**, the
+service's own virtual account: no password, no account to create, and it reaches only the
+folders it is granted. **An upgrade keeps the account it has** - LocalSystem, for an
+installation that began before 6.3.4 - unless the installer's *Service account* page (or
+`/serviceaccount=virtual`) moves it. The Linux packages have always run as a user of their
+own (`User=hmailserver`). [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
+is the whole account.
 
-```ini
-[Settings]
-ServiceAccountName=NT SERVICE\hMailServer
-ServiceAccountPassword=
+To move a service that runs as LocalSystem: run the installer again and choose it; or use
+the **Move to NT SERVICE\hMailServer** button on **Server limits & expert settings**, card
+*Windows service account*; or, from an elevated Command Prompt in the `Bin` folder,
+
+```
+hMailServer.exe --confirm /GrantServiceAccess
+hMailServer.exe --service-account virtual /Register
+net stop hMailServer && net start hMailServer
 ```
 
-The virtual account `NT SERVICE\hMailServer` needs no password. Grant it *Log on as a
-service* and access to the program, data and database directories. Applied when the service
-is next registered: `hMailServer.exe /Register`, elevated, which reads these two keys from the
-file with no database open. In the tree after 6.3.3 and not yet released, set them on **Server limits &
-expert settings** (or over COM or REST) first - the store writes them into the file, where
-`/Register` finds them. Typed into the file instead, they reach the SCM on that `/Register`, but
-the next service start reports HM5804 and puts the stored values back into the file.
+running the second line only when the first ended in 0. `/GrantServiceAccess` gives the
+account Modify on the program folder's own `Data`, `Logs`, `Temp` and `Database`, Read on its
+other folders and nothing on `hMailServer.INI`; a folder the configuration names elsewhere,
+or a certificate or key file outside those, is only reported until an administrator approves
+it at the question `--confirm` asks. `--service-account localsystem /Register` goes back.
 
-> **Check the knock-on effects before you do it.** A least-privilege account also has to be
-> able to run your virus scanner and read its signature database ([[Stopping Viruses]]
-> §11.2), read the certificate and key files ([[Encryption and Certificates]] §9.2), and —
-> if you use DPAPI secret protection below — decrypt secrets that were encrypted under the
-> *previous* account. Change one thing at a time.
+**`ServiceAccountName` and `ServiceAccountPassword` are no longer read** (6.3.4):
+`/Register` takes the account from `--service-account` alone, because those values are
+written by hMailServer administrators and by the service, and an elevated `/Register` that
+read them could be made to give the service LocalSystem back. On 6.3.3 and earlier they were
+how the account was set, and applied at the next `/Register`.
+
+> **What the virtual account cannot do, and what to check first.** `hMailServer.INI` is
+> read-only to it, so a change of the administrator password over COM is refused, and made
+> with `hMailServer.exe /SetAdministratorPassword` from an elevated prompt instead; enrolling
+> the administrator's second factor needs the service on LocalSystem for the enrolment. The
+> live update is checked but **installed by an administrator** from the release page. The
+> auto-ban's Windows Firewall rules (`AutoBanFirewall`) are refused (HM7460); the listeners
+> still refuse a banned address. SQL Server with integrated authentication on the same machine
+> needs `CREATE LOGIN [NT SERVICE\hMailServer] FROM WINDOWS` and a `db_owner` user first. A
+> custom virus scanner runs as the service account and must be able to read its own program
+> and signatures ([[Stopping Viruses]] §11.2); the certificate and key files must be inside
+> `Data\Certificates` or in an approved folder ([[Encryption and Certificates]] §9.2); and
+> event scripts run with the account's rights. Change one thing at a time.
 
 ---
 
@@ -279,7 +346,7 @@ Scan the QR code with Microsoft Authenticator, Google Authenticator, Authy or 1P
 confirm with a code before you leave the dialog — the dialog rolls the enrolment back if you
 close it without confirming, precisely so a mis-scan cannot lock you out.
 
-*In the tree after 6.3.3, not yet released,* the administrator can also enrol a **passkey**
+*Since 6.3.4,* the administrator can also enrol a **passkey**
 for the Control Deck (its Passkeys view, `/api/v1/passkeys`, proving the administrator
 password and code again), which stands in for the one-time code there; and administration can
 be **delegated by role** instead of by handing out the administrator password: four built-in
@@ -433,9 +500,7 @@ entirely; an optional third field sets a different period in hours. A malformed 
 ignored with a log entry, and the global limit still applies to that account. Counters
 survive a restart via a state file in the data directory.
 
-#### 17.5a Compromised accounts and country blocking (in the tree after 6.3.3)
-
-*Not yet released.*
+#### 17.5a Compromised accounts and country blocking (since 6.3.4)
 
 **Compromised-account detection** (schema 6071) judges every authenticated submission - SMTP,
 the webmail's send, a scheduled draft - against the account's own history of the last 30
@@ -515,9 +580,7 @@ sender is always allowed, so an authenticated client can still send a bounce.
 The grant is only honoured while IMAP ACL enforcement is on: "ACL disabled" must never
 become "anybody may send as anybody".
 
-#### 17.7a Verified send-as, masked addresses and restricted delivery (in the tree after 6.3.3)
-
-*Not yet released.*
+#### 17.7a Verified send-as, masked addresses and restricted delivery (since 6.3.4)
 
 - **An address at another provider, proved by a code** (schema 6066). A person adds it in the
   webmail (*Settings, Other accounts, Send mail as*); the server mails a six-digit code to it,
@@ -576,18 +639,19 @@ Related, on the same page:
 *Renamed to **Server limits & expert settings** since this capture, and considerably
 longer: the cards for front-end proxies, received headers, message-store durability,
 sending limits, stored-secret protection and the service account are all below the two in
-view. The shape is the same — one INI key per row, and a service restart to apply them. In the tree
-after 6.3.3 each row is a stored setting rather than a line of the file, still under its INI name.*
+view. The shape is the same — one INI key per row, and a service restart to apply them. Since
+6.3.4 each row is a stored setting rather than a line of the file, still under its INI name, and
+the service-account card has buttons of its own (§17.3).*
 
 | Setting | Default | Why you might change it |
 |---|---|---|
-| `ProtectStoredSecretsWithDPAPI` | **on** | Secrets in `hMailServer.INI` are DPAPI-protected. Turning it off makes them readable by anyone who can read the file |
+| `ProtectStoredSecretsWithDPAPI` | **on** | Secrets in `hMailServer.INI` are DPAPI-protected, and since 6.3.4 the database's secrets are sealed under the stored-secrets key (§17.2b). Turning it off keeps both as written, readable by anyone who can read the file or the database |
 | `MessageStoreFsync` | off | Flush each received message to disk before acknowledging it. Durable, slower — the honest choice if a `250` must mean the message survives a power cut |
 | `MessageStoreConsistencyCheck` | off | Periodically cross-check message rows against files on disk; read-only, writes a report on divergence |
 | `ClientSessionCeiling` | **1800** s | Absolute lifetime of one client session. This is what guarantees a stalled scan or a hung peer cannot hold a thread for ever |
 | `ExternalProcessTimeout` | **300** s | The ceiling on a command-line virus scanner or an event-script process |
 | `ScriptTimeout` | **60** s | Event script execution |
-| `ScriptAllowedObjects` | `*` | Restrict which COM objects event scripts may create |
+| `ScriptAllowedObjects` | `*` | Restrict which COM objects event scripts may create. At `*`, a script can create `WScript.Shell` and run any command the service's account may - which is what made the JScript defect of §17.11 a code-execution one |
 | `DNSQueryTimeout` | **10** s | Every DNS-backed spam check is bounded by this |
 | `SMTPDMaxSizeDrop` | 0 | Drop oversized inbound messages mid-transfer rather than reading them to the end |
 | Invalid command limit (`maximumincorrectcommands`, COM `MaxNumberOfInvalidCommands`) | **100**, but the switch beside it is **off** | **Disconnect clients sending too many invalid commands** (`disconnectinvalidclients`) is off by default, so the limit does nothing until you turn it on. Both are on the Protocols page, not this one |
@@ -601,27 +665,82 @@ Work down it; each row says what it costs when it is wrong.
 | # | Do this | Where | What goes wrong if you skip it |
 |---|---|---|---|
 | 1 | Confirm no range allows remote → remote without authentication | IP ranges | Open relay |
-| 2 | Get a certificate and set every listener's connection security | [[Encryption and Certificates]] §9.1, §9.5 | Passwords in the clear; a fresh install offers **no** TLS |
-| 3 | Set **Require TLS for auth** on the Internet range | IP ranges | `AUTH` is offered, and used, on cleartext connections |
+| 2 | Get a certificate and set every listener's connection security | [[Encryption and Certificates]] §9.1, §9.5 | Passwords in the clear. A fresh install before 6.3.4 offers **no** TLS; a new 6.3.4 installation offers STARTTLS with a self-signed certificate, which mail clients warn about until it is replaced |
+| 3 | Set **Require TLS for auth** on the Internet range | IP ranges; the checklist's *Passwords only over TLS* | `AUTH` is offered, and used, on cleartext connections. Set already on a new 6.3.4 installation; never on an upgraded one |
 | 4 | Leave auto-ban on; confirm the limit is not 0 and the duration is not 0 | Auto-ban | Unlimited password guessing with the feature switched on |
 | 5 | Turn on account lockout | `AccountLockoutThreshold` | A distributed attack never crosses any single IP's threshold |
 | 6 | Choose Argon2id or scrypt, and set a floor | Authentication | Legacy hashes stay in use for accounts nobody logs into |
 | 7 | Enrol the **server-enforced** administrator second factor | Administrative access | A leaked administrator password is a full compromise, including the REST API |
-| 8 | Set the two tarpits and `MaxSubmissionsPerIPPerMinute` | INI on 6.3.3; stored in the tree after 6.3.3 | A compromised account can empty its rate budget in seconds |
+| 8 | Set the two tarpits and `MaxSubmissionsPerIPPerMinute` | INI on 6.3.3; stored since 6.3.4 | A compromised account can empty its rate budget in seconds |
 | 9 | Set per-account sending limits | Server limits & expert settings | One compromised mailbox becomes your reputation problem |
-| 10 | Turn on `SmtpAuthenticatedSenderCheck` | INI on 6.3.3; stored in the tree after 6.3.3 | One compromised account can send as every other |
+| 10 | Turn on `SmtpAuthenticatedSenderCheck` | INI on 6.3.3; stored since 6.3.4 | One compromised account can send as every other |
 | 11 | Enable SRS **and set its secret** if you forward | Transport security | SPF failures on forwarded mail — or, with the secret missing, worse than not enabling it |
-| 12 | Move the service to `NT SERVICE\hMailServer` | INI on 6.3.3, stored in the tree after 6.3.3; then re-register | `LocalSystem` is more privilege than the server needs |
+| 12 | Move the service to `NT SERVICE\hMailServer` (a new 6.3.4 installation already is) | §17.3: the installer's page, the Control Panel's button, or `--confirm /GrantServiceAccess` then `--service-account virtual /Register` | `LocalSystem` is more privilege than the server needs: a flaw reachable over SMTP is full control of the machine |
 | 13 | Read the error log for the codes in §17.5 | Monitoring | Every one of them is a security control that has silently stopped working |
-| 14 | *Tree after 6.3.3:* turn on the breach check | Administrative access → Password | A password from last year's breach corpus passes every length-and-digits policy |
-| 15 | *Tree after 6.3.3:* watch compromised-account detection for a few weeks, then set it to `enforce` | the Deck, `compromise_detection_mode` | A stolen password sends until a provider throttles you |
-| 16 | *Tree after 6.3.3:* give help-desk and read-only staff a **role**, not the administrator password | Administrator roles | Everybody who resets a password can also read every private key |
-| 17 | *Tree after 6.3.3:* set the four session policies for the webmail and the Deck | the Deck, per server or domain | A browser left signed in on a shared machine stays signed in for twelve hours |
-| 18 | *Tree after 6.3.3:* if you use single sign-on, list the Deck's administrators on this server and leave auto-provisioning off unless you mean it | the Deck's Server settings | A directory of ten thousand people becomes ten thousand mailboxes |
+| 14 | *6.3.4:* turn on the breach check | Administrative access → Password | A password from last year's breach corpus passes every length-and-digits policy |
+| 15 | *6.3.4:* watch compromised-account detection for a few weeks, then set it to `enforce` | the Deck, `compromise_detection_mode` | A stolen password sends until a provider throttles you |
+| 16 | *6.3.4:* give help-desk and read-only staff a **role**, not the administrator password | Administrator roles | Everybody who resets a password can also read every private key |
+| 17 | *6.3.4:* set the four session policies for the webmail and the Deck | the Deck, per server or domain | A browser left signed in on a shared machine stays signed in for twelve hours |
+| 18 | *6.3.4:* if you use single sign-on, list the Deck's administrators on this server and leave auto-provisioning off unless you mean it | the Deck's Server settings | A directory of ten thousand people becomes ten thousand mailboxes |
+| 19 | *6.3.4:* make the stored-secrets key if the installation has none, and export it | `--create-stored-secrets-key`, `--export-stored-secrets-key FILE`; the checklist | Second factors and `[Settings]` secrets kept as written in the database; or, with a key never exported, a restored database that opens none of them |
+| 20 | Upgrade to 6.3.4 if a Windows server runs JScript event scripts | §17.11 | A client that can reach a sign-in runs code inside the service |
+| 21 | *6.3.4:* set `[Database] TlsMode=verify-full` and `TlsCaFile` where the database is on another machine | §17.12 | The database's traffic, passwords and mail metadata included, readable or alterable by whoever can stand in for the database server |
 
 Then check the three read-only overview pages — **Spam filtering overview**, **Virus
 scanning overview** and **Transport encryption overview** — which exist specifically to
 catch a configuration that looks enabled and is inert.
+
+---
+
+### 17.11 Event scripts: the JScript escaping fix
+
+**Fixed in 6.3.4; present in every release from 6.0.0 to 6.3.3.** On Windows, with event
+scripting on, the script language JScript and an `OnClientValidatePassword` handler in
+`EventHandlers.js`, any client that could reach a sign-in - SMTP AUTH, POP3, IMAP or anything
+else that checks an account's password - and name an existing, active account could have
+JScript of its own run inside `hMailServer.exe`, with the rights of the service's account,
+before it had authenticated. With `ScriptAllowedObjects` at its shipped `*`, that script could
+create any COM object, `WScript.Shell` among them, and so run any command the service's
+account may. The server built each call as source text and escaped the apostrophe but not
+the backslash before it. The same shape was open to a remote POP3 server through the UID it
+answers (`OnExternalAccountDownload`), and to a remote mail server through the error text it
+refuses a delivery with and the failed recipient's address (`OnDeliveryFailed`), each on a
+JScript server with that handler; and a rule's *Run function* action wrote its function name
+into the call unescaped in either language, so whoever may edit a rule, a domain's own
+administrator included, could do the same. VBScript servers were not open through a password,
+a UID or an error text, and the Linux builds had no script engine.
+
+6.3.4 escapes every JScript value in one helper - every backslash, both quotes, CR, LF,
+U+2028, U+2029 and NUL - so a handler receives each value exactly as it was, and refuses a
+rule's function name that is not a plain identifier (ASCII letters, digits, `_` and `$`, not
+starting with a digit) as `HM5018` each time the rule fires. The Linux builds' JavaScript
+engine is handed values, not source text, and was never open to it
+([EventScripts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md)). **Upgrade.** Until a server
+can be, turning event scripting off closes every path; switching `ScriptLanguage` to VBScript
+closes the password, UID and error-text paths but not a rule's function name; and a
+`ScriptAllowedObjects` narrower than `*` limits what an injected script could reach.
+
+### 17.12 The connection to the database
+
+**Since 6.3.4 the connection is encrypted whenever the database server offers TLS**
+([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). MySQL and MariaDB through
+MariaDB Connector/C - the client bundled on Windows, and Ubuntu's - had never used TLS,
+whatever the documents said; with nothing configured they now use it when offered, without
+checking the certificate, and connect without it when the server offers none. SQL Server
+through the Microsoft OLE DB Driver (MSOLEDBSQL) encrypts the whole session. PostgreSQL is
+unchanged. Two `[Database]` keys choose otherwise:
+
+```ini
+[Database]
+TlsMode=verify-full          ; prefer (the default), require, verify-full or disable
+TlsCaFile=C:\hMailServer\certs\database-ca.pem
+```
+
+`prefer` protects against a listener on the wire and not against someone who can stand in
+for the database server; `verify-full` checks the chain and the name (or the address, when
+`Server=` is one). A mode the server does not know is refused, never read as off (HM7530).
+The application log says at every start what the connection got, and on Linux
+`hmailserver --check-database` makes one connection and says the same.
 
 ---
 

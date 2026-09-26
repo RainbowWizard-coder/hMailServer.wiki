@@ -1,11 +1,10 @@
 # Sign-in and Identity
 
-> Written on 24 September 2026 from the repository at master 540347500:
-> `hmailserver/docs/PasskeysAndSingleSignOn.md`, `Scim.md`, `AccountRecovery.md`,
-> `DevicesAndSessions.md`, `Roles.md` and `PasswordBreachCheck.md`. **6.3.3**, published
-> 15 September 2026, is the latest release. Apart from the second factor, the password policy
-> and app passwords (§1), **everything on this page is in the tree after 6.3.3 and not yet
-> released.**
+> Written on 24 September 2026 from `hmailserver/docs/PasskeysAndSingleSignOn.md`, `Scim.md`,
+> `AccountRecovery.md`, `DevicesAndSessions.md`, `Roles.md` and `PasswordBreachCheck.md`, and
+> brought up to **6.3.4, the latest release (26 September 2026, schema 6103)**, on 26 September
+> 2026. Apart from the second factor, the password policy and app passwords (§1), **everything on
+> this page is new in 6.3.4.**
 
 How people prove who they are to this server, and how the organisation's directory tells it who
 they are. There are two front doors, and they are not the same door:
@@ -15,7 +14,7 @@ they are. There are two front doors, and they are not the same door:
   switched on. Nothing on this page after §1 is a new way in to them, though a suspension, a
   new password or a revoked device (§4, §6) does end their live connections.
 - **The two pages** - the webmail at `/portal` and the Control Deck at `/` - take the password
-  as well, and *in the tree after 6.3.3* also a **passkey**, or a sign-in at the organisation's
+  as well, and *since 6.3.4* also a **passkey**, or a sign-in at the organisation's
   **identity provider** over OpenID Connect or SAML 2.0. All of them end in the same place:
   `POST /api/v1/session`, which mints the one kind of browser session this server has.
 
@@ -53,10 +52,28 @@ Contents
 | **LDAP and Active Directory** | Passwords checked against the directory; provisioning from it on a preview-then-apply | [[Security Hardening]]; the Control Panel's Directory pages |
 | **OAuth2 bearer tokens on the protocols** | SASL XOAUTH2 and OAUTHBEARER validated against an identity provider's published keys | [[Security Hardening]] §17.2 |
 
-Two things are added to the password itself in the tree after 6.3.3: the **breach check**,
+Two things are added to the password itself in 6.3.4: the **breach check**,
 which refuses a new password found in the published corpus of breached passwords (checked when a
 password is chosen, never at logon; off by default; it sends five characters of the password's
 SHA-1 and nothing else), and **recovery codes**, which stand in for the one-time code (§5).
+
+Four more things 6.3.4 changes about credentials, each described where it belongs:
+
+- **The administrator password is hashed again at sign-in.** The Windows installer wrote it as an
+  unsalted MD5 digest that nothing ever replaced; the first successful administrator sign-in -
+  the Control Panel, COM, REST, `hmctl` or the Deck - writes it again as PBKDF2, and a new
+  installation's installer writes PBKDF2 itself. A browser session made under the old hash ends
+  once. A `hMailServer.ini` the service cannot write keeps the old value and says so once
+  (`HM7494`).
+- **An account's TOTP secret is sealed at rest** once the installation has a stored-secrets key -
+  made by the Windows installer on a new installation; after an upgrade, and for the Linux packages,
+  only when an administrator runs `--create-stored-secrets-key` ([[Security Hardening]]).
+- **A mailbox encrypted at rest takes its own password only**: no TOTP secret can be enrolled on
+  it, an account with one cannot be switched to it, and its app passwords are refused
+  ([[Message Storage]], [[Connecting a Mail Client]]).
+- **A meeting room or a piece of equipment cannot be signed into** by any credential - password,
+  app password, token, ticket, certificate, passkey or single sign-on; its delegates answer for it
+  ([[Rooms and Equipment]]).
 
 ### 2. Passkeys
 
@@ -192,6 +209,12 @@ built-in roles, which cannot be edited, and custom ones:
 | `domainadmin` | The accounts, aliases, lists and mailboxes of a domain |
 | `helpdesk` | Finding an account, resetting its password, unlocking it, and reading where its mail went - nothing else |
 | `auditor` | Reading everything, the audit trail included, and changing nothing |
+
+Since 6.3.4 the vocabulary has **twenty-seven permissions**. The last three came late in the
+release: `view_discovery`, which the `auditor` holds, and `manage_discovery`, for eDiscovery cases
+([[Compliance and eDiscovery]]); and `manage_inbound_webhooks`, which only `serveradmin` holds,
+for routing mail to a URL ([[Mail In to a Webhook]]). Neither of the two write permissions belongs
+to any other built-in role; a custom role may be given them.
 
 A role is **assigned** to an account in named domains, on **Accounts & domains → Administrator
 roles**, the Deck's Roles view, REST or COM; the account then signs in to the Control Deck with

@@ -6,13 +6,13 @@
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. The
-> notes on the tree after 6.3.3 were added against master 540347500 on 24 September 2026.
+> notes marked *since 6.3.4* describe **6.3.4, the latest release (26 September 2026, schema
+> 6103)**; the page was brought up to it on 26 September 2026.
 
 
 This is the chapter where you get working email.
 
-> **Just learning? Make a sample domain first.** *In the tree after 6.3.3, not yet
-> released.* One button - on the Control Panel's Welcome page, and on the Control Deck's
+> **Just learning? Make a sample domain first.** *Since 6.3.4.* One button - on the Control Panel's Welcome page, and on the Control Deck's
 > Checklist view - or one command (`hmctl sample-domain create`, `hmailserver
 > --sample-domain create` on Linux, `POST /api/v1/setup/sample-domain`) makes a throwaway
 > `example.test`: three mailboxes with one documented password, a distribution list of the
@@ -39,7 +39,7 @@ Then select it and press **Properties** to open the domain editor.
 
 *Five tabs in this 6.2.10-era shot. Current builds have seven — **Relay** and **Out of
 office** were added since — and the General tab now also carries the domain name itself, so
-renaming a domain is done here. In the tree after 6.3.3, not yet released, there are
+renaming a domain is done here. Since 6.3.4 there are
 fourteen: **Tagging and disclaimer**, **Impersonation protection**, **Allow and block
 list**, **Quarantine digest**, **Reports received**, **Restricted delivery** and **Levels**
 are added. Each is off, or empty, on every domain until set.*
@@ -56,16 +56,16 @@ are added. Each is off, or empty, on every domain until set.*
 | **Limits** | Maximum domain size (MB) | `0` | `0` = unlimited; otherwise a cap on the whole domain | Reached: delivery to the domain's mailboxes fails |
 | | Maximum message size (KB) | `0` | Per-message cap for this domain | `0` falls back to the server-wide `maxmessagesize`, seeded at 20480 KB |
 | | Maximum size for accounts created in this domain (MB) | `0` | The quota new accounts get | Only applies at creation; existing accounts keep theirs |
-| | Quota policy *(in the tree after 6.3.3, not yet released)* | the server's | Three points around each mailbox's limit: the share at which the owner is **warned** (once, in the domain's own subject and words), a **grace** past the limit for mail other people send, and the share at which the account **stops sending** (`552 5.2.2` with the reason) before it stops receiving | Server-wide values beside them; `GET /api/v1/reports/quota` and the Deck's *Near their quota* report say who is closest |
+| | Quota policy *(since 6.3.4)* | the server's | Three points around each mailbox's limit: the share at which the owner is **warned** (once, in the domain's own subject and words), a **grace** past the limit for mail other people send, and the share at which the account **stops sending** (`552 5.2.2` with the reason) before it stops receiving | Server-wide values beside them; `GET /api/v1/reports/quota` and the Deck's *Near their quota* report say who is closest |
 | | Delete messages older than (days) | `0` | Retention policy for the domain's mailboxes | `0` = no policy. An account's own value overrides it |
 | | Limit number of accounts / aliases / distribution lists | off | Tenant caps | |
 | | Enable plus addressing + character | off, `+` | `alice+invoices@` delivers to `alice@` — see §6.3 | Off: `alice+invoices@` is an unknown recipient and falls through to the catch-all, or is refused |
 | | Enable greylisting for this domain | off | Per-domain greylisting | Needs greylisting enabled server-wide too; see [[Stopping Spam]] |
-| **Signature** | Add signature to outgoing messages, method, plain-text and HTML text | off | Domain-wide signature. Method is *use only if the account has none*, *overwrite the account signature*, or *append to it* | *In the tree after 6.3.3:* a formatted signature - the domain's, or a person's own set in the webmail within 64 KB - can carry an image such as a logo, which the server sends as an inline part so that Gmail and Outlook display it; the server adds the domain's signature to a webmail send as it does to an SMTP submission |
+| **Signature** | Add signature to outgoing messages, method, plain-text and HTML text | off | Domain-wide signature. Method is *use only if the account has none*, *overwrite the account signature*, or *append to it* | *Since 6.3.4:* a formatted signature - the domain's, or a person's own set in the webmail within 64 KB - can carry an image such as a logo, which the server sends as an inline part so that Gmail and Outlook display it; the server adds the domain's signature to a webmail send as it does to an SMTP submission |
 | **Relay** | Relay host, port, connection security, credentials | empty | Where mail **from** this domain leaves through. Empty = the server-wide relayer applies | This is *not* a route. A route decides where mail addressed **to** a domain goes, and beats this. See [[Routes and Relays]] |
 | **Out of office** | Domain-wide reply, subject, message, separate text for local senders | off | Answers only for accounts with no vacation message of their own | The sender's address is forgeable, so the "local senders" text is a courtesy, never a place for anything confidential |
-| | *In the tree after 6.3.3, not yet released:* a window in days | 0 | The same sender is answered again once the window has passed (0 is once per absence), remembered in the database so a restart repeats nothing | RFC 3834 decides what is never answered - bulk, lists, null senders, `Auto-Submitted` |
-| **Tagging and disclaimer** *(in the tree after 6.3.3)* | External-sender tag, first-contact note, disclaimer | off | Marks mail from outside the organisation, notes a sender who has never written before, and puts a legal footer on what leaves | Off on every domain until set |
+| | *Since 6.3.4:* a window in days | 0 | The same sender is answered again once the window has passed (0 is once per absence), remembered in the database so a restart repeats nothing | RFC 3834 decides what is never answered - bulk, lists, null senders, `Auto-Submitted` |
+| **Tagging and disclaimer** *(since 6.3.4)* | External-sender tag, first-contact note, disclaimer | off | Marks mail from outside the organisation, notes a sender who has never written before, and puts a legal footer on what leaves | Off on every domain until set |
 | **DKIM** | Enable signing, selector, private key file, canonicalisation, algorithm, key rotation | off | DKIM signing for this domain, with a guided key rotation | Enabling before the DNS TXT record is live makes every message fail DKIM at the receiver. The dialog generates the record and checks it for you |
 
 > **The one that surprises people: Postmaster is the catch-all.** In
@@ -83,13 +83,19 @@ and press **Create account**. Then press **Edit** to open the full editor.
 ![The account editor for chris@example.com on its General tab: Account enabled, Administration level "Normal user", Quota 5000 MB, first and last name, a "New password (leave empty to keep current)" box, a "Generate strong password" button, and Last logon](images/cp-account-dialog.png)
 
 *Seven tabs in this 6.2.10-era shot; current builds have twelve — **Spam**, **App
-passwords**, **Two-factor**, **Folders** and **Directory** were added since. In the tree
-after 6.3.3, not yet released, it has fifteen: **Recovery** (whether the person has set a
+passwords**, **Two-factor**, **Folders** and **Directory** were added since. Since 6.3.4
+it has fifteen: **Recovery** (whether the person has set a
 recovery address and codes, and buttons to clear them), **Directory entry** (title,
 department, phones and photo for the organisation's directory - the Active Directory tab
 is now **Windows directory**) and **Levels** (this account's own value of a setting that
 has levels) are added, and the General tab gains restricted delivery and shows, read-only,
 whether the person has turned zero-access encryption on.*
+
+*Three things about an account are set only on the Control Deck and over REST, since 6.3.4, and
+the Control Panel's account dialog does not show them: its **kind** - a person, a meeting room or
+a piece of equipment, with a booking policy ([[Rooms and Equipment]]); **encryption at rest** of
+its stored messages, which needs the domain's recovery key first ([[Message Storage]]); and the
+**webhook route** that may take its address's mail ([[Mail In to a Webhook]]).*
 
 | Field | Value to use | Notes |
 |---|---|---|
@@ -101,7 +107,7 @@ whether the person has turned zero-access encryption on.*
 | **Account enabled** | ticked | Unticked: `550 Account is not active.` at `RCPT TO`, and the account cannot log in |
 
 The remaining tabs: **Forwarding**, **Auto-reply** (out-of-office, with start and expiry
-dates - and, in the tree after 6.3.3, a days window, a text for colleagues and a
+dates - and, since 6.3.4, a days window, a text for colleagues and a
 colleagues-only switch), **Spam** (per-account threshold overrides), **Signature**, **Sieve**
 ([[Rules and Sieve]]), **External** (collect mail from a POP3 or IMAP account elsewhere),
 **App passwords**, **Two-factor**, **Rules**, **Folders** (the mailbox's IMAP folders, plus
@@ -120,17 +126,17 @@ Create at least these two:
 - `postmaster@yourcompany.com` — required by the email standards
 - `you@yourcompany.com` — your actual mailbox
 
-**Many accounts at once.** *In the tree after 6.3.3, not yet released,* accounts can be
+**Many accounts at once.** *Since 6.3.4,* accounts can be
 imported from a spreadsheet (CSV) and exported to one - over REST, with `hmctl` and with
 the PowerShell module - with a dry run that changes nothing, a refusal that names the row
 and the column, and an address that already exists left alone rather than overwritten
 ([[Command Line]]). An organisation whose people live in Entra ID or Okta can instead
-have its identity provider make, rename, suspend and remove them over SCIM, *in the tree
-after 6.3.3, not yet released* ([[Sign-in and Identity]]).
+have its identity provider make, rename, suspend and remove them over SCIM, *since 6.3.4*
+([[Sign-in and Identity]]).
 
 **What the person can do for themselves.** Once the webmail is reachable (the REST
 listener, [[The Webmail]]), the account holder sets their own out-of-office reply,
-signature, filters, app passwords and - in the tree after 6.3.3 - a passkey, a recovery
+signature, filters, app passwords and - since 6.3.4 - a passkey, a recovery
 address and ten one-time recovery codes, so that a forgotten password is a link to their
 other mailbox rather than a ticket for you.
 
@@ -178,6 +184,11 @@ flowchart TD
     CATCH -->|no, domain is external| RELAY(["Possible. Whether it may actually be relayed is decided next - see 6.4"])
 ```
 
+*Since 6.3.4* one question comes before the whole picture: is the address, or its domain,
+routed to a **webhook**? If it is, `RCPT TO` is accepted whatever the boxes below would say, and
+the route decides whether the message is posted instead of delivered or as well
+([[Mail In to a Webhook]]).
+
 Four things follow from that picture, and each of them explains a support question:
 
 | Question | Answer, from the diagram |
@@ -216,7 +227,7 @@ they overlap:
 | **Require auth: external → local** | no | no |
 | **Require auth: external → external** | **yes** | **yes** |
 | Anti-spam / anti-virus applied | ✓ | ✓ |
-| Require TLS when authenticating | no | no |
+| Require TLS when authenticating | no | no - **yes on a new installation of 6.3.4** |
 
 Read the two bold rows together and the default policy is exactly right: **anyone may send
 you mail** (external → local needs no authentication, or nothing could reach you), **nobody
@@ -224,6 +235,12 @@ may relay through you without logging in** (external → external requires auth 
 and **the server itself may send as one of its own domains without a password** — which is
 what makes the test below work, and what makes local scripts and the `OnAcceptMessage`
 handler able to inject mail.
+
+*Since 6.3.4* a **new installation** - one whose database the installer, or the Linux unit's
+first start, created - also turns on *Require TLS when authenticating* for the Internet range,
+offers STARTTLS on 25, 587, 110 and 143 and makes a self-signed certificate for them; a server
+upgraded to 6.3.4 keeps what it had, and the setup checklist's *Passwords only over TLS* item
+says so. The loopback test below is unaffected: *My computer* is left as it was.
 
 The decision is made in `SMTPConnection::ProtocolRCPT_` in two steps: first *is this
 direction permitted at all*, then *does this direction need authentication*:

@@ -1,7 +1,7 @@
 Migrating to a different database backend
 =========================================
 
-> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. What it says about the settings store (schema 6042) is in the tree after 6.3.3 and not yet released; where 6.3.3 differs, the page says so.
+> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's.
 
 How to move an existing installation from one of the four supported databases to
 another - in practice, off **SQL Server Compact**, which the installer still
@@ -30,7 +30,7 @@ flowchart TD
     A["Hold inbound mail, or accept<br/>that anything arriving during the<br/>window is lost to the new database"] --> B["Stop the service"]
     B --> C["Start it again and take the backup:<br/>domains + settings + messages"]
     C --> D{"Is the mail store large?"}
-    D -- yes --> E["Set BackupMessagesDBOnly=1<br/>BEFORE the backup, and leave it set<br/>for the restore. The .eml files stay<br/>where they are and are never touched.<br/>In the tree after 6.3.3: stored, not typed into the ini"]
+    D -- yes --> E["Set BackupMessagesDBOnly=1<br/>BEFORE the backup, and leave it set<br/>for the restore. The .eml files stay<br/>where they are and are never touched.<br/>Since 6.3.4: stored, not typed into the ini"]
     D -- no --> F
     E --> F["Stop the service"]
     F --> G["Create an EMPTY database<br/>on the new backend"]
@@ -116,8 +116,8 @@ Choosing a target
 | So a failed schema step leaves | Normally nothing applied | Nothing applied | A partly built database | A partly built database |
 | Isolation the server uses | READ UNCOMMITTED | its default | its default | its default |
 | Transactions used at all | yes | yes | **only if every table reports InnoDB at connect time** | yes |
-| Encryption in transit | `ConnectionStringOptions=Encrypt=yes;TrustServerCertificate=no`, appended verbatim to the connection string | `PostgreSQLSslMode=verify-full` with `PostgreSQLSslRootCert=<CA file>`; without them libpq encrypts when offered and verifies nothing | Required by the bundled client by default; a server with none needs `AllowUnencryptedConnection=1` | n/a - no network |
-| Choose it when | You already run SQL Server, or you want the strongest transaction support of the four | You want the best-behaved backend in this codebase | You already run it | Only if you are migrating *to* a test rig |
+| Encryption in transit | Install the Microsoft OLE DB Driver for SQL Server: through MSOLEDBSQL the whole session is encrypted by default, the certificate unchecked, and `TlsMode=verify-full` under `[Database]` checks it against the Windows certificate store; without it the server falls back to SQLOLEDB, which encrypts only the login unless `TlsMode` asks for more ([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) | `TlsMode=verify-full` with `TlsCaFile=<CA file>` under `[Database]` - or libpq's own `PostgreSQLSslMode` and `PostgreSQLSslRootCert`, which win when set; without them libpq encrypts when offered and verifies nothing | Encrypted whenever the server offers TLS, made without it when the server has none; `TlsMode=verify-full` and `TlsCaFile` require TLS and check the certificate. Until 25 September 2026 it was never encrypted through MariaDB Connector/C - the bundled client on Windows and Ubuntu's on Linux | n/a - no network |
+| Choose it when | You already run SQL Server, or you want the strongest transaction support of the four | You want the best-behaved backend in this codebase | You already run it - MySQL 5.7.9 or MariaDB 10.2.2 or later, every table `utf8mb4` (see [MySQL and MariaDB](#mysql-and-mariadb) below) | Only if you are migrating *to* a test rig |
 
 SQL Server Compact is the default and it is the one real dependency liability in
 this tree; see the SQL Server Compact row in
@@ -126,6 +126,59 @@ for the three defects that are specific to it.
 
 The schema is created for you either way - you do not need to run the SQL scripts
 by hand.
+
+### MySQL and MariaDB
+
+**MySQL 5.7.9 or MariaDB 10.2.2, or later.** Since schema 6102 every table is
+`utf8mb4` under `utf8mb4_general_ci`, InnoDB, with `ROW_FORMAT=DYNAMIC`, and a key
+over a `varchar(255)` - an account's address, a folder's name - is 1020 bytes at
+four bytes a character. That is more than an InnoDB key part may be in the older
+COMPACT rows (767 bytes) and more than a whole MyISAM key (1000), and those two
+releases are the first whose InnoDB, as it ships, takes a key part of up to 3072
+bytes and makes its tables DYNAMIC. The longest key in the schema is 1060 bytes.
+The schema was proven on MySQL 5.7.44 and 8.4.11 and on MariaDB 10.6.28, 11.4.13
+and 11.8.9 on 25 September 2026. On an older server as it ships, the create script
+and the 6102 upgrade step both stop at their first table - with error 1071,
+"Specified key was too long; max key length is 767 bytes", on a MySQL 5.7 set up as
+5.6 shipped - and the upgrade step has then changed nothing.
+
+**Why `utf8mb4`.** MySQL's `utf8` is `utf8mb3`: three bytes a character, so nothing
+outside Unicode's Basic Multilingual Plane fits in it - no emoji, and none of the
+CJK Extension B characters some names are written in. The server has always spoken
+`utf8mb4` to MySQL (`SET NAMES utf8mb4`), so before schema 6102 such a character in
+a contact, an address book, a folder, a subject in the message index, a webmail
+setting or a signature was refused with error 1366 ("Incorrect string value") under
+strict mode, the default since MySQL 5.7.5 and MariaDB 10.2.4, and was made a
+question mark where strict mode is off. SQL Server, SQL Server Compact and
+PostgreSQL always stored it.
+
+**Why `utf8mb4_general_ci`.** It is the twin of `utf8_general_ci`, the collation
+the tables had: case-insensitive and accent-insensitive, and the same answer for
+every character a `utf8` table could hold, so an address, a name or a folder
+compares as it did and no unique index sees a duplicate it did not see before. The
+Unicode collations would not: `utf8mb4_unicode_ci` takes `ß` for `ss` and a
+full-width letter for its ordinary one, and `utf8mb4_0900_ai_ci` exists only on
+MySQL 8 and counts trailing spaces. What `utf8mb4_general_ci` does not do is tell
+characters outside the Basic Multilingual Plane apart: it gives them all one
+weight. Two address books of one account called `Family 👪` and `Family 🎉` are one
+name to its unique index, and the second is refused as a duplicate - as it was
+refused before, when neither could be stored at all. Three columns compare exactly
+(`utf8mb4_bin`), as they did in `utf8_bin`: a known sender's address, the address
+an automatic reply went to, and the domain of a day's statistics.
+
+**Creating the database yourself.** Make it `utf8mb4` too, and give the account the
+server connects with every privilege on it:
+
+```sql
+CREATE DATABASE hmailserver CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+GRANT ALL PRIVILEGES ON hmailserver.* TO 'hmailserver'@'%';
+```
+
+Every table names its own character set, so a database made with another default
+still works, but the upgrade steps create, alter and index tables, and the 6102
+step also changes the database's own default character set, which needs the ALTER
+privilege on the database. A database the server creates itself (DBSetup, or
+`hmailserver --create-database`) is made `utf8mb4` already.
 
 Before you start
 ----------------
@@ -260,7 +313,7 @@ installation with a few hundred gigabytes of mail this is the difference between
 minutes and most of a day, and since the data folder is not moving, copying it out
 and back achieves nothing.
 
-> **On 6.3.3**, which comes before the settings store (schema 6042, in the tree after 6.3.3 and not yet released),
+> **On 6.3.3**, which comes before the settings store (schema 6042, since 6.3.4),
 > `BackupMessagesDBOnly` is a line in the file: put
 >
 > ```ini
@@ -294,7 +347,8 @@ the same place, so your ordinary scheduled backups go back to including the file
 ### 3. Create the new database
 
 Create an **empty** database on the target server, and a login with rights to
-create tables in it. Do not create any tables - the next step does that.
+create tables in it. Do not create any tables - the next step does that. On MySQL
+or MariaDB, make it `utf8mb4`, as [MySQL and MariaDB](#mysql-and-mariadb) shows.
 
 Then edit `hMailServer.ini` to point at it:
 
@@ -426,7 +480,7 @@ Rolling back
 Until you delete the old database, rollback is exact and takes a minute: stop the
 service, put the original `[Database]` section back in `hMailServer.ini`, start
 the service. The old database is untouched by everything above - the migration
-only ever read from it. In the tree after 6.3.3 and not yet released that includes its
+only ever read from it. Since 6.3.4 that includes its
 stored settings: the rolled-back server runs on the old database's values and rewrites
 the file's `[Settings]` section to match, so a setting changed on the new database since
 the cutover is undone, and may be named in the error log as HM5804 on that start.

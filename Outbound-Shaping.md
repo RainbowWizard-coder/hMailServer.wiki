@@ -1,12 +1,11 @@
 # Outbound Shaping
 
-> Written on 24 September 2026 from the repository at master 540347500:
-> `hmailserver/docs/OutboundShaping.md`, `IpWarmup.md`, `BounceSuppression.md`, `Complaints.md`
-> and `ReputationWatch.md`. **6.3.3**, published 15 September 2026, is the latest release.
-> **Everything on this page is in the tree after 6.3.3 and not yet released**, except
-> `MaxOutboundPerDestinationPerMinute`, a fixed per-destination rate that 6.3.3 already has. The
-> remote domain policies are schema 6045, the back-off and the ceilings came on 23 September
-> 2026, and the IP warm-up is schema 6093.
+> Written on 24 September 2026 from `hmailserver/docs/OutboundShaping.md`, `IpWarmup.md`,
+> `BounceSuppression.md`, `Complaints.md` and `ReputationWatch.md`, and brought up to **6.3.4, the
+> latest release (26 September 2026, schema 6103)**, on 26 September 2026. **Everything on this
+> page is new in 6.3.4**, except `MaxOutboundPerDestinationPerMinute`, a fixed per-destination rate
+> that 6.3.3 already has. The remote domain policies are schema 6045, the back-off and the ceilings
+> have no schema step, and the IP warm-up is schema 6093.
 
 How this server slows itself down for a destination that asked, keeps one sender from using every
 delivery thread, and warms a new outbound address up the way the large providers expect - without
@@ -43,7 +42,7 @@ Contents
 The back-off: a destination said slow down
 ------------------------------------------
 
-**On by default in the tree after 6.3.3** - the one part of this page that changes behaviour on
+**On by default since 6.3.4** - the one part of this page that changes behaviour on
 upgrade without a switch. When a destination answers a delivery with a request to slow down, it
 gets a **back-off window**: nothing is sent to it until the window ends, one delivery then
 **probes** it, and the same answer **doubles** the window. Deliveries to every other destination are
@@ -110,7 +109,7 @@ spends the retry budget.
 IP warm-up
 ----------
 
-*Schema 6093, 24 September 2026.* A large provider judges a sending address by its history, and a
+*Schema 6093.* A large provider judges a sending address by its history, and a
 new address that starts sending thousands of messages a day looks exactly like a spammer's. A
 **schedule** holds one outbound address to a **daily ceiling of recipients per large provider**,
 rising day by day along a fixed plan, and the queue sends up to the ceiling and holds the rest -
@@ -168,7 +167,7 @@ warm-standby pair.
 Bounces, complaints and blocklists
 ----------------------------------
 
-*In the tree after 6.3.3, not yet released.* Three things read how the world is answering the mail
+*Since 6.3.4.* Three things read how the world is answering the mail
 this server sends; each is its own switch.
 
 | Feature | What it does | Off until |

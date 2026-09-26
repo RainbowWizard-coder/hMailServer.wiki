@@ -1,6 +1,6 @@
 # What hMailServer Is and Is Not
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to the tree after 6.3.3 (master 540347500) on 24 September 2026; what is in that tree and in no release yet says so.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to **6.3.4, the latest release (26 September 2026, schema 6103)** on 26 September 2026; what came in 6.3.4 says so where the version matters.
 
 
 hMailServer is a **mail server** — the software that owns an email domain. When someone
@@ -74,7 +74,7 @@ flowchart LR
 
 | You provide | hMailServer provides |
 |---|---|
-| A machine reachable from the internet: 64-bit Windows 10 1607 / Server 2016 or later, or - since 6.3.0 - Linux on x86-64 or AArch64 ([[Installing on Linux]]), or a container ([[Running in a Container]]) | The SMTP, IMAP and POP3 servers, and the whole delivery pipeline |
+| A machine reachable from the internet: 64-bit Windows 10 1607 / Server 2016 or later, or - since 6.3.0 - Linux on x86-64 or AArch64 ([[Installing on Linux]]; 6.3.4's packages are x86-64 only, and the AArch64 packages are 6.3.3's), or a container ([[Running in a Container]]) | The SMTP, IMAP and POP3 servers, and the whole delivery pipeline |
 | A host name with an A record, and an MX record pointing at it | The MTA-STS policy derived from that MX, and a live check of every record on Monitoring → DNS records |
 | A **PTR** record — and only your ISP can set this one | Nothing can substitute for it. Google and Microsoft refuse or spam-folder outbound mail without one |
 | SPF, DKIM and DMARC records in your zone | The DKIM key generation with a copyable record, the signing, and the inbound evaluation of everyone else's |
@@ -92,30 +92,32 @@ record-by-record table and the symptom you actually see when each one is missing
   But the page at `/portal` on the REST listener, which began in 6.2.28 as a
   self-service portal, became a mail client in 6.3.2: conversations, search with
   operators, labels, rules, snooze, scheduled and undo send, templates, an address
-  book (CardDAV in 6.3.3; calendars over CalDAV are in the tree and unreleased), S/MIME,
-  offline reading, notifications, twenty languages - twenty-three since 15 September 2026,
-  in the tree and unreleased, three of them read right to left with the page mirrored -
-  and a phone layout that installs as an app. *(6.3.3, published 15 September 2026:
-  rebuilt to the shape of Gmail and Outlook.com - a reading pane, a proper list, a
-  docked compose, tabs, mute, whole-folder selection.)* *(In the tree after 6.3.3, not
-  yet released: a calendar and task list with several calendars, sharing and invitations
-  by mail; a second account open beside the first; the last N days kept offline; OpenPGP
-  and password-protected messages beside S/MIME; masked addresses, send-as an address
-  proved by a code, deleted items recovered and an unread message recalled within the
-  server; subscriptions, brand logos, Important, and emoji, pictures and tables in
-  compose; the organisation's directory and shared address books; passkeys and single
-  sign-on. [[The Webmail]] has the whole list.)* A separate webmail such as Roundcube is no
-  longer needed; it still works, over IMAP, if you prefer it.
+  book (CardDAV since 6.3.3, calendars over CalDAV since 6.3.4), S/MIME,
+  offline reading, notifications, twenty languages - twenty-three since 6.3.4, three of
+  them read right to left with the page mirrored - and a phone layout that installs as
+  an app. *(6.3.3, published 15 September 2026: rebuilt to the shape of Gmail and
+  Outlook.com - a reading pane, a proper list, a docked compose, tabs, mute, whole-folder
+  selection.)* *(6.3.4, 26 September 2026: a calendar and task list with several
+  calendars, sharing and invitations by mail; a second account open beside the first;
+  the last N days kept offline; OpenPGP and password-protected messages beside S/MIME;
+  masked addresses, send-as an address proved by a code, deleted items recovered and an
+  unread message recalled within the server; subscriptions, brand logos, Important, and
+  emoji, pictures and tables in compose; the organisation's directory and shared address
+  books; passkeys and single sign-on; and a folder of a hundred thousand messages paged,
+  searched and selected whole without the page copying it - built, and not yet
+  measured. [[The Webmail]] has the whole list.)* A separate webmail such as Roundcube is
+  no longer needed; it still works, over IMAP, if you prefer it.
 - **It is not a spam filter you can point at someone else's mail.** It filters mail it
   receives, for domains it hosts.
 - **It is not Exchange.** There is no ActiveSync, no MAPI and no Teams integration, so
-  Outlook connects over IMAP and SMTP like any other client, and rooms and equipment as
-  bookable resources are not built. It is email, done properly, with the pieces of
-  groupware that ride on standards: *in the tree after 6.3.3, not yet released,* calendars
-  over CalDAV shared with colleagues, groups and delegates, invitations by mail and
-  free-busy within a domain; an organisation directory; delegated mailboxes announced to
-  Outlook's Autodiscover; transport rules, journaling and message recall within the
-  server; and an S/MIME certificate authority per domain.
+  Outlook connects over IMAP and SMTP like any other client. It is email, done properly,
+  with the pieces of groupware that ride on standards: *since 6.3.4,* calendars over
+  CalDAV shared with colleagues, groups and delegates, invitations by mail and free-busy
+  within a domain; meeting rooms and equipment that answer the invitations they are sent
+  by a booking policy ([[Rooms and Equipment]]); an organisation directory; delegated
+  mailboxes announced to Outlook's Autodiscover; transport rules, journaling and message
+  recall within the server; eDiscovery cases with legal holds
+  ([[Compliance and eDiscovery]]); and an S/MIME certificate authority per domain.
 
 **Who should run it:** a small business that wants its own mail on its own server; a
 developer who needs a real SMTP/IMAP endpoint for testing; a hosting provider running
@@ -153,7 +155,7 @@ current standards:
 - **Automatic Let's Encrypt certificates** built in — no manual renewal
 - A **modern .NET 10 administration application** replacing the old WinForms tool
 - A **REST API**, a browser administration page (the **Control Deck**, [[The Control Deck]]) and **Prometheus metrics** for monitoring
-- **2,302 automated regression tests** in 6.3.3, the whole suite run against the binary before every release - and 3,390 in the tree after it
+- **3,698 automated regression tests** in 6.3.4 (2,302 in 6.3.3), the whole suite run against the binary before every release
 
 Almost everything new is **additive and off by default**, so an existing hMailServer
 installation upgrades without behaving differently until you turn something on. The
@@ -173,9 +175,10 @@ check, so here is the exact shape of it:
 | Category | Examples | State on a fresh install |
 |---|---|---|
 | Optional listeners | REST API and `/portal`, web services, metrics, ManageSieve | **Off.** Each stays inert until its port setting is non-zero |
-| Optional features | Quarantine, message trace, full-text index, archive, live update, JSON logging, OTLP export | **Off.** Each is a setting that starts at 0 or empty - an `hMailServer.ini` key in 6.3.3, kept in the database in the tree after it |
-| Features added in the tree after 6.3.3, not yet released | Single sign-on, SCIM, the sandbox, journaling, impersonation protection, restricted delivery, IP warm-up, gateway encryption, the list manager, setting profiles | **Off**, or inert until an administrator names what they act on - an identity provider, a sandbox service, a rule, a schedule, a partner key |
-| Behaviour the tree after 6.3.3 changes without a switch | A destination that answers "slow down" gets a two-minute back-off window, and a deferral this server chose no longer spends a message's retries ([[Outbound Shaping]]); a saved setting applies when it is saved ([[Profiles and Environment]]); compromised-account detection builds each account's baseline in `watch` mode and only reports | **On**, each for the reason given on its page; the back-off is `OutboundBackoffMinutes=0` to switch off |
+| Optional features | Quarantine, message trace, full-text index, archive, live update, JSON logging, OTLP export | **Off.** Each is a setting that starts at 0 or empty - an `hMailServer.ini` key in 6.3.3, kept in the database since 6.3.4 |
+| Features added in 6.3.4 | Single sign-on, SCIM, the sandbox, journaling, impersonation protection, restricted delivery, IP warm-up, gateway encryption, the list manager, setting profiles, eDiscovery, mailbox encryption at rest, storage compression, object storage, mail in to a webhook, rooms and equipment, SNMP, PST import | **Off**, or inert until an administrator names what they act on - an identity provider, a sandbox service, a rule, a schedule, a partner key, a case, an account, a bucket, a route, a room, a manager's address, an import directory |
+| Behaviour 6.3.4 changes without a switch | A destination that answers "slow down" gets a two-minute back-off window, and a deferral this server chose no longer spends a message's retries until the message has outlived its retry schedule ([[Outbound Shaping]]); a saved setting applies when it is saved ([[Profiles and Environment]]); compromised-account detection builds each account's baseline in `watch` mode and only reports; IMAP answers as the RFCs say where Dovecot's imaptest found it did not ([[Connecting a Mail Client]]); MySQL and MariaDB tables become utf8mb4; a MySQL, MariaDB or SQL Server connection is encrypted when the database server offers TLS, without checking its certificate unless `[Database] TlsMode` asks for it | **On**, each for the reason given on its page; the back-off is `OutboundBackoffMinutes=0` to switch off |
+| A new installation of 6.3.4, not an upgrade | A self-signed certificate, STARTTLS offered on 25, 587, 110 and 143, TLS required for authentication from the Internet range; on Windows the service runs as `NT SERVICE\hMailServer` rather than LocalSystem | **On** for a database the installation created; an upgraded server keeps what it had, and the setup checklist flags a password taken without TLS |
 | Per-account and per-domain features | App passwords, TOTP, message retention, per-domain relay, mirror folders | **Off**, and set per object rather than globally |
 | Outbound transport security | MTA-STS, DANE, DNSSEC validation | **On** — `MtaStsEnabled`, `DaneEnforcementEnabled` and `DnssecValidationEnabled` all default to 1, because that is what a mail server should do in 2026. Each can be switched off |
 | MTA-STS policy hosting and client autoconfiguration | Serving your own policy and `autoconfig` | Enabled as a feature, but **inert** until the web services listener is given a port |

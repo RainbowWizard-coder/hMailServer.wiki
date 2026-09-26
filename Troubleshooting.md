@@ -1,6 +1,6 @@
 # Troubleshooting
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4, the latest release (26 September 2026, schema 6103), against master 92b8f9f63.
 
 
 ### 19.1 Start here, always
@@ -155,8 +155,9 @@ DNS, and the outside view is the one that matters.
 | Is the service running? | The Control Panel talks to the running service over COM. No service, no connection |
 | Right password? | The **administration** password, not a mailbox password |
 | Just restarted the service? | The Control Panel reconnects itself; give it a few seconds |
-| Connecting remotely? | The COM API must be reachable and DCOM permitted. The `[Database]` and `[Directories]` sections of `hMailServer.INI` are readable only from the server machine, deliberately, so a few settings pages are read-only remotely. In the tree after 6.3.3 and not yet released, every `[Settings]` editor writes over COM even on the server machine, so a Control Panel that is not connected refuses a change with "Settings are stored in the server's database, so changing one needs a connection to the server" rather than writing the file |
+| Connecting remotely? | The COM API must be reachable and DCOM permitted. The `[Database]` and `[Directories]` sections of `hMailServer.INI` are readable only from the server machine, deliberately, so a few settings pages are read-only remotely. Since 6.3.4, every `[Settings]` editor writes over COM even on the server machine, so a Control Panel that is not connected refuses a change with "Settings are stored in the server's database, so changing one needs a connection to the server" rather than writing the file |
 | Two-factor enrolled on the administrator? | The Control Panel asks for the code after the password. If you have lost the authenticator, see [[Security Hardening]] |
+| A change of the administrator password, or enrolling its second factor, is refused with a sentence about the file | *Since 6.3.4*, under `NT SERVICE\hMailServer` - a new installation's account - `hMailServer.INI` is read-only to the service. Change the password with `hMailServer.exe /SetAdministratorPassword` from an elevated prompt, then restart the service; enrol the second factor with the service moved to LocalSystem for the enrolment ([[Security Hardening]] §17.3) |
 | The window opens but every page says "Server unavailable" | The service is running but the *engine* is paused. **Server status** has **Pause**/**Resume** — Pause stops the engine while leaving the Windows service up |
 
 ### 19.6 "A mail client can't connect, or can't log in"
@@ -164,6 +165,8 @@ DNS, and the outside view is the one that matters.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Connection refused on 993 or 995 | Those ports do **not** exist on a fresh install | Create them on **Connections & protocols → TCP/IP ports**, then restart the service |
+| From another machine, a new 6.3.4 installation refuses to sign in: SMTP `530 A SSL/TLS-connection is required for authentication.`, IMAP `BAD A SSL/TLS-connection is required for authentication.`, POP3 `-ERR` | The **secure defaults** of a new installation: the Internet IP range requires TLS for authentication, and the listeners offer STARTTLS ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)). This computer's own clients are not affected | Set the client to STARTTLS on 587, 143 or 110. Do not clear the range's option to make an old client work |
+| A new 6.3.4 installation's certificate is refused or warned about by every client | It is the self-signed certificate the installer made (*Self-signed (made at installation)*), which nothing vouches for | Replace it with ACME or your own certificate ([[Encryption and Certificates]]); ACME gives its first certificate to every listener that holds the self-signed one |
 | Connection accepted, then nothing | The client is speaking implicit TLS to a STARTTLS port, or the reverse | Match the port's *connection security* to the client's |
 | Certificate warnings in the client | The certificate's name does not match the host name the client typed, or the chain is incomplete | **TLS & certificates → SSL certificates**; serve the full chain, not just the leaf |
 | Logs in on IMAP but not SMTP | The submission port does not have authentication enabled, or the client is set to "no authentication for outgoing" | Client settings first; then the port and **Access & abuse protection → Authentication** |
@@ -240,7 +243,7 @@ flowchart TD
     VER -- "cannot be read" --> X3["HM5010 Critical: Database<br/>version could not be detected"]
     VER -- older --> X4["HM5011 Critical:<br/>run DBUpdater.exe"]
     VER -- newer --> X5["HM5011 Critical:<br/>upgrade hMailServer"]
-    VER -- equal --> RELOAD["Settings read a SECOND time, now with<br/>the hm_inisettings overlay on top - the mirror<br/>in 6.3.3; in the tree after 6.3.3 the store,<br/>with any SettingsOverride keys over it"]
+    VER -- equal --> RELOAD["Settings read a SECOND time, now with<br/>the hm_inisettings overlay on top - the mirror<br/>in 6.3.3; since 6.3.4 the store,<br/>with any SettingsOverride keys over it"]
     RELOAD --> CFG{"Configuration loads<br/>from the database?"}
     CFG -- no --> X6["Start abandoned"]
     CFG -- yes --> SS["StartServers: session queues, io_service, scheduler,<br/>delivery manager, external fetch, message indexer"]
@@ -269,7 +272,7 @@ C:\Program Files\hMailServer\
 ├── Bin\
 │   ├── hMailServer.exe            the service
 │   ├── hMailServer.INI            configuration - [Database], [Directories], [Settings]
-│   │                              (in the tree after 6.3.3, [Settings] is a copy of the database)
+│   │                              (since 6.3.4, [Settings] is a copy of the database)
 │   └── ...
 ├── Data\                          the message store
 │   ├── example.com\               one directory per domain
@@ -302,7 +305,7 @@ C:\Program Files\hMailServer\
 > The `[Directories]` and `[Database]` sections are **per machine** and are never
 > mirrored into the database. Do not copy another server's `hMailServer.INI` over
 > this one's. The `[Settings]` section *is* mirrored, and is reconciled at every
-> start — see [[Warm Standby]]. In the tree after 6.3.3 and not yet released the
+> start — see [[Warm Standby]]. Since 6.3.4 the
 > database is the store for `[Settings]` and the section is a copy the server
 > rewrites: a value typed into it for a key the database holds is reported as
 > HM5804 and put back at the next start ([[Settings Overview]]).
@@ -318,15 +321,22 @@ C:\Program Files\hMailServer\
 | Counters reset to zero | The service restarted. `hmailserver_start_time_seconds` says when |
 | `hmailserver_messagestore_missing_files` is always 0 | The consistency check is off by default (`MessageStoreConsistencyCheck=0`) |
 | The backup log says "Verified restore skipped" | Either `BackupVerifyRestore=0`, or the temp volume could not hold a second copy of the store. The line says which |
-| *(In the tree after 6.3.3.)* A value typed into `hMailServer.INI` `[Settings]` is back to what it was after a restart, and the ERROR log has HM5804 naming it | The database is the settings store from schema 6042. Change the setting in the Control Panel, with `PUT /api/v1/settings/ini/{name}`, `hmctl ini set` or COM `Settings.SetIniSetting`; the file is rewritten to match. `PasswordPepper` is the one key still set in the file |
-| *(In the tree after 6.3.3.)* HM5807 in the ERROR log at every start | A `[SettingsOverride]` section in `hMailServer.INI` is forcing the keys it names over the stored values. It is meant for a database that is unreachable or holds a value the server will not start on; remove it once the stored value is right |
-| The update check says **"The update feed answered HTTP 404."** | The default feed of every release with an update check (6.2.28 onward) is GitHub's release API (`api.github.com/repos/Progressiverobot/hmailserver/...`), and the project's GitHub account has been unavailable since 18 September 2026. Nothing is wrong with the server. Releases are on [GitLab](https://gitlab.com/Progressiverobot/hmailserver/-/releases); `UpdateFeedUrl` points the check at another feed, and turning `UpdateCheckEnabled` off stops the message. Moving the default feed off GitHub is planned roadmap work and not yet done |
-| *(In the tree after 6.3.3.)* A saved setting shows **After reinitialize** and a bar says settings wait | The key is bound into a listener, a TLS context or a queue built at start. **Apply now** (a reinitialise) takes it; a key marked **After a restart** waits for the service to restart ([[Settings Overview]]) |
-| *(In the tree after 6.3.3.)* A setting cannot be changed, and says it is **set by this server's environment** | An `HM_SETTING_`/`HM_PROPERTY_` variable names it, and the next start would undo a change. Change the variable and restart, or unset it and restart to manage it here ([[Running in a Container]]) |
+| *(Since 6.3.4.)* A value typed into `hMailServer.INI` `[Settings]` is back to what it was after a restart, and the ERROR log has HM5804 naming it | The database is the settings store from schema 6042. Change the setting in the Control Panel, with `PUT /api/v1/settings/ini/{name}`, `hmctl ini set` or COM `Settings.SetIniSetting`; the file is rewritten to match. `PasswordPepper` is the one key still set in the file |
+| *(Since 6.3.4.)* HM5807 in the ERROR log at every start | A `[SettingsOverride]` section in `hMailServer.INI` is forcing the keys it names over the stored values. It is meant for a database that is unreachable or holds a value the server will not start on; remove it once the stored value is right |
+| The update check says **"The update feed answered HTTP 404."** | On 6.2.28 to 6.3.3 the default feed is GitHub's release API (`api.github.com/repos/Progressiverobot/hmailserver/...`), and the project's GitHub account has been unavailable since 18 September 2026. Nothing is wrong with the server. Set `UpdateFeedUrl=https://updates.progressiverobot.com/releases.json` under `[Settings]` and restart the service, and the check works again ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)); with `.json` left off it says HTTP 302. 6.3.4 reads that feed, served by GitLab Pages from the project's releases, without being told |
+| The update check finds 6.3.4, and the download says **"Release 6.3.4 carries no Sigstore bundle for its installer, so it cannot be verified."** | 6.3.4 was Authenticode-signed by hand and carries no Sigstore bundle, so no server's live update installs it (`UpdateDownloader.cpp`). Nothing is downloaded and the server runs on. Install 6.3.4 by hand: run the installer, or install the package ([[Upgrading hMailServer]]). Keep `UpdateAutoDownload` off on 6.2.28 to 6.3.3 until then |
+| *(Since 6.3.4.)* Under `NT SERVICE\hMailServer`, an update is found but never applied - an apply asked for is refused with a sentence, and with the unattended window open HM7463 is in the ERROR log once a process | The virtual account cannot run an installer, so the apply is refused before anything happens, and the window takes no backup for it. An administrator downloads the release from its page, checks its Authenticode signature (`Get-AuthenticodeSignature` says `Valid`) and runs it |
+| *(Since 6.3.4.)* HM7460 once a start, and no auto-ban rules appear in Windows Defender Firewall | `AutoBanFirewall` is on and the service runs as `NT SERVICE\hMailServer`, which cannot write firewall rules. The listeners still refuse a banned address. Turn `AutoBanFirewall` off, or use `AutoBanCommand` towards a router or cloud firewall; HM7461 names rules a LocalSystem run left behind, with the PowerShell that removes them |
+| *(Since 6.3.4.)* HM7495 in the ERROR log at every start, and every account's second factor refuses every code | The database records a **stored-secrets key** this server does not hold - a second node, a standby or a new machine. Import the exported key: `hMailServer.exe --import-stored-secrets-key FILE` (elevated) or `sudo hmailserver --import-stored-secrets-key FILE`, then restart. A key lost for good: `--forget-sealed-secrets KEYID` ([[Security Hardening]] §17.2b) |
+| *(Since 6.3.4.)* HM7494 once a process | The administrator password is still an MD5 or SHA-256 value, and the service cannot write the file to re-hash it. `hMailServer.exe --set-admin-password` from an elevated prompt (`sudo hmailserver --set-admin-password` on Linux) |
+| *(Since 6.3.4.)* The service does not reach its database, with HM7530 or HM7531 in the ERROR log | `[Database] TlsMode` is not one of `prefer`, `require`, `verify-full` or `disable` (HM7530), or `verify-full` names a `TlsCaFile` that is not there (HM7531); neither falls back to less. Correct the key and restart; on Linux `hmailserver --check-database` says what one connection got ([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) |
+| *(Since 6.3.4.)* A restore is refused, HM7540 in the ERROR log, and the backup log names an entry | The archive holds an entry with an absolute path, a `..` segment or a link with somewhere to point, which no backup this server writes has; nothing was extracted or changed. Find out where the archive came from. See [[Backup and Restore]] §15.7 |
+| *(Since 6.3.4.)* A saved setting shows **After reinitialize** and a bar says settings wait | The key is bound into a listener, a TLS context or a queue built at start. **Apply now** (a reinitialise) takes it; a key marked **After a restart** waits for the service to restart ([[Settings Overview]]) |
+| *(Since 6.3.4.)* A setting cannot be changed, and says it is **set by this server's environment** | An `HM_SETTING_`/`HM_PROPERTY_` variable names it, and the next start would undo a change. Change the variable and restart, or unset it and restart to manage it here ([[Running in a Container]]) |
 
-#### 19.11a Where a message waits in the tree after 6.3.3
+#### 19.11a Where a message waits, since 6.3.4
 
-*Not yet released.* A message that is neither delivered nor in the delivery queue's list may
+A message that is neither delivered nor in the delivery queue's list may
 be waiting somewhere new. Each is on purpose, and each says so:
 
 | Symptom | Where it is | What to do |
@@ -381,13 +391,17 @@ mismatch is `REQUIRED_DB_VERSION` in `Constants.h`, enforced by
 `Application::OnDatabaseConnected`. `MetricsServer: Invalid bind address` is
 `MetricsServer::Start`. The Control Panel's Pause/Resume, and the fact that
 `[Database]` and `[Directories]` are not exposed over COM, are `StatusView` and
-`IniFeatureStore` in the Control Panel sources. The notes marked *in the tree after 6.3.3*
-were checked on 15 September 2026 against commit `3233b0cc4`: `IniSettingStore::Synchronize`
+`IniFeatureStore` in the Control Panel sources. The notes marked *since 6.3.4* on the settings
+store were checked on 15 September 2026 against commit `3233b0cc4`: `IniSettingStore::Synchronize`
 (HM5803, HM5804), `IniFileSettings::LoadDatabaseSettings` (HM5807) and the tree's
 `IniFeatureStore`, whose refusal without a session is quoted in §19.5. The update-feed row
 and §19.11a were added on 24 September 2026 against master 540347500: the feed's default and
 its refusal sentence are `UpdateChecker.cpp` (`STABLE_FEED`, `The update feed answered HTTP
 {0}.`), and the holding places are the repository's `Sandbox.md`, `CompromisedAccounts.md`,
 `OutboundShaping.md`, `IpWarmup.md`, `Greylisting.md`, `Upgrading.md` and `RemoteDomains.md`.
+The rows added on 26 September 2026 against master 92b8f9f63, for 6.3.4, are from
+`SecureDefaults.md` (the refusal sentences), `ServiceAccount.md` (HM7460, HM7461, HM7463),
+`SecretsAtRest.md` (HM7494, HM7495), `DatabaseTls.md` (HM7530, HM7531), `Backup.md` (HM7540)
+and `UpdateFeed.md`; the unverifiable-release sentence is `UpdateDownloader.cpp`.
 
 ---

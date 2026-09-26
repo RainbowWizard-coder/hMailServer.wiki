@@ -1,10 +1,9 @@
 # Profiles and Environment
 
-> Written on 24 September 2026 from the repository at master 540347500:
-> `hmailserver/docs/SettingsApply.md`, `SettingLevels.md`, `EnvironmentConfiguration.md` and
-> `Profiles.md`. **6.3.3**, published 15 September 2026, is the latest release. **Everything on
-> this page is in the tree after 6.3.3 and not yet released** - it all landed between 22 and 24
-> September 2026, on top of the settings store of schema 6042 ([[Settings Overview]]).
+> Written on 24 September 2026 from `hmailserver/docs/SettingsApply.md`, `SettingLevels.md`,
+> `EnvironmentConfiguration.md` and `Profiles.md`, and brought up to **6.3.4, the latest release
+> (26 September 2026, schema 6103)**, on 26 September 2026. **Everything on this page is new in
+> 6.3.4**, on top of the settings store of schema 6042 ([[Settings Overview]]).
 
 Four answers to four questions an administrator asks about a setting:
 
@@ -21,7 +20,7 @@ no profiles.
 
 ### 1. A saved setting takes effect when it is saved
 
-*Since 23 September 2026.* Until then every key of the settings store was latched into the server
+*Since 6.3.4.* Up to 6.3.3 every key of the settings store was latched into the server
 when the service started, which is what the Control Panel's "applies after a service restart"
 meant on page after page. Now **a save publishes**: the server rebuilds its settings from the store,
 and every key whose readers can take a new value is in effect when the save returns. Every key
@@ -31,7 +30,7 @@ carries one of three marks, decided key by key from the code that reads it:
 |---|---|---|---|
 | `now` | 211 | A save applies it | Limits, timeouts, rate limits, feature switches, log options, anti-spam and anti-virus knobs, DNS options, the update check |
 | `reinitialize` | 28 | It is bound into something the servers build when they start, so it waits for a reinitialise | A listener's port and bind address, a TLS context's certificate files, a work queue's size, `AcmeEnabled`, `DatabaseStatementTimeout` |
-| `restart` | 2 (and the 26 bootstrap keys) | Read once per process, before the database is open | The service account, and every key of `[Database]`, `[Directories]`, `[Security]` |
+| `restart` | 2 (and the 29 bootstrap keys) | Read once per process, before the database is open | The two service-account keys - retired in 6.3.4, read by nothing, and shown as pending until the next start - and every key of `[Database]`, `[Directories]`, `[Security]` |
 
 Where it shows:
 
@@ -70,13 +69,13 @@ its name.
 
 ### 3. Every setting from the environment
 
-*Since 23 September 2026.* Every `[Settings]` key and every database setting the server reads has
+*Since 6.3.4.* Every `[Settings]` key and every database setting the server reads has
 a name in the environment:
 
 | Variable | Sets |
 |---|---|
 | `HM_SETTING_<key>` | The `[Settings]` key - any of the 241. `HM_SETTING_MaxSubmissionsPerIPPerMinute=30` |
-| `HM_PROPERTY_<name>` | The `hm_settings` row - any of the 250. `HM_PROPERTY_maxmessagesize=20480` |
+| `HM_PROPERTY_<name>` | The `hm_settings` row - any the server reads, among them the message store's, object storage's, SNMP's and PST import's. `HM_PROPERTY_maxmessagesize=20480` |
 | `..._FILE` after either | The same, read from a file - a Docker, Compose or Kubernetes Secret. Never printed, never answered back |
 
 The server's own verb, **`hmailserver --apply-environment`** (`hMailServer.exe --apply-environment`
@@ -92,14 +91,16 @@ administrator's change** - REST answers 409, COM refuses, the Deck and the Contr
 variable and restart to manage it here again. The environment sets the **server** level only; a
 domain's or an account's value is never an environment setting, and `_FILE` is refused for a
 setting with levels, whose value in effect is shown to domain administrators. The two
-`[SendingLimits]` keys have no environment name. **Not yet run in a container**: the verb has run on
+`[SendingLimits]` keys have no environment name. The database connection's TLS has two variables
+of the container's own, `HM_DB_TLS_MODE` and `HM_DB_TLS_CA`, which the entrypoint writes into
+`[Database]`. **Not yet run in a container**: the verb has run on
 Windows, its Linux half compiles, and the entrypoint, the chart and the Compose file have been read
 and not executed.
 
 ### 4. Profiles
 
 A **profile** is the thirty or so settings that make a server the kind it is, named, with a reason
-for each written from what the setting's reader does. Four ship, reviewed, as documents in the tree:
+for each written from what the setting's reader does. Four ship, reviewed, as documents in the repository:
 
 | Profile | For | What it changes that you would notice |
 |---|---|---|
@@ -130,7 +131,7 @@ last page for a new installation (`/profile=NAME` silently); `HM_PROFILE` in a c
 container's `HM_PROFILE` and the Linux verbs have been written and read, and not yet run.
 
 **What is not there**: profiles of your own (four, shipped, reviewed - adding one is a JSON file and
-a generator run in the tree), more than one snapshot, parameters, and a profile per domain.
+a generator run in the repository), more than one snapshot, parameters, and a profile per domain.
 
 The full documents
 ------------------

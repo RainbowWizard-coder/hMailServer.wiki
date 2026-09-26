@@ -1,9 +1,10 @@
 # Encryption and Certificates
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Gateway encryption, apply-on-save and the pointer to encryption for people were added against the tree after 6.3.3 (master 540347500) on 24 September 2026.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4, the latest release (26 September 2026, schema 6103), against master 92b8f9f63: the secure defaults of a new installation, gateway encryption, apply-on-save, the database connection (§9.11), certificates for IP addresses (§9.12) and encryption at rest (§9.13).
 
-> **This page is about transport** - TLS between servers and between a client and this
-> server. Encrypting the *message* so that only the person it is for can read it - S/MIME
+> **This page is mostly about transport** - TLS between servers, between a client and this
+> server, and since 6.3.4 between this server and its database - with what this server keeps
+> encrypted on its own disk in §9.13. Encrypting the *message* so that only the person it is for can read it - S/MIME
 > and OpenPGP in the webmail, the organisation CA, zero-access mailboxes, password-protected
 > messages - is on [[Encryption for People]]. Encrypting mail at this server to a partner
 > organisation's key is §9.6b below.
@@ -14,12 +15,22 @@ Mail must be encrypted in transit. You need a TLS certificate for
 mail you *send* — you need the three outbound policies in §9.6, all of which are already
 on.
 
-> **A fresh install offers no TLS at all.** The four seeded listeners (25, 587, 110, 143)
-> are created with connection security **None** and no certificate
+> **What a fresh install offers depends on the release.** The create scripts still seed the
+> four listeners (25, 587, 110, 143) with connection security **None** and no certificate
 > (`DBScripts/CreateTables*.sql`, the `hm_tcpipports` seed rows), and `STARTTLS` is
 > advertised only on a port whose security is STARTTLS-optional or STARTTLS-required
-> (`SMTPConnection.cpp`, the `250-STARTTLS` line). Getting a certificate is step one;
-> §9.5 is step two, and without it nothing changes.
+> (`SMTPConnection.cpp`, the `250-STARTTLS` line). **Up to 6.3.3 that is what a new
+> installation ran with**: no TLS at all until a certificate was added (§9.1, §9.2) and the
+> listeners set (§9.5). **Since 6.3.4 a new installation is secured before anyone configures
+> it**: the Windows installer, after the database step - or on Linux the unit's first start
+> after `--create-database` - gives a database this installation created a self-signed
+> certificate for the machine (RSA 2048, 825 days, `<data directory>\Certificates\self-signed-certificate.pem`,
+> recorded as *Self-signed (made at installation)*), sets the four listeners to **STARTTLS
+> (optional)** with it, and sets **Require TLS for auth** on the Internet IP range; *My
+> computer* is left as it was. An upgraded or attached database is never changed, and the
+> container and the AppImage apply it only by hand
+> ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)). Mail clients warn
+> about a self-signed certificate, so replacing it (§9.1) is still step one.
 
 > **Start with the summary if the server is already running.** **TLS & certificates →
 > Transport encryption overview** is a read-only page that answers "is anything on this
@@ -64,14 +75,14 @@ AcmeReuseKey=1
 | `AcmeCertificateDirectory` | empty | Falls back to `<data directory>\ACME` |
 | `AcmeReuseKey` | **1** | Keep the same private key across renewals |
 
-> **Editing `hMailServer.INI` is how 6.3.3 takes these; in the tree after 6.3.3 it is not.**
-> Every `[Settings]` block on this page shows keys that, from schema 6042 (in the tree, not yet
-> released), are stored in the database with the file as a copy. A line for a key the server
+> **Editing `hMailServer.INI` is how 6.3.3 takes these; since 6.3.4 it is not.**
+> Every `[Settings]` block on this page shows keys that, from schema 6042 (6.3.4), are stored
+> in the database with the file as a copy. A line for a key the server
 > has never stored is still taken in at the next start; a change to a stored key is put back
 > and reported as HM5804. Use the Control Panel page named in each section,
 > `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`, or a `[SettingsOverride]` section when
-> the file genuinely has to win (reported as HM5807 at every start). Since 23 September 2026 a
-> save in the tree **applies when it is saved** for most keys; of the ones on this page, the
+> the file genuinely has to win (reported as HM5807 at every start). Since 6.3.4 a
+> save **applies when it is saved** for most keys; of the ones on this page, the
 > ACME switch and certificate directory and the listeners' certificate files wait for a
 > reinitialise (the Control Panel's **Apply now**), because they are bound into a listener
 > or a TLS context when it starts. Each field says which ([[Profiles and Environment]]).
@@ -385,7 +396,9 @@ A working modern configuration:
 | 995 | POP3 | SSL/TLS | |
 
 Assign the certificate to every one of them. ACME does this for you for any TLS-enabled
-port that has **no** certificate configured; a port that already names one is left alone.
+port that has **no** certificate configured, and since 6.3.4 for any port that holds the
+self-signed certificate a new installation made; a port that names a certificate somebody
+chose is left alone.
 
 > **A TLS port with no certificate does not fall back to plaintext — it fails to start.**
 > That is HM5113, and the only other symptom is a service that came up with one listener
@@ -509,7 +522,7 @@ something else would be worse than saying "refused on security grounds".
 
 ### 9.6a Requiring TLS for one remote domain
 
-*In the tree after 6.3.3, not yet released (schema 6045). In 6.3.3 the only ways to insist on
+*Since 6.3.4 (schema 6045). In 6.3.3 the only ways to insist on
 TLS to a destination are the server-wide delivery security setting, a route's own connection
 security, and the MTA-STS or DANE policy the domain publishes itself.*
 
@@ -545,7 +558,7 @@ spoofing.
 
 ### 9.6b Encrypting mail to a partner domain at this server
 
-*In the tree after 6.3.3, not yet released (schema 6094, since 24 September 2026).* TLS
+*Since 6.3.4 (schema 6094).* TLS
 protects the connection, which ends at the partner's first server. **Gateway encryption**
 protects the message wherever it is kept or relayed after that: on the same remote domain
 policy as §9.6a, *Encrypt mail to this domain at this server* encrypts every message to
@@ -680,8 +693,8 @@ at somebody else.
    STARTTLS-optional. Confirm every one has a certificate.
 3. Check **Transport encryption overview** — it will tell you if anything still carries a
    password in the clear.
-4. Leave `MtaStsEnabled`, `DaneEnforcementEnabled` and `DnssecValidationEnabled` at 1. In the
-   tree after 6.3.3, name the partners that must never get mail in the clear as remote domain
+4. Leave `MtaStsEnabled`, `DaneEnforcementEnabled` and `DnssecValidationEnabled` at 1. Since
+   6.3.4, name the partners that must never get mail in the clear as remote domain
    policies at `encrypted` or `verified` (§9.6a), and, where a partner gives you its gateway
    key, encrypt to it (§9.6b).
 5. Set `WebServicesHttpsPort` and publish `_mta-sts` in DNS.
@@ -690,6 +703,84 @@ at somebody else.
    `DmarcRptFromAddress`.
 8. Diary the first renewal: it will be two-thirds of the way through the certificate's life,
    and the log line to look for is `ACME: Certificate issued successfully`.
+9. *6.3.4:* where the database is on another machine, set `[Database] TlsMode=verify-full`
+   and `TlsCaFile` (§9.11).
+10. *6.3.4:* make and export the stored-secrets key if the installation has none, and decide
+    which mailboxes, if any, are to be encrypted at rest (§9.13).
+
+---
+
+### 9.11 The connection to the database
+
+*Since 6.3.4.* Until then the connection to MySQL and MariaDB through MariaDB Connector/C -
+the client this server bundles on Windows, and the one Ubuntu packages - was **never
+encrypted**, whatever the documents said: an account made with `REQUIRE SSL` refused the
+server, and every other one was reached in plaintext, passwords, queries and rows alike.
+Found by the test lab on 25 September 2026, and measured, not read
+([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)).
+
+Now the same four words on every backend, in `[Database]` beside `Server`:
+
+| `TlsMode` | What the connection does |
+|---|---|
+| *(empty, the default)* / `prefer` | TLS whenever the database server offers it, and the connection without it when it offers none - or when the TLS it offers cannot be agreed on, one attempt with TLS and one without. The certificate is **not** checked |
+| `require` | TLS or no connection; the certificate is not checked. Protection against a listener on the wire, not against someone who can stand in for the server |
+| `verify-full` | TLS or no connection, the chain checked against `TlsCaFile` (or, when that is empty, the system's trust store) and the name - or the address, when `Server=` is one - against `Server=` |
+| `disable` | No TLS. SQL Server's providers still encrypt the login |
+
+`TlsCaFile` is a PEM file of CA certificates, read by `verify-full` alone; keep its path to
+ASCII. A mode the server does not know is refused and reported (HM7530), never read as off,
+and `verify-ca` is refused by name; a `TlsCaFile` that is not there refuses the connection
+(HM7531) rather than falling back to the system's store. SQL Server through the Microsoft OLE
+DB Driver (MSOLEDBSQL) now encrypts the whole session; PostgreSQL is unchanged, and its own
+`PostgreSQLSslMode` and `PostgreSQLSslRootCert` win when set. The application log says at
+every start what the connection got; on Linux `hmailserver --check-database` makes one
+connection and says the same, and in a container `HM_DB_TLS_MODE` and `HM_DB_TLS_CA` write the
+two keys ([[Running in a Container]]).
+
+### 9.12 A certificate for an IP address
+
+*Since 6.3.4, on Linux.* An HTTPS endpoint this server connects to by its address - an object
+store, a webhook, an identity provider, the update feed at `https://192.0.2.10/` - presents a
+certificate with the address in an `iPAddress` entry, which is where RFC 5280 puts it and the
+only place a public CA may. The Linux check read `dNSName` entries and the common name and
+never that one, so such a certificate was refused; it is accepted now, and no server name
+(SNI) is sent for an address. Windows always accepted it.
+
+### 9.13 What this server keeps encrypted at rest
+
+*Since 6.3.4.* Three things, each off, or inert, until something is done:
+
+- **The stored secrets.** Each account's TOTP second factor and the `[Settings]` secrets
+  (`SRSSecret`, `BATVSecret`, `OAuth2HmacSecret` and the rest) are sealed with AES-256-GCM
+  under the installation's **stored-secrets key** - made by the Windows installer on a new
+  installation, and on an upgraded or packaged Linux installation by
+  `--create-stored-secrets-key`. The key is in each server's `hMailServer.ini`, never in the
+  database or a backup: export it and keep it apart from the backups
+  ([[Security Hardening]] §17.2b, [SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+- **Mailbox encryption at rest** (schema 6099). Switched on per account, once the domain's
+  recovery key has been made (its passphrase is kept by the administrator and never stored
+  by this server), every message stored in the account's folders from then on is encrypted
+  to an X25519 key of the account's own, with AES-256-GCM, as the message store's last stage.
+  Mail that arrives while nobody is signed in is encrypted all the same; reading it needs the
+  private half, which the account's own password opens at sign-in and which closes
+  `MailboxKeyIdleMinutes` (15) after the last use. It protects the disk, a snapshot, a
+  backup and a database dump **once the account has signed in with its password after the
+  switch** - until then the key waits under this machine's own secret store, which on Linux
+  is the key file inside the data directory. It does **not** protect the mail from the
+  running server, which reads it while the key is open: a person who needs that wants a
+  zero-access mailbox ([[Encryption for People]]), and the two are never on one mailbox. App
+  passwords are refused for such a mailbox, an administrator's password reset is refused while
+  the key is closed and goes through a recovery with the domain's passphrase, and it cannot be
+  combined with a TOTP second factor. It is on REST and the Control Deck, with **no webmail
+  card and no Control Panel page**; `--encrypt-store` and `--decrypt-store` rewrite what was
+  stored before the switch. **Off on every account** as shipped
+  ([EncryptionAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md)).
+- **An encrypted backup archive**: 7-Zip AES-256 with the headers encrypted, under a
+  passphrase kept in the database and never in the archive ([[Backup and Restore]] §15.2).
+
+The message store's compression (`MessageStoreCompression`, off as shipped) is not
+encryption: it deflates and de-duplicates, and every reader sees the message as it arrived.
 
 ---
 

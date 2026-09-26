@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Checked against master 540347500 on 24 September 2026: the repository document has not changed since this copy. The nightly job it names is a GitHub Actions workflow, and nothing has run automatically since GitHub became unavailable on 18 September 2026; the note marked *Now* under *The nightly job* is this wiki's, repeating it there.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`; the note marked *Now* under *The nightly job* is this wiki's, saying what starts it.
 
 
 Fuzzing the parsers
@@ -377,23 +377,46 @@ suspect one of these three before believing the parser suddenly got worse.
 The nightly job
 ---------------
 
-Since 15 September 2026 `.github/workflows/fuzz-nightly.yml` runs the three
-harnesses every night at 02:10 UTC on a hosted Windows runner (and on demand,
-with the minutes per harness and the workers as inputs): the native
+From 15 September 2026 `.github/workflows/fuzz-nightly.yml` ran the three
+harnesses every night at 02:10 UTC on a GitHub-hosted Windows runner (and on
+demand, with the minutes per harness and the workers as inputs): the native
 dependencies restored from their caches, the harnesses built with the runner's
 clang-cl, every kept input and every committed reproducer replayed first, then
-each harness for forty minutes with two workers. The corpus is kept in the
-Actions cache under a key that carries the run id, so every night saves a new
-entry and the next night restores the newest - the corpus grows, which is the
-point of a job that never stops. A crash, a hang or a violated invariant fails
-the job and the reproducer lands as an artifact of the run (`fuzz-findings-<run
-id>`, kept thirty days); the section above says what to do with it. The release
-checklist's timed run on the release tree stays: it is the same harness, on a
-tree that has to be right that day.
+each harness for forty minutes with two workers. The corpus was kept in the
+Actions cache under a key that carried the run id, so every night saved a new
+entry and the next night restored the newest - the corpus grew, which is the
+point of a job that never stops. A crash, a hang or a violated invariant failed
+the job and the reproducer landed as an artifact of the run (`fuzz-findings-<run
+id>`, kept thirty days); the section above says what to do with it.
 
-*Now:* the nightly job is a GitHub Actions workflow and has not run since GitHub became
-unavailable on 18 September 2026, and nothing runs it on GitLab yet. The fuzzing that still
-runs is the release checklist's timed run on the release source (step 8c), and any run by hand.
+It has not run since GitHub suspended the project's account on 18 September
+2026. GitLab reads nothing under `.github/`.
+
+From 25 September 2026 the nightly job is GitLab CI's `linux-fuzz`, on the
+project's Linux runner: the same three harnesses, the same dictionary, the same
+reproducers and the same libFuzzer flags, built with clang++ by
+`build/ci/linux-fuzz.sh` against the POSIX platform header instead of
+`<Windows.h>` (the shim's only difference between the two), every kept input
+and reproducer replayed first, then twenty minutes a harness with two workers,
+on a corpus the runner's cache carries from night to night. A finding fails the
+job and its input is the job's artifact for thirty days; reproduce it with one
+execution of `fuzz/bin/<target> <file>` on Linux, or `run-fuzz.ps1 -Reproduce` on
+Windows. A GitLab pipeline schedule starts it; [ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
+"The fuzz schedule", says how the owner creates it. `run-fuzz.ps1` by hand and
+the release checklist's timed run on the release tree stay as they were.
+
+Its first replay found what the Windows build had never been able to: the
+committed reproducer `regression/mime_decode_fuzzer/out-of-memory-mimeunicodeencoder-encodevalue`
+made `Charset::ToWideChar` read an unterminated heap buffer on Linux, where
+iconv refuses a byte sequence the named character set does not have and the
+Windows conversion substitutes instead. The buffer is zeroed now, as
+`ToMultiByte`'s always was, and a failed conversion gives an empty string.
+
+*Now:* `linux-fuzz` runs only from a GitLab pipeline schedule, which the owner creates once by
+hand ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "The fuzz schedule"), or when a pipeline on
+`master` is started by hand with `HM_PIPELINE=fuzz`. Until the schedule exists, the fuzzing that
+runs is those pipelines, the release checklist's timed run on the release source (step 8c), and
+any run by hand.
 
 What is not covered yet
 -----------------------

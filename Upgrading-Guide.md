@@ -1,7 +1,7 @@
 Upgrading
 =========
 
-> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
+> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
 
 How to move an existing hMailServer installation to this fork, or from one release
 of it to the next, and what the database upgrade actually does. Written because the
@@ -22,6 +22,25 @@ and re-import.
 **Take a backup first anyway.** Not because the upgrade is unreliable - the chain
 below has run continuously since hMailServer 4 - but because the one thing an
 upgrade cannot do is undo itself. See [Rolling back](#rolling-back).
+
+**Sealed secrets are off after an upgrade until you turn them on.** From schema 6103
+each account's second factor and the `[Settings]` secrets can be sealed in the
+database under the installation's stored-secrets key, but an upgrade makes no key:
+the server goes on storing them as written, says so in the application log at each
+start, and the setup checklist offers the step. To turn sealing on, from an elevated
+prompt on one server (`sudo hmailserver ...` on Linux):
+
+```powershell
+.\hMailServer.exe --create-stored-secrets-key
+.\hMailServer.exe --export-stored-secrets-key D:\Escrow\hmailserver-stored-secrets.key
+Restart-Service hMailServer
+```
+
+then `--import-stored-secrets-key` the same file on every other server that shares the
+database, and restart each. Keep the exported file with the database backups, stored
+apart from them: from then on a database-level backup restored without it opens none
+of those secrets ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). A new installation's installer
+makes the key itself and says to export it.
 
 Where you can upgrade from
 --------------------------
@@ -135,15 +154,32 @@ What the upgrade touches
   through the chain and a freshly created one agree about it afterwards. If you do
   find a table a fresh database does not have, it came from somewhere other than
   this chain.
-* **Not `hMailServer.ini` - with one change in the tree after 6.3.3.** DBUpdater
-  never reads or writes the file's settings. In the tree after 6.3.3, which is not yet
-  released, schema 6042 makes the database the store for the `[Settings]` section, and
+* **Not `hMailServer.ini` - with one change since 6.3.4.** DBUpdater
+  never reads or writes the file's settings. Since 6.3.4, schema 6042 makes the database the store for the `[Settings]` section, and
   the move itself is done by the server at its first start afterwards: every key in the
   section that the database has never held is taken into it, and from then on the
   section is a copy the server rewrites and an edit to it is undone (HM5804). A value
   typed into the file after the old server last started, and never picked up by it, is
   one of those undone edits - restart the old server once before upgrading. The rules are
   in [[Settings Overview]].
+
+The account the service runs as
+-------------------------------
+
+An upgrade keeps the account the service runs as - LocalSystem, for an
+installation that began before 25 September 2026 - unless the installer's
+*Service account* page is answered otherwise; a new installation runs it as the
+virtual account `NT SERVICE\hMailServer`. The page offers the way each side, and
+`/serviceaccount=virtual|localsystem|keep` does the same for a silent upgrade.
+A move is made after the database is upgraded, and only once the service's folders
+are granted cleanly: an attended installation asks about any folder or key file
+the configuration names outside the program folder, a silent one leaves the
+service on LocalSystem when there is one. Under the virtual account the live
+update is checked and an administrator installs it from the release page, since
+the service cannot run an installer itself, and `hMailServer.INI` is read-only to
+the service - the administrator password is then changed with
+`hMailServer.exe /SetAdministratorPassword`. [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
+has the rest.
 
 How a backend's own behaviour changes the failure mode
 ------------------------------------------------------
@@ -188,7 +224,7 @@ Doing it
 An upgrade without a window
 ---------------------------
 
-*Everything in this section is in the tree after 6.3.3 and not yet released.*
+*Everything in this section is new in 6.3.4.*
 
 Since 23 September 2026 an upgrade no longer needs a booked window: the server
 drains before it stops, and it can bring its own schema forward when it starts.
@@ -396,10 +432,22 @@ metadata row, and will be invisible.
 Which is the real argument for the backup: not fear of the upgrade, but the fact that
 rollback is only as good as the snapshot you took first.
 
-Rolling back across schema 6042 - from the tree after 6.3.3 to 6.3.3 or earlier - keeps the
+Rolling back across schema 6042 - from 6.3.4 to 6.3.3 or earlier - keeps the
 `hMailServer.ini` the newer server left: its `[Settings]` section is a full copy of the
 stored settings, and the older server reads the file as the truth, so settings changed
 after the upgrade survive. [[Upgrading hMailServer]] 18.6 has the detail.
+
+**Restore `hMailServer.ini` with it, when the version you roll back from sealed the
+stored secrets** (schema 6103 on, [SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). Such a server
+writes the `[Settings]` secrets into the file as `HMK1:` envelopes, and an older server
+reads the file's lines as they are: its `/Register` - which the older installer runs -
+hands `ServiceAccountPassword`'s envelope to Windows as the service account's password,
+and the service then cannot log on and does not start; its first moments, before the
+restored database puts its rows back into the file, run SRS, BATV and OAuth2 on the
+envelopes. So restore the pre-upgrade `hMailServer.ini` beside the database, or, where
+you have none, set `ServiceAccountPassword` (and any other of those secrets you use)
+again with the older version's Control Panel once it runs, and run `hMailServer.exe
+/Register` again.
 
 Special cases
 -------------
@@ -414,12 +462,31 @@ database and the data directory, and confirm the data-directory path in the sett
 matches where you actually put it. Upgrade afterwards, as a separate step, so that if
 something goes wrong you know which of the two changes caused it.
 
+Two values that are not in the database go with it by hand, before the new machine's
+service first starts on the restored database: `PasswordPepper`, whose value is copied
+into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Backup.md)), and - from schema
+6103, where the installation has one - the **stored-secrets key** every account's second
+factor and the `[Settings]` secrets are sealed under. Export it on the old machine
+(`hMailServer.exe --export-stored-secrets-key FILE`, elevated, or `sudo hmailserver
+--export-stored-secrets-key FILE` on Linux) - or take the file exported when the key was
+made, if the old machine is gone - and import it on the new one with
+`--import-stored-secrets-key FILE`. The new machine's installer made a key of its own for
+the empty database it installed with: remove that `[Security] StoredSecretsKey` line from
+the new machine's `hMailServer.ini` first, or the import is refused. Never copy the line
+from the old machine, which is sealed under its own DPAPI. Without the key every second
+factor refuses every code on the new machine and those settings read as not set, and the
+error log says `HM7495` and names this step; with the key lost for good,
+`--forget-sealed-secrets KEYID` clears what it sealed ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). A
+move through a backup archive rather than the database does not need the key: the archive
+carries those secrets opened, and the restore seals them under the new machine's own. It
+still needs the pepper.
+
 > **Where the `[Settings]` values come from on the new machine.** On 6.3.3 they belong to
 > `hMailServer.ini`: a built-in restore that includes settings writes them into the new
 > file as well as the database, but a database restored with its own tools does not, and a
 > new file with no `[Settings]` keys makes the mirror drop the restored rows at the first
 > start - copy the old file's `[Settings]` section across (never its `[Database]` password;
-> see below). In the tree after 6.3.3 and not yet released the database is the store, so
+> see below). Since 6.3.4 the database is the store, so
 > the values arrive with either kind of restore and are written into the new file at the
 > first start - **except `PasswordPepper`**, which that build keeps in the file only and
 > leaves out of every backup. Copy that one line from the old file by hand, or every
@@ -491,6 +558,61 @@ invisible locally.
   6.2.22-pre4 create-script defect, and what now catches a probe a backend cannot
   run - the SQL CE `case when exists (...)` crash behind GitHub issue 114.
 
+**MySQL and MariaDB: schema 6102 rebuilds every table.** The step converts every
+table to `utf8mb4` under `utf8mb4_general_ci`, InnoDB and `ROW_FORMAT=DYNAMIC`, so
+that a character outside the Basic Multilingual Plane - an emoji - is stored instead
+of refused; [MigratingDatabaseBackend.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md#mysql-and-mariadb)
+says why each of the three. What it means for the upgrade:
+
+* **It takes as long as copying the database.** Each table is rebuilt, one after the
+  other, and the largest - `hm_messages`, `hm_message_metadata`,
+  `hm_messageindexterms`, `hm_messagerecipients`, `hm_audit` - take the time. With
+  the schema empty it is one to five seconds; on a large installation plan minutes
+  or more, and have free disk space of the order of the largest table, since InnoDB
+  writes the new copy before it drops the old.
+* **It needs MySQL 5.7.9 or MariaDB 10.2.2.** On an older server its first statement
+  fails with error 1071 and nothing has been changed; upgrade the database server,
+  then the schema.
+* **It needs the ALTER privilege on the database**, not only on its tables, because
+  it also changes the database's default character set. An account granted
+  `ALL PRIVILEGES ON <database>.*` has it.
+* **It can stop at a duplicate.** Most tables compared under `utf8_general_ci`, of
+  which `utf8mb4_general_ci` is the twin, and a unique index over them cannot meet a
+  duplicate it did not meet before. Some compared under a collation that tells apart
+  a few things `utf8mb4_general_ci` does not: every `utf8` table on MariaDB 11.5 and
+  later (`utf8mb3_uca1400_ai_ci`, which keeps `straße` apart from `strase`), the
+  tables that were `utf8mb4` already - the calendar tables, and the IMAP metadata
+  table of a database upgraded through 6014 - under the server's own `utf8mb4`
+  collation (`utf8mb4_0900_ai_ci` on MySQL 8, `utf8mb4_uca1400_ai_ci` on MariaDB 11.4
+  and 11.8, both of which keep apart two names that differ only in an emoji), and,
+  in a database an administrator made, the fifteen
+  tables that named no character set and took the server's default
+  (`latin1_swedish_ci`, for one, keeps `Ä` apart from `A`). Two such rows under one
+  unique index stop the step with error 1062, which names the index and the value.
+  Rename or remove one and run the upgrade again: every statement of the step can
+  run twice, a table already converted is converted again at no harm, and the step
+  finishes.
+* **Afterwards a `text` column may read `mediumtext`**, and a `mediumtext` one
+  `longtext`: MySQL widens a column it converts to four bytes a character so that it
+  holds as many characters as it did. A fresh database keeps the declared types; the
+  server reads both alike.
+
+**Scripts that change the configuration over COM.** From the release after 6.3.3, a
+COM change to a route (and a route's addresses), an incoming relay, a DNS black
+list, a SURBL server, a remote domain policy, a server message, a blocked
+attachment, an SSL certificate or a group takes effect when the object's `Save()` is
+called, and not before. Setting a property writes the object's own copy of the item;
+`Save()` writes the copy to the database and the server reads the list again. Two
+things a script written for an earlier release may have relied on no longer happen:
+a property set and never saved used to change the running server until the next
+restart, and now changes nothing; and another object for the same item, read before
+the `Save()`, used to show the new value, and now keeps the value it read - read the
+item again from its collection after the save. The Control Panel already reads,
+changes and saves each item in turn, and is not affected. The reason is in
+[ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md) ("A COM change to an item of a shared
+collection is written onto a copy"): the old behaviour wrote the fields of the very
+object the server's sessions were reading.
+
 Verified against the code
 -------------------------
 
@@ -507,7 +629,9 @@ page were wrong and have been corrected:
   `hm_drop_table`, so the example was not real. What is true is recorded above.
 
 The repository text was re-copied from master 540347500 on 24 September 2026, which brought
-*An upgrade without a window*; this page keeps its correction of the `hm_adsynchronization`
+*An upgrade without a window*, and from master 92b8f9f63, the 6.3.4 release, on 26 September
+2026, which brought the service account, the stored-secrets key, the COM `Save()` rule and
+MySQL's `utf8mb4` step; this page keeps its correction of the `hm_adsynchronization`
 example, which the repository document does not yet have.
 
 The earlier note stands and is worth keeping: the step count and target version had
@@ -529,7 +653,7 @@ follows it), `DBSetupQuick`'s `UpgradeDatabase` (which arguments are forwarded),
 `Authenticator.AuthenticateUser` (the silent-upgrade password dialog),
 `IniFileSettings::SetPassword` and `DataProtector` (the machine-scoped DPAPI
 envelope), and `build\check-schema-versions.ps1` and `build\check-db-scripts.ps1`. The notes on
-`hMailServer.ini` marked *in the tree after 6.3.3* were checked on 15 September 2026 against
+`hMailServer.ini` marked *since 6.3.4* were checked on 15 September 2026 against
 commit `3233b0cc4`: `Upgrade6041to6042*.sql`, `IniSettingStore::Synchronize` and `XMLLoad`, and
 `IniSettingStore::IsFileOnlyName` for the pepper; the 6.3.3 behaviour on a new machine is the
 second pass of `Synchronize` in v6.3.3.

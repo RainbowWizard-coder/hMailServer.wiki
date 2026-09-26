@@ -1,13 +1,13 @@
 # The Webmail
 
-> Written on 24 September 2026 from the repository at master 540347500: the root README's
-> *Self-service portal and webmail*, and the operator documents under `hmailserver/docs` that
-> each section links. **6.3.3**, published 15 September 2026, is the latest release; what is
-> marked *in the tree after 6.3.3* is on master and in no release yet.
+> Written on 24 September 2026 and brought up to **6.3.4, the latest release (26 September
+> 2026, schema 6103)**, on 26 September 2026, from the root README's *Self-service portal and
+> webmail* and the operator documents under `hmailserver/docs` that each section links. What
+> is marked *6.3.4* is in 6.3.4 and not in 6.3.3.
 
 The webmail is a mail client in the browser, served by the server itself at `/portal` on the
 REST listener. A person signs in with their mailbox address and password and gets their mail,
-their folders, their contacts - and, in the tree after 6.3.3, their calendars - and every
+their folders, their contacts - and, since 6.3.4, their calendars - and every
 account setting that is theirs to set. It is in the binary: nothing to install beside it, no
 PHP, no separate web server, and it fetches no font, image or stylesheet from anywhere.
 
@@ -31,7 +31,8 @@ Contents
 
 * [Turning it on](#turning-it-on)
 * [What it is in 6.3.3](#what-it-is-in-633)
-* [What the tree after 6.3.3 adds](#what-the-tree-after-633-adds)
+* [What 6.3.4 adds](#what-634-adds)
+* [A folder of a hundred thousand messages](#a-folder-of-a-hundred-thousand-messages)
 * [What the administrator decides](#what-the-administrator-decides)
 * [What it does not do](#what-it-does-not-do)
 * [The full documents](#the-full-documents)
@@ -51,8 +52,10 @@ The webmail is served by the **REST listener**, which is off until `RestApiPort`
 On Windows these are on **Monitoring & troubleshooting → API & monitoring** in the Control Panel;
 on Linux, [[Installing on Linux]] step 7 and [[Running in a Container]]. The sign-in uses the
 same checks as an IMAP logon - lockout and auto-ban included. An account with a second factor
-enrolled cannot sign in with its own password alone: it uses an app password, or - in the tree
-after 6.3.3 - a passkey, single sign-on, or a recovery code beside the password, once.
+enrolled cannot sign in with its own password alone: it uses an app password, or - since
+6.3.4 - a passkey, single sign-on, or a recovery code beside the password, once. A mailbox
+whose messages are encrypted at rest ([[Message Storage]]) opens its key when the person
+signs in with their own password; the webmail has no card of its own for it.
 
 Several features send people **links** - a message that expires, a password reset, a list's
 unsubscribe page, the quarantine digest. Each needs to know the address the webmail is reached
@@ -78,11 +81,11 @@ beside or below it, a compose window docked at the bottom right, and settings be
 | Security | **S/MIME** in the page since 6.3.2 - sign, verify, encrypt and decrypt with the browser's own cryptography, the private key wrapped with the account's password before the server stores it |
 | Everywhere | Keyboard shortcuts (`?` lists them), a screen reader's landmarks and focus, a phone layout, the inbox and the last thirty opened messages kept for reading offline, twenty languages beside English |
 
-What the tree after 6.3.3 adds
-------------------------------
+What 6.3.4 adds
+---------------
 
-*None of this is in a released version yet.* Each row links the repository document that
-describes it in full.
+*Everything in this section came in 6.3.4, published 26 September 2026.* Each row links the
+repository document that describes it in full.
 
 ### Reading and organising
 
@@ -91,11 +94,11 @@ describes it in full.
 | **Important, and inbox sections** | Gmail's importance marker, worked out **in the browser** from whom this person writes to and what they open, written as the `$Important` IMAP keyword so every client sees it, corrected in one press. The inbox can be drawn as Important, Starred and Everything else. The server learns nothing ([ImportantMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ImportantMail.md)) |
 | **Subscriptions** | Settings, Subscriptions: every sender whose recent mail offers a way out, how much each sent and how much is unread, one button to leave by the way the newest message names, block and delete |
 | **Brand logos** | A sender's BIMI logo as its avatar - only for mail this server judged `dmarc=pass`, only from a domain whose DMARC policy enforces, only as SVG Tiny PS ([BrandLogos.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/BrandLogos.md)) |
-| **Recover deleted items** | Outlook's *recover items deleted from this folder*: deleted mail kept aside for a window the administrator sets (off by default), which the person puts back themselves ([RecoverDeleted.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RecoverDeleted.md)) |
+| **Recover deleted items** | Outlook's *recover items deleted from this folder*: deleted mail kept aside for a window the administrator sets (off by default), which the person puts back themselves ([RecoverDeleted.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RecoverDeleted.md)). Under a legal hold the page also lists what the hold kept, whatever the window, and offers no delete for good ([[Compliance and eDiscovery]]) |
 | **Offline for the last N days** | The text, formatting and attachments of the last days kept in the browser's own storage, read and searched with no connection, and forgotten at sign-out - the reader's choice, under a ceiling the administrator sets ([OfflineMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OfflineMail.md)) |
 | **A second account** | Two mailboxes side by side at the top of the folder column, one press switching the whole page between them - Outlook's shape, not Gmail's ([SecondAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecondAccount.md)) |
 | **The installed app** | The page installs as an app with the unread count on its icon; a photo or a link shared from another app lands in a new message, and `mailto:` links open here once the reader says so |
-| **Languages** | Twenty-three beside English: to 6.3.3's twenty - the Control Panel's seventeen, and Greek, Korean and European Portuguese - the tree adds Arabic, Hebrew and Persian, for which the whole page is turned round right to left |
+| **Languages** | Twenty-three beside English: to 6.3.3's twenty - the Control Panel's seventeen, and Greek, Korean and European Portuguese - 6.3.4 adds Arabic, Hebrew and Persian, for which the whole page is turned round right to left |
 
 ### Writing and sending
 
@@ -116,7 +119,7 @@ describes it in full.
 | **Calendar and tasks** | Month, week, day and agenda views over the same calendars a phone syncs over CalDAV; events made with a click, moved and resized by dragging; recurrence and reminders; several calendars with colours; tasks ticked off in the page or on the phone ([Calendar.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Calendar.md)) |
 | **Sharing and invitations** | A calendar shared with a colleague, a group or a delegate who answers invitations on the owner's behalf; guests invited by mail (iMIP) with Accept, Maybe, Decline and a counter-proposal, the answer filed into the organiser's event on delivery; an availability strip from colleagues' free-busy |
 | **Contacts** | Several address books, shared with a colleague or a whole domain, read-only or writable; contact groups; collected addresses kept as *Other contacts* by choice; birthdays, notes, phones and photos from a phone's cards; import and export as vCard or CSV ([SharedAddressBooks.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SharedAddressBooks.md), [Contacts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Contacts.md)) |
-| **The directory** | Every active account and list of the person's own domain, with title, department, phones and photo, completing To, Cc and Bcc after their own contacts; an opt-out that is the person's ([Directory.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Directory.md)) |
+| **The directory** | Every active account and list of the person's own domain, with title, department, phones and photo, completing To, Cc and Bcc after their own contacts; an opt-out that is the person's ([Directory.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Directory.md)). Meeting rooms and equipment are listed with their kind and capacity, and booked by inviting their address ([[Rooms and Equipment]]) |
 
 ### The Security page, and the person's own data
 
@@ -130,12 +133,34 @@ describes it in full.
 | **Everything as one .zip** | The person's mail as mbox, contacts as vCard, calendars, preferences, filters and the log lines naming the address, downloaded from their own Settings page ([PersonalData.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PersonalData.md)) |
 | **Help** | A help button on every page shows what the documentation says about it, from the server's own copy |
 
+A folder of a hundred thousand messages
+---------------------------------------
+
+*6.3.4. Built, and not yet measured*: the method and the table the timings go in are in
+[Performance.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Performance.md),
+and every cell of that table still says it is to be measured on the bench. What changed is
+how much of a large folder each request copies and reads, not a claim about how fast it is.
+
+| What the person does | What the server does since 6.3.4 |
+|---|---|
+| **Opens a folder** | One pass over the folder copies only the page of 200 rows it shows, where it used to copy the whole folder for every page; each row's file head is read twice rather than three times. The first open after a start, or after thirty idle minutes, still reads the folder's rows from the database, as an IMAP `SELECT` does |
+| **Scrolls** | Older and Newer move a page at a time; a folder of three pages or more also offers **Oldest**, which opens the last page in one request |
+| **Searches** | A request opens at most 2,000 message files and stops after about two and a half seconds, saying where to go on from; **Search older messages** carries on. With the full-text index on (`IndexerFullText`, off by default) a message the index rules out is passed without opening its file. The search of every folder walks the whole mailbox newest first and goes on from where it stopped, where it used to stop in the first large folder |
+| **Selects the whole folder and acts** | *Mark as read*, *Mark as unread*, *Archive*, *Junk*, *Delete* and *Move* hand the selection to the server (`POST /api/v1/me/folders/{id}/bulk`), which works through it a bounded step at a time - up to the newest message the page had shown, so mail arriving meanwhile is not swept up - and the bar counts *Done so far*. It used to stop at five thousand and send a request per message |
+
+Two things a program other than the webmail may notice: `GET /api/v1/me/search` now answers
+`complete: false, more: true` with `next_before_id` whenever an answer is not the end of the
+search, where it used to say `complete: true` with hits it could not reach, and its hits are
+newest first across every folder rather than folder by folder. And Junk over a whole folder
+with SpamAssassin on queues one lesson for each message moved, as the same move over IMAP
+does. A quick step over a whole-folder selection still stops at five thousand.
+
 What the administrator decides
 ------------------------------
 
 The person sets their own preferences, filters, signature, reply, keys and devices. These are
 the administrator's, each a setting on `PUT /api/v1/settings` and the Control Deck's Settings
-view, and each off or bounded until changed. In the tree after 6.3.3 many of them can also be
+view, and each off or bounded until changed. Since 6.3.4 many of them can also be
 set per domain or per account ([[Profiles and Environment]]):
 
 | Setting | What it bounds | Default |

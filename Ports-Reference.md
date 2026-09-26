@@ -1,6 +1,6 @@
 # Ports Reference
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. It was brought up to 6.3.4, the latest release (26 September 2026, schema 6103), from the tree 6.3.4 was cut from (`92b8f9f63`): the SNMP agent, the one listener 6.3.4 adds (section 4.6); the four listeners a new installation now gets with STARTTLS (section 3.1); and the outbound connections of the features 6.3.4 adds (section 6). The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
 Every socket hMailServer can open, and every socket it can open *towards* something else.
@@ -28,6 +28,7 @@ flowchart LR
     PROM["Prometheus, health probes"]
     SCRIPT["Administration scripts"]
     SIEVE["Sieve script managers"]
+    NMS["SNMP managers"]
   end
 
   subgraph HMS["hMailServer"]
@@ -40,6 +41,7 @@ flowchart LR
     PREST["REST API and /portal — RestApiPort"]
     PMET["Metrics — MetricsServerPort"]
     PSIEVE["ManageSieve — ManageSieveServerPort"]
+    PSNMP["SNMP agent — UDP SnmpPort (6.3.4)"]
   end
 
   MTA --> P25
@@ -53,6 +55,7 @@ flowchart LR
   PROM --> PMET
   SCRIPT --> PREST
   SIEVE --> PSIEVE
+  NMS --> PSNMP
 ```
 
 Only the boxes in the middle are listeners. Everything hMailServer *initiates* — delivery to
@@ -74,6 +77,7 @@ other servers, DNS, the virus and spam daemons, the database — is in [section 
 | **4190** | ManageSieve | STARTTLS when the server has a certificate to offer | Users managing Sieve scripts | **No** — off by default (`ManageSieveServerPort=0`), localhost only when on |
 | *(your choice)* | REST API, and the self-service portal at `/portal` *(new in 6.2.28)* | TLS (required unless bound to 127.0.0.1/::1) | Administration scripts; users signing in to the portal | **No** for administration alone — localhost, or TLS + firewall. If users are to reach the portal, a certificate and a reachable bind address |
 | *(your choice)* | Metrics | None by default; TLS with `MetricsServerCertificateFile` + `MetricsServerPrivateKeyFile` | Prometheus, health probes | **No** — localhost only |
+| **161** UDP | SNMP *(new in 6.3.4)* | SNMPv3 at authPriv only (HMAC-SHA-256, AES-128); SNMPv2c optional and off, its community in the clear | A monitoring system that speaks SNMP | **No** — off by default (`SnmpEnabled`), and answers nobody until `SnmpAllowedAddresses` names a manager; bind it to a management address |
 
 Ports are configured under **Connections & protocols → TCP/IP ports**.
 
@@ -96,6 +100,21 @@ A new database is seeded with exactly four rows — all of them **without encryp
 equivalents.) Ports 465, 993 and 995 are **not** created for you: you add them yourself once
 you have a certificate. Changing the security of 587, 143 and 110 from *None* to
 *STARTTLS required* is the other half of the same job — see [[Encryption and Certificates]].
+
+**A new installation of 6.3.4 or later does not stay like that.** The create scripts still
+make exactly those four rows, but the Windows installer, after its database step, and the
+Linux unit's first start (the AppImage and the container by hand, with
+`--apply-new-install-defaults`) then give a database *that installation created* a
+self-signed certificate for the machine (RSA 2048, 825 days, recorded as *Self-signed (made
+at installation)*), set all four listeners to **STARTTLS optional** with it, and make the
+*Internet* IP range require TLS for authentication, so that a password from another machine
+never crosses the network in the clear; *My computer* (127.0.0.1) is left as it was. An
+upgraded or attached database is never changed; the setup checklist's *Passwords only over
+TLS* item judges it. STARTTLS stays optional rather than required because on port 25 a
+requirement would refuse every sending server that cannot do TLS, and on the other three it
+would refuse this computer's own clients; the IP range's rule is what protects the password.
+Replace the certificate with ACME, which gives its certificate to every listener holding the
+self-signed one ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
 
 ### 3.2 The columns behind the dialog
 
@@ -213,6 +232,11 @@ sends the password rather than after.
 
 All keys are in the `[Settings]` section. Every one of these listeners is **off by default**,
 and every one is rebuilt when the service restarts — changing the key alone is not enough.
+Since 6.3.4 these keys are kept in the database, with the file's `[Settings]` section their
+copy: change them in the Control Panel, over COM (`Settings.SetIniSetting`), over REST (`PUT
+/api/v1/settings/ini/{name}`) or on Linux with `hmailserver --set-setting NAME=VALUE`, not by
+editing the file, whose changed line is put back (`HM5804`). The SNMP agent (4.6) is not in
+this table because its settings are `hm_settings` rows, not `[Settings]` keys.
 
 | Feature | Port key | Default | Bind key | Bind default | TLS | Refuses to start when… |
 |---|---|---|---|---|---|---|
@@ -221,6 +245,7 @@ and every one is rebuilt when the service restarts — changing the key alone is
 | Public web services | `WebServicesHttpPort`, `WebServicesHttpsPort` | `0`, `0` (off) | `WebServicesBindAddress` | `0.0.0.0` | `WebServicesCertificateFile` + `WebServicesPrivateKeyFile` on the HTTPS port | — |
 | ManageSieve | `ManageSieveServerPort` | `0` (off) | `ManageSieveServerBindAddress` | `127.0.0.1` | Reuses the certificate configured on an IMAP, POP3 or SMTP port; STARTTLS is advertised only when one is available | — |
 | ACME http-01 challenge | `AcmeHttpPort` | `80` | — | every address | never | — |
+| SNMP agent *(6.3.4)*, UDP | `SnmpPort` (an `hm_settings` row, section 4.6) | `161`, with `SnmpEnabled` off | `SnmpBindAddress` | empty = every address | SNMPv3 USM (authPriv) instead of TLS | an address or allow-list entry a check refuses is refused when it is saved |
 
 ### 4.1 Metrics and health
 
@@ -311,6 +336,35 @@ flowchart TD
 If ACME is enabled and the two ports differ, that is said once at startup so a port conflict
 weeks later during a renewal is not a surprise. See [[Encryption and Certificates]].
 
+### 4.6 SNMP *(new in 6.3.4)*
+
+A read-only SNMP agent answering the mail MIB (RFC 2789, MTA-MIB) and the standard groups from
+the same counters `/metrics` serves. It is **off** (`SnmpEnabled`), and even when on it
+**answers nobody** until `SnmpAllowedAddresses` names a manager: a datagram from any other
+address is dropped unanswered before it is read. It speaks **SNMPv3** for one user at
+**authPriv only** (HMAC-SHA-256 authentication, RFC 7860; AES-128 privacy, RFC 3826) and,
+only with `SnmpV2cEnabled` on as well, **SNMPv2c**, whose community crosses the network in
+the clear with every request; SNMPv1 is not answered, a Set is answered `noAccess`, and no
+trap or inform is ever sent.
+
+| Setting (`hm_settings`) | REST key | Default | What it means |
+|---|---|---|---|
+| `SnmpEnabled` | `snmp_enabled` | off | Off, no socket is opened |
+| `SnmpPort` | `snmp_port` | `161` | The UDP port, 1 to 65535 |
+| `SnmpBindAddress` | `snmp_bind_address` | empty | Every address (one dual-stack socket where the machine has IPv6), or one address of this machine. `127.0.0.1` for a manager on the same machine; otherwise an address on a management network |
+| `SnmpAllowedAddresses` | `snmp_allowed_addresses` | empty | Addresses and CIDR ranges, comma-separated, at most 64. **Empty answers nobody.** Name managers one by one: UDP does not prove a source address |
+| `SnmpV3User`, `SnmpV3AuthPassword`, `SnmpV3PrivPassword` | `snmp_v3_user`, `snmp_v3_auth_password`, `snmp_v3_priv_password` (the passwords write-only) | empty | The one SNMPv3 user and its two passwords, 8 to 64 characters each |
+| `SnmpV2cEnabled`, `SnmpV2cCommunity` | `snmp_v2c_enabled`, `snmp_v2c_community` (write-only) | off, empty | SNMPv2c, off even with the agent on; an empty community answers no SNMPv2c request |
+| `SnmpContact`, `SnmpLocation` | `snmp_contact`, `snmp_location` | empty | sysContact and sysLocation |
+
+Every one is read when the agent starts - at a service start or a reinitialise - so a saved
+change waits for one. They are keys of `/api/v1/settings` (the server group), fields of the
+Control Deck's **Settings** view and of `hmctl settings`; there is **no COM property and no
+Control Panel page** for them. Its enterprise arc is RFC 5612's documentation number, not one
+registered to this project. Open UDP 161 (or the port chosen) only from the managers, and
+only on the address the agent is bound to
+([Snmp.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Snmp.md)).
+
 ## 5. What each listener says when you connect to it
 
 Useful for proving that the thing answering a port is the thing you think it is.
@@ -373,11 +427,15 @@ your *outbound* firewall rules have to allow.
 | DNS resolvers | **53** UDP and TCP | The machine's own resolvers, or the custom server list under **Connections & protocols → DNS resolver** | MX lookups fail, so *nothing* is delivered externally; DNSBL, SPF, DKIM, DMARC, MTA-STS and DANE all stop working at once. Custom server entries must be given port **0** — the Windows DNS client supplies port 53 itself and rejects an entry that specifies one. |
 | SpamAssassin `spamd` | `spamassassinport`, seeded **783** | **Spam & virus filtering → Anti-spam settings** | Messages are still delivered; the SpamAssassin test contributes no score. A slow `spamd` shows up as a long "Spam test: SpamAssassin" time in the log. |
 | ClamAV `clamd` | ClamAV host and port, with no seeded default | **Spam & virus filtering → Anti-virus settings** | Depends on `AVFailAction`: messages are either delivered unscanned or held. `clamd` is PINGed before it is trusted. |
-| Database server | `[Database] Port`, default `0` = the provider's own default | The installer, or **hMailServer.INI** | The server marks the database unavailable and answers `451 4.3.2` rather than losing mail. See [[Migrating the Database Backend]]. |
+| Database server | `[Database] Port`, default `0` = the provider's own default | The installer, or **hMailServer.INI** | The server marks the database unavailable and answers `451 4.3.2` rather than losing mail. See [[Migrating the Database Backend]]. Since 6.3.4 the connection to MySQL and MariaDB uses TLS whenever the database server offers it, SQL Server's providers encrypt the whole session, and PostgreSQL is unchanged when nothing is set - all on the same port; `[Database] TlsMode` (empty for `prefer`, `disable`, `require` or `verify-full`) and `TlsCaFile` choose otherwise on every backend that crosses a network ([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). |
 | ACME directory | 443 | `AcmeDirectoryUrl` | Certificates are not issued or renewed. |
 | MTA-STS policy fetch (of *other* domains) | 443 | `MtaStsEnabled`, default `1` | Delivery to domains publishing an enforcing policy falls back to whatever DANE and your TLS settings allow. |
 | OTLP collector | as configured | `OtelEndpoint`, `OtelMetricsEndpoint`, `OtelLogsEndpoint` | Traces, metrics and logs are not exported; mail is unaffected. |
 | Forward proxy | as configured | `HttpProxy` *(new in 6.2.28)* | When set, every request the server makes as a web client goes through it — `CONNECT` for HTTPS, an absolute URL for plain HTTP. |
+| The update feed | 443, `updates.progressiverobot.com` (6.3.4); GitHub's API up to 6.3.3, which answers 404 | `UpdateCheckEnabled`, off by default; `UpdateFeedUrl` | The update check reports that the feed could not be read; the server runs on. See [[Upgrading hMailServer]] 18.4c. |
+| An object store *(6.3.4)* | 443, or the port in `MessageStoreObjectEndpoint` | `MessageStoreObjectService` (empty, none, as shipped) and the other `MessageStoreObject*` settings | Messages written to the local disk wait there for the background committer, and nothing is lost; IMAP and POP3 are told to try again for a message only the store holds. TLS to the store is always verified ([ObjectStorage.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)). |
+| A route of mail in to a webhook *(6.3.4)* | the URL's port | a route under `/api/v1/inbound-webhooks`; none as shipped | The post is retried on the outbound webhooks' schedule; when the attempts run out the route keeps the message, or returns it to its sender, as it says ([InboundWebhooks.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/InboundWebhooks.md)). |
+| Outbound webhooks, the attachment sandbox, the password breach check, an OpenID Connect issuer, Web Push services, a migration's source server *(6.3.4)* | the URL's or the server's port | each feature's own settings; every one off, or empty, as shipped | Only that feature stops; mail flows. |
 
 DANE and TLS-RPT need no port of their own: DANE is DNS (TLSA records over the resolver above),
 and TLS-RPT reports are sent as ordinary mail.

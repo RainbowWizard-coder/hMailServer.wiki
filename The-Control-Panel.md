@@ -1,22 +1,22 @@
 # The Control Panel
 
-> **The Control Panel was redesigned on 15 September 2026, and that redesign is in the tree and in no
-> published release.** Everything below describes 6.3.3, the current release, except where a paragraph
-> says *in the tree since 15 September 2026, unreleased* or *in the tree after 6.3.3, not yet released* — those
-> describe the redesigned shell, the first-run tour, the Remote domains page and the settings store, which
-> a reader running 6.3.3 will not see. What did **not** change in the redesign is the part you have
-> learned or scripted: the navigation map, every page title, every tab header, every setting caption
-> and every automation id are exactly what they were.
+> **The Control Panel was redesigned on 15 September 2026, and the redesign is in 6.3.4, the latest
+> release (26 September 2026, schema 6103).** The page keeps 6.3.3 as its base: a paragraph that says
+> *since 6.3.4* describes the redesigned shell, the first-run tour, the new pages or the settings
+> store, which a reader still running 6.3.3 will not see. What did **not** change in the redesign is
+> the part you have learned or scripted: the navigation map, every page title, every tab header,
+> every setting caption and every automation id are exactly what they were.
 >
-> **Since then, and also in the tree after 6.3.3 and not yet released** (checked at master
-> 540347500 on 24 September 2026): nine more pages - Suppression list, Journaling and dual
-> delivery, Audit trail, Administrator roles, Remote domains, Allow and block list, Greylisting
-> bypass list, Domain white and black list and Setting profiles - for **64** in all; a **help
-> pane** on every page (§5.3); settings that **apply when they are saved**, with a mark under
-> each field saying when (§5.0); a **Levels** tab on the domain and account dialogs for the
-> settings a domain or an account may hold its own value of; the first-hour checklist and the
-> sample domain on the Welcome and External setup pages (§5.2); and new tabs on the domain
-> and account dialogs ([[Control Panel Reference]]).
+> **Also in 6.3.4** (brought up to date on 26 September 2026): ten more pages - Suppression list,
+> Journaling and dual delivery, Audit trail, Discovery, Administrator roles, Remote domains, Allow
+> and block list, Greylisting bypass list, Domain white and black list and Setting profiles - for
+> **65** in all; a **help pane** on every page (§5.3); settings that **apply when they are saved**,
+> with a mark under each field saying when (§5.0); a **Levels** tab on the domain and account
+> dialogs for the settings a domain or an account may hold its own value of; the first-hour
+> checklist and the sample domain on the Welcome and External setup pages (§5.2); new tabs on the
+> domain and account dialogs ([[Control Panel Reference]]); a **Message store** tab on the
+> Performance page and the read-only **Discovery** page (§5.3a); and a **Windows service account** card for the service's new
+> low-privilege account (§5.0a).
 >
 > This page began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
@@ -27,9 +27,9 @@ it can administer a server on **another machine** just as easily as the local on
 
 Launch it from the Start menu ("hMailServer Control Panel"). It runs as you, not as an
 administrator: on 6.3.3 the only time it asks for elevation is when you accept its offer to
-restart the hMailServer service after saving an `hMailServer.INI` setting. (In the tree after
-6.3.3 most saves apply at once, and the few that wait are applied by **Apply now**, a
-reinitialise over COM that needs no elevation - §5.0.) (Enrolling the Control
+restart the hMailServer service after saving an `hMailServer.INI` setting. (Since 6.3.4 most
+saves apply at once, and the few that wait are applied by **Apply now**, a reinitialise over COM
+that needs no elevation - §5.0; the Windows service account card's buttons ask for it - §5.0a.) (Enrolling the Control
 Panel's *own* two-factor secret also needs administrator rights, because that secret lives
 under `HKLM` — but there it asks you to restart the application elevated rather than
 prompting.)
@@ -76,7 +76,7 @@ flowchart LR
 The solid arrows always work. The dotted ones only work when the Control Panel is running
 **on the server itself** — see section 5.5.
 
-> **In the tree after 6.3.3, not yet released, the `hMailServer.INI` arrows change meaning.**
+> **Since 6.3.4 the `hMailServer.INI` arrows change meaning.**
 > From schema 6042 the server reads the 241 `[Settings]` keys from the database and keeps the
 > file as a copy. The Control Panel reads those settings over COM, falling back to the file
 > only when there is no session, and **writes them over COM only — even on the server
@@ -87,7 +87,7 @@ The solid arrows always work. The dotted ones only work when the Control Panel i
 > file only. Section 5.5 describes 6.3.3 and was not re-checked page by page against this
 > change.
 >
-> **And since 23 September 2026 a save applies.** Under every field kept in the settings store
+> **And a save applies.** Under every field kept in the settings store
 > a small line says when the value takes effect - **Applies on save** (211 of the keys),
 > **After reinitialize** (28: a listener's port or bind address, a TLS context, a work queue's
 > size) or **After a restart** (2) - read from the server in one call when the page opens. The
@@ -99,6 +99,31 @@ The solid arrows always work. The dotted ones only work when the Control Panel i
 > save took effect. A setting the server's **environment** names is shown disabled, marked as
 > set by the environment, because the server would undo a change at its next start
 > ([[Profiles and Environment]]).
+
+#### 5.0a When the service runs as NT SERVICE\hMailServer
+
+*Since 6.3.4.* A **new installation** on Windows runs the service as the virtual account
+`NT SERVICE\hMailServer` rather than LocalSystem; an **upgrade keeps** the account it had. The
+account is given the program folder's Data, Logs, Temp and Database folders, and read access to
+the program folder - never `hMailServer.INI`, which is read-only to it on purpose. For the Control
+Panel that changes four things, each refused with a sentence rather than failing quietly:
+
+| What | Under the virtual account |
+|---|---|
+| Settings saved on any page | Unchanged: they are kept in the database, as since 6.3.4 they always are - except `PasswordPepper`, the one setting kept in the file only, which is refused with a sentence |
+| The **Administrator password** card, and enrolling or removing the administrator's second factor | Refused: the file they write is read-only to the service. The sentence says what to run instead - `hMailServer.exe /SetAdministratorPassword` from an elevated prompt for the password, and a move to LocalSystem and back for an enrolment |
+| The data, log and temporary **directories** | Refused: an administrator changes the file and approves the new folder for the service |
+| Creating or switching the **database** (DBSetup) | Refused before anything is made; the installer does its database step under LocalSystem |
+
+**Server limits & expert settings** carries a **Windows service account** card: what the service
+actually runs as, and three buttons, each run after the Windows elevation prompt with what it
+said shown afterwards - **Grant access** (`hMailServer.exe --confirm /GrantServiceAccess`, which
+also approves a folder set outside the program folder, such as a backup or archive folder, after
+a question that names it), **Move to NT SERVICE\hMailServer** and **Move to LocalSystem**.
+*External setup* carries the same item, and the first-hour checklist judges the account as a
+recommendation, never an error. What only LocalSystem can do - the live update's apply, the
+auto-ban's firewall rules - is refused under the virtual account with a sentence. The full account is
+[ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md).
 
 ### 5.1 Connecting
 
@@ -113,7 +138,7 @@ The solid arrows always work. The dotted ones only work when the Control Panel i
 | **Password** | The administration password you set during installation. Change it later at **Access & abuse protection → Administrative access → Password** | Same message as above — the server never says which of the two was wrong |
 | **Language** (new in 6.2.28) | One of eighteen entries — English plus the seventeen translations — or leave it on "Windows display language" | Changing it prompts Yes/No and then restarts the Control Panel; declining puts the list back |
 
-*In the tree since 15 September 2026, unreleased:* the sign-in card is unchanged — the same three
+*Since 6.3.4:* the sign-in card is unchanged — the same three
 boxes, the same two-factor link and the same language list — but it is drawn on the design system's
 card, and once you are signed in the language and theme buttons are in the command bar at the top of
 the window rather than at the foot of the sidebar (section 5.3).
@@ -205,13 +230,14 @@ as outcomes, each one click from the page that does it:
 Below them, **Or browse by area** — six tiles for the areas you will visit most: Domains &
 accounts, Server settings, Dashboard, Live logs, Transport security, and Backup & restore.
 
-*In the tree after 6.3.3, not yet released,* the Welcome page also offers a **sample
+*Since 6.3.4,* the Welcome page also offers a **sample
 domain**: one button makes a throwaway `example.test` - three mailboxes, a list of the
 three, a rule and eight delivered messages - so that every page has something in it while
 you learn, then shows what is in it and turns into a **Remove** button
 ([[Your First Domain and Mailbox]]). The **first-hour checklist** the server judges for
-itself - a setting profile, a domain, an account, TLS on the submission port, SPF, DKIM,
-DMARC, a backup destination and a second factor for the administrator - heads the
+itself - a setting profile, a domain, an account, TLS on the submission port, passwords only
+over TLS, SPF, DKIM, DMARC, a backup destination, a second factor for the administrator, the
+stored-secrets key and the account the server runs as: twelve items - heads the
 *External setup* page and the Dashboard's "needs attention" card, and the profiles
 themselves are on **Maintenance → Setting profiles** ([[Profiles and Environment]]).
 
@@ -220,7 +246,7 @@ click away in the sidebar, and is worth the click on a server you have not touch
 
 ### 5.2a Show me around: the first-run tour
 
-*In the tree after 6.3.3, not yet released — 6.3.3 has no tour.*
+*Since 6.3.4 — 6.3.3 has no tour.*
 
 A walk through the pages a new server needs, drawn over the real Control Panel: a ring
 around one control, and a card beside it with one sentence and **Back**, **Next** (or
@@ -269,8 +295,8 @@ the account so a walk begun on one device finishes on another.
 
 ### 5.3 Finding your way around
 
-The left sidebar is the navigation tree: **55 pages** in **eight groups** in 6.3.3 — **64** in the
-tree after it (master 540347500), the nine new ones marked below — capped at two
+The left sidebar is the navigation tree: **55 pages** in **eight groups** in 6.3.3 — **65** in
+6.3.4, the ten new ones marked below — capped at two
 levels deep, grouped by what you are trying to do rather than by where the server keeps
 things.
 
@@ -280,7 +306,7 @@ Dashboard                       ← live counters and charts
 Monitoring & troubleshooting    ← is mail flowing, and if not, where has it stopped?
   Server status, Delivery queue, Diagnosing stalled mail, Message trace,
   Suppression list*, Journaling and dual delivery*, Audit trail*,
-  Live logs, Diagnostics, MX query, External setup, DNS records,
+  Discovery*, Live logs, Diagnostics, MX query, External setup, DNS records,
   Logging, API & monitoring, REST API keys
 Accounts & domains              ← Domains, Public folders, Groups, Administrator roles*
 Mail flow & delivery            ← Delivery of e-mail, Routes, Remote domains*,
@@ -300,13 +326,13 @@ Maintenance                     ← Setting profiles*, Backup & restore, Perform
   Advanced, Event scripts, Server limits & expert settings
 About
 
-* in the tree after 6.3.3, not yet released
+* new in 6.3.4
 ```
 
 Every page is listed with its purpose in [[Control Panel Reference]], section 5, and with
 its screenshot where one exists in [[Control Panel Pages]].
 
-**The window around the tree — in the tree since 15 September 2026, unreleased.** The
+**The window around the tree — since 6.3.4.** The
 Control Panel was moved onto one design system in four waves on 15 September 2026, and the
 shell is the visible half of it. A reader running 6.3.3 has the older chrome: the tree with
 its footer of connection badge, language and theme buttons, and pages that each drew their
@@ -318,7 +344,7 @@ bar, a command bar, then the sidebar beside the content:
 | Part of the shell | What it holds |
 |---|---|
 | **Command bar** (48 pixels tall) | Left to right: the sidebar toggle, whose tool tip says what a click will do; the brand; the **search**, drawn as a field but opening the Ctrl+K palette, which is where the typing happens; the **server status pill** — *Not connected* while the sign-in page shows, *Connected*, *Reconnecting…* while the session heals, *Connection lost* when it cannot, with "Connected to *host* as *user*" as its accessible name; the theme toggle; and the administrator's menu, which carries who is signed in where, the server version, the language, the theme and About |
-| **Sidebar** | The same tree, from the same navigation map: the same pages (64 in the tree now), the same eight groups, the same titles and the same automation ids. Pages are indented under their group's label rather than under its glyph, so the two text columns line up |
+| **Sidebar** | The same tree, from the same navigation map: the same pages (65 in 6.3.4), the same eight groups, the same titles and the same automation ids. Pages are indented under their group's label rather than under its glyph, so the two text columns line up |
 | **Rail** | Below 1,000 pixels of window width the sidebar collapses to one glyph per top-level group, the group of the page on screen marked, a click expanding the sidebar on that group. Above that width the toggle collapses and expands it by choice, and the choice is remembered under `HKCU\Software\hMailServer\ControlPanel` beside the window bounds |
 | **Breadcrumb bar** | Unchanged: the trail, whose group segment reveals that group in the tree, and up to three *Related:* signposts on the right |
 
@@ -350,9 +376,9 @@ ranked list:
 
 | Type this | And it matches | Example |
 |---|---|---|
-| A page name | 55 page titles in 6.3.3 (64 in the tree after it), their on-screen headings, and every alias — including the names pages used to have | "Advanced hardening" finds Server limits & expert settings |
+| A page name | 55 page titles in 6.3.3 (65 in 6.3.4), their on-screen headings, and every alias — including the names pages used to have | "Advanced hardening" finds Server limits & expert settings |
 | What you are trying to do | 97 outcome phrases, matched word-wise with synonym folding | "stop spam", "block an IP", "someone is trying to guess passwords", "let the office printer send e-mail" |
-| A setting name or an INI key | 393 settings, by label or by key — 447 in the tree after 6.3.3 at master 540347500 (406 at commit `3233b0cc4`, when the twelve syslog settings and a listener's bind address were first indexed) | "log level", `LogDeleteDays`, `MetricsServerPort` |
+| A setting name or an INI key | 393 settings, by label or by key, in 6.3.3 — 448 in 6.3.4 | "log level", `LogDeleteDays`, `MetricsServerPort` |
 | An old navigation path from a forum post or your own notes | The paths the classic Administrator and the 6.2.18 Control Panel used | "Settings > Security > Auto-ban & SSL/TLS" opens Auto-ban |
 
 Results are grouped **Recently visited**, **Most used**, **Tasks**, **Pages**,
@@ -362,7 +388,7 @@ Anti-spam settings"), so the palette teaches the tree instead of replacing it. K
 Nothing matched? The hint suggests an outcome phrase, a page name, or an INI key rather
 than showing an empty box.
 
-**Help beside the page (? or F1).** *In the tree after 6.3.3, not yet released.* Every page
+**Help beside the page (? or F1).** *Since 6.3.4.* Every page
 has a help button, and F1 does the same: a pane opens beside the page with what the
 operator documentation says about it, scrolled to the right heading, and an *All
 documentation* list of every document. The text is the repository's `hmailserver/docs`,
@@ -378,7 +404,7 @@ right, up to three **Related** links carry the subjects that genuinely span seve
 — transport security is one question to you and five pages to us.
 
 **Keyboard.** Every static caption in the application carries an Alt-key access key —
-381 captions at commit `3233b0cc4` (the pages added since bring more, not recounted here), of which 352 have a key and 29 are exempt (the tour card of §5.2a is outside this count and has no keys, on purpose): Cancel, OK and Close answer to
+381 captions when last counted, on 15 September 2026 (the pages added since bring more, not recounted here), of which 352 have a key and 29 are exempt (the tour card of §5.2a is outside this count and has no keys, on purpose): Cancel, OK and Close answer to
 Escape and Enter, the "…" browse buttons sit beside the box they fill, and a caption
 repeated once per row, card or record is reached with the arrow keys. Keys are unique per
 page and per dialog tab, with a dialog's Save global to every tab, and `build/check-mnemonics.py`
@@ -394,14 +420,34 @@ are remembered between sessions.
 **Languages.** New in 6.2.28, the Control Panel ships English plus **seventeen
 translations** — Czech, Danish, German, Spanish, Finnish, French, Italian, Japanese,
 Norwegian bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish,
-Ukrainian and Simplified Chinese. All **4,142** texts are translated in every one of them at
-master 540347500 (3,390 in 6.3.3 and 3,489 at commit `3233b0cc4`; the rest came with work in the tree and unreleased — among it the redesign, the tours,
-the syslog card, the nine new pages, the help pane, the applies marks and the domain and account dialogs' new tabs),
+Ukrainian and Simplified Chinese. All **4,196** texts are translated in every one of them in
+6.3.4 (3,390 in 6.3.3; the rest came with 6.3.4 — among it the redesign, the tours,
+the syslog card, the ten new pages, the help pane, the applies marks, the domain and account dialogs' new tabs, the Message store tab and the service account card),
 and `build/check-localisation.py` holds every catalogue complete.
 Pick a language from the sign-in card or the globe button at the bottom of the sidebar;
 the Control Panel restarts in it. The choice is per Windows user. The default,
 "Windows display language", follows your Windows display language and falls back to
 English for anything else.
+
+### 5.3a Two late additions: Discovery, and the Message store tab
+
+*Since 6.3.4.* **Monitoring & troubleshooting → Discovery** lists the eDiscovery cases - each
+case's searches, holds and exports, and every line the audit trail holds for it - and **changes
+nothing**: a case is opened, searched, held and exported on the Control Deck
+([[Compliance and eDiscovery]]). Discovery has no COM interface, so the page reads the REST
+listener with the name and password it signed in with: it needs `RestApiPort` set, a certificate
+it can check for an address beyond loopback, and an administrator without a second factor, whose
+one-time code the REST API would ask for with every request - and where any of those is missing
+it says so where the table would be. It needs `view_discovery`, and a case's audit lines need
+`view_audit` as well.
+
+**Maintenance → Performance** has a **Message store** tab: *Store new mail compressed, with large
+parts held once* (`MessageStoreCompression`, off by default), *Smallest part held once* in KB
+(`MessageStoreDedupMinKB`, 256; 0 holds nothing once), and what the store holds and saves as the
+server last measured it, at most a quarter of an hour old. The switch applies to the next message
+stored; the messages already there are rewritten only by `hmailserver --compress-store`, with the
+service stopped ([[Message Storage]]). Encryption at rest and object storage have no Control Panel
+page: they are the Control Deck's and REST's.
 
 ### 5.4 The Dashboard
 

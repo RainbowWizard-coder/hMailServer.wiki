@@ -1,13 +1,13 @@
 Diagnosing slow or stalled mail
 ===============================
 
-> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026; the additions this copy makes are listed at the end.
+> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the additions this copy makes are listed at the end.
 
 This guide covers the case where mail is not moving and the server appears
 healthy: no crash, no error, the service is running, and the logs seem to stop
 mid-transaction. It exists because that exact shape of problem took three
 releases to track down
-(GitHub discussion 18),
+(GitHub discussion 18, on the project's former home),
 almost entirely because the server used to be silent about it.
 
 It is no longer silent. Read this before opening an issue — the answer is
@@ -326,7 +326,7 @@ thread:
   (`ClientSessionCeiling`, 30 minutes by default), armed once and never re-armed.
 * **A custom virus scanner or external tool that hangs** — bounded by
   `ExternalProcessTimeout`.
-* **A message held for a sandbox's verdict** *(in the tree after 6.3.3, not yet released)*. With `SandboxEnabled` on, a message
+* **A message held for a sandbox's verdict** *(since 6.3.4)*. With `SandboxEnabled` on, a message
   none of your own signed-in users submitted, whose attachment is of a submitted
   type, waits for the sandbox you named to open the file — up to
   `SandboxTimeoutMinutes`, 15 by default — and while it waits it is in no
@@ -431,8 +431,8 @@ for ($i = 0; $i -lt $t.Count; $i++) {
 Settings that bound each stage
 ------------------------------
 
-On 6.3.3 all are in `hMailServer.ini` under `[Settings]`, and all are in seconds. *In the
-tree after 6.3.3, not yet released,* all are stored in the database: change one in the Control
+On 6.3.3 and earlier all are in `hMailServer.ini` under `[Settings]`, and all are in seconds.
+Since 6.3.4 all are stored in the database: change one in the Control
 Panel, over the REST API at `/api/v1/settings/ini/<name>`, or with `hmctl`; the
 save applies it, because each is read where it is used ([SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)).
 They also appear in the `[Settings]`
@@ -520,5 +520,5 @@ defaults from the same scripts; and `ServerStatus::GetUnsortedMessageStatus` for
 field order of `Status.UndeliveredMessages`. The wiki copy of this page differs from
 [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md)
 only in these additions, in its links, which point at GitLab, and in the labels that say
-what is in the tree after 6.3.3 and not yet released. The repository text was re-copied from master 540347500 on
-24 September 2026.
+what is new in 6.3.4. The repository text was re-copied from master 92b8f9f63, the 6.3.4
+release, on 26 September 2026.

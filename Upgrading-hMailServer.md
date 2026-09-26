@@ -1,6 +1,6 @@
 # Upgrading hMailServer
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to the tree after 6.3.3 (master 540347500) on 24 September 2026.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4, the latest release (26 September 2026, schema 6103), from the tree it was cut from (92b8f9f63) and its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`; §18.4c is what is particular to upgrading to 6.3.4.
 
 
 ### 18.1 How upgrades work
@@ -13,11 +13,11 @@ Two things change during an upgrade:
 
 1. **Program files** in `C:\Program Files\hMailServer\Bin` are replaced.
 2. **The database schema** is upgraded by `DBUpdater`, which the installer runs
-   automatically. Schema version of 6.3.3, the current release: **6040**. The tree after
-   6.3.3, not yet released, requires **6096** (master 540347500).
+   automatically. Schema version of 6.3.4, the current release: **6103** (6.3.3's was
+   **6040**, so an upgrade from 6.3.3 applies 63 steps).
 
 Your **data directory** (the messages) and **`hMailServer.INI`** are left alone by the
-installer. *In the tree after 6.3.3 and not yet released*, the first **start** of a server at
+installer. *Since 6.3.4*, the first **start** of a server at
 schema 6042 or later does one thing to the INI's `[Settings]` section: the database becomes the
 settings store - keys the 6.3.3 mirror already held keep their stored values, any key the
 database never held is taken in from the file - and the section becomes a copy the server
@@ -79,8 +79,8 @@ flowchart LR
     H --> I["6026 - 6030<br/>6.2.25"]
     I --> J["6031<br/>6.2.27 to 6.3.1"]
     J --> K["6032 - 6038<br/>6.3.2"]
-    K --> L["6039 - 6040<br/>6.3.3, the current release"]
-    L --> M["6041 - 6096<br/>in the tree after 6.3.3,<br/>not yet released"]
+    K --> L["6039 - 6040<br/>6.3.3"]
+    L --> M["6041 - 6103<br/>6.3.4, the current release"]
 ```
 
 DBUpdater walks every intermediate step for you, one at a time, in one
@@ -90,13 +90,14 @@ and refused rather than discovered halfway.
 
 | Coming from | Its schema | Path | Notes |
 |---|---|---|---|
-| **6.3.3** | 6040 | Nothing to do: it is the current release | The tree after 6.3.3 adds fifty-six steps, 6040 to 6096 |
-| **6.3.2** | 6038 | Run the current installer | Two steps, to 6040 |
-| **6.2.27 - 6.3.1** | 6031 | Run the current installer | Nine steps, to 6040. One of them adds a column to `hm_messages` - see 18.2a |
-| **6.2.25 / 6.2.26** | 6030 | Run the current installer | Ten steps |
-| **6.2.24** | 6025 | Run the current installer | Fifteen steps. One of them reads every child table - see 18.2a |
-| **6.2.19 - 6.2.21** | 6011 | Run the current installer | Twenty-nine steps |
-| **6.2.10 - 6.2.18** | 6005 | Run the current installer | Thirty-five steps |
+| **6.3.4** | 6103 | Nothing to do: it is the current release | |
+| **6.3.3** | 6040 | Run the 6.3.4 installer, by hand - see 18.4c | Sixty-three steps, to 6103. 6101 adds two columns to `hm_messages`, and on MySQL and MariaDB 6102 rebuilds every table - see 18.2a |
+| **6.3.2** | 6038 | Run the current installer | Sixty-five steps |
+| **6.2.27 - 6.3.1** | 6031 | Run the current installer | Seventy-two steps. Two of them add columns to `hm_messages` (6036, 6101) - see 18.2a |
+| **6.2.25 / 6.2.26** | 6030 | Run the current installer | Seventy-three steps |
+| **6.2.24** | 6025 | Run the current installer | Seventy-eight steps. One of them reads every child table - see 18.2a |
+| **6.2.19 - 6.2.21** | 6011 | Run the current installer | Ninety-two steps |
+| **6.2.10 - 6.2.18** | 6005 | Run the current installer | Ninety-eight steps |
 | **6.0 / 6.1** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically |
 | **5.6 / 5.7** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically. Read 18.5 - the GUI has changed |
 | **5.3 - 5.5** | read `hm_dbversion` | Run the current installer | As above. Very old installs: back up first and test the restore |
@@ -152,16 +153,23 @@ will it take and what should I watch".
 | 6037 to 6038 | 6.3.2 | `hm_surblservers.surblresult` | Instant |
 | 6038 to 6039 | 6.3.3 | Widens `hm_domains.domainrelaypassword` to 1024 | Fast; domains are few |
 | 6039 to 6040 | 6.3.3 | `hm_contacts.contacturi`, `contactuid`, `contactvcard` (CardDAV) | Fast; scales with the address books, not the message store |
-| 6040 to 6041 | *in the tree after 6.3.3* | New tables `hm_calendars`, `hm_calendarobjects` (CalDAV) | Instant |
-| 6041 to 6042 | *in the tree after 6.3.3* | `update hm_dbversion` and nothing else: the version is the fence that keeps a 6.3.3 server, which lets `hMailServer.INI` win, away from a database that is now the settings store | Instant. The move of the `[Settings]` keys into the database happens at the server's first start afterwards, not in DBUpdater - see [[Settings Overview]] |
-| 6042 to 6043 | *in the tree after 6.3.3* | New tables `hm_audit`, `hm_alertrules`, `hm_alertevents`; nine rows in `hm_settings` for alerts and the audit trail, each inserted only if absent | Instant |
-| 6043 to 6044 | *in the tree after 6.3.3* | Seven `hm_domains` columns for the external-sender tag, the first-contact note and the disclaimer; new table `hm_knownsenders` | Fast; domains are few |
-| 6044 to 6045 | *in the tree after 6.3.3* | New table `hm_remotedomainpolicies` | Instant |
-| 6045 to 6096 | *in the tree after 6.3.3* | Fifty-one more steps, one per feature: new tables and columns for sender lists, roles, DKIM rotation, bounces, OpenPGP, webhooks, country blocking, devices, Web Push, complaints, mailbox moves, reputation, spam traps, out-of-office, quota policy, mail flow rules, calendars and their sharing, send-as, masked addresses, recoverable items, expiring messages, DMARC reports, compromised accounts, greylisting, the domain policy list, lists, journaling, recovery, passkeys, the directory, address books, zero-access, restricted delivery, recall, impersonation, setting levels, the send API, migrations, the sandbox, IP warm-up, gateway encryption, the S/MIME authority and SCIM. Each is listed in section 2 of [[Changes-Since-6210]] | **None touches `hm_messages`.** 6071 to 6072 widens the greylisting triplet table's two address columns and indexes it, which scales with that table; every other step adds tables, or columns to small tables |
+| 6040 to 6041 | 6.3.4 | New tables `hm_calendars`, `hm_calendarobjects` (CalDAV) | Instant |
+| 6041 to 6042 | 6.3.4 | `update hm_dbversion` and nothing else: the version is the fence that keeps a 6.3.3 server, which lets `hMailServer.INI` win, away from a database that is now the settings store | Instant. The move of the `[Settings]` keys into the database happens at the server's first start afterwards, not in DBUpdater - see [[Settings Overview]] |
+| 6042 to 6043 | 6.3.4 | New tables `hm_audit`, `hm_alertrules`, `hm_alertevents`; nine rows in `hm_settings` for alerts and the audit trail, each inserted only if absent | Instant |
+| 6043 to 6044 | 6.3.4 | Seven `hm_domains` columns for the external-sender tag, the first-contact note and the disclaimer; new table `hm_knownsenders` | Fast; domains are few |
+| 6044 to 6045 | 6.3.4 | New table `hm_remotedomainpolicies` | Instant |
+| 6045 to 6096 | 6.3.4 | Fifty-one more steps, one per feature: new tables and columns for sender lists, roles, DKIM rotation, bounces, OpenPGP, webhooks, country blocking, devices, Web Push, complaints, mailbox moves, reputation, spam traps, out-of-office, quota policy, mail flow rules, calendars and their sharing, send-as, masked addresses, recoverable items, expiring messages, DMARC reports, compromised accounts, greylisting, the domain policy list, lists, journaling, recovery, passkeys, the directory, address books, zero-access, restricted delivery, recall, impersonation, setting levels, the send API, migrations, the sandbox, IP warm-up, gateway encryption, the S/MIME authority and SCIM. Each is listed in section 2 of [[Changes-Since-6210]] | **None touches `hm_messages`.** 6071 to 6072 widens the greylisting triplet table's two address columns and indexes it, which scales with that table; every other step adds tables, or columns to small tables |
+| 6096 to 6097 | 6.3.4 | New tables `hm_discoverycases`, `hm_discoverysearches`, `hm_discoveryholds`, `hm_discoveryexports` (eDiscovery); the `view_discovery` and `manage_discovery` permissions added to the built-in `serveradmin` role, `view_discovery` to `auditor` | Instant |
+| 6097 to 6098 | 6.3.4 | New table `hm_storeblobs` (de-duplicated attachment parts); `hm_settings` rows `MessageStoreCompression` 0 and `MessageStoreDedupMinKB` 256, each inserted only if absent | Instant. Nothing already stored is rewritten: compression is off, and `--compress-store` is a separate, deliberate step |
+| 6098 to 6099 | 6.3.4 | New tables `hm_accountkeys` and `hm_domainrecovery` (mailbox encryption at rest); `hm_settings` row `MailboxKeyIdleMinutes` 15 | Instant. Off on every account |
+| 6099 to 6100 | 6.3.4 | New tables `hm_inboundhooks` and `hm_inboundhookqueue` (mail in to a webhook); the `manage_inbound_webhooks` permission added to `serveradmin` | Instant |
+| 6100 to 6101 | 6.3.4 | `hm_accounts.accountkind` (0, a person); new tables `hm_bookingpolicies`, `hm_bookinganswers`, `hm_bookingqueue`, `hm_bookingdecisions` (rooms and equipment); **two columns on `hm_messages`**, `messagesubmitterid` (0) and `messageauthdomains` ('') | **The step that touches `hm_messages`**, which has a row for every stored message. As with 6036, how long an added column with a default takes depends on the backend and its version: on a large store, time it on a copy first |
+| 6101 to 6102 | 6.3.4 | **MySQL and MariaDB: every table converted to `utf8mb4`** under `utf8mb4_general_ci`, InnoDB and `ROW_FORMAT=DYNAMIC`, and the database's default with them. SQL Server, SQL Server Compact and PostgreSQL only move the version | **On MySQL and MariaDB, the slowest step since 6025: every table is rebuilt**, the message tables taking the time, with free disk of the order of the largest table. It needs MySQL 5.7.9 or MariaDB 10.2.2 and the ALTER privilege on the database, and it can stop on error 1062 - see 18.4c |
+| 6102 to 6103 | 6.3.4 | `hm_accounts.accounttotpsecret` widened to 1024 characters, to hold a sealed second factor (secrets at rest) | Fast; accounts are few. Nothing is sealed by the step - see 18.4c |
 
 So: from 6.2.24 or later, the upgrade is quick whatever the size of your store, with
-the one caveat of 6036 on a very large `hm_messages` - and, in the tree after 6.3.3, 6072
-on a very large greylisting table.
+the caveats of 6036 and 6101 on a very large `hm_messages`, 6072 on a very large
+greylisting table, and - on MySQL and MariaDB only - 6102, which rebuilds every table.
 From 6.2.21 or earlier it crosses 6012, 6014 and 6024, all three of which touch
 every message row - which is the reason to do it in a maintenance window rather
 than at lunchtime.
@@ -228,7 +236,7 @@ DBUpdater's exit codes, which is what a scripted install reads:
 4. **Pick a quiet time.** Senders retry, so nothing is lost, but users will notice.
 5. **Know your administrator password.** A silent upgrade needs it on the command
    line - see 18.4a.
-6. *(Upgrading 6.3.3 or earlier to the tree after 6.3.3, which is not yet released.)*
+6. *(Upgrading 6.3.3 or earlier to 6.3.4.)*
    **Restart the service once after your last change to a `[Settings]` key, before you
    upgrade.** The new build's first start adopts the file's values only for keys the
    database has never held; for the rest it keeps the stored value, and a file line that
@@ -240,12 +248,15 @@ DBUpdater's exit codes, which is what a scripted install reads:
 
 ### 18.4 Doing it
 
-1. Download `hMailServer-6.3.3-x64.exe`.
-2. Run it **as administrator**.
+1. Download the installer from the [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
+   ([`hMailServer-x64.exe`](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe)
+   always fetches the latest; for 6.3.4 the file is `hMailServer-6.3.4-x64.exe`).
+2. Run it **as administrator**. For 6.3.4 this is the only way: no server's live update
+   installs it (18.4c).
 3. The installer detects the existing installation and offers to upgrade. Accept.
 4. Keep your existing database settings when asked.
 5. Let it finish, then confirm the service is running.
-6. Open the Control Panel and check **About** shows the version you just installed (**6.3.3** today).
+6. Open the Control Panel and check **About** shows the version you just installed (**6.3.4** today).
 7. Send a test message in and out, and read it back over IMAP or POP3. A service
    that starts is not the same as a server that delivers.
 8. Read the ERROR log for the window around the upgrade. An empty ERROR log is the
@@ -254,7 +265,7 @@ DBUpdater's exit codes, which is what a scripted install reads:
 #### 18.4a Unattended
 
 ```powershell
-$p = Start-Process -Wait -PassThru -FilePath .\hMailServer-6.3.3-x64.exe `
+$p = Start-Process -Wait -PassThru -FilePath .\hMailServer-6.3.4-x64.exe `
      -ArgumentList '/silent', '/SUPPRESSMSGBOXES', '/adminpassword=<password>'
 if ($p.ExitCode -ne 0) { throw "hMailServer upgrade failed with exit code $($p.ExitCode)" }
 ```
@@ -282,10 +293,12 @@ if ($p.ExitCode -ne 0) { throw "hMailServer upgrade failed with exit code $($p.E
   close the Control Panel, run the installer - and live updates work from then
   on.)*
 
-#### 18.4b An upgrade without a window (in the tree after 6.3.3)
+#### 18.4b An upgrade without a window (6.3.4)
 
-*Not yet released (since 23 September 2026).* Three things change how an upgrade of that
-tree feels:
+*New in 6.3.4.* Three things change how an upgrade feels. The drain is done by the server
+being stopped, so it first serves the upgrade *from* 6.3.4 to a later release; the upgrade
+to 6.3.4 stops a 6.3.3 or older service the way it always did. `UpgradeOnStart` is read by
+the binary that starts, so it can serve the upgrade to 6.3.4 itself.
 
 - **The server drains before it stops.** The SMTP, IMAP, POP3 and ManageSieve listeners
   are closed at the socket - a connection attempted then is refused, which every sending
@@ -314,6 +327,104 @@ tree feels:
 What a single node still cannot promise is written in the repository's
 [Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window):
 a restart is still a restart, and the listeners are closed while the binary is replaced.
+
+#### 18.4c Upgrading to 6.3.4
+
+6.3.4 (26 September 2026, build 43, schema 6103) is the first release built after GitHub
+suspended the project's account, and it is upgraded to differently from every release
+since 6.2.28.
+
+**Every server installs it by hand.** 6.3.4 is Authenticode-signed but carries **no
+Sigstore bundle**: it was built and signed by hand, before the project's GitLab CI signing
+job existed. A server's live update verifies every installer against the Sigstore bundle
+published beside it, so a server of any version that is offered 6.3.4 reports *Release
+6.3.4 carries no Sigstore bundle for its installer, so it cannot be verified.* and downloads
+nothing. So:
+
+- **On Windows**, run `hMailServer-6.3.4-x64.exe` over the existing installation (18.4),
+  or silently (18.4a).
+- **On Linux**, install `hmailserver_6.3.4_amd64.deb` with `apt` or
+  `hmailserver-6.3.4-1.x86_64.rpm` with `dnf`; the package runs `hmailserver
+  --upgrade-database` itself. **6.3.4's Linux packages are x86-64 only**: it has no
+  AArch64 package and no AppImage (the project has no ARM machine, and the AppImage
+  tool is published only on GitHub). An AArch64 or AppImage installation stays on
+  [6.3.3's packages](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3)
+  or builds 6.3.4 from source ([[Installing on Linux]]).
+
+**A server from 6.2.28 to 6.3.3 still looks at GitHub for updates**, which has answered
+404 since 18 September 2026. To have its update check work again - and see 6.3.4 - put
+exactly this line in the `[Settings]` section of its `hMailServer.ini`, then restart the
+service:
+
+```ini
+[Settings]
+UpdateFeedUrl=https://updates.progressiverobot.com/releases.json
+```
+
+The address without `.json` is a directory, and the server, which follows no redirect,
+reports `The update feed answered HTTP 302.` Its live update can then install the
+re-hosted releases up to 6.3.3, which carry the bundles GitHub Actions made; it cannot
+install 6.3.4 (above), nor the first release signed on GitLab, which it does not trust.
+Keep `UpdateAutoDownload` off on such a server until it is upgraded by hand, or it will
+download a GitLab-signed installer at every check and refuse it. 6.3.4 reads the new feed
+without being told and trusts both signers, so after the upgrade the line can go: clear it
+in the Control Panel, with `DELETE /api/v1/settings/ini/UpdateFeedUrl`, or on Linux with
+`hmailserver --set-setting UpdateFeedUrl=` - not in the file, where a changed line is put
+back (`HM5804`). The whole account is the repository's
+[UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md).
+
+**From 6.3.5, releases are to be signed by the project's own GitLab CI**, for their `v*`
+tag, and a 6.3.4 server's live update is to install them; none has been signed there yet.
+A Windows service that runs as the virtual account `NT SERVICE\hMailServer` checks for
+updates but cannot apply one: an administrator downloads the installer from the release page,
+checks its Authenticode signature and runs it (the copy the server downloaded is not offered).
+
+**Take the backup first** (18.3), and plan for the two steps that cost time (18.2a):
+
+- **6101** adds two columns to `hm_messages`, the table with a row for every stored
+  message. On a large store it is not instant on every backend.
+- **6102, on MySQL and MariaDB**, converts every table to `utf8mb4` under
+  `utf8mb4_general_ci`, InnoDB and `ROW_FORMAT=DYNAMIC`, so that an emoji or any character
+  outside the Basic Multilingual Plane is stored instead of refused. It rebuilds every
+  table, so it takes about as long as copying the database, and needs free disk space of
+  the order of the largest table. It needs **MySQL 5.7.9 or MariaDB 10.2.2** or later (on
+  an older server its first statement fails with error 1071 and nothing has been changed)
+  and the **ALTER privilege on the database itself**, which `GRANT ALL PRIVILEGES ON
+  <database>.*` gives (without it, error 1044). It can **stop on error 1062**, naming an
+  index and a value, where two rows the old collation told apart are one to the new - on
+  MariaDB 11.8 `straße` and `strase` in one address book, on MySQL 8.4 two names that
+  differ only in an emoji: rename or remove one and run the upgrade again. Every statement
+  of the step can be run twice, so a step stopped part of the way is finished by running it
+  again. Afterwards a `text` column may read `mediumtext`; the server reads both alike. SQL
+  Server, SQL Server Compact and PostgreSQL only move the version.
+
+**What stays as it was on an upgrade**, where a new installation differs:
+
+- **The service account.** A new Windows installation runs the service as `NT
+  SERVICE\hMailServer`; an upgrade keeps the account it has (LocalSystem, for an
+  installation from before 6.3.4) unless the installer's *Service account* page, or
+  `/serviceaccount=virtual|localsystem|keep`, says otherwise.
+- **The secure defaults.** Only a database the installation created gets the self-signed
+  certificate, STARTTLS on 25, 587, 110 and 143 and TLS required for authentication on
+  the Internet range; an upgraded database is left as it was, and the setup checklist's
+  *Passwords only over TLS* item judges it.
+- **Sealed secrets are off** until an administrator makes the installation's
+  stored-secrets key: `hMailServer.exe --create-stored-secrets-key` from an elevated
+  prompt (`sudo hmailserver --create-stored-secrets-key` on Linux), then
+  `--export-stored-secrets-key <file>` and keep the file apart from the backups, and
+  `--import-stored-secrets-key` on every other server that shares the database. Until
+  then second factors and the `[Settings]` secrets are stored as written, as before, one
+  application-log line at each start says so, and the setup checklist offers the step.
+  The upgrade's own 6103 step only widens the column.
+
+**What changes on upgrade without a switch** - the settings store, SPF per RFC 7208, the
+audit trail and alerts, the IMAP answers, the database connection encrypted where the
+database server offers TLS, the administrator password re-hashed at sign-in, a COM change
+to a shared configuration object taking effect at `Save()`, and more - is listed in
+[Changes Since 6.2.10](Changes-Since-6210) section 5 and in the repository's
+[CHANGELOG.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md).
+Read it before you upgrade a server that scripts itself over COM or relies on how IMAP
+answered.
 
 ### 18.5 Things that changed, and what to do about them
 
@@ -381,7 +492,7 @@ version" does not work on its own.
 3. **Restore the database from your backup.** This is the essential step.
 4. Restore `hMailServer.INI` if you changed it.
 
-*Rolling back from the tree after 6.3.3 (not yet released) to 6.3.3 or earlier:* the
+*Rolling back from 6.3.4 to 6.3.3 or earlier:* the
 `[Settings]` section the newer server kept current is a complete copy of its stored
 settings, and an older server reads that file as the truth, so any setting changed after the
 upgrade survives the rollback through the file even though the restored database predates it -
@@ -389,7 +500,14 @@ wherever the server could write that file, which a Linux package installation's 
 allow ([[Installing on Linux]], step 7).
 The `[SettingsStore]` section the newer server added is ignored by older builds and can be
 deleted. A `[SettingsOverride]` section is ignored by older builds too, so a value only it
-was supplying is lost - move it into `[Settings]`.
+was supplying is lost - move it into `[Settings]`. **Where the 6.3.4 server had sealed the
+stored secrets** (a stored-secrets key made, 18.4c), restore the pre-upgrade
+`hMailServer.ini` with the database: the newer server writes the `[Settings]` secrets into
+the file as `HMK1:` envelopes, which an older server reads as they are - its `/Register`
+would hand `ServiceAccountPassword`'s envelope to Windows as the service's password, and
+the service would not start. Where you have no such copy, set those secrets again with the
+older version's Control Panel once it runs, and run `hMailServer.exe /Register` again
+([Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#rolling-back)).
 
 The data directory does not normally need restoring - message files are not
 rewritten by an upgrade - but note the consequence: mail that arrived **after**
@@ -414,10 +532,18 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   The check is off by default; `Status.CheckForUpdate` and `POST /api/v1/update/check`
   run one on demand whether or not it is on. Every setting the feature reads has an
   editor on the **Updates** card of the Control Panel's **API & monitoring** page.
-  The feed it reads by default is GitHub's API, which has answered 404 since GitHub suspended the project's account on 18 September 2026,
-  so until `UpdateFeedUrl` names another feed the check reports
-  `The update feed answered HTTP 404.` Moving the default feed off GitHub is planned roadmap
-  work and not yet done.
+  **The feed.** Up to 6.3.3 the feed a server read by default was GitHub's API, which has
+  answered 404 since GitHub suspended the project's account on 18 September 2026, so such
+  a server's check reports `The update feed answered HTTP 404.` until `UpdateFeedUrl`
+  names `https://updates.progressiverobot.com/releases.json` (18.4c). Since 6.3.4 the
+  default is `https://updates.progressiverobot.com`, which GitLab Pages serves from the
+  project's releases (`UpdateChecker.cpp`'s `STABLE_FEED` and `PRERELEASE_FEED`), and
+  nothing needs setting.
+- **What the live update installs.** It verifies every installer against its Sigstore
+  bundle and the signers compiled into the server. 6.3.4 carries no bundle, so no
+  server's live update installs it (18.4c); from 6.3.5 releases are to be signed by the
+  project's GitLab CI, which a 6.3.4 server trusts beside the GitHub workflow that signed
+  every release up to 6.3.3.
 - **If this machine reaches the web through a forward proxy**, set
   `HttpProxy=<host>:<port>` (or `[ipv6]:<port>`) in the `[Settings]` section of
   `hMailServer.INI` - empty, the default, means a direct connection. The update check,
@@ -429,7 +555,7 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   followed by the proxy's own status line. A value with no port is an error, and proxy
   credentials are not supported. The editor sits beside the feed URL on the **Updates**
   card.
-- *In the tree after 6.3.3 and not yet released*, `UpdateCheckEnabled`, `HttpProxy` and the
+- *Since 6.3.4*, `UpdateCheckEnabled`, `HttpProxy` and the
   rest are stored in the database rather than read from `hMailServer.INI`: use the
   **Updates** card, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`. Since 23 September
   2026 such a save **applies when it is saved** - the update check reads its hours, window and

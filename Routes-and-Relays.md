@@ -5,11 +5,11 @@
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
-> [[Settings Reference]], which is generated from the code, the reference is right. The
-> additions of the tree after 6.3.3 - outbound shaping and IP warm-up, gateway encryption,
-> restricted delivery, journaling, the send API and the two-family bind address - were added
-> against master 540347500 on 24 September 2026 (§14.2b to §14.2e), labelled as not yet
-> released.
+> [[Settings Reference]], which is generated from the code, the reference is right. What
+> **6.3.4, the latest release (26 September 2026, schema 6103)**, adds - remote domain policies,
+> outbound shaping and IP warm-up, gateway encryption, restricted delivery, journaling, the send
+> API, the two-family bind address and mail in to a webhook - is in §14.2a to §14.2f, labelled
+> *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026.
 
 
 There are four ways this server can decide where an outbound message goes, and they are tried
@@ -199,7 +199,7 @@ connection (`RoutesShouldConsolidateRecipients`), an alias may forward into a ro
 
 ### 14.2a Remote domain policies: what this server will do for one remote domain
 
-*In the tree after 6.3.3, not yet released (schema 6045). 6.3.3 has no per-domain TLS
+*Since 6.3.4 (schema 6045). 6.3.3 has no per-domain TLS
 requirement, size or rate limit, or recipient callout.*
 
 A **route** says *where* mail for a domain goes. A **remote domain policy** says what this
@@ -253,7 +253,7 @@ configured **incoming relay** (§14.3) — behind a gateway, the hop the policy 
 before that machine, so require TLS on the gateway. The envelope sender is whatever the
 connecting server claims: this is a transport rule for honest partners, not anti-spoofing.
 
-*Since 24 September 2026* a policy can also **encrypt mail to the domain at this server**, to
+*Since 6.3.4* a policy can also **encrypt mail to the domain at this server**, to
 the partner's own OpenPGP key or S/MIME certificate - gateway encryption, with its own key,
 method and fallback fields on the same record; [[Encryption and Certificates]] §9.6b has it.
 
@@ -288,15 +288,15 @@ server sends a message as it was written; a per-policy SMTP port or credential, 
 route's job; and a callout to a primary that is this server's own database, which the
 ordinary recipient check already answers.
 
-**Tested, and in no release yet.** The two regression fixtures
+**Tested, and in 6.3.4.** The two regression fixtures
 (`API/RestApiRemoteDomains.cs`, `SMTP/RemoteDomainPolicyEnforcement.cs`) are part of the
-Windows regression suite that ran on `3233b0cc4` with none failing. Policies are carried
-by the built-in backup with **Back up settings** ([[Backup and Restore]] §15.3), and changes to
-them are not yet recorded by the audit trail ([[Monitoring and Health]] §16.7b).
+Windows regression suite. Policies are carried by the built-in backup with **Back up settings**
+([[Backup and Restore]] §15.3), and a change to one is recorded by the audit trail as a *remote
+domain policy* ([[Monitoring and Health]]).
 
-### 14.2b Slowing down for a destination, and IP warm-up (in the tree after 6.3.3)
+### 14.2b Slowing down for a destination, and IP warm-up (since 6.3.4)
 
-*Not yet released.* [[Outbound Shaping]] is the whole account; what bears on routing:
+[[Outbound Shaping]] is the whole account; what bears on routing:
 
 - **A back-off window, on by default.** A destination that answers a slow-down reply - a
   `421`, or a 4xx whose code or words mean "too much, not now" (never `4.7.1`, which is
@@ -320,9 +320,9 @@ them are not yet recorded by the audit trail ([[Monitoring and Health]] §16.7b)
 
 The windows and counts are on `GET /api/v1/queue/shaping` and the Deck's queue page.
 
-### 14.2c Restricted delivery (in the tree after 6.3.3)
+### 14.2c Restricted delivery (since 6.3.4)
 
-*Not yet released (schema 6084).* Accounts, or a whole domain, that may **only exchange mail
+*Schema 6084.* Accounts, or a whole domain, that may **only exchange mail
 with named domains** - Google Workspace's *restrict delivery*, for a school or a regulated desk.
 The domain names the domains (`Domain.RestrictedDomains`, the domain dialog's *Restricted
 delivery* tab: `partner.example`, or `.example` for the domain and everything beneath it),
@@ -333,9 +333,9 @@ out-of-office replies. Bounces, the postmaster and the domain's own aliases alwa
 through; other domains this server hosts must be named. It is not a route: it decides whether
 mail may go, not where.
 
-### 14.2d Journaling and dual delivery (in the tree after 6.3.3)
+### 14.2d Journaling and dual delivery (since 6.3.4)
 
-*Not yet released (schema 6075).* A **copy** of a domain's mail, or of one account's, sent to an
+*Schema 6075.* A **copy** of a domain's mail, or of one account's, sent to an
 address - as the Exchange-style **envelope report** (the envelope sender, subject, Message-Id and
 one line per envelope recipient, with the original attached byte for byte), or, Google's **dual
 delivery**, as the message itself with one header added. Per rule: a domain or one account;
@@ -345,7 +345,7 @@ retry never makes a second copy, and it does not loop. Server administrator only
 **Monitoring & troubleshooting → Journaling and dual delivery** or `/api/v1/journal-rules`. It
 is not an archive, not a forward and not retention: it sends mail elsewhere and keeps nothing.
 
-### 14.2e Two more ways out (in the tree after 6.3.3)
+### 14.2e Two more ways out (since 6.3.4)
 
 - **The send API.** An application can send through `POST /api/v1/send` under an API key of
   its own, whose role holds `send_through_api` and which names **one sender** - an address, or
@@ -359,6 +359,31 @@ is not an archive, not a forward and not retention: it sends mail elsewhere and 
   one address, or one of each family separated by a comma; the one of the recipient host's
   family is bound, and an address of the other family is no longer a reason delivery to that
   host fails.
+
+### 14.2f Mail in, to a webhook (since 6.3.4)
+
+*Schema 6100.* A route (in this chapter's sense) sends a domain's mail to another **mail
+server**. A **webhook route** sends an address's mail - or a whole hosted domain's - to an
+**application**: each message that arrives for it is posted to a URL, parsed, as
+`multipart/form-data` in SendGrid's inbound-parse field names or as one JSON document, signed
+with HMAC-SHA256 and retried on the outbound webhooks' schedule. What SendGrid and Mailgun call
+inbound parse; what a helpdesk wants from `support@`.
+
+- **It is asked before everything in §14.1.** A routed address is accepted at `RCPT TO` whether
+  or not an account, an alias, a list or a route has it; with `deliver` off the webhook takes the
+  mail **instead of** them, with `deliver` on it posts the message and delivers it as well.
+- **Where an endpoint may be.** Plain `http` only to this machine; a link-local or cloud metadata
+  address never; an API key, or any credential but the server administrator's, names a public
+  address only - checked when the route is saved and again at every connection. No redirect is
+  followed and `HttpProxy` is not used.
+- **When the endpoint never accepts it**, the route keeps the message to be downloaded or retried
+  (`on_failure` `keep`, the default), or returns it to its sender (`bounce`).
+- **Off until a route is made**, over REST (`/api/v1/inbound-webhooks`) or on the Control Deck's
+  *Inbound webhooks* view, under the permission `manage_inbound_webhooks`, which only the server
+  administrator's role holds. There is no COM member, no Control Panel page and no setting of its
+  own, and the routes are not in the configuration backup.
+
+[[Mail In to a Webhook]] is the whole of it.
 
 ### 14.3 Incoming relays
 
@@ -410,14 +435,14 @@ only from the addresses you list:
 | `SMTPXClientEnabled` | bool | `0` | The Postfix `XCLIENT` verb |
 | `SMTPXClientTrustedIPs` | comma-separated IP or CIDR list | empty | Peers allowed to use it |
 
-Both are edited in `Bin\hMailServer.INI` and are listed in the [[Settings Reference]]. In the
-tree after 6.3.3, not yet released, that stops being true once the server has stored them:
+Both are edited in `Bin\hMailServer.INI` and are listed in the [[Settings Reference]] - up to
+6.3.3. Since 6.3.4 that stops being true once the server has stored them:
 from schema 6042 the `[Settings]` keys live in the database, a change made in the file to a
 stored key is put back and reported as HM5804, and the way to change them is the Control
-Panel, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set` - and, since 23 September 2026, a
-save applies when it is saved, as the field under each says.
+Panel, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set` - and a save applies when it is
+saved, as the field under each says.
 
-> **A listed incoming relay changes two more things in the tree after 6.3.3.** A remote
+> **A listed incoming relay changes two more things since 6.3.4.** A remote
 > domain policy's inbound TLS requirement (§14.2a) is not applied to a connection from it,
 > and a domain's external-sender tag (see [[Stopping Spam]] §10.7a) treats mail it hands over
 > as coming from inside — so a domain behind a filtering gateway listed here sees nothing
@@ -432,13 +457,14 @@ When mail goes somewhere unexpected, answer these in order:
 
 | Question | Where to look |
 |---|---|
+| Is the address, or its domain, routed to a **webhook**? (since 6.3.4) | The Deck's *Inbound webhooks* view, or `GET /api/v1/inbound-webhooks`; a route that only posts means nothing reached a mailbox (§14.2f) |
 | Did a **rule** force a route? | **Mail flow & delivery → Rules** — an action of *Send using route* overrides every other decision for the whole message |
 | Is there a **route** matching the recipient domain, including by wildcard? | **Mail flow & delivery → Routes** |
 | Does the **sending** domain have a relay host? | **Accounts & domains → Domains → Properties → Relay** |
 | Is a **server-wide relayer** set? | **Mail flow & delivery → Delivery of e-mail → Relayer** |
-| Did a **remote domain policy** defer, refuse or limit it? (tree after 6.3.3) | **Mail flow & delivery → Remote domains**, or `GET /api/v1/remote-domains/effective?domain=<domain>`; the deferral text names the policy (§14.2a) |
-| Is the destination in a **back-off window**, a ceiling or a **warm-up** hold? (tree after 6.3.3) | `GET /api/v1/queue/shaping`, the Deck's queue page; the deferral says *by this server's own shaping* (§14.2b) |
-| Is the sender or the recipient under **restricted delivery**? (tree after 6.3.3) | The domain's *Restricted delivery* tab; the refusal is `550 5.7.1` naming the address (§14.2c) |
+| Did a **remote domain policy** defer, refuse or limit it? (since 6.3.4) | **Mail flow & delivery → Remote domains**, or `GET /api/v1/remote-domains/effective?domain=<domain>`; the deferral text names the policy (§14.2a) |
+| Is the destination in a **back-off window**, a ceiling or a **warm-up** hold? (since 6.3.4) | `GET /api/v1/queue/shaping`, the Deck's queue page; the deferral says *by this server's own shaping* (§14.2b) |
+| Is the sender or the recipient under **restricted delivery**? (since 6.3.4) | The domain's *Restricted delivery* tab; the refusal is `550 5.7.1` naming the address (§14.2c) |
 | What does DNS actually say? | **Monitoring & troubleshooting → MX query** — check DNS before blaming the server |
 | What did the server do? | **Monitoring & troubleshooting → Live logs**. `Relaying to host X.` means a fixed target was used; its absence means MX lookup |
 

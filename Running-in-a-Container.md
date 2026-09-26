@@ -6,8 +6,8 @@ Running in a Container
 > `ghcr.io/progressiverobot/hmailserver:<version>` on every release tag from 6.3.2. That
 > registry belongs to the project's GitHub organisation, which has been unavailable to
 > the project since 18 September 2026, so this wiki cannot say whether an image can
-> still be pulled from it, and **GitLab's container registry holds no image yet**. The
-> `.deb` the image is made from is on every GitLab release
+> still be pulled from it, and **GitLab's container registry holds no image yet**. The x86-64
+> `.deb` the image is made from is on every GitLab release, 6.3.4's included
 > ([latest](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb)),
 > so until an image is published on GitLab, build it yourself - see
 > [Building the image yourself](#building-the-image-yourself) - and put your own tag
@@ -60,14 +60,14 @@ The environment is the configuration
 
 There are two generations of this, and which one you have depends on the image.
 
-**In 6.3.3, the latest release**, the entrypoint takes the sixteen variables in the
+**In 6.3.3 and earlier**, the entrypoint takes the sixteen variables in the
 table below and writes `hMailServer.ini` from them on every start, so the
 environment is the truth for those and a stale file cannot disagree with it. Each is
 optional; what is not set is left as the packaged file has it. Every other setting is
 the file in the `/etc/hmailserver` volume.
 
-**In the tree after 6.3.3, not yet released, every setting has a name in the
-environment** (since 23 September 2026;
+**Since 6.3.4, every setting has a name in the environment**
+(written on 23 September 2026;
 [EnvironmentConfiguration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EnvironmentConfiguration.md)
 is the full account). The database is the settings store from schema 6042 on, so the
 entrypoint no longer relies on a line in the file: after it has created or upgraded
@@ -114,34 +114,37 @@ without regard to case. What follows from that:
   `HM_PROFILE_CONFIRM=yes`, and without it the container does not start. See
   [[Profiles and Environment]].
 
-> **Not yet run in a container.** The repository's own account says so: the verb has
-> been run as `hMailServer.exe --apply-environment` on Windows, its Linux half has been
-> compiled, and the entrypoint, the chart and the Compose file have been read and not
-> executed. Try it on a scratch database first.
+> **Not yet run in a container.** The repository's own account says so at 6.3.4: the verb
+> has been run as `hMailServer.exe --apply-environment` on Windows, its Linux half has been
+> compiled, and the entrypoint as a whole, the chart and the Compose file have been read and
+> not executed. Since 25 September 2026 GitLab CI has a `linux-image` job, written to build
+> the image from the `.deb` and inspect it without running it; no GitLab job had run yet
+> when ContinuousIntegration.md was written, on 25 September 2026. Try it on a scratch database first.
 
 The sixteen variables the image has always taken keep their names and meanings in
-both generations. In the tree after 6.3.3 the four `HM_REST_*` ones become aliases
-of `HM_SETTING_RestApiPort` and its three neighbours, stored like any other setting
-rather than written into the file:
+both generations. Since 6.3.4 the four `HM_REST_*` ones are aliases of
+`HM_SETTING_RestApiPort` and its three neighbours, stored like any other setting rather
+than written into the file, and two more write the `[Database]` section:
 
 | Variable | Writes | Notes |
 |---|---|---|
 | `HM_DB_TYPE` | `[Database] Type` | `PostgreSQL` or `MySQL` (MariaDB is `MySQL`). Setting this is what makes the section be written at all |
 | `HM_DB_HOST`, `HM_DB_PORT` | `Server`, `Port` | Defaults `db`, and the type's port (5432 or 3306) |
 | `HM_DB_NAME`, `HM_DB_USER`, `HM_DB_PASSWORD` | `Database`, `Username`, `Password` | Defaults `hmailserver`, `hmailserver`, empty. The user needs the right to create the database on first start |
+| `HM_DB_TLS_MODE`, `HM_DB_TLS_CA` | `TlsMode`, `TlsCaFile` | *Since 6.3.4.* TLS to the database: `disable`, `prefer` (empty, the default: TLS whenever the database offers it, the certificate unchecked), `require` or `verify-full`, and the path of a PEM file of CA certificates mounted into the container ([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) |
 | `HM_ADMIN_PASSWORD` | `[Security] AdministratorPassword` | Through the server's own `--set-admin-password`: the file holds a PBKDF2 hash, never the password. **Without one the REST API refuses to start**, and the REST API is the only administration this build has |
-| `HM_REST_PORT` | `[Settings] RestApiPort` | The packaged file has 0, which is off. 8045 is the conventional port. In the tree after 6.3.3, an alias of `HM_SETTING_RestApiPort`, stored at every start |
+| `HM_REST_PORT` | `[Settings] RestApiPort` | The packaged file has 0, which is off. 8045 is the conventional port. Since 6.3.4, an alias of `HM_SETTING_RestApiPort`, stored at every start |
 | `HM_REST_BIND_ADDRESS` | `RestApiBindAddress` | The packaged file has `127.0.0.1`, which inside a container is the container's own loopback - see the next section |
 | `HM_REST_CERTIFICATE_FILE`, `HM_REST_PRIVATE_KEY_FILE` | `RestApiCertificateFile`, `RestApiPrivateKeyFile` | Paths inside the container, readable by the `hmailserver` user |
 | `HM_DB_PASSWORD_FILE`, `HM_ADMIN_PASSWORD_FILE` | the same two secrets | Read from a file instead: a Docker or Compose secret. Setting both a variable and its `_FILE` is refused |
-| `HM_CREATE_DATABASE`, `HM_UPGRADE_DATABASE` | nothing | `0` skips `--create-database` or `--upgrade-database` at start. Both are no-ops when there is nothing to do, so the default of 1 is right for almost everyone |
+| `HM_CREATE_DATABASE`, `HM_UPGRADE_DATABASE` | nothing | `0` skips `--create-database` or `--upgrade-database` at start. Both are no-ops when there is nothing to do, so the default of 1 is right for almost everyone. Since 6.3.4 a `--create-database` that creates the schema also makes the installation's **stored-secrets key**, in the file on the `/etc/hmailserver` volume: export it at once (below, *Backups*) |
 | `HM_INI` | which file all of this is written to | Default `/etc/hmailserver/hMailServer.ini` |
-| `HM_PROFILE`, `HM_PROFILE_CONFIRM` | nothing | In the tree after 6.3.3 only: the setting profile applied once at the first start, and its confirmation (above) |
+| `HM_PROFILE`, `HM_PROFILE_CONFIRM` | nothing | Since 6.3.4: the setting profile applied once at the first start, and its confirmation (above) |
 
 On 6.3.3, anything the table does not cover - listeners, directories, LDAP, logging -
 is the packaged `hMailServer.ini` in the `/etc/hmailserver` volume, edited as on any
 Linux installation ([[Settings Reference]]); the entrypoint rewrites only the keys
-above and leaves the rest of the file as it finds it. In the tree after 6.3.3, a
+above and leaves the rest of the file as it finds it. Since 6.3.4, a
 setting is either named in the environment or changed over the REST API, in the
 Control Deck or with `hmctl`, as on any Linux installation of that build
 ([[Installing on Linux]]), and a save takes effect at once for most keys - 211 of
@@ -244,9 +247,18 @@ The database is at schema version 6031, which is what this build needs. Nothing 
 ```
 
 The schema version in that excerpt is from a build at 6031 (6.3.0 to 6.3.1); a 6.3.3 build reports
-6040, and one from the tree after 6.3.3, not yet released, reports 6096. That build also
-prints one line per `HM_SETTING_`/`HM_PROPERTY_` variable it stored, and the profile's
-lines when `HM_PROFILE` is set.
+6040, and a 6.3.4 build 6103. A 6.3.4 build also prints one line per
+`HM_SETTING_`/`HM_PROPERTY_` variable it stored, the profile's lines when `HM_PROFILE` is
+set, and what `--create-database` did about the stored-secrets key.
+
+**The secure defaults of a new installation are not applied in a container by
+itself.** On a package installation the systemd unit's first start gives a database
+`--create-database` made a self-signed certificate, STARTTLS on 25, 587, 110 and 143 and
+TLS required for authentication on the Internet IP range; the image has no unit, so that
+step is run by hand, as the service's user, with the server stopped:
+`hmailserver --apply-new-install-defaults`
+([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), *By hand*). Until then
+the setup checklist's *Passwords only over TLS* item says what is left.
 
 Then the server is up, and the first domain is one request away, as on the
 Linux page:
@@ -265,11 +277,11 @@ for anything beyond a first look, use `HM_DB_PASSWORD_FILE` and
 Kubernetes, with the chart
 --------------------------
 
-> In the tree after 6.3.3 and not yet released (since 15 September 2026): the chart is in the repository at
-> `hmailserver/source/Server/platform/packaging/helm/hmailserver` and is linted and
+> Since 6.3.4 (in the repository since 15 September 2026): the chart is at
+> `hmailserver/source/Server/platform/packaging/helm/hmailserver`, and was linted and
 > rendered by a workflow on every change until GitHub became unavailable on 18 September
-> 2026. It is not published to a chart repository;
-> install it from a checkout.
+> 2026; since 25 September GitLab CI has a `chart-and-compose` job for the same, not yet run. It is not
+> published to a chart repository; install it from a checkout.
 
 A **StatefulSet of one**, because a message store is not something two pods may share:
 the three volumes the image declares become claim templates, and the database is pointed
@@ -290,8 +302,8 @@ What the values do, in the order they matter:
 |---|---|
 | `database.host`, `.type`, `.name`, `.user` | The PostgreSQL or MariaDB the server uses. Required; there is no bundled database. `database.create` and `database.upgrade` make the schema on first start and move it forward on an upgrade, both no-ops once current. |
 | `database.password`, `administrator.password` | Go into a Secret the chart makes. Point `existingSecret` at a Secret you made instead and the chart writes none; its two keys are named by `existingSecretKeys`. The administrator password is never stored as itself - the entrypoint hands it to the server's own `--set-admin-password`, which keeps a PBKDF2 hash. |
-| `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. They reach the server as the `HM_REST_*` variables, which an image built from the tree after 6.3.3 stores at every start like any other environment setting. |
-| `settings`, `properties`, `settingsFrom` | In the tree after 6.3.3, not yet released: any `[Settings]` key (`settings:`, rendered as `HM_SETTING_<key>`), any database setting (`properties:`, as `HM_PROPERTY_<name>`), and a key of a Secret you made, mounted as a file and named through `_FILE` (`settingsFrom:`), so a secret value is in no environment variable, rendered manifest or log line. A wrong value keeps the pod from starting, and `kubectl logs` says why. |
+| `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. They reach the server as the `HM_REST_*` variables, which a 6.3.4 image stores at every start like any other environment setting. |
+| `settings`, `properties`, `settingsFrom` | Since 6.3.4: any `[Settings]` key (`settings:`, rendered as `HM_SETTING_<key>`), any database setting (`properties:`, as `HM_PROPERTY_<name>`), and a key of a Secret you made, mounted as a file and named through `_FILE` (`settingsFrom:`), so a secret value is in no environment variable, rendered manifest or log line. A wrong value keeps the pod from starting, and `kubectl logs` says why. |
 | `service.type`, `.ports`, `.externalTrafficPolicy` | A LoadBalancer with the mail ports, and the REST port when the listener is on. `Local` keeps the client's address, which auto-ban, greylisting and the `Received` header all need; with one replica it costs nothing. |
 | `persistence.*` | The message store, the logs and the configuration, one claim each. |
 | Probes | Port 25, as the image's own health check is - or the metrics listener's `/livez` and `/readyz` when that listener is on. |
@@ -300,17 +312,20 @@ Neither Helm nor Docker is on the bench that gates this server's code, so the ch
 proven in CI instead: a workflow linted it, rendered it with the values a real install
 needs, checked that it refuses to render without a database host and that it writes no
 Secret of its own beside an `existingSecret`, and resolved the Compose file - on every
-change to either, until GitHub became unavailable on 18 September 2026. Nothing runs that
-workflow on GitLab yet.
+change to either, until GitHub became unavailable on 18 September 2026. Since 25 September
+2026 GitLab CI has a `chart-and-compose` job, on GitLab's shared runners, written to lint
+and render the chart and resolve the Compose file on a change to either; it had not yet run
+when that document was written
+([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)).
 
 Volumes, ports and the health check
 -----------------------------------
 
 | Path | What lives there |
 |---|---|
-| `/var/lib/hmailserver` | The mail store, and `.hmailserver-secret-key`, the key under which the server protects stored secrets. **The key travels with this directory**: a database restored beside a fresh data volume cannot open the secrets it holds |
+| `/var/lib/hmailserver` | The mail store, and `.hmailserver-secret-key`, the key under which the server protects this machine's stored secrets. **The key travels with this directory**: a database restored beside a fresh data volume cannot open the secrets it holds |
 | `/var/log/hmailserver` | The logs. Bind-mount it to a host path if fail2ban on the host is to read it |
-| `/etc/hmailserver` | `hMailServer.ini`. Owned by the `hmailserver` user in the image, so the entrypoint can write it. In the tree after 6.3.3, also the only home of `PasswordPepper`, which no database and no backup holds |
+| `/etc/hmailserver` | `hMailServer.ini`. Owned by the `hmailserver` user in the image, so the entrypoint can write it. Since 6.3.4, also the only home of `PasswordPepper` and of `[Security] StoredSecretsKey`, which no database and no backup holds |
 
 The image exposes 25, 110, 143, 465, 587, 993, 995 (mail), 4190 (ManageSieve)
 and 8045 (the REST API and the Control Deck); publish the ones you serve. The
@@ -324,22 +339,35 @@ Upgrading
 Pull the new tag and recreate the container. The entrypoint runs
 `--upgrade-database` on every start, so a schema that is behind is brought
 forward before the server opens a port, and one that is current is reported as
-such and left alone. Moving to the tree after 6.3.3 (not yet released), the start that
-follows makes the database the settings store: keys a 6.3.3 server already mirrored keep
+such and left alone. Moving to 6.3.4, the start that follows makes the database the
+settings store: keys a 6.3.3 server already mirrored keep
 their stored values and keys the table never held are taken in from the file. The
 entrypoint then stores whatever the environment names, so the `HM_REST_*` variables and
 any `HM_SETTING_`/`HM_PROPERTY_` you add are in effect from that first start. The upgrade
 is the same one the Linux package runs ([[Upgrading hMailServer]]); take the backup first.
+On MySQL and MariaDB the 6102 step rebuilds every table as `utf8mb4`, which takes time on a
+large database. An upgraded database gets no stored-secrets key until one is made with
+`hmailserver --create-stored-secrets-key`, and never the new installation's defaults.
 
 Backups
 -------
 
 Three things, together: the database (its own tools), the `/var/lib/hmailserver`
 volume (the mail store and the secret key), and `/etc/hmailserver` if you edited
-it beyond what the environment writes. In the tree after 6.3.3 and not yet released,
-the `[Settings]` values are in the database and travel with it, but a `PasswordPepper`,
-if one is set, is only in `/etc/hmailserver/hMailServer.ini`: back that file up, or a
-restored database refuses the password of every account hashed with Argon2id or scrypt. [[Backup and Restore]] applies; the
+it beyond what the environment writes. Since 6.3.4, the `[Settings]` values are in the
+database and travel with it, but two things are only in `/etc/hmailserver/hMailServer.ini`:
+a `PasswordPepper`, if one is set - without it a restored database refuses the password of
+every account hashed with Argon2id or scrypt - and the **stored-secrets key**, without which
+a restored database opens no account's second factor and no `[Settings]` secret. Export the
+key once and keep the file with the database backups, apart from them:
+
+```sh
+docker exec <container> hmailserver --export-stored-secrets-key /var/lib/hmailserver/stored-secrets.key
+docker cp <container>:/var/lib/hmailserver/stored-secrets.key ./stored-secrets.key
+```
+
+A replacement container takes it back with `--import-stored-secrets-key FILE`
+([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). [[Backup and Restore]] applies; the
 server's own backup writes into the data volume.
 
 Auto-ban in a container
@@ -372,30 +400,33 @@ appears in no file in clear. A tag whose image fails any of that is a release
 without an image, not a release with a broken one.
 
 That job is a GitHub Actions workflow (`.github/workflows/linux-build.yml`), and nothing
-has run it since GitHub became unavailable to the project on 18 September 2026; no
-pipeline runs on GitLab yet.
+has run it since GitHub became unavailable to the project on 18 September 2026. Since 25
+September 2026 GitLab CI has a `linux-image` job, written to build the image from the `.deb`
+with kaniko on the project's own runner and inspect it, for `master`, `batch*` branches and
+release tags; it had not yet run when ContinuousIntegration.md was written, and it neither pushes nor runs the
+image, so the smoke test above has no replacement yet.
 
 Building the image yourself
 ---------------------------
 
 The image is the release's `.deb` on Ubuntu 24.04 and an entrypoint, so a local build is
-short. Use the `docker` directory of the **same tag** as the package - the entrypoint of
-the tree after 6.3.3 runs verbs a 6.3.3 binary does not have:
+short. Use the `docker` directory of the **same tag** as the package - 6.3.4's entrypoint
+runs verbs a 6.3.3 binary does not have:
 
 ```sh
 git clone https://gitlab.com/Progressiverobot/hmailserver.git
 cd hmailserver
-git checkout v6.3.3
+git checkout v6.3.4
 cd hmailserver/source/Server/platform/packaging/docker
 mkdir packages
-curl -L -o packages/hmailserver_6.3.3_amd64.deb \
-  https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hmailserver_amd64.deb
-docker build -t hmailserver:6.3.3 .
+curl -L -o packages/hmailserver_6.3.4_amd64.deb \
+  https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.4/downloads/hmailserver_amd64.deb
+docker build -t hmailserver:6.3.4 .
 ```
 
 The Dockerfile copies `packages/hmailserver_*_amd64.deb` (the `HM_DEB` build argument
-names another path) and pins its Ubuntu base by digest. Check the package against its
-signature before you build, as [[Installing on Linux]] describes. Then use
-`hmailserver:6.3.3` wherever this page, the Compose file or the chart's
+names another path) and pins its Ubuntu base by digest. A 6.3.3 package carries a Sigstore
+bundle to check it against before you build, as [[Installing on Linux]] describes; 6.3.4's
+carries none. Then use `hmailserver:6.3.4` wherever this page, the Compose file or the chart's
 `image.repository` names `ghcr.io/progressiverobot/hmailserver`. The image is x86-64
 only: the Dockerfile takes the amd64 package.

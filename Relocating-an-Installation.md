@@ -1,7 +1,7 @@
 Relocating an installation
 ==========================
 
-*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - steps 1, 4 and 9 - and the DKIM key rotation's paths in steps 1 and 9 are in the tree after 6.3.3 and not yet released. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same. Re-copied from master 540347500 on 24 September 2026.*
+*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - steps 1, 4 and 9 - and the DKIM key rotation's paths in steps 1 and 9 are new in 6.3.4. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026.*
 
 Moving a configured installation from one directory to another - `C:\Program
 Files (x86)\hMailServer` to `C:\Program Files\hMailServer`, or onto another
@@ -22,11 +22,11 @@ the installer puts a *fresh* installation wherever you want. This document is
 about an installation that already has mail in it.
 
 **Moving to new hardware is not this runbook either**, but the settings half of it
-is worth one paragraph here. On 6.3.3 a built-in backup that includes settings puts the
+is worth one paragraph here. On 6.3.3 and earlier a built-in backup that includes settings puts the
 `[Settings]` values back into the new machine's `hMailServer.ini` as well as its
 database; a database copied with the backend's own tools does not, and a new machine
 whose file has no `[Settings]` keys makes the mirror drop those copied rows at its first
-start - so bring the old file's `[Settings]` section across. In the tree after 6.3.3 and not yet released the
+start - so bring the old file's `[Settings]` section across. Since 6.3.4 the
 database is the store, so those settings arrive with the database (or with a
 built-in backup that includes settings) and are written into the new machine's file
 at its first start - except `PasswordPepper`, which is in no database and no backup
@@ -90,7 +90,7 @@ into the file is named in the error log as `HM5804` and put back at the next sta
 | `OAuth2PublicKeyFile`, `UpdateTrustRootsFile`, `UpdateLogPublicKeyFile` | Token validation and update verification refuse |
 | `RestApiCertificateFile` / `PrivateKeyFile`, `MetricsServerCertificateFile` / `PrivateKeyFile`, `WebServicesCertificateFile` / `PrivateKeyFile` | The listener starts without TLS, or does not start |
 
-On 6.3.3, which comes before the settings store (schema 6042, in the tree after 6.3.3 and not yet released), these are
+On 6.3.3 and earlier, which come before the settings store (schema 6042, since 6.3.4), these are
 `[Settings]` keys of `hMailServer.ini` like any other, and step 4 changes them there.
 
 ### In the registry
@@ -178,9 +178,9 @@ The file is read from the directory the running `hMailServer.exe` sits in when
 one is there, and otherwise from the registry (`Common/Util/Utilities.cpp:102`),
 so the copy you edit is the one the moved server will read.
 
-**On 6.3.3 that covers the `[Settings]` keys too**: the file wins over the
+**On 6.3.3 and earlier that covers the `[Settings]` keys too**: the file wins over the
 `hm_inisettings` mirror when the file is what changed, so the moved server takes
-the new paths. **In the tree after 6.3.3 and not yet released it does not.** The
+the new paths. **Since 6.3.4 it does not.** The
 database is the store for `[Settings]` from schema 6042, and a value edited into the
 file is reported as HM5804 and put back to the stored one at the next start - so
 `ArchiveDir`, `AcmeCertificateDirectory`, the certificate and key files and the
@@ -237,7 +237,7 @@ registers the path of the executable that runs it.
 
 ## 7. Start it, and check what it read
 
-Start the service and read the application log. In the tree after 6.3.3, also
+Start the service and read the application log. Since 6.3.4, also
 read the ERROR log: an HM5804 there names a `[Settings]` path that was edited in
 the file and not stored, and is still pointing at the old tree.
 
@@ -344,7 +344,7 @@ hand.
 
 ## Why the paths are not one setting
 
-This came up as GitHub issue 158.
+This came up as GitHub issue 158, on the project's former home.
 The short answer is that `ProgramFolder` is not the root of anything: it is one
 of six independent absolute strings, and the registry holds a seventh copy that
 the server actually uses to find its own INI file. From 6.3.0 a *relative*

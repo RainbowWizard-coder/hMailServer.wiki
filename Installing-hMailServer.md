@@ -4,10 +4,12 @@
 > 6.2.28 source tree. The Control Panel's pages are grouped differently now, so the paths
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
-> since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
+> since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. The
-> profile page, the first-hour checklist and the upgrade notes were added against the tree
-> after 6.3.3 (master 540347500) on 24 September 2026, and are labelled as not yet released.
+> profile page, the service-account page, the secure defaults of a new installation, the
+> stored-secrets key, the first-hour checklist and the upgrade notes were checked against
+> 6.3.4, the latest release (26 September 2026, schema 6103), in its installer script at
+> master 92b8f9f63.
 
 Everything on this page is drawn from the installer script itself — `hmailserver/installation/`,
 an Inno Setup project whose logic lives in `hMailServerInnoExtension.iss`. Where a claim
@@ -18,33 +20,42 @@ Work through [[Before You Install]] first.
 
 ### 4.1 Download
 
-Get `hMailServer-6.3.3-x64.exe` from the
-[latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest), or by the link that always
-fetches the latest installer:
+Get `hMailServer-6.3.4-x64.exe` from the
+[latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest) - 6.3.4, published on
+26 September 2026 - or by the link that always fetches the latest installer:
 <https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
-The releases were first published on GitHub. Since GitHub suspended the project's account on 18 September 2026, they are
-re-published on GitLab under their original dates, each file the same, byte for byte.
+The releases up to 6.3.3 were first published on GitHub. Since GitHub suspended the project's account on
+18 September 2026, they are re-published on GitLab under their original dates, each file the same, byte for
+byte; 6.3.4 is the first release published on GitLab alone.
 
-Each release also carries:
+The releases up to 6.3.3 also carry:
 
 | Asset | What it is | Do you need it? |
 |---|---|---|
-| `hMailServer-6.3.3-x64.exe` | The installer | Yes |
+| `hMailServer-<version>-x64.exe` | The installer | Yes |
 | `hmailserver.spdx.json` | SBOM in SPDX format | Only if you audit your supply chain |
 | `hmailserver.cyclonedx.json` | SBOM in CycloneDX format | Only if you audit your supply chain |
 | `<asset>.cosign.bundle` | A Sigstore signature and certificate bundle for *every* asset | Recommended — it is how you prove the file came from this repository's build |
 
-**Verifying the download.** Signing is keyless Sigstore: the signature is bound to this
-repository's GitHub Actions identity through OIDC and recorded in the public Rekor
+**6.3.4 carries no `.cosign.bundle`.** It was built and Authenticode-signed by hand, after
+GitHub's suspension and before the project's GitLab CI signing job exists, so there is no
+Sigstore signature to check: verify its Authenticode signature instead (below). For the same
+reason **no server's live update installs 6.3.4** - a server offered it says it cannot be
+verified and downloads nothing - so every server is upgraded to it by hand, by running the
+installer ([[Upgrading hMailServer]]). From 6.3.5 the releases are to be signed by the
+project's GitLab CI, and a 6.3.4 server's live update installs them.
+
+```powershell
+Get-AuthenticodeSignature .\hMailServer-6.3.4-x64.exe | Format-List Status, SignerCertificate
+```
+
+`Status` must be `Valid`, and the signer's subject names *Progressive Robot Ltd*.
+
+**Verifying a release up to 6.3.3.** Signing was keyless Sigstore: the signature is bound
+to this repository's GitHub Actions identity through OIDC and recorded in the public Rekor
 transparency log, so there is no key for anyone to leak. Every release up to 6.3.3 was
 signed there, so the identity and issuer below are facts about those files wherever they
-are hosted, and the check contacts nothing at GitHub. The server's own update verification
-pins the same identity and issuer (`SigstoreVerifier.cpp`, in 6.3.3 and in the tree after
-it), so a release signed anywhere else is refused by the update check unless
-`UpdateSigningIdentity`, `UpdateSigningIssuer` and `UpdateSourceRepository` are changed - and the feed that check reads by default is GitHub's,
-which has answered 404 since 18 September 2026 ([[Upgrading hMailServer]] §18.7). Only GitHub Actions can
-issue that identity, so no later release can carry it while GitHub is unavailable; moving the release
-chain, the feed and these defaults off GitHub is planned roadmap work and not yet done. With
+are hosted, and the check contacts nothing at GitHub. With
 [cosign](https://github.com/sigstore/cosign) installed:
 
 ```bash
@@ -59,17 +70,30 @@ cosign verify-blob \
 Verified OK
 ```
 
+**What a server's own update check trusts.** A server from 6.2.28 to 6.3.3 pins that one
+GitHub identity and issuer (`SigstoreVerifier.cpp`), and reads GitHub's release feed by
+default, which has answered 404 since 18 September 2026: point it at
+`UpdateFeedUrl=https://updates.progressiverobot.com/releases.json` ([[Upgrading hMailServer]]
+§18.7, [UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)). 6.3.4 reads
+https://updates.progressiverobot.com, which GitLab Pages serves from the project's releases,
+without being told, and trusts two signers: the GitHub workflow, for a certificate issued
+before the suspension and a release no later than 6.3.3, and the project's GitLab CI
+pipeline for the `v*` tag of the release being installed, which is to sign the releases
+from 6.3.5 and has signed none yet.
+
 > **Signed from 6.3.1.** The installer carries an Authenticode signature from Azure Artifact
 > Signing, countersigned with an RFC 3161 timestamp, so the UAC prompt names *Progressive
 > Robot Ltd* rather than *Unknown publisher*, and a policy that refuses unsigned binaries no
 > longer refuses this one. **SmartScreen still warns**: it judges a file by reputation, and
 > a new installer every few weeks never accumulates any, so expect *Windows protected your
 > PC* with the publisher's real name on it. Releases before 6.3.1 are unsigned and stay so -
-> a published release is immutable. Sigstore is unchanged and is the check that proves
+> a published release is immutable. Up to 6.3.3, Sigstore is the check that proves
 > provenance for every asset, Linux packages included: `cosign verify-blob` against the
-> `.cosign.bundle` beside each file (`.github/workflows/sign-release.yml`).
+> `.cosign.bundle` beside each file (`.github/workflows/sign-release.yml`). 6.3.4 has the
+> Authenticode signature alone, on the Windows installer; its Linux packages carry no
+> signature.
 
-**`winget` and `choco` — in the tree after 6.3.3 and not yet released (since 15 September 2026), and not usable yet.**
+**`winget` and `choco` — the manifests are in 6.3.4's tree, and not usable yet.**
 The repository builds a winget manifest set (`ProgressiveRobot.hMailServer`) and a
 Chocolatey package (`hmailserver`) on every release, rendered from templates by
 `build/make-package-manifests.ps1` and hashed from **the asset the release actually
@@ -193,7 +217,24 @@ arrived on the command line with `/adminpassword`.
 
 ![The password page filled in, with matching values in both boxes](images/setup-password-filled.png)
 
-**7. Ready to install.** This is the last page at which anything can still be stopped.
+**7. Server profile** *(since 6.3.4)*. On a new installation, the kind of server this is -
+below, under *The setting profile page*.
+
+**8. Service account** *(since 6.3.4)*. Which account the Windows service runs as. The page
+says which case applies ([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)):
+
+| The machine | The page offers | The default |
+|---|---|---|
+| No hMailServer service yet - a new installation | `NT SERVICE\hMailServer`, or LocalSystem as earlier versions ran it | `NT SERVICE\hMailServer` |
+| A service running as LocalSystem - an upgrade | keep LocalSystem, or move it to `NT SERVICE\hMailServer` | keep LocalSystem |
+| A service running as any other account - an upgrade | keep that account, or move it back to LocalSystem | keep the account |
+
+`NT SERVICE\hMailServer` is the service's own virtual account: no password, no account to
+create, and it reaches only the folders it is granted. An upgrade never changes the account
+unless this page is answered to. What the virtual account cannot do that LocalSystem could is
+in §4.6 below.
+
+**9. Ready to install.** This is the last page at which anything can still be stopped.
 
 ![Setup's "Ready to Install" page summarising destination location C:\Program Files\hMailServer, setup type "Full installation", the three selected components, and Start Menu folder "hMailServer"](images/setup-ready.png)
 
@@ -216,7 +257,7 @@ The budget is `ShutdownDrainSeconds + 30` seconds, read from the existing ini �
 installation that deliberately holds its shutdown open to let sessions finish gets the time
 it asked for. (`StopHMailServerService`.)
 
-**8. Install.** Files are copied, then the six post-install steps below run.
+**10. Install.** Files are copied, then the post-install steps below run.
 
 #### The whole decision, in one picture
 
@@ -236,8 +277,10 @@ flowchart TD
     GROUP --> PWPAGE{"Password already set, given by /adminpassword, or server not selected?"}
     PWPAGE -->|Yes| SKIP2["Password page skipped"]
     PWPAGE -->|No| ASKPW["Ask for the administrator password, minimum 5 characters"]
-    SKIP2 --> READY
-    ASKPW --> READY["Ready page"]
+    SKIP2 --> PROF
+    ASKPW --> PROF["Server profile page, a new installation only (6.3.4)"]
+    PROF --> SVCACC["Service account page: the virtual account or LocalSystem for a new installation, keep or move for an upgrade (6.3.4)"]
+    SVCACC --> READY["Ready page"]
     READY --> STOPSVC{"Stop the hMailServer service. Did it reach STOPPED within ShutdownDrainSeconds plus 30?"}
     STOPSVC -->|No| REFUSE["Refuse to continue. Stop it by hand and run setup again"]
     STOPSVC -->|Yes| INSTALL["ssInstall: MoveIni, copy files, write INI keys, write HKLM32 InstallLocation, create folders"]
@@ -246,7 +289,7 @@ flowchart TD
     SERVERSEL -->|No| ADMINONLY{"admintools selected?"}
     ADMINONLY -->|Yes| REGTLB["RegisterTypeLib only"]
     ADMINONLY -->|No| DONE
-    SERVERSEL -->|Yes| TASKS["RunPostInstallTasks, six steps"]
+    SERVERSEL -->|Yes| TASKS["RunPostInstallTasks: runtime, backend, service, password, database, secure defaults, profile, stored-secrets key, account move, start"]
     TASKS --> RESULT{"Every step succeeded?"}
     RESULT -->|No| RAISE["RaiseException: the install FAILS with a non-zero exit code"]
     RESULT -->|Yes| RUNSEC["Run section: install the .NET runtime if still missing, offer to launch the Control Panel"]
@@ -254,18 +297,24 @@ flowchart TD
     RUNSEC --> DONE(["Completed"])
 ```
 
-#### The six post-install steps
+#### The post-install steps
 
 `RunPostInstallTasks()` shows a progress page and runs these in order. Each one's failure is
 checked — this is the part of the installer that used to report success regardless, and no
-longer does.
+longer does. The progress bar still counts six; 6.3.4 added the steps marked below between
+them.
 
 | # | Step | What runs | If it fails |
 |---|---|---|---|
-| 1 | Install the .NET 10 Desktop Runtime | `windowsdesktop-runtime-10.0-win-x64.exe /install /quiet /norestart`, only when `DotNetDesktopMissing()` says the shared framework has no `Microsoft.WindowsDesktop.App\10.*` directory | Error dialog naming the exit code, and pointing at the download page and `DBSetupQuick.exe`. Exit codes `0`, `3010` (reboot required) and `1638` (a newer build already present) are all treated as success |
+| 1 | Install the .NET 10 Desktop Runtime | `windowsdesktop-runtime-10.0-win-x64.exe /install /quiet /norestart`, only when `DotNetDesktopMissing()` says the shared framework has no `Microsoft.WindowsDesktop.App\10.*` directory. Since 6.3.4 the runtime the installer carries is pinned to 10.0.12 by version and SHA-512 | Error dialog naming the exit code, and pointing at the download page and `DBSetupQuick.exe`. Exit codes `0`, `3010` (reboot required) and `1638` (a newer build already present) are all treated as success |
 | 2 | Initialise the database backend | `msiexec /I "{tmp}\SSCERuntime_x64-ENU.msi" /quiet /norestart`, only for a fresh built-in install or an upgrade already on `MSSQLCE` | Error dialog; **step 4 is then skipped entirely**, because the tools cannot possibly succeed without it |
-| 3 | Create the hMailServer service | `hMailServer.exe /Register`, then `sc failure` and `sc description` | Error dialog naming the exit code; step 5 is skipped |
+| 3 | Create the hMailServer service | `hMailServer.exe --service-account <choice> /Register`, then `sc failure` and `sc description`. A service to be moved to `NT SERVICE\hMailServer` is registered as LocalSystem here and moved after step 4; one that already runs as an account of its own is granted its folders again (`/GrantServiceAccess`) | Error dialog naming the exit code; step 5 is skipped |
+| 3a | Set the administrator password *(since 6.3.4)* | `hMailServer.exe --set-admin-password`, with the password in the installer's environment (`HM_ADMIN_PASSWORD`), never on a command line; the server writes it as PBKDF2. Only when a password was collected and the file has none | The installer says so and the install **fails**; the server is left with no administrator password until one is set on *Administrative access* |
 | 4 | Create or upgrade the database | `DBSetupQuick.exe` for the built-in engine or an existing configuration, `DBSetup.exe` when an external engine is being chosen for the first time. `/silent` and `password:<value>` are forwarded | Error dialog naming the exit code, and the install **fails** |
+| 4a | Secure a new installation *(since 6.3.4)* | `hMailServer.exe --apply-new-install-defaults`, on a database this installation created: a self-signed certificate, STARTTLS on 25, 587, 110 and 143, and TLS required for authentication on the Internet IP range ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)) | Said in a message box, and logged - except an exit 5 after `DBSetup.exe`, a database it attached rather than created, which is only logged; the installation succeeds either way, and the setup checklist says what is left |
+| 4b | Apply the chosen profile *(since 6.3.4)* | `hMailServer.exe --apply-profile NAME --once --if-new --confirm` (below) | Said, naming the profile as not applied; the installation succeeds with the shipped settings |
+| 4c | Make the stored-secrets key *(since 6.3.4)* | `hMailServer.exe --create-stored-secrets-key`, on a new installation only; a message then asks you to export it (§4.6) | Said, with the command to run by hand; the installation succeeds, and each account's second factor and the secret settings are kept as written until a key is made |
+| 4d | Move the service to `NT SERVICE\hMailServer` *(since 6.3.4)* | When the service account page chose it: `hMailServer.exe /GrantServiceAccess` (with `--confirm` in an attended installation), and only when that ends in 0, `--service-account virtual /Register` | The service stays on LocalSystem, working, and the installer says why; the installation succeeds |
 | 5 | Start the service | `net START hMailServer`, then the verdict is taken from the SCM, not from `net.exe` | *"The hMailServer service was installed but did not start."* — check `hMailServer.log` and the `ERROR` log |
 | 6 | Completed | — | — |
 
@@ -277,9 +326,14 @@ longer does.
 ### 4.3 Confirm it is running
 
 Open **Services** (`services.msc`) and find **hMailServer**. It should say **Running**,
-startup type **Automatic**, logging on as **Local System**.
+startup type **Automatic**, logging on as **NT SERVICE\hMailServer** on a new 6.3.4
+installation that kept the page's default, and as **Local System** on an upgrade that kept
+its account or an installation from before 6.3.4.
 
 ![The Services list scrolled to hMailServer, showing Status "Running", Startup Type "Automatic" and Log On As "Local Syste..."](images/setup-services.png)
+
+*The Log On As column in this 6.2.11-era shot is LocalSystem's; a new 6.3.4 installation
+shows `NT SERVICE\hMailServer`.*
 
 *The Description column is blank in this 6.2.11-era shot. Current installers set it — see the
 `sc description` call in `ConfigureServiceRecovery()` — so a fresh install reads "hMailServer
@@ -341,7 +395,7 @@ Your router or cloud firewall needs the same ports forwarded to this machine.
 
 ### 4.5 Unattended install
 
-The installer is Inno Setup, so the standard switches apply. Two are this installer's own,
+The installer is Inno Setup, so the standard switches apply. Four are this installer's own,
 and one is used by the server's own update helper.
 
 | Switch | Meaning | Notes |
@@ -355,10 +409,11 @@ and one is used by the server's own update helper.
 | `/useinternaldbms=true\|false` | `true` (the default) uses the bundled SQL Server Compact database; `false` when pointing at an existing MySQL, MariaDB, PostgreSQL or MS SQL server | Read in `InitializeWizard` |
 | `/adminpassword=<password>` | Sets the administrator password the wizard page would have asked for | At least five characters, or setup refuses to start. Without it the key is left out of the ini entirely |
 | `/upgradetoken=<token>` | The single-use token the server issues to its own update helper, forwarded to the database tool as `password:token:<token>` | Not something you pass by hand. It is **never** written to the ini |
-| `/profile=<name>` | *In the tree after 6.3.3, not yet released.* The setting profile a **new** installation starts in: `office`, `gateway`, `relay`, `sender`, or `none` for the shipped settings (below) | Ignored on an upgrade and on a database that is already in service. A profile that could not be applied is said in the log, and the installation still succeeds with the shipped settings |
+| `/profile=<name>` | *Since 6.3.4.* The setting profile a **new** installation starts in: `office`, `gateway`, `relay`, `sender`, or `none` for the shipped settings (below) | Ignored on an upgrade and on a database that is already in service. A profile that could not be applied is said in the log, and the installation still succeeds with the shipped settings |
+| `/serviceaccount=virtual\|localsystem\|keep` | *Since 6.3.4.* The account the service runs as, the service account page's answer | Without it, a new installation gets `NT SERVICE\hMailServer` and an upgrade keeps what it has. A silent move leaves the service on LocalSystem when the configuration names a folder or key file outside the folders it may grant, since nobody is there to approve it. Anything else is ignored, and said in the log |
 
 ```bat
-hMailServer-6.3.3-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /LOG="C:\Temp\hmail-install.log" ^
+hMailServer-6.3.4-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /LOG="C:\Temp\hmail-install.log" ^
    /COMPONENTS="server,controlpanel" /useinternaldbms=true /adminpassword=<password>
 if errorlevel 1 (
    echo Install FAILED - see C:\Temp\hmail-install.log
@@ -388,9 +443,9 @@ successful install. The tools' own codes, which end up in the log:
 > shared `Authenticator` *fails* rather than prompting under `/silent`, so the worst case is
 > a reported exit code instead of a wait with no end.
 
-#### The setting profile page (in the tree after 6.3.3)
+#### The setting profile page (since 6.3.4)
 
-*Not yet released.* On a new installation only - one with no database yet - the last page
+On a new installation only - one with no database yet - the last page
 before the installation offers the four **setting profiles**, one sentence each, with
 **None** chosen until another is: `office` (a small office's own mail server), `gateway`
 (behind a filtering gateway), `relay` (an outbound relay that holds no mailbox) and
@@ -400,16 +455,15 @@ installer stops the service the database tools started and runs
 `hMailServer.exe --apply-profile NAME --once --if-new --confirm` before starting it again;
 `--if-new` leaves alone a database that already holds ten accounts or more. Every failure is
 said, naming the profile as not applied, and the installation succeeds with the shipped
-settings. The page has been written and read but has not yet been run in a built installer;
-the same four profiles, each with its difference from this server shown first, are on the
+settings. The same four profiles, each with its difference from this server shown first, are on the
 Control Panel's **Setting profiles** page and in the Control Deck's checklist.
 [[Profiles and Environment]] has what each one sets.
 
-#### The first hour after it (in the tree after 6.3.3)
+#### The first hour after it (since 6.3.4)
 
-*Not yet released.* The server judges its own first hour: a profile, a domain, an account,
-TLS on the submission port, SPF, DKIM, DMARC, a backup destination and a second factor for
-the administrator, each `done`, `action needed` or `cannot tell` with a sentence saying what
+The server judges its own first hour: a profile, a domain, an account, TLS on the submission
+port, passwords only over TLS, SPF, DKIM, DMARC, a backup destination, a second factor for
+the administrator, the service account and the stored-secrets key, each `done`, `action needed` or `cannot tell` with a sentence saying what
 it found. It is the Control Deck's *Checklist* view, the head of the Control Panel's
 *External setup* page and its dashboard's "needs attention" card, `GET /api/v1/setup/checklist`
 and COM's `Utilities.GetSetupChecklist`. Beside it, a button on the Deck's checklist and on
@@ -423,12 +477,19 @@ Worth knowing, because it is what you back up, and what you edit when something 
 change outside the Control Panel.
 
 **`{app}\Bin\hMailServer.INI`** — the only configuration file. Everything else lives in the
-database. *In the tree after 6.3.3 and not yet released*, the database is also the store for
+database. Since 6.3.4, the database is also the store for
 the `[Settings]` keys from schema 6042; the file keeps `[Directories]`, `[Database]`,
 `[Security]` and `[GUILanguages]` - everything the installer writes - and the server writes
 each stored setting into a `[Settings]` section as a copy, adds a two-key `[SettingsStore]`
 note saying so, and keeps `PasswordPepper` there, if one is set, as the one setting the
-database never holds.
+database never holds. Under `NT SERVICE\hMailServer` the file is **read-only to the
+service**: it works on with the database's values, says once a start that the copy is not
+refreshed, and refuses with a sentence what would write the file - a change of the
+administrator password over COM among them, which is then made with
+`hMailServer.exe /SetAdministratorPassword` from an elevated prompt
+([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). The file also holds
+`[Security] StoredSecretsKey` once the installation has a stored-secrets key, sealed under
+the machine's DPAPI.
 
 ```ini
 [Directories]
@@ -443,7 +504,8 @@ EventFolder=C:\Program Files\hMailServer\Events
 ValidLanguages=english,swedish
 
 [Security]
-AdministratorPassword=5f4dcc3b5aa765d61d8327deb882cf99
+AdministratorPassword=$h1$<iterations>$<salt-hex>$<key-hex>
+StoredSecretsKey=<sealed with DPAPI>
 
 [Database]
 Type=MSSQLCE
@@ -461,23 +523,44 @@ Internal=1
 | `[Directories] ProgramFolder` | `[INI]` in `section_ini.iss` | **Overwritten** every time — it must match where you just installed |
 | `[Directories] DatabaseFolder`, `DataFolder`, `LogFolder`, `TempFolder`, `EventFolder` | `[INI]`, flag `createkeyifdoesntexist` | **Preserved.** A data folder you moved stays moved |
 | `[GUILanguages] ValidLanguages` | `[INI]` | Overwritten |
-| `[Security] AdministratorPassword` | `[INI]`, flag `createkeyifdoesntexist`, guarded by `Check: HasAdministratorPassword` | **Preserved**, and only written at all when a password was actually collected |
+| `[Security] AdministratorPassword` | `hMailServer.exe --set-admin-password`, as PBKDF2 (since 6.3.4; up to 6.3.3 the `[INI]` section wrote an MD5 digest, guarded by `Check: HasAdministratorPassword`) | **Preserved**, and only written at all when a password was actually collected and the file has none |
+| `[Security] StoredSecretsKey` | `hMailServer.exe --create-stored-secrets-key`, on a new installation (since 6.3.4) | **Preserved**; an upgrade makes none |
 | `[Database] *` | `DBSetup` / `DBSetupQuick` through the COM API, not by the `[INI]` section | Preserved |
-| Every `[Settings]` key in the [[Settings Reference]] | You, by hand, or the Control Panel - on 6.3.3. In the tree after 6.3.3: stored in the database through the Control Panel, REST, `hmctl` or COM, and copied into the file by the server; a hand edit to a key the database holds is undone at the next start (HM5804) | The installer never touches them |
+| Every `[Settings]` key in the [[Settings Reference]] | You, by hand, or the Control Panel - on 6.3.3 and earlier. Since 6.3.4: stored in the database through the Control Panel, REST, `hmctl` or COM, and copied into the file by the server; a hand edit to a key the database holds is undone at the next start (HM5804) | The installer never touches them |
 
-> **The `HasAdministratorPassword` guard is load-bearing.** Without it, an installation that
-> never collected a password — every silent install, because the password page only exists in
-> the interactive wizard — wrote `d41d8cd98f00b204e9800998ecf8427e` into the ini: the MD5 of
-> the empty string. That is not "no password set"; it is a valid entry the server
+> **Writing nothing when no password was collected is load-bearing.** Before the
+> `HasAdministratorPassword` guard (6.3.3 and earlier) and the `--set-admin-password` step
+> (6.3.4), an installation that never collected a password — every silent install, because
+> the password page only exists in the interactive wizard — wrote
+> `d41d8cd98f00b204e9800998ecf8427e` into the ini: the MD5 of the empty string. That is not "no password set"; it is a valid entry the server
 > authenticates an *empty* password against, because `Crypt::GetHashType` treats any
 > 32-character value as MD5. It also silently disabled the two protections that key off an
 > unset password. Leaving the key out is the safer state, and it is the one the rest of the
 > product is written for.
 
-The installer stores the password as MD5 (`GetMD5OfString`). Change it once from the Control
-Panel — **Access & abuse protection → Administrative access** — and it is rewritten as
-PBKDF2, which looks like `$h1$<iterations>$<salt-hex>$<key-hex>`. Doing that immediately
-after installing is a good habit.
+Up to 6.3.3 the installer stored the password as an unsalted MD5 digest
+(`GetMD5OfString`), which nothing re-hashed. 6.3.4's installer has the server write it as
+PBKDF2, which looks like `$h1$<iterations>$<salt-hex>$<key-hex>`, and a 6.3.4 server writes
+an older MD5 or SHA-256 value again as PBKDF2 at the first successful administrator
+sign-in - the Control Panel, COM, REST, `hmctl` or the Control Deck - where the service can
+write the file; under `NT SERVICE\hMailServer` it cannot, keeps the old value and says so
+once (`HM7494`), and `hMailServer.exe --set-admin-password` from an elevated prompt rewrites
+it ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+
+**The stored-secrets key.** A new 6.3.4 installation makes one (step 4c) and says so: each
+account's TOTP second factor and the `[Settings]` secrets (`SRSSecret`, `BATVSecret`,
+`OAuth2HmacSecret` and the rest) are sealed under it in the database with AES-256-GCM. The
+key exists in this machine's `hMailServer.INI` alone, never in the database or a backup, so
+**export it and keep the file with the database backups, stored apart from them**:
+
+```powershell
+# elevated, in the Bin folder
+.\hMailServer.exe --export-stored-secrets-key D:\keys\hmailserver-stored-secrets.key
+```
+
+A database restored without it opens none of those secrets. An upgrade makes no key and
+seals nothing until an administrator runs `--create-stored-secrets-key`, which the setup
+checklist offers; `ProtectStoredSecretsWithDPAPI=0` keeps everything as written.
 
 **Registry.** One value, in the 32-bit view, and that is not a mistake:
 
@@ -499,7 +582,7 @@ removes it, and so that it exists *before* the service is first started.
 | Binary | `"…\Bin\hMailServer.exe" RunAsService` | `ServiceManager::RegisterService` |
 | Start type | Automatic | the same |
 | Dependencies | `RPCSS` | the same |
-| Log on as | Local System, unless `ServiceAccountName` is set in the ini | the same |
+| Log on as | `NT SERVICE\hMailServer` for a new 6.3.4 installation, LocalSystem when the page chose it; an upgrade keeps what it had. `/Register` takes the account from `--service-account` alone: `ServiceAccountName` and `ServiceAccountPassword` are no longer read (since 6.3.4) | the same, with `--service-account` |
 | Recovery | restart after 60 s, 120 s, 300 s; counter reset after 86400 s | `sc.exe failure`, from `ConfigureServiceRecovery()` |
 | Description | "hMailServer email server - SMTP, POP3 and IMAP." | `sc.exe description`, from the same function |
 
@@ -509,8 +592,22 @@ uninstall cannot delete them:
 
 - `{app}\Events\EventHandlers.vbs` and the rest of `{app}\Events`
 - everything under `{app}\Addons`
-- `%WINDIR%\System32\atl70.dll` (shared with other products; hMailServer neither downgrades
-  nor removes it)
+- `%WINDIR%\System32\atl70.dll`, on a machine an installer before 6.3.4 wrote it to (shared
+  with other products; hMailServer neither downgrades nor removes it). 6.3.4 no longer ships
+  it: nothing on a v145 build links it.
+
+**What `NT SERVICE\hMailServer` is granted** *(since 6.3.4)*: Modify on the program
+folder's own `Data`, `Logs`, `Temp` and `Database`, Read on its other folders, Modify on
+`Bin\hMailServerApiKeys.ini`, nothing on `hMailServer.INI`, and a folder the configuration
+names elsewhere - a data or backup folder, a certificate folder - only once an administrator
+approves it (`hMailServer.exe --confirm /GrantServiceAccess`, or the Control Panel's
+*Windows service account* card under *Server limits & expert settings*). What only
+LocalSystem could do is refused with a sentence: the live update's apply (an administrator
+installs the verified installer from the release page), the auto-ban's Windows Firewall
+rules (`AutoBanFirewall`, HM7460) and `Utilities.MakeDependent`. SQL Server reached with
+integrated authentication on the same machine needs a login for `NT SERVICE\hMailServer`
+before the move. [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md) has the
+whole table, and how to move back.
 
 ### 4.7 What an upgrade does differently
 
@@ -533,7 +630,7 @@ sequenceDiagram
     S->>Q: DBSetupQuick.exe /silent password:...
     Q->>Q: Database.DatabaseExists is true, so this is an upgrade
     Q->>D: DBUpdater.exe /SilentIfOk /silent password:...
-    D->>D: Compare CurrentVersion with RequiredVersion, 6040 for 6.3.3
+    D->>D: Compare CurrentVersion with RequiredVersion, 6103 for 6.3.4
     D-->>Q: 0 up to date or upgraded, 1 failed, 2 no upgrade path, 3 auth refused
     Q-->>S: the same code, forwarded
     S->>SCM: net START hMailServer
@@ -546,22 +643,25 @@ Three things follow from that picture:
   That ordering is why setup refuses to proceed when the service will not stop: the old
   binary left in place against a new schema makes the server refuse to start at all
   (*"The database is too new for this version of hMailServer"*).
-- **The schema version for 6.3.3 is 6040** (and 6096 in the tree after 6.3.3, not yet
-  released). `DBUpdater` compares
+- **The schema version for 6.3.4 is 6103** (6040 for 6.3.3, 63 steps before it). `DBUpdater` compares
   `Database.CurrentVersion` with `Database.RequiredVersion` and exits `0` immediately when
   they match, so re-running the installer over an up-to-date installation costs nothing.
 - **Back up first.** See [[Backup and Restore]] and [[Upgrading hMailServer]] for the full
   procedure; nothing on this page replaces taking a copy of `Data\`, `Database\` and
   `Bin\hMailServer.INI` before you start.
 
-*In the tree after 6.3.3, not yet released,* two things change around this picture. The
+*Since 6.3.4,* four things change around this picture. The
 service **drains** before it stops - the SMTP, IMAP, POP3 and ManageSieve listeners are
 closed at the socket and the queue paused, so senders retry rather than being cut off - and
 `ShutdownDrainSeconds` (30 is a reasonable figure) lets what is in flight finish. And a new
 bootstrap key, `[Database] UpgradeOnStart=1`, lets the **service itself** apply the schema
 chain as it starts, for an installation whose binaries are replaced by something other than
 this installer; it is off by default, backs nothing up first, and belongs on one node at a
-time. [[Upgrading hMailServer]] has both.
+time. [[Upgrading hMailServer]] has both. An upgrade **keeps the service's account and its
+settings**: the service account page defaults to the account the service has, the secure
+defaults are never applied to an upgraded database, and no stored-secrets key is made. And
+**6.3.4 is installed by hand on every server**: it carries no Sigstore bundle, so no
+server's live update installs it.
 
 ### 4.8 When it does not work
 
@@ -582,12 +682,16 @@ messages tell you what to run rather than offering to retry.
 ### 4.9 Uninstalling
 
 Use **Apps & features**, or the **Installation → Uninstall hMailServer** start-menu shortcut.
-The order matters and is set in `section_uninstallrun.iss`:
+The order matters and is set in `section_uninstallrun.iss` and `CurUninstallStepChanged`:
 
-1. `net.exe STOP hMailServer` — **synchronous**, so the process is gone before anything is
-   removed
+1. the service is stopped **and its process waited for** before anything is removed (since
+   6.3.4: a `net stop` alone returned about a second before the process ended, and left
+   `hMailServer.exe` and its DLLs in `Bin`; a file still in use is now removed at the next
+   restart), then `net.exe STOP hMailServer` as before
 2. `net.exe STOP hMailServerMySQL` — for a very old installation that bundled MySQL
-3. `hMailServer.exe /Unregister` — removes the service and unregisters COM
+3. `hMailServer.exe /Unregister` — removes the service and unregisters COM, and since 6.3.4
+   the event log source; each entry runs once, so an uninstall after an upgrade no longer
+   leaves the COM AppID behind
 4. three more entries for hMailServer 3- and 4-era files, all flagged `skipifdoesntexist`
 
 > The stop comes first for a reason: `/Unregister` calls `DeleteService`, which on a
