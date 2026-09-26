@@ -3,7 +3,7 @@ Installing on Linux
 
 > **Released in 6.3.0, on 10 September 2026** - the first release in this server's history
 > to carry Linux packages, and the reason that number is 6.3 and not 6.2.29. From 6.3.0 to
-> 6.3.3 every release carried a `.deb`, an `.rpm` and (from 6.3.2) an AppImage for x86-64
+> 6.3.3 every release carried a `.deb`, an `.rpm` and an AppImage for x86-64
 > and AArch64, built by the tag's own GitHub workflow. **6.3.4, the
 > [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
 > (26 September 2026, schema 6103), carries the x86-64 `.deb` and `.rpm` only**: it was
@@ -96,7 +96,7 @@ What you get
 ------------
 
 For a tag `vX.Y.Z` the release page holds, beside the Windows installer, the artefacts
-below - every one of them for 6.3.0 to 6.3.3 (the AppImages from 6.3.2), and **only the two
+below - every one of them for 6.3.0 to 6.3.3, and **only the two
 x86-64 packages for 6.3.4**:
 
 | Artefact | For | Name | In 6.3.4 |
@@ -105,7 +105,7 @@ x86-64 packages for 6.3.4**:
 | Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | No - [6.3.3's](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hmailserver_arm64.deb) |
 | RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` | Yes: `hmailserver-6.3.4-1.x86_64.rpm` |
 | RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | No - [6.3.3's](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hmailserver.aarch64.rpm) |
-| AppImage | any x86-64 or AArch64 distribution, from 6.3.2 | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | No - 6.3.3's, [x86-64](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hMailServer-x86_64.AppImage) and [AArch64](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hMailServer-aarch64.AppImage) |
+| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | No - 6.3.3's, [x86-64](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hMailServer-x86_64.AppImage) and [AArch64](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hMailServer-aarch64.AppImage) |
 
 On GitLab the two x86-64 packages also have a version-less address that always fetches the
 latest release's file, `https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/`

@@ -634,8 +634,10 @@ sender or the `From` header, because a mailing service's envelope carries its ow
 The **quarantine digest** is one plain-text message a day to each account of a domain that
 has something newly held for it, with a link under each entry that delivers it, one that
 delivers them all and one that stops the digest. It needs the quarantine on, a
-`QuarantineDigestBaseUrl` the links point at (empty: no digest is sent), and the domain's
-*Quarantine digest* switch and hour; an empty digest is never sent.
+`QuarantineDigestBaseUrl` the links point at (empty: no digest is sent), and the *Quarantine
+digest* switch and hour, which are off until a domain turns them on, or an account holds a
+value of its own (`quarantine_digest` and `quarantine_digest_hour`, [[Profiles and Environment]] §2);
+an account can also stop its own digest. An empty digest is never sent.
 
 ---
 

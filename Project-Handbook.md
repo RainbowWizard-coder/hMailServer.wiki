@@ -428,7 +428,7 @@ byte for byte, with the same signatures and Sigstore bundles, so the checks belo
 as they did. The signing identity names GitHub's workflow because that is where those files were
 signed; only GitHub Actions can issue it, so no later release can carry it while GitHub is
 unavailable ([[Security Policy]], *Verifying a release*). 6.3.4 carries an Authenticode signature
-and no Sigstore bundle; from 6.3.5 the releases are to be signed by the project's GitLab CI.
+and no Sigstore bundle; the releases after 6.3.4 are to be signed by the project's GitLab CI.
 
 - Tag signature: `git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.24` (source: SECURITY.md:86-92; .github/allowed_signers:5)
 - Asset signature: `cosign verify-blob --bundle hMailServer-x.y.z-x64.exe.cosign.bundle --certificate-identity-regexp '^https://github\.com/Progressiverobot/hmailserver/' --certificate-oidc-issuer https://token.actions.githubusercontent.com hMailServer-x.y.z-x64.exe` (source: SECURITY.md:94-104; sign-release.yml:30-36)

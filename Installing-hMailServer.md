@@ -42,8 +42,8 @@ GitHub's suspension and before the project's GitLab CI signing job exists, so th
 Sigstore signature to check: verify its Authenticode signature instead (below). For the same
 reason **no server's live update installs 6.3.4** - a server offered it says it cannot be
 verified and downloads nothing - so every server is upgraded to it by hand, by running the
-installer ([[Upgrading hMailServer]]). From 6.3.5 the releases are to be signed by the
-project's GitLab CI, and a 6.3.4 server's live update installs them.
+installer ([[Upgrading hMailServer]]). The releases after 6.3.4 are to be signed by the
+project's GitLab CI, and a 6.3.4 server's live update is to install them.
 
 ```powershell
 Get-AuthenticodeSignature .\hMailServer-6.3.4-x64.exe | Format-List Status, SignerCertificate
@@ -79,7 +79,7 @@ https://updates.progressiverobot.com, which GitLab Pages serves from the project
 without being told, and trusts two signers: the GitHub workflow, for a certificate issued
 before the suspension and a release no later than 6.3.3, and the project's GitLab CI
 pipeline for the `v*` tag of the release being installed, which is to sign the releases
-from 6.3.5 and has signed none yet.
+after 6.3.4 and has signed none yet.
 
 > **Signed from 6.3.1.** The installer carries an Authenticode signature from Azure Artifact
 > Signing, countersigned with an RFC 3161 timestamp, so the UAC prompt names *Progressive

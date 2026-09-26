@@ -373,7 +373,7 @@ in the Control Panel, with `DELETE /api/v1/settings/ini/UpdateFeedUrl`, or on Li
 back (`HM5804`). The whole account is the repository's
 [UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md).
 
-**From 6.3.5, releases are to be signed by the project's own GitLab CI**, for their `v*`
+**The releases after 6.3.4 are to be signed by the project's own GitLab CI**, for their `v*`
 tag, and a 6.3.4 server's live update is to install them; none has been signed there yet.
 A Windows service that runs as the virtual account `NT SERVICE\hMailServer` checks for
 updates but cannot apply one: an administrator downloads the installer from the release page,
@@ -541,7 +541,7 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   nothing needs setting.
 - **What the live update installs.** It verifies every installer against its Sigstore
   bundle and the signers compiled into the server. 6.3.4 carries no bundle, so no
-  server's live update installs it (18.4c); from 6.3.5 releases are to be signed by the
+  server's live update installs it (18.4c); the releases after it are to be signed by the
   project's GitLab CI, which a 6.3.4 server trusts beside the GitHub workflow that signed
   every release up to 6.3.3.
 - **If this machine reaches the web through a forward proxy**, set
