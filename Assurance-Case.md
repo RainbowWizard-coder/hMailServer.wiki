@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026.
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026. 6.3.4 itself carries an Authenticode signature and no Sigstore bundle, so no server's live update installs it: it is installed by hand ([Upgrading Guide](Upgrading-Guide)).
 
 
 Assurance case
@@ -24,8 +24,10 @@ GitHub Actions. It holds for the releases that chain signed, 6.2.19 to 6.3.3,
 whose Sigstore bundles verify without GitHub, and it cannot be made for a later
 release until that chain moves, which is planned roadmap work and not yet done.
 Likewise the CodeQL, Dependabot and dependency-review checks cited below ran on
-GitHub and do not run on GitLab yet; [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) says what runs
-instead.
+GitHub and do not run on GitLab. Since 25 September 2026 GitLab CI has
+replacements, not yet blocking - cppcheck, clang-tidy and Semgrep for CodeQL,
+Trivy with OSV for the dependency checks - and [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) says
+what runs.
 
 Contents:
 
@@ -302,9 +304,21 @@ New in 6.2.28: the server's own update path applies the same verification.
 `UpdateChecker` reads the release feed and `SigstoreVerifier` checks the
 installer against its `.cosign.bundle` in-process - the file's SHA-256 is the
 one signed and the one Rekor recorded, the certificate chains to the embedded
-Sigstore trust root, and its identity must be this repository's
-`sign-release.yml` workflow issued by GitHub's token service - so a substituted
-installer is refused before it is run. Where the server reaches the
+Sigstore trust root, and its identity must be one of this project's two release
+signers, whole: the `sign-release.yml` workflow issued by GitHub's token service,
+which signed every release up to 6.3.3 and is trusted only for certificates issued
+before the account's suspension on 18 September 2026, or this project's GitLab CI
+pipeline issued by GitLab's, for the `v*` tag of the release being installed, which
+is to sign the releases after and has signed none yet. A GitHub-signed file is
+installed only as a release up to 6.3.3, and on Windows the installer's own version
+resource must name the release it is installed as - so a substituted installer, or
+a genuine older one offered as a newer release, is refused before it is run. On
+Windows the `Updates` folder that holds it admits changes from SYSTEM, the
+Administrators and the service alone, and the update helper runs the installer,
+and the rollback image, only with the SHA-256 the server read when it last checked
+them, through a handle it holds until they have finished. The feed it reads is
+https://updates.progressiverobot.com, served by GitLab Pages from the project's
+releases (`hmailserver/docs/UpdateFeed.md`). Where the server reaches the
 network through a forward proxy (`[Settings] HttpProxy`, also new in 6.2.28), an
 https target is reached by CONNECT and the TLS handshake runs inside the tunnel
 under the same certificate verification as a direct connection, so the proxy sees
@@ -414,9 +428,18 @@ credible.
 - **Memory safety is mitigated, not guaranteed.** This is a large C++
   codebase with a pre-authentication attack surface. The controls in §6 raise
   the cost of exploitation; they do not make it impossible.
-- **Statement coverage is not uniform.** The .NET Control Panel is measured
-  for coverage in CI; the native server is not currently measured, so the
-  regression suite's coverage of the C++ code is not quantified.
+- **Coverage is measured once, by hand, and below the bar.** The native
+  server's line coverage was measured on 15 September 2026: 73.48% (67,790 of
+  92,260 lines under `hmailserver/source/Server`), by OpenCppCoverage 0.9.9
+  over the whole Windows regression suite, run against the 6.3.3 shipping
+  binary as a console server ([CHANGELOG.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md), *Unreleased*,
+  *Build and tests*; `test_statement_coverage80` in
+  [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md)). That is line coverage only - the tool has no
+  branch mode, so branch coverage is not quantified - and below the 80% the
+  OpenSSF silver level asks. The script that ran it is not in the repository,
+  so the figure is not repeated for each release. The .NET Control Panel's
+  coverage was collected by CI on GitHub (`ci.yml`) until 18 September 2026 and
+  is not collected on GitLab yet.
 - **Reproducibility has been shown on one toolchain only.** Since 22 August
   2026 two clean Release builds of the same tree produce a byte-identical
   `hMailServer.exe` (`/Brepro`, `/d1trimfile`, `/pdbaltpath`,

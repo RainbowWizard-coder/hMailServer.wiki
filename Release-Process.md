@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [[Changes-Since-6210|Changes-Since-6210]]. Re-copied from master 540347500 on 24 September 2026; its status note at the top says why no release can be completed while the chain is on GitHub, and the notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, repeating it where a reader of one step would otherwise miss it.
+> Source of truth: [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; its status note at the top says why no release can be completed while the chain is on GitHub, and the notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, repeating it where a reader of one step would otherwise miss it. The note is older than 6.3.4, which was built and Authenticode-signed by hand, outside that chain, and published as a GitLab release on 26 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)); from 6.3.5 the releases are to be signed by the project's GitLab CI.
 
 
 The order below is not advisory. Each rule exists because violating it has
@@ -249,7 +249,10 @@ flowchart TB
 11. **Installer**: ISCC on `hMailServer64.iss`. Three prerequisites the script
    does not check: `$env:hMailServerLibs` must point at the library tree,
    `build\get-dotnet-runtime.ps1` must have populated `installation\DotNet\`
-   with the desktop runtime the installer carries, and
+   with the desktop runtime the installer carries - the one release
+   `hmailserver/docs/third-party-binaries.json` pins, checked against the
+   SHA-512 Microsoft publishes for it (`-Verify` checks the file in place, and
+   refuses an older download left from before the pin) - and
    `build\get-installer-binaries.ps1` must have placed the third-party binaries
    - the MSVC runtime gathered from Visual Studio, the ADO type libraries copied
    from Windows, and 7-Zip, the MariaDB client and the SQL Server Compact
@@ -307,6 +310,12 @@ flowchart TB
     not verify against that file, so an unsigned tag stops the release before
     it has any assets. Every tag up to `v6.2.23-alpha1` was either lightweight or annotated but
     unsigned; there was nothing to verify and nothing stopped a `v*` ref being moved.
+
+    A pre-release's tag carries a suffix - `v6.3.5-rc1`, never `v6.3.5` with
+    "Pre-release" in its title. The update feed and every server built after
+    6.3.3 tell a pre-release by that suffix alone, since neither the feed's flag
+    nor a title is the signer's word, and the feed does not publish a release
+    titled as a pre-release whose tag has none (docs/UpdateFeed.md).
 
     Then publish **as a draft first** - this repository has
     immutable releases enabled, so a published release refuses every further asset

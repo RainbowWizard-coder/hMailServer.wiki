@@ -1,6 +1,6 @@
 # Contributing
 
-> Source of truth: [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026, when the file moved from `.github/` to the root and was rewritten for GitLab. The table of rules that are not style preferences, and the pointer to the drawings on the [[Architecture]] page, are this wiki's own additions.
+> Source of truth: [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; the file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026, and since 25 September it describes the checks GitLab CI runs on the project's own runners. The table of rules that are not style preferences, and the pointer to the drawings on the [[Architecture]] page, are this wiki's own additions.
 
 hMailServer is a free, open-source mail server: SMTP, IMAP and POP3, with a webmail, a REST API, the desktop
 Control Panel and the browser Control Deck. It runs on Windows and, since 6.3.0, on Linux for x86-64 and
@@ -15,9 +15,15 @@ change is held to, and how a change reaches `master`. By taking part you agree t
 **The project's home is GitLab since 22 September 2026:
 <https://gitlab.com/Progressiverobot/hmailserver>.** GitHub has been unavailable to the project since
 18 September 2026, so every link to github.com/Progressiverobot - in older notes, commit messages and
-documents - answers 404. **Nothing runs automatically on GitLab yet.** There is no CI configuration, so every
-check in this file is run by hand: by you before you open a merge request, and by the maintainer before a
-change lands.
+documents - answers 404. **GitLab CI runs the platform-neutral checks** (`.gitlab-ci.yml`) on every push and
+every merge request: the Python checkers, the generators' check modes, the Deck's and the webmail's harnesses,
+editorconfig, the packaging and package-manager checks when their files change, and the sign-off of a merge
+request from a fork. **The builds, both regression suites, the .NET build and tests, the packages, the
+schema-upgrade gate and the rest of what the old GitHub workflows ran happen on the project's own two machines,
+for `master`, `batch*` branches and `v*` tags only** - never for a merge request, and never for a fork
+([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). So for your branch
+they are still run by hand, by you before you open a merge request, and so are two PowerShell checks
+everywhere. [The checkers](#the-checkers) says which is which.
 
 Contents:
 
@@ -79,6 +85,8 @@ The tree:
 | `libraries/` | The scripts that build OpenSSL, Boost and libpq, and vendored third-party code |
 | `fuzz/` | The libFuzzer harnesses |
 | `.gitlab/` | The issue and merge-request templates GitLab offers |
+| `.gitlab-ci.yml` | The checks GitLab CI runs on a push and a merge request ([the checkers](#the-checkers)) |
+| `renovate.json` | What Renovate, the project's dependency-update bot, keeps current, and how ([Dependency updates](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#dependency-updates)) |
 | `.github/` | GitHub's workflows, templates and settings, kept in case GitHub returns. GitLab reads none of it and none of it runs. Two files there are not GitHub's: `allowed_signers`, the SSH keys release tags are signed with, and `hmailserver.openvex.json`, the project's VEX document |
 
 ## Reporting, asking and proposing
@@ -173,10 +181,14 @@ third-party files the installer carries (7-Zip's `7za.exe`, the MariaDB client a
 SQL Server Compact 4.0 runtime), and a second copy of the MariaDB client and its plugins under
 `libraries\mariadb-connector-c-3.4.9\`, which the post-build step copies beside the server.
 `build\get-installer-binaries.ps1` downloads them from the project's `build-inputs-1` release and checks
-each against the SHA-256 in `hmailserver/docs/third-party-binaries.json`. That release was published on GitHub,
-and its download URL (`$releaseBase` in the script) is unreachable while GitHub is. Until the files are
-re-hosted, ask on an issue if you need them. The server, the tools, the Control Panel and the test assembly
-compile without them; a regression bench and the installer need them.
+each against the SHA-256 in `hmailserver/docs/third-party-binaries.json`. The script still downloads from the
+release's GitHub address (`$releaseBase`), which is unreachable; the same release is re-published on GitLab, byte
+for byte, at <https://gitlab.com/Progressiverobot/hmailserver/-/releases/build-inputs-1>. Download its three
+assets into the script's cache, `%LOCALAPPDATA%\hmailserver\build-inputs`, and the script checks each against the
+manifest and uses it without downloading anything
+([ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md#where-the-build-gets-them)). The server, the
+tools, the Control Panel and the test assembly compile without them; a regression bench and the installer need
+them.
 
 Some build steps reach other projects' GitHub repositories: `libraries\build-openssl.ps1` downloads the OpenSSL
 release archive from OpenSSL's, `build-appimage.sh` downloads linuxdeploy from its own, and `build-pgsql.ps1`
@@ -294,7 +306,8 @@ The server's address and ports come from the environment: `HMTEST_HOST`, `HMTEST
 `HMTEST_POP3_PORT` (1110), `HMTEST_IMAP_PORT` (1143), `HMTEST_SUBMISSION_PORT` (587), `HMTEST_REST_PORT`
 (8045), `HMTEST_ADMIN_PASSWORD`, `HMTEST_SERVER_INI` and `HMTEST_NO_FAKE_DNS`. RegressionEnvironment.md,
 section *On Linux*, has the recipe for the server: PostgreSQL, `--create-database`, the listeners moved off the
-privileged ports, auto-ban off and `--set-admin-password` from a pipe.
+privileged ports, auto-ban off and `--set-admin-password` from a pipe. `build/ci/linux-suite.sh` is the same
+recipe as the CI job runs it, whole suite included, and runs by hand in the job's image.
 
 The schema-upgrade gate: `bash build/db-upgrade-gate.sh pgsql` (or `mysql`) creates a database at this build's
 schema, winds it back to 6029 with orphaned rows, and upgrades it through the real scripts on a real backend. It
@@ -322,10 +335,49 @@ reads.
 
 ## The checkers
 
-**No CI runs on GitLab**, so these are how a change is checked. Run them from the repository root, before you
-open a merge request, and say in it which ones you ran. Most of them used to run in the GitHub workflow
-`.github/workflows/style.yml`, on Linux under `python3`; they need nothing but Python unless their row says
-otherwise. **Rewrites** marks a mode that changes files.
+**What GitLab CI runs.** `.gitlab-ci.yml` runs on every push to a branch and on every merge request, on
+GitLab's shared runners. *checkers* (a Python image with git) runs every Python checker below except
+`check-package-manifests.py`, the seven `--self-test` modes, `add-license-headers.py --check`, every
+generator's `--check`, `generate-portal-languages.py` and `check-deck-parity.py` held to the files they write
+staying as committed, and `check-linux-version-stamp.sh`, and it reports every failure at the end rather than
+stopping at the first. *harnesses* (a Node image with Python, OpenSSL and GnuPG) runs `check-deck-script.py`,
+`check-portal-script.py`, `check-portal-smime.js` and `check-portal-openpgp.js`. *editorconfig* runs
+editorconfig-checker. Four more run when their files change: *chart-and-compose* (the Helm chart and the
+Compose file), *update-helper* (`build/test-hmailserver-update.sh` and the units under `systemd-analyze`),
+*package-templates* (`make-package-manifests.ps1 -Check` and `check-package-manifests.py --offline` on
+placeholder values) and *roadmap* (`check-roadmap.ps1`). *sign-off* runs on a merge request from a fork (see
+[Sign-off](#sign-off)). Each script is started as `python3 build/...`, `node build/...`, `bash build/...` or
+`pwsh -File build/...`, never by its shebang, because the tree checks out CRLF.
+
+**On the project's own runners**, for a push to `master`, to a `batch*` branch or of a `v*` tag, and for
+nothing else. On the Linux lab machine: *linux-build* (the server with clang, its tester programs, the OpenPGP
+writer against GnuPG, and the `.deb` and the `.rpm`), *linux-suite* (the whole Linux suite against it on
+PostgreSQL), *linux-cross* (every core file compiled for AArch64), *linux-sanitize* (`snmp-tests` under
+AddressSanitizer, once the option exists), *linux-db-upgrade-pgsql* and *-mysql* (`build/db-upgrade-gate.sh`),
+*linux-package-deb* and *-rpm* (the packages installed in clean containers, the `.deb` started and asked for
+the Deck), *linux-image* (the container image built, not pushed), *linux-sbom*, and five
+security-scanning jobs, not yet blocking: *static-analysis* (cppcheck and clang-tidy), *semgrep*,
+*dependency-scan* (Trivy and OSV, fed by *ci-image-packages*) and *repo-hygiene*. On the second Windows bench:
+*windows-gate* (the whole Windows suite, in the bench's own checkout) and *windows-dotnet* (the Control Panel and
+the tools built with warnings as errors and tested, `generate-settings-index.ps1` held to its file, and
+`dotnet format --verify-no-changes`). A `v*` tag also gets a *release* job, which is a placeholder until the
+release chain is built, and a pipeline schedule runs *linux-fuzz*, the MIME harnesses under libFuzzer, every
+night. The two machines never take a job for a merge request, above all not one from a fork;
+[hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md) says why, what each old
+GitHub workflow became, where every tool comes from, and how the runners, their image and the bench's gate
+lock work. A scheduled pipeline with `RUN_RENOVATE=1` runs *renovate* on the lab machine and nothing else:
+Renovate opens a merge request a week per ecosystem, and one at once for a dependency with a published advisory,
+from a `renovate/*` branch. Such a merge request is reviewed and landed like yours, after the step its
+description names ([Dependency updates](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#dependency-updates)).
+
+**What stays by hand:** for any branch that is not protected, everything the project's own runners run - the
+builds, both regression suites, the .NET build and tests with `dotnet format`, and the Linux jobs that apply to
+the change; everywhere, `check-package-manifests.py` against a released installer and two PowerShell checks,
+`check-schema-versions.ps1` and `check-db-scripts.ps1`. Run those from the repository root before you open a
+merge request, and say in it which ones you ran; the ones CI runs are worth running first too, since they take
+a few minutes here and a round trip there. They need nothing but Python unless their row says otherwise, and
+ran on Linux under `python3` in the GitHub workflow `.github/workflows/style.yml` before they ran on GitLab.
+**Rewrites** marks a mode that changes files.
 
 ### Python checkers
 
@@ -341,22 +393,26 @@ Run each as `python build/<name>.py` (`python3` on Linux).
 | `check-collection-iteration.py` | Every loop over a shared collection iterates a locked copy (`GetSnapshot()`) | `--self-test` |
 | `check-com-dispids.py` | No two members of one COM interface share a dispatch id | |
 | `check-com-error-info.py` | Every COM class that raises errors answers `ISupportErrorInfo` | `--self-test` |
+| `check-com-shared-copies.py` | A COM change to an item of one of the running server's collections is written onto a copy, and every hand-out attaches the shared collection | `--self-test` |
 | `check-deck-languages.py` | The Control Deck's catalogues against its page | `--keys` |
 | `check-deck-parity.py` | A census of the desktop Control Panel's writes against the REST API and the Deck | **Rewrites** `hmailserver/docs/DeckParity.md` by default; `--no-doc` prints only; `--strict` exits 1 when anything is missing. After a change, run it and commit `DeckParity.md` if it moved |
 | `check-deck-script.py` | Runs the Deck's script against a small DOM and a recorded server | Needs `node`; `--extract-only` does without |
 | `check-environment-names.py` | Every `HM_SETTING_` and `HM_PROPERTY_` name in the container files and documents is a real setting | |
 | `check-help-map.py` | Every page of the three surfaces has help, and every help entry names a real document and heading | `--self-test` |
 | `check-ini-coverage.py` | Every `[Settings]` key the server reads has a Control Panel editor or a recorded reason for having none, no new `[Settings]` key appears (see [a new setting](#a-new-setting-goes-in-the-database)), and no section beyond the three it records is read around `IniFileSettings` | **Rewrites** `build/ini-settings-baseline.txt` and `IniSettingsBaseline.h` with `--write-baseline`, for a key legitimately removed |
+| `check-installer-scripts.py` | The Windows installer runs each uninstall step once, waits for the server's process before it replaces or deletes a file, marks every file that process loads `uninsrestartdelete`, and starts the service for an upgrade's database step with the argument the server reads; `hMailServer.exe /Unregister` creates nothing and removes the event source | Proves its own negative controls on every run |
 | `check-localisation.py` | The Control Panel's catalogues agree with the translation marks, and the 17 complete languages are complete | **Rewrites** `Strings.resx` and every catalogue with `--write`; `--inventory` lists what is untranslated |
 | `check-mnemonics.py` | Every static Control Panel caption has an Alt-key mnemonic, with no clash on one screen | `--list` |
+| `check-mysql-charset.py` | Every MySQL table is `utf8mb4` under `utf8mb4_general_ci`, InnoDB and DYNAMIC: every CREATE TABLE in the create script and in the upgrade scripts from 6102 on, the 6102 step's conversion of every table, the index lengths at four bytes a character, and the table and database the server creates itself | `--self-test` |
 | `check-openapi-blocks.py` | Exactly one comma between the OpenAPI path blocks | |
-| `check-package-manifests.py` | The winget and Chocolatey manifests against their schemas | Needs the `jsonschema` and `pyyaml` packages and manifests rendered by `build/make-package-manifests.ps1`, and checks that the installer URL is a release asset on GitHub. Not usable until the release host moves |
+| `check-package-manifests.py` | The winget and Chocolatey manifests against their schemas | Needs the `jsonschema` and `pyyaml` packages (pinned with their hashes in `build/requirements-dev.txt`) and manifests rendered by `build/make-package-manifests.ps1`, and checks that the installer URL is a release asset on GitHub. Not usable until the release host moves |
 | `check-password-choice-sites.py` | Every place a password is chosen asks the policy and the breach check | `--self-test` |
 | `check-portal-languages.py` | The webmail's catalogues against its page, and `PortalLanguagesData.cpp` equal to what the generator writes | `--keys`, `--print` |
 | `check-portal-script.py` | Runs the webmail's script against a small DOM and a stubbed API | Needs `node`; `--no-node` runs the static checks only |
 | `check-project-items.py` | No file listed twice in a project, and every listed file exists | |
 | `check-roadmap2.py` | The counter line at the top of `Roadmap2.md` equals the rows' marks | **Rewrites** the counter with `--write` |
 | `check-role-choke-point.py` | `RoleManager` is the only decider of what a credential may do; every `RouteKind` is classified | `--self-test` |
+| `check-sbom-inputs.py` | Every input the build pins - in `third-party-binaries.json`, `native-dependencies.ps1`, `get-installer-binaries.ps1` and `get-dotnet-runtime.ps1`, and every library `CMakeLists.txt` finds - is in the SBOM's component list, at its pinned version and with its pinned hash | `--self-test`; `--sbom FILE` (repeatable) holds a finished SPDX or CycloneDX document to it. Runs `native-dependencies.ps1` when `pwsh` or `powershell` is present, and reads its tables when neither is |
 | `check-setting-levels.py` | A setting with domain or account levels is read only through `EffectiveSetting`, and its marks agree with `build/settings-levels.txt` | Proves its own negative controls on every run |
 | `check-settings-rows.py` | Every database setting gets a row on a database made before it | |
 | `check-sql-parameters.py` | Each placeholder use has its own parameter, added in order | |
@@ -389,14 +445,15 @@ something which already exists.
 
 | Check | What it holds | How to run it |
 |---|---|---|
-| `build\check-schema-versions.ps1` | The five lists that describe the schema chain agree: `REQUIRED_DB_VERSION`, DBUpdater's `LoadScripts` and `GetDatabaseVersionName`, four upgrade scripts per step, and a probe for every step whose `ALTER` is marked `[IGNORE-ERRORS]` | **PowerShell 7 (`pwsh`)**; it dies under 5.1. `-SelfTest` checks the checks |
+| `build\check-schema-versions.ps1` | The five lists that describe the schema chain agree: `REQUIRED_DB_VERSION`, DBUpdater's `LoadScripts` and `GetDatabaseVersionName`, four upgrade scripts per step, and a probe for every step whose `ALTER` is marked `[IGNORE-ERRORS]`; and the Schema row of README.md's Technology table states `REQUIRED_DB_VERSION` | **PowerShell 7 (`pwsh`)**; it dies under 5.1. `-SelfTest` checks the checks |
 | `build\check-db-scripts.ps1` | A throwaway SQL CE database builds from `CreateTablesMSSQL.sql` with the server's own splitting rules, every DBUpdater probe succeeds against it (and a negative control fails), and every Compact upgrade script holds one statement per command | **Windows PowerShell 5.1 (`powershell.exe`)**; SQL CE's native components will not load under PowerShell 7. Needs SQL Server Compact 4.0 installed, and skips itself without it |
 | `build\check-roadmap.ps1` | `Roadmap.md`'s counts agree with its tick boxes | `pwsh`. After any edit to `Roadmap.md` |
+| `build\test-get-dotnet-runtime.ps1` | `get-dotnet-runtime.ps1` places the pinned .NET Desktop Runtime and nothing else: a file whose SHA-512 is not the pinned one is refused, on disk or downloaded, and a pin that is not one (a moving link, no SHA-512, another channel) is refused | Either PowerShell, and no network: a loopback listener serves the downloads. After any change to the script or to the pin |
 | `node build/check-portal-smime.js` | The webmail's S/MIME module against OpenSSL, both ways | Node 20 or later and `openssl` on `PATH` |
 | `node build/check-portal-openpgp.js` | The webmail's OpenPGP module against GnuPG's fixtures, and back to `gpg` when it is present | Node 20 or later; `gpg` optional |
 | `bash build/check-linux-version-stamp.sh` | The Linux stamps (the PKGBUILD's `pkgver`) agree with `Version.h` | Git Bash, WSL or Linux |
-| `editorconfig-checker` | `.editorconfig` on every text file, with the exclusions in `.editorconfig-checker.json` | The workflow used v3.11.3 |
-| `dotnet format --verify-no-changes` | C# formatting, on `"hmailserver/source/Tools/hMailServer Tools.sln"` and on `hmailserver/source/Tools/ControlPanel/ControlPanel.csproj` | Windows; the .NET 10 SDK |
+| `editorconfig-checker` | `.editorconfig` on every text file, with the exclusions in `.editorconfig-checker.json` | `ec -config .editorconfig-checker.json`. CI uses Alpine's package, 3.0.3, which reads the configuration only when named; the GitHub workflow used v3.11.3 |
+| `dotnet format --verify-no-changes` | C# formatting, on `"hmailserver/source/Tools/hMailServer Tools.sln"` and on `hmailserver/source/Tools/ControlPanel/ControlPanel.csproj` | Windows; the .NET 10 SDK. CI runs it in *windows-dotnet* |
 
 ### Which ones for which change
 
@@ -404,11 +461,12 @@ something which already exists.
 |---|---|
 | Anything | `add-license-headers.py --check`, `check-project-items.py` |
 | C++ in the server | The server build (`/WX`); `check-collection-iteration.py`, `check-audit-choke-point.py`, `check-role-choke-point.py`, `check-authz-choke-point.py`, `check-com-dispids.py`, `check-com-error-info.py`, `check-password-choice-sites.py`, `check-setting-levels.py` where they apply; the Linux build or census if the file is in the Linux core |
-| SQL or the schema | `check-schema-versions.ps1`, `check-db-scripts.ps1`, `check-sql-separators.py`, `check-sql-parameters.py`, `check-upgrade-inserts.py`, `check-settings-rows.py`, `check-account-stores.py`, `generate-settings-defaults.py --check` |
+| SQL or the schema | `check-schema-versions.ps1`, `check-db-scripts.ps1`, `check-mysql-charset.py`, `check-sql-separators.py`, `check-sql-parameters.py`, `check-upgrade-inserts.py`, `check-settings-rows.py`, `check-account-stores.py`, `generate-settings-defaults.py --check` |
 | A REST route | `check-role-choke-point.py`, `check-openapi-blocks.py`, `check-audit-choke-point.py`, `check-deck-parity.py`, `check-cli.py` if a client verb changed |
 | The Control Panel | Its build and tests, `check-mnemonics.py`, `check-localisation.py`, `check-catalogues.py`, `check-ini-coverage.py`, `check-help-map.py`, `generate-settings-index.ps1`, `dotnet format` |
 | The Control Deck | `check-deck-script.py`, `check-deck-languages.py`, `check-help-map.py`, `check-deck-parity.py` |
 | The webmail | `generate-portal-page.py --check`, `check-portal-script.py`, `check-portal-languages.py`, `check-help-map.py`; the S/MIME and OpenPGP pairs if those modules changed |
+| The Windows installer | `check-installer-scripts.py`; then an installer build and the installer smoke test ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#the-installer-smoke-test)) |
 | `hmailserver/docs/` | `generate-help-pages.py --check`, `check-help-map.py`, `check-environment-names.py` |
 | A setting | `check-ini-coverage.py`, `check-settings-rows.py`, `generate-settings-defaults.py --check`, `check-setting-levels.py`, `check-environment-names.py`, `check-test-settings-writes.py` |
 | `Roadmap2.md` or `Roadmap.md` | `check-roadmap2.py`, `check-roadmap.ps1` |
@@ -639,8 +697,8 @@ As practised on `master`:
   Roadmap2 row and the schema step where there is one - "SCIM provisioning - the Roadmap2 row, schema 6095 to
   6096." and then what it does. The body is prose: what was built, why it is built that way, what the review
   found, and how it was proven - the tests, the checkers and the gate run.
-* **Say what you ran.** Until CI exists on GitLab, the commit message and the merge request are the only record
-  of which checks passed.
+* **Say what you ran.** GitLab CI records the checks it runs; for the builds, the suites and the checks run by
+  hand, the commit message and the merge request are the only record of what passed.
 * A commit that adds a key to a bootstrap section of `hMailServer.ini` says so, and why, in its message.
 * A commit that flips a Roadmap2 row carries the counter line with it.
 * The history is linear: `master` has had no merge commit since 15 September 2026.
@@ -658,8 +716,11 @@ distributed under AGPL-3.0-or-later.
 
 Sign-off is required of every commit in a merge request from someone outside the project. The maintainers'
 own commits are exempt, as they were under the GitHub check (`.github/workflows/dco.yml`), which is why most
-commits on `master` carry none. **Nothing on GitLab enforces it yet: the maintainer checks it at review.** A commit that lacks it is
-fixed with `git commit --amend -s` (or `git rebase --signoff` for several) and a push.
+commits on `master` carry none. **GitLab CI checks it**: the *sign-off* job runs on a merge request whose
+source branch is in a fork, and fails unless every commit from the merge request's base to its head carries a
+`Signed-off-by` trailer with the commit's author email (compared without regard to case). A merge request from a
+branch of this project does not run it. A commit that lacks it is fixed with `git commit --amend -s` (or
+`git rebase --signoff` for several) and a push.
 
 ## Merge requests
 

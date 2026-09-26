@@ -1,10 +1,10 @@
 # Command line
 
-> In the tree after 6.3.3, not yet released: both clients are in the repository and the Linux packages
-> install `hmctl`, but no published release carries them yet, so every verb below is in the tree after
-> 6.3.3 and in no release.
+> Since 6.3.4: both clients are in the repository, and the Linux packages install `hmctl` as
+> `/usr/bin/hmctl`. The Windows installer carries neither client; on Windows, take them from the
+> repository (`hmailserver/source/Tools/Cli/`).
 
-> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here. Re-copied from master 540347500 on 24 September 2026; one note under *What it does not carry* is this wiki's own addition.
+> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here. Re-copied from master 92b8f9f63, the 6.3.4 release, on 26 September 2026; one note under *What it does not carry* is this wiki's own addition.
 
 Administering the server from a command line
 ============================================
@@ -526,7 +526,7 @@ What it does not carry, and why:
   configuration once that rotation is over, but when `diff` or `apply` finds
   them different it asks the server's rotation route, and while the server says
   it holds them they are left out of the comparison and of what is sent.
-* *Wiki addition.* **Remote domain policies and alert rules**, which the tree after 6.3.3 added, are
+* *Wiki addition.* **Remote domain policies and alert rules**, which 6.3.4 added, are
   not sections of the document: they have routes of their own ([[APIs Reference]] §4) that `config`
   does not read. A domain's external-sender tag, first-contact note and disclaimer settings *are*
   carried, because the domain listing the `domains` section is read from includes them.
@@ -628,7 +628,17 @@ What neither client does
   The archive is written, read and restored by the server; nothing here touches
   it.
 * **It sets no administrator password.** `hmailserver --set-admin-password` on
-  the server does that, and the Control Panel does it on Windows.
+  the server does that - on Windows `hMailServer.exe --set-admin-password`, with the
+  password in `HM_ADMIN_PASSWORD` or on standard input and never as an argument
+  ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)) - and the Control Panel does it on Windows.
+* **It does not make or carry the stored-secrets key.** The key the second factors
+  and the `[Settings]` secrets are sealed under in the database is made with
+  `--create-stored-secrets-key`, exported with `--export-stored-secrets-key FILE` -
+  a copy kept with the database backups, and for the other nodes that share it,
+  which take it with `--import-stored-secrets-key FILE` - and, lost for good, what
+  it sealed is cleared with `--forget-sealed-secrets KEYID`: all run on the server itself
+  (`hMailServer.exe`, elevated, or `sudo hmailserver`), never over the API
+  ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
 * **It cannot turn the REST listener on**, since both clients need it. On a
   Linux server `sudo hmailserver --set-setting RestApiPort=8080` stores the
   setting - the database is the settings store since schema 6042, so editing

@@ -8,7 +8,9 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 > GitHub has been unavailable to the project since 18 September 2026, and its home is GitLab:
 > <https://gitlab.com/Progressiverobot/hmailserver>. What this page says about GitHub - its required
 > checks, rulesets, release workflows, `gh` commands and security advisories - is the project as it was
-> on 4 September 2026. None of those checks or workflows runs on GitLab, which has no CI yet. The
+> on 4 September 2026. None of those workflows runs on GitLab; since 25 September 2026 GitLab CI
+> (`.gitlab-ci.yml`) defines their replacements, the cheap checks on GitLab's shared runners and the
+> builds and suites on the project's own two machines ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The
 > process now is in [[Contributing]], [[Security Policy]], [[Governance]] and [[Release Process]],
 > which copy the repository's own documents, and sections 7 to 12 below say what has changed.
 
@@ -200,11 +202,13 @@ builds a machine towards.
 
 ## 7. Contribution rules
 
-*Now:* a change is a GitLab merge request against `master`, from a fork. Nothing runs automatically
-on GitLab, so the checks are run by hand: by the contributor before opening the merge request, who
-says in it which were run, and by the maintainer, who runs the full Windows regression gate on the
-bench before the change lands on `master` by fast-forward. Nothing enforces the DCO sign-off; the
-maintainer checks it at review. A defect or a question is an issue with the Bug or Question template
+*Now:* a change is a GitLab merge request against `master`, from a fork. Its pipeline runs on
+GitLab's shared runners only: every Python checker, the script harnesses, the `.editorconfig` check,
+the path-bound checks whose files it changes, and the `sign-off` job, which checks every commit's
+DCO sign-off. The builds and both regression suites run on the project's own machines, which take
+only the refs a maintainer pushes (`master`, `batch*`, `v*`), so the contributor says in the merge
+request which other checks were run, and the change lands on `master` by fast-forward after the
+full gate has passed on a `batch*` branch. A defect or a question is an issue with the Bug or Question template
 (GitLab has no Discussions), and a security report goes to a confidential issue or the Service Desk
 address. Since 24 September 2026 the maintainer's commits are made as Christopher Holloway. The
 bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is the current text.
@@ -229,9 +233,11 @@ bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is
 ## 8. CI workflows and required checks
 
 *Now:* none of these runs. They are GitHub Actions workflows, kept in `.github/workflows/` in case
-GitHub returns; GitLab reads none of them, and there is no CI on GitLab yet. What they checked is
-run by hand - the checkers listed in [[Contributing]] under *The checkers*, the server build with
-`/WX`, and the regression gate on the bench - and the rulesets and required checks below were the
+GitHub returns, and GitLab reads none of them. Since 25 September 2026 `.gitlab-ci.yml` ports what
+they checked to GitLab CI - the checkers listed in [[Contributing]] under *The checkers* on GitLab's
+shared runners, and the Linux build, both regression suites, the packages, the SBOMs and the
+security scans on the project's own runners - except the release chain, whose `release` job is a
+placeholder ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
 GitHub repository's: on GitLab `master` is protected, no approval is required, and changes land by
 fast-forward. This section is the GitHub repository as it stood on 4 September 2026.
 
@@ -375,10 +381,12 @@ Two structural facts about that table:
 
 ## 9. Release process (outline)
 
-*Now:* no release can be completed. The draft release, the Linux packages, the SBOMs, the signing,
-the installer smoke test and the package managers are GitHub Releases and GitHub Actions, and the
-installer's fetched inputs come from the `build-inputs-1` GitHub release, so steps 11 and 12 cannot
-be finished until the chain moves, which is planned roadmap work and not yet done. Since 14 September
+*Now:* the draft release, the Linux packages, the SBOMs, the signing, the installer smoke test and
+the package managers were GitHub Releases and GitHub Actions, and the installer's fetched inputs come
+from the `build-inputs-1` release, which the script still fetches from GitHub, so steps 11 and 12 do
+not run as written until the chain moves, which is planned roadmap work and not yet done. 6.3.4 was
+built and Authenticode-signed by hand outside that chain, and published as a GitLab release on
+26 September 2026 with no Sigstore bundle. Since 14 September
 2026 no approval is required, and since 24 September 2026 commits are made as Christopher Holloway;
 a tree that has passed the gate lands on `master` by fast-forward, with no pull request. [[Release
 Process]] copies RELEASE.md as it is now, status note and all; the outline below is RELEASE.md on
@@ -417,7 +425,8 @@ release up to 6.3.3 was first published on GitHub, and GitLab's releases page ca
 byte for byte, with the same signatures and Sigstore bundles, so the checks below verify them exactly
 as they did. The signing identity names GitHub's workflow because that is where those files were
 signed; only GitHub Actions can issue it, so no later release can carry it while GitHub is
-unavailable ([[Security Policy]], *Verifying a release*).
+unavailable ([[Security Policy]], *Verifying a release*). 6.3.4 carries an Authenticode signature
+and no Sigstore bundle; from 6.3.5 the releases are to be signed by the project's GitLab CI.
 
 - Tag signature: `git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.24` (source: SECURITY.md:86-92; .github/allowed_signers:5)
 - Asset signature: `cosign verify-blob --bundle hMailServer-x.y.z-x64.exe.cosign.bundle --certificate-identity-regexp '^https://github\.com/Progressiverobot/hmailserver/' --certificate-oidc-issuer https://token.actions.githubusercontent.com hMailServer-x.y.z-x64.exe` (source: SECURITY.md:94-104; sign-release.yml:30-36)
