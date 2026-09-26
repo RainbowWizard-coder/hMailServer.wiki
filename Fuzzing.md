@@ -412,11 +412,12 @@ iconv refuses a byte sequence the named character set does not have and the
 Windows conversion substitutes instead. The buffer is zeroed now, as
 `ToMultiByte`'s always was, and a failed conversion gives an empty string.
 
-*Now:* `linux-fuzz` runs only from a GitLab pipeline schedule, which the owner creates once by
-hand ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "The fuzz schedule"), or when a pipeline on
-`master` is started by hand with `HM_PIPELINE=fuzz`. Until the schedule exists, the fuzzing that
-runs is those pipelines, the release checklist's timed run on the release source (step 8c), and
-any run by hand.
+*Now:* `linux-fuzz` runs only from a GitLab pipeline schedule described `fuzz`, which the owner
+creates once by hand ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "The fuzz schedule"). The
+schedule carries no variable: the project refuses pipeline variables, and GitLab counts a schedule's
+as pipeline variables, so the job is chosen by the schedule's description instead. Until the
+schedule exists, the fuzzing that runs is the release checklist's timed run on the release source
+(step 8c), and any run by hand.
 
 What is not covered yet
 -----------------------
