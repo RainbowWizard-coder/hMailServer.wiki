@@ -322,7 +322,8 @@ Two facts about how it behaves that are not obvious from the page:
 to be bad. What an unknown file does when it is opened takes a **sandbox** - a machine that
 opens it and watches - and minutes. With `SandboxEnabled` on and both addresses set
 (`SandboxSubmitUrl`, `SandboxVerdictUrl`), a message from outside whose attachment is an
-executable, a script, an archive or an office document (`SandboxTypes`) is **held** - in no
+executable, a script, a shortcut, an archive, a disk image, an office document or a PDF
+(`SandboxTypes`, as shipped) is **held** - in no
 mailbox and not in the quarantine - while the sandbox opens each file, and the answer decides:
 
 | The sandbox says | What happens |

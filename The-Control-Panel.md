@@ -110,7 +110,7 @@ Panel that changes four things, each refused with a sentence rather than failing
 
 | What | Under the virtual account |
 |---|---|
-| Settings saved on any page | Unchanged: they are kept in the database, as since 6.3.4 they always are |
+| Settings saved on any page | Unchanged: they are kept in the database, as since 6.3.4 they always are - except `PasswordPepper`, the one setting kept in the file only, which is refused with a sentence |
 | The **Administrator password** card, and enrolling or removing the administrator's second factor | Refused: the file they write is read-only to the service. The sentence says what to run instead - `hMailServer.exe /SetAdministratorPassword` from an elevated prompt for the password, and a move to LocalSystem and back for an enrolment |
 | The data, log and temporary **directories** | Refused: an administrator changes the file and approves the new folder for the service |
 | Creating or switching the **database** (DBSetup) | Refused before anything is made; the installer does its database step under LocalSystem |

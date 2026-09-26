@@ -66,8 +66,8 @@ Four more things 6.3.4 changes about credentials, each described where it belong
   once. A `hMailServer.ini` the service cannot write keeps the old value and says so once
   (`HM7494`).
 - **An account's TOTP secret is sealed at rest** once the installation has a stored-secrets key -
-  made by the installer on a new installation, and after an upgrade only when an administrator runs
-  `--create-stored-secrets-key` ([[Security Hardening]]).
+  made by the Windows installer on a new installation; after an upgrade, and for the Linux packages,
+  only when an administrator runs `--create-stored-secrets-key` ([[Security Hardening]]).
 - **A mailbox encrypted at rest takes its own password only**: no TOTP secret can be enrolled on
   it, an account with one cannot be switched to it, and its app passwords are refused
   ([[Message Storage]], [[Connecting a Mail Client]]).

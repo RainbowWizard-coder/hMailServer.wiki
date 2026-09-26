@@ -207,8 +207,8 @@ always verified (`MessageStoreObjectCaFile` names a private CA).
 `hmailserver --copy-store-from-object-storage`, then, once it says nothing failed,
 `message_store_object_service` to empty.
 
-Its requests were proved against MinIO and Azurite, and its regression fixture runs against the
-project's test lab; on a bench with no object store the fixture is skipped. Compression, parts held
+Its requests were proved against MinIO and Azurite on the project's test lab. Its regression
+fixture needs such a store to run against, and on a bench with none it is skipped. Compression, parts held
 once and encryption at rest work over it unchanged.
 
 Backups

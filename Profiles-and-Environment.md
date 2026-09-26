@@ -20,7 +20,7 @@ no profiles.
 
 ### 1. A saved setting takes effect when it is saved
 
-*Since 6.3.4.* Until then every key of the settings store was latched into the server
+*Since 6.3.4.* Up to 6.3.3 every key of the settings store was latched into the server
 when the service started, which is what the Control Panel's "applies after a service restart"
 meant on page after page. Now **a save publishes**: the server rebuilds its settings from the store,
 and every key whose readers can take a new value is in effect when the save returns. Every key
@@ -30,7 +30,7 @@ carries one of three marks, decided key by key from the code that reads it:
 |---|---|---|---|
 | `now` | 211 | A save applies it | Limits, timeouts, rate limits, feature switches, log options, anti-spam and anti-virus knobs, DNS options, the update check |
 | `reinitialize` | 28 | It is bound into something the servers build when they start, so it waits for a reinitialise | A listener's port and bind address, a TLS context's certificate files, a work queue's size, `AcmeEnabled`, `DatabaseStatementTimeout` |
-| `restart` | 2 (and the 26 bootstrap keys) | Read once per process, before the database is open | The two service-account keys - retired in 6.3.4, read by nothing, and shown as pending until the next start - and every key of `[Database]`, `[Directories]`, `[Security]` |
+| `restart` | 2 (and the 29 bootstrap keys) | Read once per process, before the database is open | The two service-account keys - retired in 6.3.4, read by nothing, and shown as pending until the next start - and every key of `[Database]`, `[Directories]`, `[Security]` |
 
 Where it shows:
 
