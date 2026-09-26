@@ -376,7 +376,8 @@ back (`HM5804`). The whole account is the repository's
 **From 6.3.5, releases are to be signed by the project's own GitLab CI**, for their `v*`
 tag, and a 6.3.4 server's live update is to install them; none has been signed there yet.
 A Windows service that runs as the virtual account `NT SERVICE\hMailServer` checks for
-updates but cannot apply one: an administrator runs the verified installer.
+updates but cannot apply one: an administrator downloads the installer from the release page,
+checks its Authenticode signature and runs it (the copy the server downloaded is not offered).
 
 **Take the backup first** (18.3), and plan for the two steps that cost time (18.2a):
 
@@ -420,7 +421,7 @@ updates but cannot apply one: an administrator runs the verified installer.
 audit trail and alerts, the IMAP answers, the database connection encrypted where the
 database server offers TLS, the administrator password re-hashed at sign-in, a COM change
 to a shared configuration object taking effect at `Save()`, and more - is listed in
-[[Changes-Since-6210|Changes Since 6.2.10]] section 5 and in the repository's
+[Changes Since 6.2.10](Changes-Since-6210) section 5 and in the repository's
 [CHANGELOG.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md).
 Read it before you upgrade a server that scripts itself over COM or relies on how IMAP
 answered.

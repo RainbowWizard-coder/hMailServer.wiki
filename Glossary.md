@@ -141,7 +141,7 @@ flowchart LR
 | **Pepper** | A server-wide secret mixed into every password hash, kept outside the database | **PasswordPepper**, empty by default |
 | **LDAP / Active Directory** | Checking mailbox passwords against a directory rather than the local database | Access & abuse protection → Directory authentication (LDAP) |
 | **ACL** | Access Control List — who may do what to a shared IMAP folder | Accounts & domains → Public folders; all decisions go through `ACLManager` |
-| **Role** | A named set of administrator permissions, given to an account for named domains | 6.3.4: `serveradmin`, `domainadmin`, `helpdesk`, `auditor` and custom roles over 24 permissions; Administrator roles page, `/api/v1/roles` |
+| **Role** | A named set of administrator permissions, given to an account for named domains | 6.3.4: `serveradmin`, `domainadmin`, `helpdesk`, `auditor` and custom roles over 27 permissions (`RoleManager.cpp`'s `PermissionTokens`); Administrator roles page, `/api/v1/roles` |
 | **Passkey / WebAuthn** | A credential kept by a phone, a laptop or a security key and proved by a signature, so no password is typed | 6.3.4: sign-in to the webmail and the Control Deck, enrolled on the Security page; IMAP, POP3 and SMTP still take the password |
 | **OpenID Connect (OIDC)** | Signing in at the organisation's identity provider, which vouches for the person with a signed token | 6.3.4: the `Oidc*` settings; the webmail and the Deck only |
 | **SAML** | The older, XML-based single sign-on that ADFS - and Entra ID or Okta set up that way - speak | 6.3.4: the `Saml*` settings; the same one-use ticket as OIDC |
