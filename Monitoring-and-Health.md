@@ -1,6 +1,6 @@
 # Monitoring and Health
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The parts about the tree after 6.3.3 were brought up to master 540347500 on 24 September 2026: the new metric families, eleven alert conditions, the audit trail's put-back and roles, per-domain spam and storage in the reports, and the places mail can now wait (§16.1a).
+> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The parts new in 6.3.4, the latest release (26 September 2026, schema 6103), were brought up to master 92b8f9f63 on 26 September 2026: syslog, the new metric families, eleven alert conditions, the audit trail and its put-back and roles, per-domain spam and storage in the reports, the places mail can now wait (§16.1a), and the SNMP agent (§16.7c).
 
 
 ### 16.0 If you do only three things
@@ -33,18 +33,18 @@ what the server thinks right now, not what a log said earlier.
 | **Live logs** | A real-time, colour-coded tail of what the server is writing | You are reproducing a problem right now |
 | **Diagnostics** | The built-in self-test (§16.8) | Anything is broken and you do not yet know what |
 | **MX query** | An MX lookup through the server's own resolver | You suspect DNS rather than mail |
-| **Suppression list**, **Journaling and dual delivery**, **Audit trail** | *In the tree after 6.3.3, not yet released:* addresses a domain no longer sends to because they bounced (removable by hand); the journal rules; every administrative change, with *Put back* (§16.7b) | "Why is mail to this address refused?", "who changed that?" |
+| **Suppression list**, **Journaling and dual delivery**, **Audit trail** | *Since 6.3.4:* addresses a domain no longer sends to because they bounced (removable by hand); the journal rules; every administrative change, with *Put back* (§16.7b) | "Why is mail to this address refused?", "who changed that?" |
 
-*In the tree after 6.3.3, not yet released,* the Control Deck's **Logs** page can also
+*Since 6.3.4,* the Control Deck's **Logs** page can also
 **follow one connection live**: it lists every connection the server has open now - the SMTP,
 POP3 and IMAP sessions it answers and the ones it opens itself - and the last ones that ended,
 each with the id its log lines carry, and *Follow* shows every line logged for that one as it
 is written (`GET /api/v1/logs/sessions`, `/api/v1/logs/sessions/{id}?after=&wait=`). The server
 keeps the last 4,096 log entries in memory for it; nothing survives a restart.
 
-#### 16.1a Where mail can wait now (in the tree after 6.3.3)
+#### 16.1a Where mail can wait now (since 6.3.4)
 
-*Not yet released.* Besides the delivery queue and the quarantine, a message can be waiting in
+Besides the delivery queue and the quarantine, a message can be waiting in
 one of these, each with its own place to look:
 
 | Where it waits | Why | Where to look |
@@ -107,20 +107,20 @@ The settings that govern all of this:
 > seconds or more) are written at application level as well, so a server with only
 > application logging still records the important half.
 
-> **The keys in this table and in §16.3, §16.6 and §16.7 are `[Settings]` keys, and in the
-> tree after 6.3.3 (not yet released) editing the file stops changing them.** From schema
+> **The keys in this table and in §16.3, §16.6 and §16.7 are `[Settings]` keys, and since
+> 6.3.4 editing the file no longer changes them.** From schema
 > 6042 they are stored in the database and `hMailServer.INI` is a copy. A line added for a
 > key the server has never stored is taken in at the next start; a change to a stored key is
 > put back and reported as HM5804. Change them on the Control Panel page named beside each,
 > with `PUT /api/v1/settings/ini/{name}`, or with `hmctl ini set`; a `[SettingsOverride]`
 > section is the deliberate way to make the file win (reported as HM5807 at every start).
-> Since 23 September 2026 a save in the tree takes effect **when it is saved** for most keys;
+> Since 6.3.4 a save takes effect **when it is saved** for most keys;
 > a listener's port, bind address and certificate files (the metrics listener's among them)
 > wait for a reinitialise, and each field says which.
 
 ### 16.2a Sending the log to syslog, or to the journal
 
-*In the tree after 6.3.3, not yet released — 6.3.3 has no syslog export.*
+*Since 6.3.4 — 6.3.3 has no syslog export.*
 
 Every entry the server logs can also be sent as RFC 5424 to a syslog collector over UDP,
 TCP or TCP with TLS; on Linux, a server running as a systemd service with no collector
@@ -268,7 +268,7 @@ refresh; the certificate files every **5 minutes**. Reading `/metrics` therefore
 costs no database work at all, and an installation with the port open and nothing
 scraping it pays nothing for the two queue queries.
 
-> **One exception in the tree after 6.3.3, not yet released.** The two message-store
+> **One exception since 6.3.4.** The two message-store
 > gauges added for the reports (§16.4) are one aggregate over `hm_messages`, cached for an
 > hour by `Reports::CachedStoreTotals` and read through that same cache by the metric-history
 > sampler and by every scrape alike. Nothing refreshes it in the background: whichever caller
@@ -299,10 +299,10 @@ recorded anywhere.
 
 ### 16.4 Every metric the listener exposes
 
-Thirty metric families in 6.3.3, and thirty-eight in the tree after it at master 540347500
-(the two message-store gauges below, and the six country-blocking, complaint and spam-trap
-families in the table at the end of this section), counted as the `# TYPE` lines the server
-writes.
+Thirty metric families in 6.3.3, and thirty-eight in 6.3.4 (the two message-store gauges
+below, and the six country-blocking, complaint and spam-trap families in the table at the end
+of this section), counted as the `# TYPE` lines the server writes. The SNMP agent of §16.7c
+answers from these same counters and adds none.
 Counters are monotonic **since server start** — a restart resets them, which is what the
 start timestamp is for.
 
@@ -318,12 +318,12 @@ start timestamp is for.
 | `hmailserver_delivery_queue_oldest_message_age_seconds` | gauge | Age of the oldest queued message; `0` when the queue is empty or the timestamp could not be read. **The single most useful mail-flow signal on this page** |
 | `hmailserver_spam_messages_total` | counter | Messages classified as spam, on the SMTP accept path and on external fetch |
 | `hmailserver_viruses_removed_total` | counter | Viruses removed during delivery preprocessing |
-| `hmailserver_store_bytes` | gauge | **In the tree after 6.3.3, not yet released.** Total size of the messages in `hm_messages`, in bytes. Recomputed at most once an hour, so it steps rather than moves; see the note in §16.3 about what the recomputation costs |
-| `hmailserver_store_messages` | gauge | **In the tree after 6.3.3.** Number of rows in `hm_messages` — every message in every folder, plus the delivery queue — recomputed with the gauge above |
+| `hmailserver_store_bytes` | gauge | **Since 6.3.4.** Total size of the messages in `hm_messages`, in bytes. Recomputed at most once an hour, so it steps rather than moves; see the note in §16.3 about what the recomputation costs |
+| `hmailserver_store_messages` | gauge | **Since 6.3.4.** Number of rows in `hm_messages` — every message in every folder, plus the delivery queue — recomputed with the gauge above |
 | `hmailserver_domain_messages_received_total{domain}` | counter | Per locally hosted domain, counted once per message per domain rather than per recipient. **Only present when `MetricsPerDomainEnabled=1`** |
 | `hmailserver_domain_messages_sent_total{domain}` | counter | As above, for mail accepted *from* each hosted domain |
 
-**Added in the tree after 6.3.3, not yet released** - each emitted only once its feature is in
+**Added in 6.3.4** - each emitted only once its feature is in
 use:
 
 | Metric | Type | Meaning |
@@ -478,7 +478,7 @@ hours, 7 days and 30 days without a Prometheus anywhere.
 
 One row per metric per minute, plus a sample at service start so the history shows a
 restart as the drop in every counter that it is. Pruning runs on the first pass and
-then hourly. Fourteen metrics are stored in 6.3.3, and sixteen in the tree after it — the
+then hourly. Fourteen metrics are stored in 6.3.3, and sixteen in 6.3.4 — the
 names are the exposition's without the `hmailserver_` prefix, with the label folded into the
 name:
 
@@ -486,7 +486,7 @@ name:
 `messages_delivered_total`, `messages_deferred_total`, `messages_bounced_total`,
 `spam_messages_total`, `viruses_removed_total`, `auth_success_total`,
 `auth_failures_total`, `tls_handshakes_total`, `tls_handshake_failures_total`,
-`messagestore_missing_files` — and, in the tree after 6.3.3, `store_bytes` and
+`messagestore_missing_files` — and, since 6.3.4, `store_bytes` and
 `store_messages`, which the reports' storage section reads (§16.6a). Those two start
 their history on the day the server running them first samples; nothing before that can
 be reconstructed.
@@ -506,7 +506,7 @@ yesterday?" on a server nobody has instrumented.
 
 ### 16.6a Reports: what happened, per domain and per day
 
-*In the tree after 6.3.3, not yet released.*
+*Since 6.3.4.*
 
 `GET /api/v1/reports` is an index: the sections, what each is counted from, the state of
 the three sources with how far back each can see, and the list of questions this server
@@ -547,7 +547,7 @@ Three things decide whether a report means anything, and the answer says each on
 * **Only hosted domains are counted.** The other end of each conversation is somebody
   else's domain and is never reported as one of yours.
 
-*In the tree after 6.3.3,* the reports a domain **receives** - the DMARC aggregate and
+*Since 6.3.4,* the reports a domain **receives** - the DMARC aggregate and
 TLS-RPT reports other servers send about it - are a different thing, read from the domain's
 report mailbox and charted on the Deck's DMARC page ([[DNS for Your Domain]] §8.6).
 
@@ -576,11 +576,11 @@ enabled. The histograms and the database and queue gauges are scrape-only.
 
 ### 16.7a Being told: alerts
 
-*In the tree after 6.3.3, not yet released (schema 6043). 6.3.3 has no alerting of its own:
-use the Prometheus rules in §16.9.*
+*Since 6.3.4 (schema 6043). 6.3.3 has no alerting of its own: use the Prometheus rules in
+§16.9.*
 
-Eleven conditions the server already notices are rows in `hm_alertrules` at master
-540347500 (six when alerting arrived; the five added since are the last rows of the table). Once a minute
+Eleven conditions the server already notices are rows in `hm_alertrules` in 6.3.4 (six when
+alerting arrived; the five added after are the last rows of the table). Once a minute
 `AlertTask` evaluates the scheduled ones and sends what is waiting; whatever noticed a
 condition only writes an event row, so an alert about the delivery queue is never itself
 submitted into the stuck queue.
@@ -632,7 +632,7 @@ five attempts span about twenty-two minutes — and 60 minutes apart after that 
 the maximum. After the last attempt the event is **dead-lettered**: kept, no longer retried,
 and reported in the error log as HM6543.
 
-| Route (the administrator password, or in the tree an account whose role holds the permission; an API key of any scope gets 401) | Does |
+| Route (the administrator password, or since 6.3.4 an account whose role holds the permission; an API key of any scope gets 401) | Does |
 |---|---|
 | `GET /api/v1/alerts/rules` | Every rule |
 | `PUT /api/v1/alerts/rules/{condition}` | Change a rule, or create one for a condition nothing ships (201); a field left out keeps its value |
@@ -645,7 +645,7 @@ The walk-through, with signature-checking code in Python and JavaScript, is
 
 ### 16.7b Who changed what: the audit trail
 
-*In the tree after 6.3.3, not yet released (schema 6043).*
+*Since 6.3.4 (schema 6043).*
 
 One row per administrative change in `hm_audit`: who (`Administrator` over COM,
 `administrator` or `key:<id>` over REST), over which interface (`COM`, `REST` or `Deck`),
@@ -661,21 +661,21 @@ Each row carries the SHA-256 of the row before it and of itself, so editing a ro
 one breaks the chain where it happened. That makes tampering **detectable, not impossible**:
 whoever can write the table can recompute the whole chain.
 
-| Route (the administrator password, or in the tree an account whose role holds `view_audit` - the `auditor` role - and reaches every domain; an API key of any scope gets 401) | Does |
+| Route (the administrator password, or an account whose role holds `view_audit` - the `auditor` role - and reaches every domain; an API key of any scope gets 401) | Does |
 |---|---|
 | `GET /api/v1/audit?actor=&object_type=&action=&since=&until=&limit=&offset=` | Newest first; `actor` is a substring (`key:` finds every API key); `since`/`until` in seconds since the epoch; `limit` 1 to 1,000, default 100 |
 | `GET /api/v1/audit/verify` | `{"intact","rows_checked","first_broken_id","reason"}` — the reason says whether a row was edited or one before it removed |
-| `POST /api/v1/audit/{id}/revert` | *Tree after 6.3.3, since 17 September 2026.* **Put a setting's change back**: the old value is written through the same setter, so the put-back is itself a row. Refused (409) for a row that is not a setting's change, a secret's row, a value the trail cut at 120 characters, and a setting this version no longer has; needs `manage_settings` |
+| `POST /api/v1/audit/{id}/revert` | *Since 6.3.4.* **Put a setting's change back**: the old value is written through the same setter, so the put-back is itself a row. Refused (409) for a row that is not a setting's change, a secret's row, a value the trail cut at 120 characters, and a setting this version no longer has; needs `manage_settings` |
 
 The Deck's **Audit trail** view reads both, with filters, paging and *Verify the chain*, and
-*Put back* on every row that qualifies. *In the tree after 6.3.3* the Control Panel has the
+*Put back* on every row that qualifies. Since 6.3.4 the Control Panel has the
 same page, **Monitoring & troubleshooting → Audit trail**, over `Utilities.GetAuditTrail`,
 `VerifyAuditTrail` and `RevertAuditedChange`. When a change was made under a role, the row's
 detail ends `[role: <name>]`.
 `audit_trail_enabled` (on) and `audit_retention_days` (0, keep everything) are in the same
 settings group as the alerts; switching recording off is itself recorded.
 
-**At master 540347500 most of the gaps below are closed**: domain aliases, incoming relays,
+**In 6.3.4 most of the gaps below are closed**: domain aliases, incoming relays,
 both white lists, blocked senders, folder permissions and remote domain policies are recorded
 tables, and so are roles, sender lists, spam traps, setting levels, the S/MIME authorities,
 migrations and warm-up schedules; the `[Settings]` keys are recorded where every route to them
@@ -704,6 +704,54 @@ nobody made through an interface. **The list as it stood at `3233b0cc4`, which i
 syslog setters and `RemoteDomainPolicies.DeleteByDBID`), but no workflow runs it yet. The
 trail, the rules and the events are not in the built-in backup ([[Backup and Restore]]
 §15.3).
+
+### 16.7c Polling over SNMP
+
+*Since 6.3.4. Off as shipped, and answering nobody until a manager's address is listed.*
+
+For a monitoring system that speaks SNMP and not Prometheus or OpenTelemetry, the server has
+a **read-only SNMP agent** answering the mail MIB (RFC 2789, MTA-MIB) and the standard SNMP
+groups **from the same counters `/metrics` serves**: there is no second set of counters, and
+an object `/metrics` has no counter for is answered `noSuchObject`, not made up. It speaks
+**SNMPv3 with the User-based Security Model for one user, at authPriv only** -
+HMAC-SHA-256 authentication and AES-128 privacy - and, as an option that stays off even when
+the agent is on, SNMPv2c. SNMPv1 is not answered, a Set is answered `noAccess`, and nothing is
+ever sent unasked: no traps, no informs
+([Snmp.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Snmp.md)).
+
+| Setting (`hm_settings`) | REST key | Default | What it means |
+|---|---|---|---|
+| `SnmpEnabled` | `snmp_enabled` | off | The whole agent. Off, no socket is opened |
+| `SnmpPort` | `snmp_port` | `161` | The UDP port |
+| `SnmpBindAddress` | `snmp_bind_address` | empty, every address | Bind it to `127.0.0.1` for a local collector, or to an address on a management network |
+| `SnmpAllowedAddresses` | `snmp_allowed_addresses` | empty | Addresses and CIDR ranges, at most 64. **Empty answers nobody.** Name the managers one by one: UDP does not prove a source address |
+| `SnmpV3User` | `snmp_v3_user` | empty | The one SNMPv3 user |
+| `SnmpV3AuthPassword`, `SnmpV3PrivPassword` | `snmp_v3_auth_password`, `snmp_v3_priv_password` (write-only) | empty | 8 to 64 ASCII characters each |
+| `SnmpV2cEnabled`, `SnmpV2cCommunity` | `snmp_v2c_enabled`, `snmp_v2c_community` (write-only) | off, empty | SNMPv2c. The community crosses the network in the clear; an answer is never more than eight times its request, so the agent is no amplifier |
+| `SnmpContact`, `SnmpLocation` | `snmp_contact`, `snmp_location` | empty | `sysContact` and `sysLocation` |
+
+The settings are rows of `hm_settings`, on `/api/v1/settings` (the server group), the Control
+Deck's **Settings** page under **Server** and `hmctl settings`, and as `HM_PROPERTY_Snmp...` in
+the environment. **There is no COM property and no Control Panel page** for any of them. Each
+is read when the agent starts - at the next service start or *Reinitialize* - so a save waits
+for that. The passwords and the community are stored protected, never read back, and **not
+carried by a backup**: enter them again after a restore. Its enterprise arc is RFC 5612's
+documentation number, not one registered to this project.
+
+On the manager, with Net-SNMP 5.9 or later and the credentials in `~/.snmp/snmp.conf`
+(`defSecurityLevel authPriv`, `defAuthType SHA-256`, `defPrivType AES`):
+
+```console
+$ snmpget mail.example.com SNMPv2-MIB::sysUpTime.0 1.3.6.1.2.1.28.1.1.3.1
+$ snmpwalk mail.example.com 1.3.6.1.2.1.28
+```
+
+If another program holds the port - the operating system's own SNMP service, on Windows or
+Linux, listens on 161 when it is installed - the agent logs **HM7420** and the server runs on
+without it. On Linux the packaged unit's `CAP_NET_BIND_SERVICE`, which it has for port 25,
+lets it bind 161. A container publishes it as UDP (`-p 161:161/udp`), and each container
+needs a host name of its own, since two started with one fixed host name are one SNMP
+engine.
 
 ### 16.8 The Diagnostics self-test
 
@@ -867,7 +915,7 @@ $m = Invoke-RestMethod http://127.0.0.1:9100/metrics
 
 ### 16.9a Watching the server from a shell
 
-*In the tree since 15 September 2026, unreleased — a reader on 6.3.3 has neither client.*
+*Since 6.3.4 — a reader on 6.3.3 has neither client.*
 
 Two command-line clients speak the REST API, so a check that used to need a Control Panel
 or a COM script is now a line in a shell. `hmctl` is one Python 3 file that the Linux
@@ -894,8 +942,8 @@ Prometheus scrape, use `/metrics` as this page describes it.
 
 The browser **Control Deck** at `/` reads the same things without a shell — the log list
 with any file's last 200 or 2,000 lines, the server-wide settings, the certificates and the
-rules — and since 15 September 2026 (in the tree, unreleased) it does so in twenty
-languages as well as English. In the tree after 6.3.3 it also has the **Reports** and
+rules — and since 6.3.4 it does so in twenty
+languages as well as English. Since 6.3.4 it also has the **Reports** and
 **Audit trail** views described above.
 
 ### 16.10 Verified against the code
@@ -958,5 +1006,10 @@ schema 6062). The suite there has 3,390 `[Test]` attributes (2,302 at 6.3.3); th
 last ran on the tree of 17 September (1,725 results, 1,439 passed, 286 skipped, none failed)
 and has not run since its CI host became unavailable on 18 September. The rest of this page
 was not re-read line by line.
+
+**Brought up to 6.3.4 (master `92b8f9f63`) on 26 September 2026**: the labels now say what
+is in 6.3.4, the metric families were counted again (38 `# TYPE` names, as at `540347500`),
+the alert conditions are still the eleven the create scripts seed, and §16.7c is new, from
+`hmailserver/docs/Snmp.md`. The Windows suite at that commit has 3,698 `[Test]` attributes.
 
 ---

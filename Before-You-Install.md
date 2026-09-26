@@ -4,14 +4,15 @@
 > 6.2.28 source tree. The Control Panel's pages are grouped differently now, so the paths
 > below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
-> since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
+> since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. The
-> Linux, container and first-hour notes were added against the tree after 6.3.3 (master
-> 540347500) on 24 September 2026.
+> Linux, container, service-account, secure-defaults and first-hour notes describe 6.3.4, the
+> latest release (26 September 2026, schema 6103), checked against master 92b8f9f63.
 
 > **Not Windows?** Since 6.3.0 the server itself also runs on **Linux**, on x86-64 and
-> AArch64, from a `.deb`, an `.rpm` or an AppImage on the release page, and as a
-> **container** built from the `.deb`. Everything on this page about DNS, the IP address,
+> AArch64, and as a **container** built from the `.deb`. 6.3.4 carries the x86-64 `.deb`
+> and `.rpm` only; the AArch64 packages and the AppImages are 6.3.3's
+> ([[Installing on Linux]] has the links). Everything on this page about DNS, the IP address,
 > port 25, the PTR record and the host name applies unchanged; section 3.1 and the
 > built-in database do not. A Linux server keeps its data in **PostgreSQL or MariaDB**
 > (there is no built-in database there), has no Control Panel and no COM, and is
@@ -66,6 +67,7 @@ or later, 64-bit.
 | Elevation | Administrator | `section_setup.iss`, `PrivilegesRequired=admin` | Setup will not proceed: it creates a Windows service and writes to `HKLM` |
 | .NET 10 Desktop Runtime | Installed automatically when missing | bundled `windowsdesktop-runtime-10.0-win-x64.exe`, `section_files_64.iss` | Without it `DBSetup`, `DBSetupQuick` and `DBUpdater` cannot run, so the database is never created and the service starts against nothing |
 | Visual C++ runtime | Shipped app-local (v145) | `Microsoft.VC145.CRT\*` copied into `{app}\Bin` | Nothing to install — but never replace those DLLs with older ones; the service crashes on startup |
+| The service's account | `NT SERVICE\hMailServer` for a new installation since 6.3.4, or LocalSystem if the installer's page is answered so; an upgrade keeps what it had | the installer's *Service account* page, `/serviceaccount=` | The virtual account reaches only the folders it is granted. Plan the data, log and backup folders inside the program folder, or approve them for the service when the installer asks; SQL Server with Windows authentication on the same machine needs a login for `NT SERVICE\hMailServer` first ([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)) |
 | RAM | 2 GB minimum, more for a busy server | operational guidance | Thrashing under load. Nothing enforces it |
 | Uptime | Always on | operational reality | A mail server that is asleep is a mail server that is losing mail |
 
@@ -173,10 +175,20 @@ on **Connections & protocols → TCP/IP ports**. Full detail in [[Ports Referenc
 > directly. You can still run hMailServer and relay outbound mail through a smart host
 > ([[Routes and Relays]]), but inbound mail will not reach you.
 
-**Setup itself checks three of these ports.** `InitializeSetup` calls `CheckPorts()` from
-the bundled `ISC.DLL` and, when 25, 110 or 143 are already listening while the hMailServer
-service is *not* running, tells you another mail server is on the machine. It is a warning,
-not a refusal — but ignore it and two servers will fight over port 25.
+**Setup itself checks three of these ports.** `InitializeSetup` calls `CheckPorts()`, a
+WinSock bind test in the installer's own code (the unsigned `ISC.DLL` it used to call was
+removed on 11 September 2026), and, when 25, 110 or 143 are already in use while the
+hMailServer service is *not* running, tells you another mail server is on the machine. It is
+a warning, not a refusal — but ignore it and two servers will fight over port 25.
+
+**What a new installation starts with on these ports** *(since 6.3.4)*. The installer
+gives a database it created a self-signed certificate, offers STARTTLS on 25, 587, 110 and
+143, and requires TLS for authentication on the Internet IP range, so a mail client on
+another machine must start TLS before it sends a password; the webmail or a script on the
+server itself is unaffected, and mail from other servers is taken with or without TLS as
+before. Mail clients warn about the self-signed certificate until you replace it with one
+from ACME or your own ([[Encryption and Certificates]]). An upgraded server keeps its
+listeners and ranges as they were ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
 
 ### 3.4 Reverse DNS (PTR)
 
@@ -216,13 +228,20 @@ for the host, database name and credentials.
 | Database | `[Database] Type` in the INI | Good for | What is bundled | What you must have first |
 |---|---|---|---|---|
 | **Built-in (SQL Server Compact 4.0 SP1)** | `MSSQLCE` | Getting started; small installations | `SSCERuntime_x64-ENU.msi`, installed by setup | Nothing. This is the default |
-| **MySQL / MariaDB** | `MYSQL` | Most production use | MariaDB Connector/C 3.4.9 as `Bin\libmysql.dll`, plus its authentication plugins under `Bin\plugin\` | A reachable server, an empty database, and a user that may create tables |
+| **MySQL / MariaDB** | `MYSQL` | Most production use | MariaDB Connector/C 3.4.9 as `Bin\libmysql.dll`, plus its authentication plugins under `Bin\plugin\` | A reachable server - MySQL 5.7.9 or MariaDB 10.2.2 or later, since every table is `utf8mb4` from 6.3.4 - an empty database, and a user that may create tables |
 | **Microsoft SQL Server** | `MSSQL` | Windows shops that already run it | Nothing — uses the OS's own data stack | The same, including Express edition |
 | **PostgreSQL** | `PostgreSQL` | Larger installations | `libpq` from PostgreSQL 18.3 | The same |
 
 (Type strings from `IniFileSettings.cpp:129-136`; bundled clients from
 `installation/section_files_common.iss` and `section_files_64.iss`. Versions cross-checked
 in [[Third-Party Binaries]].)
+
+**Encryption to the database** *(since 6.3.4)*: MySQL and MariaDB are reached over TLS
+whenever the database server offers it, the certificate unchecked; SQL Server through the
+Microsoft OLE DB Driver (MSOLEDBSQL) encrypts the whole session; PostgreSQL is as it was.
+`[Database] TlsMode=verify-full` with `TlsCaFile` requires TLS and checks the certificate
+([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). Before 6.3.4 a MySQL or
+MariaDB connection through the bundled client was never encrypted.
 
 **If in doubt, take the built-in database.** You can migrate later — see
 [[Migrating the Database Backend]] — and for anything up to a few dozen mailboxes it is
@@ -259,6 +278,13 @@ another machine; it falls back to the legacy Blowfish scheme (`1`) only when
 `ProtectStoredSecretsWithDPAPI` is turned off. That machine scope matters for
 [[Backup and Restore]]: a restored INI on a *different* machine cannot decrypt it.
 
+**Plan where the stored-secrets key will be kept** *(since 6.3.4)*. A new installation
+makes a key that seals each account's second factor and the secret settings in the
+database, and keeps it in `hMailServer.INI` alone - never in the database or a backup. The
+installer asks you to export it; keep that file with the database backups, stored apart from
+them, or a database restored on another machine opens none of those secrets
+([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+
 ### 3.6 Decide your host name
 
 Pick the name your mail server will be known by — conventionally `mail.yourcompany.com`.
@@ -274,7 +300,7 @@ Write it down. It is used in five places that must all agree:
 
 ### 3.7 Decide what kind of server it is
 
-*In the tree after 6.3.3, not yet released.* The shipped defaults suit one kind of
+*Since 6.3.4.* The shipped defaults suit one kind of
 deployment, and the thirty or so settings that make a server a different kind used to be
 found one page at a time. A **setting profile** is those settings, named, and the installer
 offers four on its last page, for a new installation only:
@@ -289,14 +315,13 @@ offers four on its last page, for a new installation only:
 **None** - the shipped settings - is chosen until you pick another, and a silent install
 takes `/profile=NAME`. A profile shows the difference from this server before it changes
 anything, saves what it replaces and can be put back, so it can equally be chosen later
-from the Control Panel's **Setting profiles** page or the Control Deck's checklist. The
-installer's page has been written and read but not yet run in a built installer, so the
-Control Panel and the Deck are the proven way. [[Profiles and Environment]] has what each
-profile sets.
+from the Control Panel's **Setting profiles** page or the Control Deck's checklist.
+[[Profiles and Environment]] has what each profile sets.
 
 After the installation, a **first-hour checklist** the server judges for itself - a
-profile, a domain, an account, TLS on the submission port, SPF, DKIM, DMARC, a backup
-destination and a second factor for the administrator - is the Control Deck's *Checklist*
+profile, a domain, an account, TLS on the submission port, passwords only over TLS, SPF,
+DKIM, DMARC, a backup destination, a second factor for the administrator, the stored-secrets
+key and the account the service runs as - is the Control Deck's *Checklist*
 view and heads the Control Panel's *External setup* page and its dashboard's "needs
 attention" card. The Deck's checklist and the Control Panel's Welcome page also carry a
 button that makes a throwaway `example.test` domain to learn on
@@ -305,7 +330,8 @@ button that makes a throwaway `example.test` domain to learn on
 ### Pre-flight checklist
 
 - [ ] Windows machine, 64-bit, build 14393 or newer, always on - or a Linux machine on
-      x86-64 or AArch64 with PostgreSQL or MariaDB to hand ([[Installing on Linux]])
+      x86-64 (AArch64 from 6.3.3's packages or a build of your own) with PostgreSQL or
+      MariaDB to hand ([[Installing on Linux]])
 - [ ] Administrator access to the machine
 - [ ] Domain name with DNS access
 - [ ] Static public IP
@@ -318,7 +344,11 @@ button that makes a throwaway `example.test` domain to learn on
 - [ ] Antivirus exclusions planned for `Data\`, `Database\` and `Temp\`
 - [ ] An administrator password chosen and in your password manager — setup asks for it, it
       must be at least five characters, and it is the master password for the whole server
-- [ ] In the tree after 6.3.3: the kind of server it is (§3.7), if not the shipped defaults
+- [ ] The kind of server it is (§3.7), if not the shipped defaults
+- [ ] The service's account: `NT SERVICE\hMailServer` for a new installation, unless something
+      it would need - a folder outside the program folder, SQL Server with Windows
+      authentication - is planned for first (§3.1)
+- [ ] Somewhere to keep the exported stored-secrets key, apart from the database backups (§3.5)
 
 Next: [[Installing hMailServer]].
 
