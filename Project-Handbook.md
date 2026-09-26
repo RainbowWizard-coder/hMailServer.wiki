@@ -390,8 +390,8 @@ not run as written until the chain moves, which is planned roadmap work and not 
 built and Authenticode-signed by hand outside that chain, and published as a GitLab release on
 26 September 2026 with no Sigstore bundle. Since 14 September
 2026 no approval is required, and since 24 September 2026 commits are made as Christopher Holloway;
-a tree that has passed the gate lands on `master` by fast-forward, with no pull request. [[Release
-Process]] copies RELEASE.md as it is now, status note and all; the outline below is RELEASE.md on
+a tree that has passed the gate lands on `master` by fast-forward, with no pull request.
+[[Release Process]] copies RELEASE.md as it is now, status note and all; the outline below is RELEASE.md on
 4 September 2026.
 
 The thirteen ordered steps of RELEASE.md (source: RELEASE.md:6-153, doc, with script facts checked in code):
