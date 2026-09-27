@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`, and brought up the same day to the repository document as batch40 changes it: the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history; and to the tag v6.3.4 (8adce850a), the release, which names CalDAV as 6.3.4's; the note marked *Now* under *The nightly job* is this wiki's, saying what starts it.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`, and brought up the same day to the repository document as batch40 changes it: the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history; and to the tag v6.3.4 (51e2dbda0), the release, which names CalDAV as 6.3.4's; the note marked *Now* under *The nightly job* is this wiki's, saying what starts it.
 
 
 Fuzzing the parsers

@@ -2,7 +2,7 @@
 
 > Written on 24 September 2026 from the root README's *Administration* section,
 > `hmailserver/docs/DeckParity.md` (the census a checker regenerates from the sources) and the
-> operator documents it names, and brought up to **6.3.4, the latest release (26 September 2026,
+> operator documents it names, and brought up to **6.3.4, the latest release (27 September 2026,
 > schema 6104)**, on 26 September 2026. What is marked *since 6.3.4* is in 6.3.4 and not in 6.3.3.
 
 The **Control Deck** is the browser administration page: the front end of the REST API, served

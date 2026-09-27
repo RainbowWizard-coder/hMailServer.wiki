@@ -2,7 +2,7 @@
 
 > Written on 24 September 2026 from `hmailserver/docs/PasskeysAndSingleSignOn.md`, `Scim.md`,
 > `AccountRecovery.md`, `DevicesAndSessions.md`, `Roles.md` and `PasswordBreachCheck.md`, and
-> brought up to **6.3.4, the latest release (26 September 2026, schema 6104)**, on 26 September
+> brought up to **6.3.4, the latest release (27 September 2026, schema 6104)**, on 26 September
 > 2026. Apart from the second factor, the password policy and app passwords (§1), **everything on
 > this page is new in 6.3.4.**
 

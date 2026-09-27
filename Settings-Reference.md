@@ -39,7 +39,7 @@ key, the deepest level it may be set at and its name in the environment; and **1
 added to the file, and it is a bootstrap key: `[Database] UpgradeOnStart` (section 5).
 
 **Re-checked on 26 September 2026 at `92b8f9f63` (schema 6103, `Constants.h:1205`), and at the tag
-v6.3.4 (`8adce850a`), the latest release, at schema 6104: the `[Settings]` keys are the same 241 again**, with `UseLanguage`
+v6.3.4 (`51e2dbda0`), the latest release, at schema 6104: the `[Settings]` keys are the same 241 again**, with `UseLanguage`
 read per call, and `IniSettingsBaseline.h` still lists 241 - 211 applied at once, 28 at a
 reinitialise, 2 at a restart. Three keys were added to the file outside `[Settings]`, each read before
 the database can be: `[Database] TlsMode` and `TlsCaFile` (section 5, database TLS) and `[Security]

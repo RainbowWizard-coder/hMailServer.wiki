@@ -1,6 +1,6 @@
 # Upgrading hMailServer
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4, the latest release (26 September 2026, schema 6104), from master 92b8f9f63 and, for what the release's last batch changed - step 6104, the installer's `HM_ADMIN_PASSWORD`, the download links and the checks of a download - from the tag v6.3.4 (8adce850a), with its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`; §18.4c is what is particular to upgrading to 6.3.4.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4, the latest release (27 September 2026, schema 6104), from master 92b8f9f63 and, for what the release's last batch changed - step 6104, the installer's `HM_ADMIN_PASSWORD`, the download links and the checks of a download - from `8adce850a`, the commit the tag v6.3.4 was first made on, with its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`, all of it the same at the tag, `51e2dbda0`; §18.4c is what is particular to upgrading to 6.3.4.
 
 
 ### 18.1 How upgrades work
@@ -344,7 +344,7 @@ a restart is still a restart, and the listeners are closed while the binary is r
 
 #### 18.4c Upgrading to 6.3.4
 
-6.3.4 (26 September 2026, build 43, schema 6104) is the first release built after GitHub
+6.3.4 (27 September 2026, build 43, schema 6104) is the first release built after GitHub
 suspended the project's account, and it is upgraded to differently from every release
 since 6.2.28.
 

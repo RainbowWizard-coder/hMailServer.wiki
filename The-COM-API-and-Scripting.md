@@ -1,6 +1,6 @@
 # The COM API and Scripting
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28; what 6.3.4 adds to the object model (section 23.3a, and the notes in 23.1, 23.2 and 23.3) was read from the IDL at master `540347500` on 24 September 2026 and again at `92b8f9f63` on 26 September 2026 (the tag v6.3.4, `8adce850a`, changes only a help string in it), which is also where the event-script sections (23.6 to 23.10) were brought up to date for the JScript escaping fix and the JavaScript engine of the Linux builds. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28; what 6.3.4 adds to the object model (section 23.3a, and the notes in 23.1, 23.2 and 23.3) was read from the IDL at master `540347500` on 24 September 2026 and again at `92b8f9f63` on 26 September 2026 (the tag v6.3.4, `51e2dbda0`, changes only a help string in it), which is also where the event-script sections (23.6 to 23.10) were brought up to date for the JScript escaping fix and the JavaScript engine of the Linux builds. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
 
 hMailServer exposes a full **COM API**. Anything the Control Panel can do, a script
@@ -529,7 +529,9 @@ may. The same shape was open to a remote POP3 server through the UID it answers
 refuses a delivery with and the failed recipient's address (`OnDeliveryFailed`), each on
 a JScript server with that handler. The code was there in every release from 6.0.0 to
 6.3.3. VBScript servers were not open through a password, a UID or an error text, and
-the Linux builds had no script engine.
+the Linux builds had no script engine. The flaw is CVE-2026-100741 (CVSS 3.1 base score
+9.8); the project's [issue #43](https://gitlab.com/Progressiverobot/hmailserver/-/issues/43)
+is its public record.
 
 Since 6.3.4 (commit `5a3de9001`) every JScript value is escaped in one helper
 (`ScriptServer::EscapeForJScriptLiteral`): the backslash first, then both quotes, CR,

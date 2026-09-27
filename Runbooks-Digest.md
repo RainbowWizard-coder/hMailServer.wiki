@@ -12,7 +12,7 @@ What each runbook in the repository covers, its procedures and prerequisites, an
 > and the checks it does not run are run by hand ([[Contributing]]).
 
 
-Scope: the thirteen files `hmailserver/docs/` held on 4 September 2026; the documents added since are listed, not digested, under *The documents added since* in section 0, and the figures the page quotes were brought up to master `540347500` on 24 September 2026, and to `92b8f9f63` on 26 September 2026; the release, 6.3.4 (26 September 2026, schema 6104), is the tag v6.3.4 (`8adce850a`), which adds a last batch to that tree, and the schema, suite and document counts below are the tag's. Checked against the working tree at branch `server-fixes-wave` (HEAD 4d5da3f) on 2026-09-04; sections 1, 2, 6, 6a, 7, 8, 10, 12a and 13 re-checked against master 40ae9491d (the tree 6.2.28 was cut from later that day) on 2026-09-08. Paths below are relative to the repository root `c:/Users/chris/Documents/projects/hmailserver/`. Where a doc claim disagrees with the code, the code wins and the disagreement is listed under "Stale or wrong in the doc" for that document and again in the summary at the end.
+Scope: the thirteen files `hmailserver/docs/` held on 4 September 2026; the documents added since are listed, not digested, under *The documents added since* in section 0, and the figures the page quotes were brought up to master `540347500` on 24 September 2026, and to `92b8f9f63` on 26 September 2026; the release, 6.3.4 (27 September 2026, schema 6104), is the tag v6.3.4 (`51e2dbda0`), which adds a last batch to that tree, and the schema, suite and document counts below are the tag's. Checked against the working tree at branch `server-fixes-wave` (HEAD 4d5da3f) on 2026-09-04; sections 1, 2, 6, 6a, 7, 8, 10, 12a and 13 re-checked against master 40ae9491d (the tree 6.2.28 was cut from later that day) on 2026-09-08. Paths below are relative to the repository root `c:/Users/chris/Documents/projects/hmailserver/`. Where a doc claim disagrees with the code, the code wins and the disagreement is listed under "Stale or wrong in the doc" for that document and again in the summary at the end.
 
 ---
 
@@ -352,7 +352,7 @@ converting an existing fetch account.
 - Warning: never run against production — authenticates as Administrator, binds live ports, wipes data (source: :17-18)
 
 ### Pieces and steps (verified)
-- Suite size: 2,302 `[Test]` attributes at v6.3.3, 3,390 at master `540347500` (24 September 2026) 3,698 at `92b8f9f63` and **3,809 in 6.3.4** (the tag; the same grep), whose gates run in two halves on two benches. When this line was written: 2127 ("roughly 2,000" in the doc since 6.2.28; the 6.2.28 release run reported 2,127 tests, 2,119 passed, 8 skipped) (source: `grep -rn "^\s*\[Test\]" hmailserver/test/RegressionTests --include=*.cs | wc -l` at f088336c2; v6.2.28 body)
+- Suite size: 2,302 `[Test]` attributes at v6.3.3, 3,390 at master `540347500` (24 September 2026) 3,698 at `92b8f9f63` and **3,811 in 6.3.4** (the tag; the same grep), whose gates run in two halves on two benches. When this line was written: 2127 ("roughly 2,000" in the doc since 6.2.28; the 6.2.28 release run reported 2,127 tests, 2,119 passed, 8 skipped) (source: `grep -rn "^\s*\[Test\]" hmailserver/test/RegressionTests --include=*.cs | wc -l` at f088336c2; v6.2.28 body)
 - Step 1: `build/build.ps1 -Configuration Release`, then `build/post-build.ps1 -Configuration Release` (self-elevates via `Start-Process powershell -Verb runAs`); service must point at `hmailserver\source\Server\hMailServer\x64\Release\hMailServer.exe` (source: build/post-build.ps1:8-9,17; preflight-tests.ps1:36-44)
 - Preflight check 1 reads the service `PathName`; recovery text: "post-build.ps1, re-apply the sc sdset AU grant, then delete HKLM\SOFTWARE\hMailServer in BOTH /reg:32 and /reg:64" (source: preflight-tests.ps1:42-44)
 - Preflight check 2: `reg query "HKLM\SOFTWARE\hMailServer" /v InstallLocation` in both views must FAIL (source: preflight-tests.ps1:54-59)
@@ -418,7 +418,7 @@ converting an existing fetch account.
 - Exclude `fuzz\` from AV real-time scanning; do not run on the mail server; a stack-overflow in `hm_fuzz::ExerciseBody` is a harness limit, not a finding (source: Fuzzing.md:249-259,290-295)
 
 ### Stale or wrong in the doc
-- Doc's suite count was corrected in 6.2.28 and is no longer stale: "over 2,000 tests as of September 2026", against 2,127 run in the 6.2.28 gate (2127 `[Test]` attributes then; 3,809 in 6.3.4) — and the doc itself says treat it as a floor (source: Fuzzing.md:57-58; v6.2.28 body).
+- Doc's suite count was corrected in 6.2.28 and is no longer stale: "over 2,000 tests as of September 2026", against 2,127 run in the 6.2.28 gate (2127 `[Test]` attributes then; 3,811 in 6.3.4) — and the doc itself says treat it as a floor (source: Fuzzing.md:57-58; v6.2.28 body).
 - Doc does not mention `fuzz/README.md`, `fuzz/dict/`, `fuzz/findings/` or `make-corpus.ps1` by name (only "regenerates the seed corpus").
 
 ---

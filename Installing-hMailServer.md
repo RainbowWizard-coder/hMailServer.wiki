@@ -8,9 +8,9 @@
 > [[Settings Reference]], which is generated from the code, the reference is right. The
 > profile page, the service-account page, the secure defaults of a new installation, the
 > stored-secrets key, the first-hour checklist and the upgrade notes were checked against
-> 6.3.4, the latest release (26 September 2026, schema 6104), in its installer script at
+> 6.3.4, the latest release (27 September 2026, schema 6104), in its installer script at
 > master 92b8f9f63, and the administrator password's hand-off, the download links and the
-> checks of a download against the tag v6.3.4 (8adce850a), the release.
+> checks of a download against the tag v6.3.4 (51e2dbda0), the release.
 
 Everything on this page is drawn from the installer script itself — `hmailserver/installation/`,
 an Inno Setup project whose logic lives in `hMailServerInnoExtension.iss`. Where a claim
@@ -23,7 +23,7 @@ Work through [[Before You Install]] first.
 
 Get `hMailServer-6.3.4-x64.exe` from the
 [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest) - 6.3.4, published on
-26 September 2026 - or by the link that always fetches the latest installer:
+27 September 2026 - or by the link that always fetches the latest installer:
 <https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
 GitLab picks that release by date and has no pre-release flag, so the project's own download link,
 <https://updates.progressiverobot.com/download/hMailServer-x64.exe>, always leads to the newest stable

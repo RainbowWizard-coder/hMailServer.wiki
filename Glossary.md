@@ -277,10 +277,10 @@ flowchart LR
 | **CodeQL** | GitHub's static analysis. It analysed the C# on every push and pull request, and the C++ on pushes, weekly and on demand, and from a change of 18 September 2026 on pull requests too. It is a GitHub Actions workflow, which has not run for the project since GitHub suspended its account that day. The project's own `.gitlab-ci.yml` defines cppcheck, clang-tidy, Semgrep, Trivy and OSV jobs in its place, not yet blocking, and not CodeQL | [[Project Handbook]] |
 | **Fuzzing** | Feeding a parser malformed input at high speed to find crashes | [[Fuzzing]] |
 | **Negative control** | A new test built to *fail* against the pre-fix binary, proving it actually tests the fix | [[Release Process]] step 3 |
-| **Regression gate** | The full run on the exact binary being shipped - 2,302 tests in 6.3.3, 3,809 in 6.3.4 (`[Test]` in `hmailserver/test/RegressionTests` at the tag), run in two halves on two benches. Any later change voids it | [[Regression Test Environment]] |
+| **Regression gate** | The full run on the exact binary being shipped - 2,302 tests in 6.3.3, 3,811 in 6.3.4 (`[Test]` in `hmailserver/test/RegressionTests` at the tag), run in two halves on two benches. Any later change voids it | [[Regression Test Environment]] |
 
 ---
 
-*hMailServer 6.3.4, the latest release (26 September 2026) — maintained by Christopher Holloway / Progressive Robot Ltd.
+*hMailServer 6.3.4, the latest release (27 September 2026) — maintained by Christopher Holloway / Progressive Robot Ltd.
 Licensed under AGPL-3.0. Source and issue tracker:
 <https://gitlab.com/Progressiverobot/hmailserver>*

@@ -1,7 +1,7 @@
 # Rooms and Equipment
 
 > Written on 26 September 2026 from `hmailserver/docs/RoomsAndEquipment.md` in **6.3.4, the latest
-> release (26 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
+> release (27 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
 > 6101), and nothing changes until an account is given a kind other than `person`.
 
 A meeting room, or a projector, has a mailbox the way it has in Exchange: it is **invited to a

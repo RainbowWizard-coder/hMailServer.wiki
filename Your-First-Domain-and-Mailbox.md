@@ -6,7 +6,7 @@
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. The
-> notes marked *since 6.3.4* describe **6.3.4, the latest release (26 September 2026, schema
+> notes marked *since 6.3.4* describe **6.3.4, the latest release (27 September 2026, schema
 > 6104)**; the page was brought up to it on 26 September 2026.
 
 

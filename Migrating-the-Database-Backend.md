@@ -1,7 +1,7 @@
 Migrating to a different database backend
 =========================================
 
-> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (8adce850a), the release, has it: an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's.
+> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's.
 
 How to move an existing installation from one of the four supported databases to
 another - in practice, off **SQL Server Compact**, which the installer still

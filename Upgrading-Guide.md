@@ -1,7 +1,7 @@
 Upgrading
 =========
 
-> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (8adce850a), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
+> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
 
 How to move an existing hMailServer installation to this fork, or from one release
 of it to the next, and what the database upgrade actually does. Written because the
@@ -693,7 +693,7 @@ page were wrong and have been corrected:
 The repository text was re-copied from master 540347500 on 24 September 2026, which brought
 *An upgrade without a window*, from master 92b8f9f63 on 26 September 2026, which brought the
 service account, the stored-secrets key, the COM `Save()` rule and MySQL's `utf8mb4` step, and
-from the tag v6.3.4 (8adce850a) the same day, which brought the installer's `HM_ADMIN_PASSWORD`,
+from `8adce850a` the same day, the commit the tag v6.3.4 was first made on - the document is the same at the tag, 51e2dbda0 - which brought the installer's `HM_ADMIN_PASSWORD`,
 the named lock on MySQL and MariaDB and the probe at step 6041; this page keeps its correction of the `hm_adsynchronization`
 example, which the repository document does not yet have.
 

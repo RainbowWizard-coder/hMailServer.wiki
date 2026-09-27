@@ -4,7 +4,7 @@
 > `/usr/bin/hmctl`. The Windows installer carries neither client; on Windows, take them from the
 > repository (`hmailserver/source/Tools/Cli/`).
 
-> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (8adce850a), the release; one note under *What it does not carry* is this wiki's own addition.
+> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; one note under *What it does not carry* is this wiki's own addition.
 
 Administering the server from a command line
 ============================================

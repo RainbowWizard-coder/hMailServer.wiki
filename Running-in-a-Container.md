@@ -12,8 +12,8 @@ Running in a Container
 > builds the image without pushing it, and publishing it is the release chain's work still
 > to do. The x86-64 `.deb` the image is made from is on every GitLab release, 6.3.4's included
 > ([latest](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb);
-> `https://updates.progressiverobot.com/download/hmailserver_amd64.deb` once that site
-> serves HTTPS), so until an image is published on GitLab, build it yourself - see
+> `https://updates.progressiverobot.com/download/hmailserver_amd64.deb`, which always leads to
+> the newest stable release's), so until an image is published on GitLab, build it yourself - see
 > [Building the image yourself](#building-the-image-yourself) - and put your own tag
 > wherever this page, the Compose file and the chart say `registry.gitlab.com/...` or `ghcr.io/...`.
 

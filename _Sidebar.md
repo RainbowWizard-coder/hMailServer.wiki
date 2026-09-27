@@ -81,7 +81,7 @@
 ---
 
 **About this wiki**
-- hMailServer 6.3.4 is the latest release (26 September 2026, schema 6104)
+- hMailServer 6.3.4 is the latest release (27 September 2026, schema 6104)
 - Pages say *since 6.3.4* where a feature is new in it
 - AGPL-3.0-or-later
 - [Repository](https://gitlab.com/Progressiverobot/hmailserver)

@@ -1,7 +1,7 @@
 # Compliance and eDiscovery
 
 > Written on 26 September 2026 from `hmailserver/docs/Discovery.md` and `PersonalData.md` in
-> **6.3.4, the latest release (26 September 2026, schema 6104)**. **Everything on this page is new
+> **6.3.4, the latest release (27 September 2026, schema 6104)**. **Everything on this page is new
 > in 6.3.4**: eDiscovery is schema 6097, and the erasure's reach into the stores beside the mailbox
 > has no schema step. Nothing here does anything until somebody opens a case or asks for an erasure.
 

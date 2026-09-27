@@ -1,6 +1,6 @@
 # Security Policy
 
-> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (8adce850a), the release, has it: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written, and the identity the releases from 6.3.5 are to carry is given, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key, and *Verifying a release* has the two commands that check a download against it; every compiled file of a release from 6.3.4 has an SBOM of its own (*Software bills of materials*); a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
+> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written, and the identity the releases from 6.3.5 are to carry is given, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key, and *Verifying a release* has the two commands that check a download against it; every compiled file of a release from 6.3.4 has an SBOM of its own (*Software bills of materials*); a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. Where the repository document dates 6.3.4 to 26 September 2026 and counts 169 findings in `.gitlab/security-exceptions.yml`, this copy gives the day GitLab published the release, 27 September 2026, and the 455 findings the file holds at the tag. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
 
 ## Supported versions
 
@@ -9,7 +9,7 @@
 | 6.3.x   | :white_check_mark: |
 | < 6.3   | :x:                |
 
-The 6.3 line is the one that receives security fixes. Its latest release is 6.3.4, published on 26 September
+The 6.3 line is the one that receives security fixes. Its latest release is 6.3.4, published on 27 September
 2026. A fix for a confirmed vulnerability ships in the next release; it is not back-ported to 6.2 or anything
 older, because there are no maintenance branches. That is less of a burden than it sounds: an upgrade in place
 keeps the configuration and the mail, and the database upgrade chain runs from every earlier hMailServer version,
@@ -429,9 +429,13 @@ fingerprint the gate prints; for a dependency the advisory's id and the package)
 not exploitable as the code stands, or waiting on an upstream fix - the GitLab user of the maintainer who read it,
 the day, and an expiry no more than a year later, after which the finding holds the release again. The file is
 the owner's (`.gitlab/CODEOWNERS`), is held to that shape on every pipeline by `build/check-release-chain.py`,
-and today accepts 169 *semgrep-sast* findings judged not exploitable, each read on 26 September 2026 by two AI
-review agents under the owner's delegation, as the file says; for those, the reviewer it names is the owner, who
-delegated the reading. A dependency finding that does not affect the project at all goes in the VEX document
+and at the tag v6.3.4 accepts 455 findings, as the file says: 169 *semgrep-sast* findings judged not exploitable,
+each read on 26 September 2026 by two AI review agents under the owner's delegation, and the 286 that held the
+release scan of batch 40 (`c76ff7e49`) - 263 *static-analysis*, 4 *semgrep* and 19 *semgrep-sast* - each read the same
+day by one AI review agent and checked by a second trying to refute it, all but one judged not a defect, the one a
+low-severity defect of `build/scan-secrets.py`, a maintainer's tool no package ships, accepted until the next batch
+fixes it; those 286 expire on 26 March 2027. For all of them, the reviewer it names is the owner, who delegated
+the reading. A dependency finding that does not affect the project at all goes in the VEX document
 instead.
 
 This holds releases, not changes: the scans run after a push, for the protected refs, and a finding a change

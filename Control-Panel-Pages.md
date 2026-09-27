@@ -1,7 +1,7 @@
 # Control Panel Pages
 
 > **The screenshots on this page predate the redesign of 15 September 2026, which is in 6.3.4, the latest
-> release (26 September 2026, schema 6104).** The redesign changed how every page is *drawn* — one page header, one card
+> release (27 September 2026, schema 6104).** The redesign changed how every page is *drawn* — one page header, one card
 > style, one field row, one dialog frame — and changed nothing about what the pages are, what they are
 > called or where they sit. Every page name, key, group and automation id below is still correct after
 > it, which is why this page was not rewritten around it; see [[The Control Panel]] section 5.3 for the

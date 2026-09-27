@@ -390,7 +390,7 @@ inputs come from the `build-inputs-1` files in the project's package registry on
 a release is to be made by the tag's GitLab pipeline, whose release jobs are written and have not run
 ([[Release Process]], *The release on GitLab*); steps 11 and 12 below are how the releases up to 6.3.3
 were made. 6.3.4 was built and Authenticode-signed by hand outside either chain, and published as a GitLab release on
-26 September 2026 with no Sigstore bundle. Since 14 September
+27 September 2026 with no Sigstore bundle. Since 14 September
 2026 no approval is required, and since 24 September 2026 commits are made as Christopher Holloway;
 a tree that has passed the gate lands on `master` by fast-forward, with no pull request.
 [[Release Process]] copies RELEASE.md as it is now, status note and all; the outline below is RELEASE.md on

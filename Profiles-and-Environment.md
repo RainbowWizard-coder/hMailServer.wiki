@@ -2,7 +2,7 @@
 
 > Written on 24 September 2026 from `hmailserver/docs/SettingsApply.md`, `SettingLevels.md`,
 > `EnvironmentConfiguration.md` and `Profiles.md`, and brought up to **6.3.4, the latest release
-> (26 September 2026, schema 6104)**, on 26 September 2026. **Everything on this page is new in
+> (27 September 2026, schema 6104)**, on 26 September 2026. **Everything on this page is new in
 > 6.3.4**, on top of the settings store of schema 6042 ([[Settings Overview]]).
 
 Four answers to four questions an administrator asks about a setting:

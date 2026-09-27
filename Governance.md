@@ -1,6 +1,6 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied on 26 September 2026 from the document as the tag v6.3.4 (8adce850a), the release, has it: the members' GitLab roles as the owner set them that day - `Progressiverobot` the only Owner and the only member with the Maintainer role or above, Zain Ul Abidin and `chrisholloway5` Developers - the two maintainers as one from Progressive Robot Ltd and one independent of it, release tags created by the `Progressiverobot` account alone, and review through merge requests from the first change after 6.3.4. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied on 26 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it: the members' GitLab roles as the owner set them that day - `Progressiverobot` the only Owner and the only member with the Maintainer role or above, Zain Ul Abidin and `chrisholloway5` Developers - the two maintainers as one from Progressive Robot Ltd and one independent of it, release tags created by the `Progressiverobot` account alone, and review through merge requests from the first change after 6.3.4. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
 
 
 Governance

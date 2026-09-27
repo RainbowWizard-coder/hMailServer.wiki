@@ -1,6 +1,6 @@
 # The Webmail
 
-> Written on 24 September 2026 and brought up to **6.3.4, the latest release (26 September
+> Written on 24 September 2026 and brought up to **6.3.4, the latest release (27 September
 > 2026, schema 6104)**, on 26 September 2026, from the root README's *Self-service portal and
 > webmail* and the operator documents under `hmailserver/docs` that each section links. What
 > is marked *6.3.4* is in 6.3.4 and not in 6.3.3.
@@ -84,7 +84,7 @@ beside or below it, a compose window docked at the bottom right, and settings be
 What 6.3.4 adds
 ---------------
 
-*Everything in this section came in 6.3.4, published 26 September 2026.* Each row links the
+*Everything in this section came in 6.3.4, published 27 September 2026.* Each row links the
 repository document that describes it in full.
 
 ### Reading and organising

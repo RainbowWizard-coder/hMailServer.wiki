@@ -6,7 +6,7 @@ Installing on Linux
 > 6.3.3 every release carried a `.deb`, an `.rpm` and an AppImage for x86-64
 > and AArch64, built by the tag's own GitHub workflow. **6.3.4, the
 > [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
-> (26 September 2026, schema 6104), carries the x86-64 `.deb` and `.rpm` only**: it was
+> (27 September 2026, schema 6104), carries the x86-64 `.deb` and `.rpm` only**: it was
 > built by hand after GitHub's suspension, with no ARM machine to build on, and the tool the
 > AppImage is made with is published only on GitHub. For AArch64, or for an AppImage, take
 > 6.3.3's, or build from source as below.
@@ -15,7 +15,7 @@ Installing on Linux
 > This page says exactly how far that goes: what is packaged, what is proven, what is not
 > there yet, and how a Linux installation is administered without a Control Panel. Every
 > claim on it was checked against the tree that day, and brought up to 6.3.4 (master
-> 92b8f9f63, and the tag v6.3.4, 8adce850a, for the schema and the checks of a download) on
+> 92b8f9f63, and 8adce850a, the commit the tag v6.3.4 was first made on, for the schema and the checks of a download, which are the same at the tag, 51e2dbda0) on
 > 26 September 2026; section 5 of
 > [Roadmap2](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md#5-the-linux-port-beyond-compiling),
 > *The Linux port beyond compiling*, is the running record of the rows still open, and the
@@ -114,9 +114,9 @@ followed by `hmailserver_amd64.deb` or `hmailserver.x86_64.rpm`. GitLab picks th
 date and has no pre-release flag, so the project's own download links,
 `https://updates.progressiverobot.com/download/hmailserver_amd64.deb` and
 `/download/hmailserver.x86_64.rpm`, always lead to the newest stable release's file instead,
-never a pre-release's; **they work once that site serves HTTPS**
-([issue #30](https://gitlab.com/Progressiverobot/hmailserver/-/issues/30)), and until then the
-addresses above do. The AArch64 packages and
+never a pre-release's. The site has served HTTPS since 26 September 2026
+([issue #30](https://gitlab.com/Progressiverobot/hmailserver/-/issues/30)), and on 27 September 2026
+both addresses led to 6.3.4's packages. The AArch64 packages and
 the AppImages have none while the latest release lacks them: the links in the table are
 6.3.3's own, `https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/`
 followed by `hmailserver_arm64.deb`, `hmailserver.aarch64.rpm`,
@@ -694,7 +694,7 @@ section, which is where the current state lives.
 
 | Gap | What it means for you |
 |---|---|
-| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error`, on GitHub Actions until GitHub became unavailable to the project on 18 September 2026; since 25 September 2026 `.gitlab-ci.yml` gives it a job, `linux-suite`, written to run it whole on the project's own runner for `master`, `batch*` branches and release tags, which had not yet run when ContinuousIntegration.md was written. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,809 tests in 6.3.4 (2,302 in 6.3.3) |
+| **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error`, on GitHub Actions until GitHub became unavailable to the project on 18 September 2026; since 25 September 2026 `.gitlab-ci.yml` gives it a job, `linux-suite`, written to run it whole on the project's own runner for `master`, `batch*` branches and release tags, which had not yet run when ContinuousIntegration.md was written. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,811 tests in 6.3.4 (2,302 in 6.3.3) |
 | **AArch64 on hardware, and in 6.3.4** | CI built and installed the packages on an ARM runner until GitHub became unavailable on 18 September 2026; nobody has installed one on ARM hardware by hand yet, and 6.3.4 has no AArch64 package or AppImage at all |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |

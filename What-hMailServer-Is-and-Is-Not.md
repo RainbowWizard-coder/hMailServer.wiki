@@ -1,6 +1,6 @@
 # What hMailServer Is and Is Not
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to **6.3.4, the latest release (26 September 2026, schema 6104)** on 26 September 2026; what came in 6.3.4 says so where the version matters.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to **6.3.4, the latest release (27 September 2026, schema 6104)** on 26 September 2026; what came in 6.3.4 says so where the version matters.
 
 
 hMailServer is a **mail server** — the software that owns an email domain. When someone
@@ -97,7 +97,7 @@ record-by-record table and the symptom you actually see when each one is missing
   them read right to left with the page mirrored - and a phone layout that installs as
   an app. *(6.3.3, published 15 September 2026: rebuilt to the shape of Gmail and
   Outlook.com - a reading pane, a proper list, a docked compose, tabs, mute, whole-folder
-  selection.)* *(6.3.4, 26 September 2026: a calendar and task list with several
+  selection.)* *(6.3.4, 27 September 2026: a calendar and task list with several
   calendars, sharing and invitations by mail; a second account open beside the first;
   the last N days kept offline; OpenPGP and password-protected messages beside S/MIME;
   masked addresses, send-as an address proved by a code, deleted items recovered and an
@@ -155,7 +155,7 @@ current standards:
 - **Automatic Let's Encrypt certificates** built in — no manual renewal
 - A **modern .NET 10 administration application** replacing the old WinForms tool
 - A **REST API**, a browser administration page (the **Control Deck**, [[The Control Deck]]) and **Prometheus metrics** for monitoring
-- **3,809 automated regression tests** in 6.3.4 (2,302 in 6.3.3), the whole suite run against the binary before every release
+- **3,811 automated regression tests** in 6.3.4 (2,302 in 6.3.3), the whole suite run against the binary before every release
 
 Almost everything new is **additive and off by default**, so an existing hMailServer
 installation upgrades without behaving differently until you turn something on. The

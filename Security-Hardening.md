@@ -1,6 +1,6 @@
 # Security Hardening
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4, the latest release (26 September 2026, schema 6104), against master 92b8f9f63 (the release is the tag v6.3.4, `8adce850a`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e).
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4, the latest release (27 September 2026, schema 6104), against master 92b8f9f63 (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e).
 
 > **Where the `[Settings]` blocks on this page are set.** On 6.3.3 and earlier they are keys
 > of `hMailServer.ini`, changed in the file or on the Control Panel page named beside them, and applied
@@ -694,7 +694,10 @@ catch a configuration that looks enabled and is inert.
 
 ### 17.11 Event scripts: the JScript escaping fix
 
-**Fixed in 6.3.4; present in every release from 6.0.0 to 6.3.3.** On Windows, with event
+**Fixed in 6.3.4; present in every release from 6.0.0 to 6.3.3.** It is **CVE-2026-100741**
+(CVSS 3.1 base score 9.8), assigned by GitLab as CVE Numbering Authority and marked for
+publication; the project's [issue #43](https://gitlab.com/Progressiverobot/hmailserver/-/issues/43)
+is its public record. On Windows, with event
 scripting on, the script language JScript and an `OnClientValidatePassword` handler in
 `EventHandlers.js`, any client that could reach a sign-in - SMTP AUTH, POP3, IMAP or anything
 else that checks an account's password - and name an existing, active account could have
