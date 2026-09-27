@@ -474,6 +474,7 @@ script then stays in force), naming the language to use - not once per event.
 The member-by-member contract, a ported handler and every error code are in the
 repository's
 [EventScripts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md).
+This wiki's copy of it is [[Event Scripts]].
 
 #### How an event actually reaches your function
 

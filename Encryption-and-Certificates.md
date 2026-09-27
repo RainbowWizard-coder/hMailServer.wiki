@@ -31,6 +31,7 @@ on.
 > container and the AppImage apply it only by hand
 > ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)). Mail clients warn
 > about a self-signed certificate, so replacing it (§9.1) is still step one.
+> [[Secure Defaults]] is this wiki's copy of SecureDefaults.md.
 
 > **Start with the summary if the server is already running.** **TLS & certificates →
 > Transport encryption overview** is a read-only page that answers "is anything on this
@@ -738,6 +739,8 @@ every start what the connection got; on Linux `hmailserver --check-database` mak
 connection and says the same, and in a container `HM_DB_TLS_MODE` and `HM_DB_TLS_CA` write the
 two keys ([[Running in a Container]]).
 
+[[Database TLS]] has the whole of DatabaseTls.md, with the certificates for an address of §9.12.
+
 ### 9.12 A certificate for an IP address
 
 *Since 6.3.4, on Linux.* An HTTPS endpoint this server connects to by its address - an object
@@ -757,7 +760,7 @@ never that one, so such a certificate was refused; it is accepted now, and no se
   installation, and on an upgraded or packaged Linux installation by
   `--create-stored-secrets-key`. The key is in each server's `hMailServer.ini`, never in the
   database or a backup: export it and keep it apart from the backups
-  ([[Security Hardening]] §17.2b, [SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+  ([[Security Hardening]] §17.2b, [SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md), copied here as [[Secrets at Rest]]).
 - **Mailbox encryption at rest** (schema 6099). Switched on per account, once the domain's
   recovery key has been made (its passphrase is kept by the administrator and never stored
   by this server), every message stored in the account's folders from then on is encrypted

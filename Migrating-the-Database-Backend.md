@@ -1,7 +1,7 @@
 Migrating to a different database backend
 =========================================
 
-> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's.
+> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's, and the line under it that points to [[Database TLS]] is this wiki's own.
 
 How to move an existing installation from one of the four supported databases to
 another - in practice, off **SQL Server Compact**, which the installer still
@@ -118,6 +118,8 @@ Choosing a target
 | Transactions used at all | yes | yes | **only if every table reports InnoDB at connect time** | yes |
 | Encryption in transit | Install the Microsoft OLE DB Driver for SQL Server: through MSOLEDBSQL the whole session is encrypted by default, the certificate unchecked, and `TlsMode=verify-full` under `[Database]` checks it against the Windows certificate store; without it the server falls back to SQLOLEDB, which encrypts only the login unless `TlsMode` asks for more ([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) | `TlsMode=verify-full` with `TlsCaFile=<CA file>` under `[Database]` - or libpq's own `PostgreSQLSslMode` and `PostgreSQLSslRootCert`, which win when set; without them libpq encrypts when offered and verifies nothing | Encrypted whenever the server offers TLS, made without it when the server has none; `TlsMode=verify-full` and `TlsCaFile` require TLS and check the certificate. Until 25 September 2026 it was never encrypted through MariaDB Connector/C - the bundled client on Windows and Ubuntu's on Linux | n/a - no network |
 | Choose it when | You already run SQL Server, or you want the strongest transaction support of the four | You want the best-behaved backend in this codebase | You already run it - MySQL 5.7.9 or MariaDB 10.2.2 or later, every table `utf8mb4` (see [MySQL and MariaDB](#mysql-and-mariadb) below) | Only if you are migrating *to* a test rig |
+
+Encryption in transit, backend by backend, is in full on this wiki's copy of DatabaseTls.md, [[Database TLS]].
 
 SQL Server Compact is the default and it is the one real dependency liability in
 this tree; see the SQL Server Compact row in

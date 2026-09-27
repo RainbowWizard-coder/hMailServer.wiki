@@ -56,6 +56,7 @@
   computer* as it was ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
   An upgraded server is never changed; the setup checklist's *Passwords only over TLS* item
   judges it, and offers the range's change once every listener can start TLS.
+  This wiki's copy of that document is [[Secure Defaults]].
 - **Strong passwords everywhere.** Use the generator in the account dialog, and consider
   the password policy in §17.2.
 
@@ -259,6 +260,7 @@ every start and makes no key of its own. A key lost for good is recovered from b
 `--forget-sealed-secrets <key id>`, which clears only what it sealed - every second factor
 to enrol again, every `[Settings]` secret to enter again.
 `ProtectStoredSecretsWithDPAPI=0` keeps everything as written.
+The whole of SecretsAtRest.md is on its own page, [[Secrets at Rest]].
 
 ---
 
@@ -270,7 +272,7 @@ folders it is granted. **An upgrade keeps the account it has** - LocalSystem, fo
 installation that began before 6.3.4 - unless the installer's *Service account* page (or
 `/serviceaccount=virtual`) moves it. The Linux packages have always run as a user of their
 own (`User=hmailserver`). [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
-is the whole account.
+is the whole account; this wiki's copy of it is [[The Service Account]].
 
 To move a service that runs as LocalSystem: run the installer again and choose it; or use
 the **Move to NT SERVICE\hMailServer** button on **Server limits & expert settings**, card
@@ -723,6 +725,8 @@ can be, turning event scripting off closes every path; switching `ScriptLanguage
 closes the password, UID and error-text paths but not a rule's function name; and a
 `ScriptAllowedObjects` narrower than `*` limits what an injected script could reach.
 
+The event scripts themselves, in each language and on each platform, are [[Event Scripts]].
+
 ### 17.12 The connection to the database
 
 **Since 6.3.4 the connection is encrypted whenever the database server offers TLS**
@@ -744,6 +748,8 @@ for the database server; `verify-full` checks the chain and the name (or the add
 `Server=` is one). A mode the server does not know is refused, never read as off (HM7530).
 The application log says at every start what the connection got, and on Linux
 `hmailserver --check-database` makes one connection and says the same.
+
+[[Database TLS]] has the whole of DatabaseTls.md: what each backend did before and does now, what the database server has to do itself, and certificates that name an address.
 
 ---
 

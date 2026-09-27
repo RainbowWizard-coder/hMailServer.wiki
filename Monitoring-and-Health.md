@@ -753,6 +753,8 @@ lets it bind 161. A container publishes it as UDP (`-p 161:161/udp`), and each c
 needs a host name of its own, since two started with one fixed host name are one SNMP
 engine.
 
+The whole of Snmp.md - the engine and its boot count, the bounds on a request, every MTA-MIB object and what feeds it, and what is tested - is on its own page, [[The SNMP Agent]].
+
 ### 16.8 The Diagnostics self-test
 
 **Monitoring & troubleshooting → Diagnostics** runs ten checks against the running

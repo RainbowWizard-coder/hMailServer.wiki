@@ -16,7 +16,7 @@ hMailServer is a free, open-source mail server for Windows and Linux: SMTP, IMAP
 | **Database backends** | SQL Server Compact (built in, no setup), Microsoft SQL Server, MySQL/MariaDB, PostgreSQL |
 | **Administration** | hMailCP, a .NET 10 desktop Control Panel over COM - **65 pages** in eight groups in 6.3.4 (55 in 6.3.3); a REST API whose OpenAPI document names **441 paths and 621 path-and-method operations** in 6.3.4 (413 and 585 of them under `/api/`; 146 and 219 in 6.3.3), writing as well as reading since 6.3.0; the Control Deck, an administration page in the browser at `/` with **40 views** in 6.3.4 (15 in 6.3.3), where the census in [DeckParity.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DeckParity.md) finds 458 of the 466 properties the desktop program writes, and the eight it misses, an account's directory fields, are edited on a route of their own; a webmail for users at `/portal`; and, since 6.3.4, the `hmctl` and PowerShell command-line clients, SCIM 2.0 provisioning at `/scim/v2`, sign-in to the webmail and the Deck by passkey, OpenID Connect or SAML, and a read-only SNMP agent, off as shipped and answering nobody until it is given a manager |
 | **Regression suite** | 2,302 Windows tests in 6.3.3; **3,811 in 6.3.4** (`[Test]` counted in `hmailserver/test/RegressionTests` at the tag, `51e2dbda0`), run in two halves on two benches. The Linux suite ran on GitHub Actions until 18 September 2026; in 6.3.4 it is defined as a job of the project's own GitLab CI, on its own Linux runner, whose first run, in the first pipeline of 26 September 2026, failed on faults of the tree's that 6.3.4 fixes; the job has not run on the fixed tree yet (the one pipeline to have run on it, the schedule of 27 September 2026 on master `6bc09509d`, ran the update feed's `pages` and `package-repos` jobs alone), and the batches' Linux suites were run by hand on that machine ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)) |
-| **This wiki** | 65 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
+| **This wiki** | 72 pages, arranged as the five journeys below. The reference pages cite `file:line` into the repository, so any claim on them can be checked against the code |
 
 ## The system at a glance
 
@@ -146,7 +146,7 @@ code rather than written from memory.
 |---|---|---|
 | **Guide** (38 pages) | Opens with a note saying it began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source - or, for the eight written on 24 September 2026 and the four written on 26 September 2026, that it was written from the repository's documents, at master 540347500 or in 6.3.4 | Doing the job. Screenshots are from a 6.2.10-era build, and the installer shots from a 6.2.11 one; each caption says when the current dialog differs |
 | **Generated reference** | Opens with a scope paragraph naming the commit it was read at, and cites `file:line` on nearly every claim | Exact values: defaults, limits, route tables, key names. Where a guide and a reference disagree, **the reference is right** |
-| **Repository document** | Copied from a file in the repository. Fifteen say so in a "Source of truth" note at the top; the runbooks copied without that note are all listed, with the file each came from, in [[Runbooks Digest]] | The project position: governance, security policy, assurance, release rules, and the operational runbooks |
+| **Repository document** | Copied from a file in the repository. Twenty-two say so in a "Source of truth" note at the top; the runbooks copied without that note are all listed, with the file each came from, in [[Runbooks Digest]] | The project position: governance, security policy, assurance, release rules, and the operational runbooks |
 
 ## Start here
 
@@ -246,7 +246,7 @@ before any of them: it names the log to open first, which is the step people ski
 
 ## Every page, by what you are trying to do
 
-The other 64 pages of this wiki, grouped exactly as the sidebar groups them.
+The other 71 pages of this wiki, grouped exactly as the sidebar groups them.
 
 ### Start here
 
@@ -277,10 +277,14 @@ The other 64 pages of this wiki, grouped exactly as the sidebar groups them.
 | Page | What it answers |
 |---|---|
 | [[Encryption and Certificates]] | Getting a certificate — ACME automatically, or by hand — binding it to ports, the TLS versions and ciphers, DANE and MTA-STS, and what a client sees when it is wrong |
+| [[Database TLS]] | New in 6.3.4: the connection to the database encrypted whenever the database server offers TLS, `TlsMode` and `TlsCaFile` under `[Database]` to require it or to check the certificate, what each backend did before and does now, `--check-database`, and certificates that name an IP address |
 | [[Encryption for People]] | Encrypting the message rather than the connection: S/MIME in the webmail, and since 6.3.4 a domain's S/MIME authority, OpenPGP, password-protected messages, zero-access mailboxes and gateway encryption |
 | [[Stopping Spam]] | The filter layers in the order the server runs them, from connection checks to SpamAssassin, with greylisting, quarantine, and how to read the refusal the sender got; SPF as RFC 7208 and the external-sender tag and first-contact note of 6.3.4 |
 | [[Stopping Viruses]] | Why the server scans nothing itself, how ClamAV and external scanners are wired in, blocked attachments, and what happens to mail when the scanner is unreachable |
 | [[Security Hardening]] | The checklist for a server about to face the internet: what to turn off, what to bind to loopback, what to rate-limit, what to log |
+| [[Secure Defaults]] | New in 6.3.4: what a new installation is given before anyone configures it - a self-signed certificate, STARTTLS on 25, 587, 110 and 143, and TLS required for sign-in from the Internet range - why only a database the installation created, the verb that applies it by hand, and the checklist item that judges an upgraded server |
+| [[The Service Account]] | New in 6.3.4, on Windows: the service as the virtual account `NT SERVICE\hMailServer` on a new installation, what `/GrantServiceAccess` grants it, everything LocalSystem could do that it cannot, and moving it and going back |
+| [[Secrets at Rest]] | Where each secret the server keeps is, and how: since 6.3.4 the administrator password as PBKDF2, and each account's second factor and the `[Settings]` secrets sealed under a stored-secrets key the installation makes, exports and carries to every node - and what is still kept as written, and why |
 | [[Sign-in and Identity]] | How people prove who they are: 6.3.3's second factor and app passwords, and since 6.3.4 passkeys, OpenID Connect and SAML, SCIM provisioning, account recovery, devices and administrator roles |
 | [[Security Policy]] | Which versions receive fixes, and how to report a vulnerability privately |
 
@@ -289,6 +293,7 @@ The other 64 pages of this wiki, grouped exactly as the sidebar groups them.
 | Page | What it answers |
 |---|---|
 | [[Monitoring and Health]] | The three things worth doing first, then the Dashboard, the logs, the Prometheus endpoint, the health probes and the OpenTelemetry exporters; since 6.3.4, syslog export, per-domain reports, alerts and the audit trail |
+| [[The SNMP Agent]] | New in 6.3.4, off as shipped and answering nobody until a manager is named: a read-only SNMP agent - SNMPv3 at authPriv for one user, SNMPv2c as an option - serving the mail MIB from the counters `/metrics` serves; its settings, its engine, its bounds and every object it answers |
 | [[Backup and Restore]] | What a backup does and does not contain — including the per-account data 6.3.3 left out and 6.3.4 carries — scheduling one, the verified-restore check that runs on every backup by default, and restoring for real |
 | [[Message Storage]] | New in 6.3.4 and off until an administrator turns it on: messages stored compressed with each large attachment kept once, a mailbox encrypted at rest to a key its own password opens, and the mailboxes kept in an S3-compatible store or Azure Blob Storage |
 | [[Compliance and eDiscovery]] | New in 6.3.4: cases, searches, legal holds and exports for a lawyer or a regulator, with every step in the audit trail, and a person's own export and erasure, which a hold outranks |
@@ -297,6 +302,7 @@ The other 64 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[Relocating an Installation]] | Moving a configured installation to another directory or drive: what records the path, the order to change it in, and the diagnostic that proves it worked |
 | [[Upgrading hMailServer]] | The upgrade procedure, the cost of each step, and the decision tree for which path you are on |
 | [[Upgrading Guide]] | The mechanism underneath that procedure: what the database upgrade actually does, and why this is the one operation that can cost mail rather than time |
+| [[The Update Feed]] | Where a server learns of a new release since GitHub went - `https://updates.progressiverobot.com` - the one line a server from 6.2.28 to 6.3.3 needs, what such a server can install through it, what a server from 6.3.4 checks before it installs anything, and how the site is published |
 | [[Migrating the Database Backend]] | Moving between SQL Server Compact, SQL Server, MySQL/MariaDB and PostgreSQL. There is no migration tool and none is needed: it is back up, repoint, restore |
 | [[High Availability Runbook]] | The supported active/passive topology, the health check that drives failover, and why the server deliberately contains no clustering code |
 | [[Warm Standby]] | A second machine ready to take over: what must be replicated, what must not be running, and the DPAPI-protected passwords that do not travel |
@@ -314,6 +320,7 @@ The other 64 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[Mail In to a Webhook]] | New in 6.3.4 and off until a route is made: the mail for an address or a whole domain posted to a URL, signed and retried until the endpoint takes it |
 | [[Outbound Shaping]] | New in 6.3.4: the back-off when a destination asks this server to slow down, the connection ceilings, IP warm-up, and where to see each |
 | [[The COM API and Scripting]] | The COM object model, and the event scripts that run inside delivery so you can change what happens to a message |
+| [[Event Scripts]] | Since 6.3.4 on Linux as well: which of VBScript, JScript and JavaScript runs where, every event and what `Result` does in it, each object member by member, how JavaScript differs, a ported handler, and the limits a handler runs within |
 | [[The REST API]] | The HTTP API and the self-service portal as an administrator meets them: turning the listener on, credentials, and what the routes are for |
 | [[Command Line]] | Administering the server from a shell or from PowerShell: `hmctl`, which the Linux packages install, and the `HmailServer` module, both over the REST API - the verbs, the credentials, accounts imported from and exported to a CSV file, reports, and the whole configuration as one document |
 | [[APIs Reference]] | The exhaustive version: four HTTP listeners all off by default, a row for every REST route family with authentication and source lines, the web services listener, the metrics listener, and the COM object model |
@@ -349,4 +356,4 @@ The other 64 pages of this wiki, grouped exactly as the sidebar groups them.
 
 ## About this wiki
 
-Twenty-six of the pages here began as chapters of the 6.2.10 manual and were corrected for 6.2.24 and again for 6.2.28; each one says so at the top. Eight more were written on 24 September 2026 from the repository's documents, for ground 6.3.4 added, and four on 26 September 2026 from 6.3.4's own documents - Message Storage, Compliance and eDiscovery, Rooms and Equipment, and Mail In to a Webhook - and say so at the top too. The reference pages headed Settings Reference, Capabilities and Configuration, Control Panel Reference, APIs Reference and Changes Since 6.2.10 were produced by reading the code and every release note, and carry file and line references so a claim can be checked. The rest are copies of documents kept in the repository, and [[Runbooks Digest]] names the file behind each. Found an error? Open an [issue](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issuable_template=Default) naming the page and what it gets wrong.
+Twenty-six of the pages here began as chapters of the 6.2.10 manual and were corrected for 6.2.24 and again for 6.2.28; each one says so at the top. Eight more were written on 24 September 2026 from the repository's documents, for ground 6.3.4 added, and four on 26 September 2026 from 6.3.4's own documents - Message Storage, Compliance and eDiscovery, Rooms and Equipment, and Mail In to a Webhook - and say so at the top too. The reference pages headed Settings Reference, Capabilities and Configuration, Control Panel Reference, APIs Reference and Changes Since 6.2.10 were produced by reading the code and every release note, and carry file and line references so a claim can be checked. The rest are copies of documents kept in the repository - seven of them copied on 27 September 2026 from 6.3.4's own documents: [[The SNMP Agent]], [[Event Scripts]], [[Secure Defaults]], [[The Service Account]], [[Secrets at Rest]], [[Database TLS]] and [[The Update Feed]] - and [[Runbooks Digest]] names the file behind each. Found an error? Open an [issue](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issuable_template=Default) naming the page and what it gets wrong.

@@ -20,15 +20,20 @@
 
 **2. Secure it**
 - [[Encryption and Certificates]]
+- [[Database TLS]]
 - [[Encryption for People]]
 - [[Stopping Spam]]
 - [[Stopping Viruses]]
 - [[Security Hardening]]
+- [[Secure Defaults]]
+- [[The Service Account]]
+- [[Secrets at Rest]]
 - [[Sign-in and Identity]]
 - [[Security Policy]]
 
 **3. Operate it**
 - [[Monitoring and Health]]
+- [[The SNMP Agent]]
 - [[Backup and Restore]]
 - [[Message Storage]]
 - [[Compliance and eDiscovery]]
@@ -37,6 +42,7 @@
 - [[Relocating an Installation]]
 - [[Upgrading hMailServer]]
 - [[Upgrading Guide]]
+- [[The Update Feed]]
 - [[Migrating the Database Backend]]
 - [[High Availability Runbook]]
 - [[Warm Standby]]
@@ -51,6 +57,7 @@
 - [[Mail In to a Webhook]]
 - [[Outbound Shaping]]
 - [[The COM API and Scripting]]
+- [[Event Scripts]]
 - [[The REST API]]
 - [[Command Line]]
 - [[APIs Reference]]

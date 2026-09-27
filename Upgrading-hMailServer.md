@@ -388,6 +388,7 @@ in the Control Panel, with `DELETE /api/v1/settings/ini/UpdateFeedUrl`, or on Li
 `hmailserver --set-setting UpdateFeedUrl=` - not in the file, where a changed line is put
 back (`HM5804`). The whole account is the repository's
 [UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md).
+This wiki's copy of it is [[The Update Feed]].
 
 **The releases after 6.3.4 are to be signed by the project's own GitLab CI**, for their `v*`
 tag, and a 6.3.4 server's live update is to install them; none has been signed there yet.
@@ -424,11 +425,11 @@ checks its Authenticode signature and runs it (the copy the server downloaded is
 - **The service account.** A new Windows installation runs the service as `NT
   SERVICE\hMailServer`; an upgrade keeps the account it has (LocalSystem, for an
   installation from before 6.3.4) unless the installer's *Service account* page, or
-  `/serviceaccount=virtual|localsystem|keep`, says otherwise.
+  `/serviceaccount=virtual|localsystem|keep`, says otherwise ([[The Service Account]]).
 - **The secure defaults.** Only a database the installation created gets the self-signed
   certificate, STARTTLS on 25, 587, 110 and 143 and TLS required for authentication on
   the Internet range; an upgraded database is left as it was, and the setup checklist's
-  *Passwords only over TLS* item judges it.
+  *Passwords only over TLS* item judges it ([[Secure Defaults]]).
 - **Sealed secrets are off** until an administrator makes the installation's
   stored-secrets key: `hMailServer.exe --create-stored-secrets-key` from an elevated
   prompt (`sudo hmailserver --create-stored-secrets-key` on Linux), then
@@ -436,7 +437,7 @@ checks its Authenticode signature and runs it (the copy the server downloaded is
   `--import-stored-secrets-key` on every other server that shares the database. Until
   then second factors and the `[Settings]` secrets are stored as written, as before, one
   application-log line at each start says so, and the setup checklist offers the step.
-  The upgrade's own 6103 step only widens the column.
+  The upgrade's own 6103 step only widens the column ([[Secrets at Rest]]).
 
 **What changes on upgrade without a switch** - the settings store, SPF per RFC 7208, the
 audit trail and alerts, the IMAP answers, the database connection encrypted where the
@@ -573,7 +574,7 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   the project's id for the group's path. Never point the three at the group's path on a
   server from 6.2.28 to 6.3.3, which checks no project id and would install whatever anyone
   who holds that path signs; once the project has moved, such a server is upgraded by hand
-  ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
+  ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), copied here as [[The Update Feed]]).
 - **If this machine reaches the web through a forward proxy**, set
   `HttpProxy=<host>:<port>` (or `[ipv6]:<port>`) in the `[Settings]` section of
   `hMailServer.INI` - empty, the default, means a direct connection. The update check,
