@@ -170,8 +170,9 @@ it changes.
   A later date would be a promise that rests on renewals nobody has made yet. A year is also long enough for
   several reports to run through the 90-day timetable one after another.
 - **One date comes first.** 298 of the accepted findings (263 of *static-analysis*, 31 of *semgrep-sast* and 4 of
-  *semgrep*) expire on 26 and 27 March 2027. From then, the release job refuses any release until each has been
-  read again. So the maintainers read them again before 26 March 2027, and give each a new expiry. Otherwise, a
+  *semgrep*) expire on 26 and 27 March 2027. From the day after, the release job refuses a release while any of
+  them is still found and has not been read again (`build/ci/security-gate.py`). So the maintainers read them again
+  before 26 March 2027, and give each a new expiry. Otherwise, a
   report that arrives after that date waits on that reading as well as on its fix.
 
 ### What gets a release
@@ -208,7 +209,9 @@ taking the duty on is the maintainers' decision.
 ### How a security release is made
 
 A security release is a release like any other, made by the tag's pipeline ([RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), "A security
-release during the pause", has the steps). Five of the steps are the owner's, and nobody else can take them:
+release during the pause", has the steps). Five of the steps are the owner's, and no other person can take them.
+The project access token `laptop-git` holds the Owner role as well ([What must stay
+valid](#what-must-stay-valid-for-a-security-release), below), so GitLab would let steps 1 and 4 be taken with it:
 
 1. **Landing the fix.** Zain Ul Abidin approves the batch's merge request and the owner lands it
    (`build/land-via-mr.py`). When waiting would take a fix past its disclosure window, the owner may land it
@@ -220,8 +223,9 @@ release during the pause", has the steps). Five of the steps are the owner's, an
    installer, and no later job runs.
 3. **The release tag, signed with the one key in `.gitlab/allowed_signers`.** That is the owner's key, on his own
    machine. `release` refuses a tag signed by any other key.
-4. **Starting `release`, and later `release-publish`, as the owner.** He is the project's only member with the
-   Maintainer role or above. The package protection rules let only an Owner upload a release's files.
+4. **Starting `release`, and later `release-publish`, as the owner.** He is the only person among the project's
+   members with the Maintainer role or above; the one other member with such a role is the project access token
+   `laptop-git`, an Owner. The package protection rules let only an Owner upload a release's files.
 5. **Removing the federated credential** once the release is published.
 
 Two more things are needed besides:
@@ -250,7 +254,7 @@ through GitLab's API that day. No value of any of them is in the repository, and
 | `.gitlab/security-exceptions.yml`, 469 accepted findings | The release job's security gate | Each finding has its own date: 286 expire on 26 March 2027, 12 on 27 March 2027, 169 on 25 September 2027 and 2 on 27 September 2027. After its date, a finding holds every release until it has been read again and given a new expiry |
 | `RENOVATE_TOKEN`, the owner's personal access token `renovate` | Renovate's merge requests | 27 September 2027 |
 | `sonarcloud-hmailserver`, the owner's personal access token | SonarQube Cloud's binding to the GitLab group | 27 September 2027 |
-| `laptop-git`, a project access token | Work from the maintainers' machine. No CI job uses it: the jobs use their own `CI_JOB_TOKEN` | 27 September 2027 |
+| `laptop-git`, a project access token with the Owner role and the `api` scope | Work from the maintainers' machine. No CI job uses it: the jobs use their own `CI_JOB_TOKEN`. As an Owner it can do in the project what the owner's account can, landing a change and starting the release jobs included | 27 September 2027 |
 | `glab-laptop`, the owner's personal access token | `glab` on the maintainers' machine, which `build/land-via-mr.py` needs | 26 September 2027 |
 | `GITLAB_AUTH_TOKEN`, the owner's personal access token for Scorecard | The weekly Scorecard job | Not made yet (the variable does not exist). A year from when it is made ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "OpenSSF Scorecard") |
 | `HM_EXPORT_TOKEN`, and `HM_EXPORT_FULL_TOKEN` if set | The weekly export ([Mirroring.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Mirroring.md)) | Not made yet. The date is chosen when a token is made. The job names it from 30 days before |

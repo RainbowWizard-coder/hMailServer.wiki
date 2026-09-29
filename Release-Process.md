@@ -348,8 +348,10 @@ particular, check four things:
    it, and push it (step 2 of [The release on GitLab](#the-release-on-gitlab)).
    No one else holds that key, and `release` refuses a tag signed by any other.
 6. **Owner: start `release`** once the tag's gates have passed. The owner is the
-   project's only member with the Maintainer role, which a manual job on a
-   protected tag needs. `release-authenticode`, `release-sbom`, `release-sign`
+   only person in the project with the Maintainer role, which a manual job on a
+   protected tag needs (the project access token `laptop-git` is an Owner too:
+   SECURITY.md, "What must stay valid for a security release").
+   `release-authenticode`, `release-sbom`, `release-sign`
    and `release-verify` then follow by themselves.
 7. **The installer smoke test**, by hand, on the signed installer (step 5 of
    [The release on GitLab](#the-release-on-gitlab)), with the previous release
