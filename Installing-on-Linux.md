@@ -90,8 +90,10 @@ packaged configuration. The AArch64 *packages*, up to 6.3.3's, were built by CI 
 runner until GitHub became unavailable on 18 September 2026, and have not yet been installed
 on ARM hardware by hand; the roadmap says so. 6.3.4 has none. Since 25 September 2026 GitLab
 CI has a `linux-cross` job, written to compile every core translation unit for AArch64 on
-the project's own runner and to build no package; no GitLab job had run yet when
-ContinuousIntegration.md was written, on 25 September 2026 ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)).
+the project's own runner and to build no package. It passed in master's first full pipeline,
+2886389460 on 27 September 2026, in 9 min 19 s ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The
+generic AArch64 `.deb` and `.rpm` are built and installed under emulation by the package jobs of
+`.gitlab/ci/`, and a release carries them again from 6.3.6.
 
 What you get
 ------------
@@ -724,5 +726,5 @@ GitLab CI's `linux-build` job is written to build with clang.
 many a POSIX compiler accepts; `--target aarch64-linux-gnu` is the cross
 measurement. Until GitHub became unavailable on 18 September 2026, CI ran both on every push
 and failed when a single translation unit stopped compiling; since 25 September 2026 GitLab
-CI has a `linux-cross` job that does the AArch64 half on the project's own runner, which had
-not yet run when ContinuousIntegration.md was written.
+CI has a `linux-cross` job that does the AArch64 half on the project's own runner; it passed in
+master's first full pipeline, 2886389460, on 27 September 2026.

@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`, and brought up the same day to the repository document as batch40 changes it: the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history; and to the tag v6.3.4 (51e2dbda0), the release, which names CalDAV as 6.3.4's; the note marked *Now* under *The nightly job* is this wiki's, saying what starts it.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`; brought up the same day to the repository document as batch40 changes it (the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history) and to the tag v6.3.4 (51e2dbda0), the release, which names CalDAV as 6.3.4's; and brought up on 29 September 2026 to the document as it stands for 6.3.6, in `batch42` at `d8a84f66c` with the branch `b42-feeds-docs`, which names the commit the old workflow is in the history at, `faca023d4`. The note marked *Now* under *The nightly job* is this wiki's, saying what starts it and when it has run.
 
 
 Fuzzing the parsers
@@ -390,7 +390,7 @@ the job and the reproducer landed as an artifact of the run (`fuzz-findings-<run
 id>`, kept thirty days); the section above says what to do with it.
 
 It has not run since GitHub suspended the project's account on 18 September
-2026, and it is in the git history at `6399e08a5`.
+2026, and it is in the git history at `faca023d4`.
 
 From 25 September 2026 the nightly job is GitLab CI's `linux-fuzz`, on the
 project's Linux runner: the same three harnesses, the same dictionary, the same
@@ -412,12 +412,14 @@ iconv refuses a byte sequence the named character set does not have and the
 Windows conversion substitutes instead. The buffer is zeroed now, as
 `ToMultiByte`'s always was, and a failed conversion gives an empty string.
 
-*Now:* `linux-fuzz` runs only from a GitLab pipeline schedule described `fuzz`, which the owner
-creates once by hand ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "The fuzz schedule"). The
+*Now:* `linux-fuzz` runs only from a GitLab pipeline schedule described `fuzz`
+([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "The fuzz schedule"). The
 schedule carries no variable: the project refuses pipeline variables, and GitLab counts a schedule's
-as pipeline variables, so the job is chosen by the schedule's description instead. Until the
-schedule exists, the fuzzing that runs is the release checklist's timed run on the release source
-(step 8c), and any run by hand.
+as pipeline variables, so the job is chosen by the schedule's description instead. The schedule was
+made on 27 September 2026 (4461177, `10 2 * * *` in UTC, on `master`), and its first two nights ran
+`linux-fuzz` alone and passed: pipeline 2887914840 on 28 September 2026 and 2891652158 on 29 September,
+each about an hour on linix (read from GitLab's API on 29 September 2026). The release checklist's timed
+run on the release source (step 8c) and any run by hand go on as before.
 
 What is not covered yet
 -----------------------

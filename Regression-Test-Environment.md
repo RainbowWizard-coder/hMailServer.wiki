@@ -1,7 +1,7 @@
 Setting up the regression environment
 ======================================
 
-> Source of truth: [hmailserver/docs/RegressionEnvironment.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the one line the tag v6.3.4 (51e2dbda0), the release, changes, where the GitHub workflow it names is now in the git history. The repository document writes the 7-Zip path in step 10 with a control character where `\7` belongs; this copy reads `installation\Extras\7za.exe`. Where the document says the suite has roughly 2,000 tests, this copy gives the count of `[Test]` attributes at 6.3.3 and at the tag. The CI jobs it names ran on GitHub Actions until 18 September 2026; since 25 September 2026 their place is taken by GitLab CI's jobs on the project's own runners, which the document now names ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). Where it says GitLab CI runs a suite, it describes the jobs as written: no GitLab job had run yet when ContinuousIntegration.md was written, on 25 September 2026.
+> Source of truth: [hmailserver/docs/RegressionEnvironment.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the one line the tag v6.3.4 (51e2dbda0), the release, changes, where the GitHub workflow it names is now in the git history. The repository document writes the 7-Zip path in step 10 with a control character where `\7` belongs; this copy reads `installation\Extras\7za.exe`. Where the document says the suite has roughly 2,000 tests, this copy gives the count of `[Test]` attributes at 6.3.3 and at the tag. The CI jobs it names ran on GitHub Actions until 18 September 2026; since 25 September 2026 their place is taken by GitLab CI's jobs on the project's own runners, which the document now names ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The jobs have run since 26 September 2026: master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). Brought up on 29 September 2026 to the document as it stands for 6.3.6 (`batch42` at `d8a84f66c`), which counts the Linux suite's files and tests again and names the coverage schedule's run of it.
 
 The regression suite (`hmailserver/test/RegressionTests`, 3,811 `[Test]` attributes in 6.3.4 and 2,302 in
 6.3.3)
@@ -340,13 +340,16 @@ On Linux
 `RegressionTests.csproj` is `net481` with a `COMReference` to the service and runs
 nowhere but a Windows bench. `hmailserver/test/LinuxRegressionTests` is the part
 of the suite that can test the Linux server: a `net10.0` project that compiles
-270 of the suite's files **in place** from `RegressionTests`, 235 of them
-fixtures holding some 1,500 tests, together with the socket simulators, and
+339 of the suite's files **in place** from `RegressionTests`, 299 of them
+fixtures holding some 2,150 tests, together with the socket simulators, and
 stands a REST-backed fixture layer under them (`LinuxRegressionTests/Shims`).
 The fixtures are not copied and not edited; a test that passes here is the same
 test that passes on Windows. It began at 52 files - the ones that drive the
 server through SMTP, IMAP, POP3 and MIME and nothing else - and grew as the
 shim layer learned to answer more of what COM answers.
+`build/ci/linux-coverage.sh` runs it against a server built for coverage
+([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), *The coverage
+schedule*).
 
 What the fixture layer does instead of COM: the test domain `example.test` is
 deleted and recreated before every test through `POST /api/v1/domains` (or, on a

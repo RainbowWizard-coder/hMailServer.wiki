@@ -1,12 +1,12 @@
 # Security Policy
 
-> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written, and the identity the releases from 6.3.5 are to carry is given, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key, and *Verifying a release* has the two commands that check a download against it; every compiled file of a release from 6.3.4 has an SBOM of its own (*Software bills of materials*); a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. Where the repository document dates 6.3.4 to 26 September 2026 and counts 169 findings in `.gitlab/security-exceptions.yml`, this copy gives the day GitLab published the release, 27 September 2026, and the 455 findings the file holds at the tag. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
+> Source of truth: [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, and brought up on 29 September 2026 to the document as it stands for 6.3.6, in `batch42` at `d8a84f66c` with the branch `b42-feeds-docs`: *While releases pause* says that 6.3.6 is the last release for the time being, which versions receive security fixes and until when - 30 September 2027, the maintainers' decision - what gets a release, how a report is handled, the five steps of a security release only the owner can take, and what a release depends on that expires; the Azure identity needs no secret on GitLab; and from 6.3.6 each release file carries a `.sigstore.json` copy of its bundle, and the release its SLSA provenance. What v6.3.4 brought is still here: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` for 6.3.5 onwards are written and give the identity the releases are to carry, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key (*Verifying a release*); every compiled file has an SBOM of its own; a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. Where the repository document names 6.3.5 as the latest release, published on 28 September 2026 - the tree is stamped for 6.3.5 ahead of its release - this copy names 6.3.4, published by GitLab on 27 September 2026, until 6.3.5 is out; and where it counts the 455 findings `.gitlab/security-exceptions.yml` accepted at 6.3.4 by scan, this copy says which were read how, and that 286 of them expire on 26 March 2027. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
 
 ## Supported versions
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 6.3.x   | :white_check_mark: |
+| 6.3.x   | :white_check_mark: security fixes until 30 September 2027 ([While releases pause](#while-releases-pause)) |
 | < 6.3   | :x:                |
 
 The 6.3 line is the one that receives security fixes. Its latest release is 6.3.4, published on 27 September
@@ -14,6 +14,9 @@ The 6.3 line is the one that receives security fixes. Its latest release is 6.3.
 older, because there are no maintenance branches. That is less of a burden than it sounds: an upgrade in place
 keeps the configuration and the mail, and the database upgrade chain runs from every earlier hMailServer version,
 so the answer to a vulnerability in an older version is to upgrade.
+
+From 6.3.6, releases pause: no feature release follows it until the maintainers say otherwise here. Security
+releases still do, as [While releases pause](#while-releases-pause) says, below.
 
 ## Reporting a vulnerability
 
@@ -143,6 +146,121 @@ do not pay bounties.
 from the vulnerability's confidential issue, through GitLab's *Create CVE ID Request*, and quoted in the release
 notes.
 
+## While releases pause
+
+6.3.6 is the last release for the time being, the owner's decision of 28 September 2026. What follows is **the
+maintainers' decision of 29 September 2026**, taken under the owner's delegation. The maintainers write here when
+it changes.
+
+### What is supported, and for how long
+
+- **The 6.3 line, as its newest release:** 6.3.6, and each security release made after it (6.3.7, 6.3.8 and so
+  on). A security release is 6.3.6 with fixes. During the pause `master` takes fixes only, and a security release
+  is cut from `master` like every other release. There is still no maintenance branch, and nothing is
+  back-ported. An installation of 6.3.5, 6.2 or anything older is upgraded in place to the newest release, as
+  [Supported versions](#supported-versions) says.
+- **Until 30 September 2027.** Before that date, the maintainers write here whether support continues. If nothing
+  has been written, the 6.3 line is not supported from 1 October 2027, and the table above is changed to say so.
+- **Why that date.** It is as far as the project's own record reaches:
+  - the last of the findings that `.gitlab/security-exceptions.yml` accepts expire on 25 and 27 September 2027.
+    After its expiry, a finding holds every release again until it has been read again;
+  - the GitLab tokens used by the maintainers' machine, Renovate and SonarQube Cloud expire on 26 and
+    27 September 2027 ([What must stay valid](#what-must-stay-valid-for-a-security-release), below).
+
+  A later date would be a promise that rests on renewals nobody has made yet. A year is also long enough for
+  several reports to run through the 90-day timetable one after another.
+- **One date comes first.** 298 of the accepted findings (263 of *static-analysis*, 31 of *semgrep-sast* and 4 of
+  *semgrep*) expire on 26 and 27 March 2027. From then, the release job refuses any release until each has been
+  read again. So the maintainers read them again before 26 March 2027, and give each a new expiry. Otherwise, a
+  report that arrives after that date waits on that reading as well as on its fix.
+
+### What gets a release
+
+- **Every confirmed vulnerability**, on the targets in [What to expect](#what-to-expect). The pause changes when
+  features ship, not when fixes do.
+  - A critical or high one ships as soon as its fix has passed the gates.
+  - Medium and low ones may be held for each other, but none is held past 90 days from its acknowledgement.
+- **A dependency advisory.** A high or critical advisory against a dependency the release ships is treated as a
+  vulnerability in hMailServer and ships the same way, when hMailServer's code reaches the affected code
+  ([Dependencies](#dependencies-software-composition-analysis)). When it does not, the advisory goes in the VEX
+  document, not in a release.
+- **Other defects** are fixed on `master`. They ship with the next security release, or when releases resume.
+
+### How a report is handled
+
+The routes, the targets and the 90-day disclosure timetable above are unchanged. Security response rests on
+Christopher Holloway ([GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md#maintainers)). Zain Ul Abidin can see every report, and
+taking the duty on is the maintainers' decision.
+
+1. **Acknowledge** within 5 working days, and **assess** within 10: reproduce it, or ask for what is missing.
+2. **Fix** with a regression test that fails against the build before the fix. The fix is built and tested by
+   hand on the maintainers' own machines before anything is pushed: the Windows suite on a bench and the Linux
+   suite on linix ([RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), "A security release during the pause").
+3. **Push only when that has passed.** The project's pipelines run only for what is on GitLab, and its
+   repository is public. So from the push of the fix until the release is published, the fix can be seen and the
+   advisory cannot. That is about a day: the batch's pipeline, then the tag's. Keep that window short. The
+   commit message and the version's `CHANGELOG.md` section, which are public from the push, say what was fixed
+   and credit the reporter. They do not say how to exploit it.
+4. **Release** it ([How a security release is made](#how-a-security-release-is-made), below).
+5. **Disclose** once the release is on the update feed: make the issue public, request the CVE ID from it if that
+   has not been done, and announce the release.
+
+### How a security release is made
+
+A security release is a release like any other, made by the tag's pipeline ([RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), "A security
+release during the pause", has the steps). Five of the steps are the owner's, and nobody else can take them:
+
+1. **Landing the fix.** Zain Ul Abidin approves the batch's merge request and the owner lands it
+   (`build/land-via-mr.py`). When waiting would take a fix past its disclosure window, the owner may land it
+   without that approval, giving the reason (`--land-without-approval`, [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), Review).
+   The change is then reviewed afterwards.
+2. **The Azure federated credential for that one tag**, made before the tag is pushed. Its subject names the
+   project's path at that moment, `hmailserver/hmailserver` once the project has moved into the group
+   ([RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), "On GitLab, from 6.3.5"). Without it, `release-authenticode` cannot sign the
+   installer, and no later job runs.
+3. **The release tag, signed with the one key in `.gitlab/allowed_signers`.** That is the owner's key, on his own
+   machine. `release` refuses a tag signed by any other key.
+4. **Starting `release`, and later `release-publish`, as the owner.** He is the project's only member with the
+   Maintainer role or above. The package protection rules let only an Owner upload a release's files.
+5. **Removing the federated credential** once the release is published.
+
+Two more things are needed besides:
+
+- the project's two runners, linix and bench150, must be up
+  ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "The runners");
+- the installer smoke test is run by hand between `release-sign` and `release-publish`.
+
+If the Azure side cannot sign, the pipeline cannot publish a release. This could happen if the identity
+validation has lapsed and cannot be renewed in time. The fallback is [a release made by
+hand](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md#a-release-made-by-hand), as 6.3.4 was: its sums are signed with the tag's key, and it carries no
+Sigstore bundle. No server installs such a release by live update. Each installation is upgraded by hand.
+
+### What must stay valid for a security release
+
+What a release depends on that expires, as recorded on 29 September 2026. The GitLab tokens' dates were read
+through GitLab's API that day. No value of any of them is in the repository, and none is written here.
+
+| What | Used for | Expires |
+|---|---|---|
+| The release-tag signing key, the one key in `.gitlab/allowed_signers` | Signing each release tag, on the owner's machine | An SSH key has no expiry. A lost key is replaced by putting its successor on `master` ([GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md#critical-assets)) |
+| The Azure federated credential | `release-authenticode`'s exchange of the job's ID token | It does not expire. It is made for one tag and removed after that release. An app registration holds twenty at most |
+| Azure Artifact Signing's identity validation | Every Authenticode signature | It must be renewed, and signing stops if it lapses. **The date is not recorded here**: it is read in the Azure portal (the Artifact Signing account, *Identity validations*), which has no API for it |
+| The Azure subscription (pay-as-you-go) | The Artifact Signing account | It does not expire, but it must be kept paid |
+| The app registration's client secret, made for the GitHub workflow on 10 September 2026 | Nothing since the move to GitLab: the pipeline needs no secret | 10 September 2028. It should be deleted (`az ad app credential delete`), not left to run out |
+| `.gitlab/security-exceptions.yml`, 469 accepted findings | The release job's security gate | Each finding has its own date: 286 expire on 26 March 2027, 12 on 27 March 2027, 169 on 25 September 2027 and 2 on 27 September 2027. After its date, a finding holds every release until it has been read again and given a new expiry |
+| `RENOVATE_TOKEN`, the owner's personal access token `renovate` | Renovate's merge requests | 27 September 2027 |
+| `sonarcloud-hmailserver`, the owner's personal access token | SonarQube Cloud's binding to the GitLab group | 27 September 2027 |
+| `laptop-git`, a project access token | Work from the maintainers' machine. No CI job uses it: the jobs use their own `CI_JOB_TOKEN` | 27 September 2027 |
+| `glab-laptop`, the owner's personal access token | `glab` on the maintainers' machine, which `build/land-via-mr.py` needs | 26 September 2027 |
+| `GITLAB_AUTH_TOKEN`, the owner's personal access token for Scorecard | The weekly Scorecard job | Not made yet (the variable does not exist). A year from when it is made ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "OpenSSF Scorecard") |
+| `HM_EXPORT_TOKEN`, and `HM_EXPORT_FULL_TOKEN` if set | The weekly export ([Mirroring.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Mirroring.md)) | Not made yet. The date is chosen when a token is made. The job names it from 30 days before |
+| `HM_REPO_SIGNING_KEY`, the apt and dnf repositories' signing subkey | `package-repos` | Not made yet. Five years from when it is made. The job warns from 180 days before ([PackageManagers.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md)) |
+| The release channels' credentials (`PSGALLERY_API_KEY`, `SNAPCRAFT_STORE_CREDENTIALS`, `DOCKERHUB_TOKEN`, `QUAY_ROBOT_TOKEN`, `AUR_SSH_KEY`, `OBS_RUNSERVICE_TOKEN`, `LAUNCHPAD_SIGNING_KEY`, `COPR_WEBHOOK_URL`) | Publishing a release to its channels, not making it ([Channels.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Channels.md)) | None made yet. The PowerShell Gallery's key lasts 365 days at most, and the snap's credentials carry a date. The Copr webhook does not expire. The rest expire as set when made |
+| `CI_JOB_TOKEN` and the jobs' ID tokens (Sigstore's, Azure's, PyPI's) | The release jobs | Each lives for its job. Nothing to renew |
+
+A token is replaced before its date, not on it, and the table is updated when it is. The maintainers keep the
+dates in a calendar as well.
+
 ## Scope
 
 hMailServer is a network-facing mail server (SMTP/IMAP/POP3 plus optional REST API, metrics and web-services
@@ -238,6 +356,32 @@ verified the original.
   project's id, `86730559`, in the certificate. A server from 6.3.4 on trusts both paths, the group's only with that id,
   whatever its update settings say ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
 
+  From 6.3.6 each file but a compiled file's SBOM also carries its bundle a second time, byte for byte, as
+  `<file>.sigstore.json`, the name Sigstore's own clients and OpenSSF Scorecard look for; either name verifies the
+  same way. A pipeline of a `batch*` branch signs a rehearsal of the release with the identity
+  `.../.gitlab-ci.yml@refs/heads/batch<...>`; those files are never published, and no server installs them.
+
+- **Build provenance** (from 6.3.6). `hmailserver-<version>.intoto.sigstore.json` on the release page is the
+  release's SLSA v1 build provenance: an in-toto statement that names every file of the release by its SHA-256 - the
+  installer, every package, the AppImages, the source of the libraries linked into their runtime, the source tarball,
+  the chart, the sums and every SBOM - with the commit it
+  was built from and the tag's pipeline as the builder, signed by that pipeline with Sigstore (a bundle holding a DSSE
+  envelope, recorded in the public Rekor log). cosign is the verifier; the SLSA project's `slsa-verifier` is not
+  needed. To check that a download is one the tag's pipeline built:
+
+  ```
+  cosign verify-blob-attestation --new-bundle-format \
+    --bundle hmailserver-x.y.z.intoto.sigstore.json \
+    --type slsaprovenance1 \
+    --certificate-identity https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/vx.y.z \
+    --certificate-oidc-issuer https://gitlab.com \
+    hmailserver_x.y.z_amd64.deb
+  ```
+
+  It says `Verified OK` only when the file's SHA-256 is one the statement names and the statement was signed by that
+  identity; after the move to the group, the identity is `https://gitlab.com/hmailserver/hmailserver//...`. To read
+  the statement itself: `jq -r .dsseEnvelope.payload hmailserver-x.y.z.intoto.sigstore.json | base64 -d | jq .`.
+
 - **Authenticode.** Since 6.3.1 the Windows installer is also Authenticode-signed; the Linux packages are not.
   Neither signature above replaces it: Windows SmartScreen and the UAC prompt read only Authenticode. In
   PowerShell, `Get-AuthenticodeSignature .\hMailServer-x.y.z-x64.exe` shows it.
@@ -274,14 +418,28 @@ CycloneDX 1.6, beside it on the release page and named after it:
 | The file | Its SBOM | What the SBOM lists |
 |---|---|---|
 | `hMailServer-<version>-x64.exe`, the Windows installer | `hMailServer-<version>-x64.exe.cdx.json` | OpenSSL, Boost and libpq, which the server is linked against, and the zlib compiled into it, at the versions `hMailServer.vcxproj` builds with; every third-party file the installer packs (the .NET runtime, the MSVC runtime, 7-Zip, the MariaDB client, SQL Server Compact), each file by the SHA-256 [third-party-binaries.json](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json) pins it by; and every NuGet package of the tools it installs, at the version and with the SHA-512 their `packages.lock.json` resolves |
-| `hmailserver_<version>_amd64.deb`, `hmailserver-<version>-1.x86_64.rpm` | `<package>.cdx.json` | The libraries the Linux server needs from the distribution (glibc, libstdc++, OpenSSL, zlib, libpq, OpenLDAP), each with the development package and version it was built against; Boost, linked into the binary, at its exact version; the QuickJS compiled into it; and what the package itself declares it depends on |
+| `hmailserver_<version>_amd64.deb`, `hmailserver-<version>-1.x86_64.rpm`, and from 6.3.6 `hmailserver_<version>_arm64.deb` and `hmailserver-<version>-1.aarch64.rpm` | `<package>.cdx.json` | The libraries the Linux server needs from the distribution (glibc, libstdc++, OpenSSL, zlib, libpq, OpenLDAP), each with the development package and version it was built against; Boost, linked into the binary, at its exact version; the QuickJS compiled into it; and what the package itself declares it depends on |
+| from 6.3.6, each distribution release's own package: `hmailserver_<version>-1~<release>_<arch>.deb` for Debian 12 and 13 and Ubuntu 24.04, `hmailserver-<version>-1.<release>.<arch>.rpm` for Fedora 44 and 43, EL 10 and 9, openSUSE Leap 16.0 and Tumbleweed | `<package>.cdx.json` | The same as the generic packages', from what that release's build container recorded; where the job built Boost from boost.org's release tarball (Debian 12, EL, openSUSE) the SBOM says so |
+| from 6.3.6, `hMailServer-<version>-x86_64.AppImage` and `hMailServer-<version>-aarch64.AppImage` | `<image>.cdx.json` | The server's libraries as for a package, and every library the image carries in `usr/lib`, by the Ubuntu 24.04 package and version its file came from and that file's SHA-256 (the copy in the image has a RUNPATH of its own) |
+| from 6.3.6, the source tarball `hmailserver-<version>.tar.gz` | `hmailserver-<version>.tar.gz.cdx.json` | The third-party code and data it holds, as [SourceTarball.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SourceTarball.md) declares them, each held to the tarball, QuickJS at the version its `VERSION` file gives |
 | the container image, once one is published | an attestation on the image (predicate type `cyclonedx`) | Every distribution package in the image, as Syft reads it, and what the `.deb`'s own SBOM names inside the binary |
 | the source tree | `hmailserver.spdx.json`, `hmailserver.cyclonedx.json` | Syft's inventory of the tree, with the native libraries it cannot see added |
 
+From 6.3.6 a release also carries `hmailserver-<version>-appimage-runtime-sources.tar.gz`, the source of the libraries
+linked into the AppImages' runtime as Alpine built them, which the LGPL-2.1 of libfuse3 and the GPL of lzo ask to go
+with the binary. It is source, not a compiled file, and has no SBOM: its `README.txt` names each library, its version,
+licence and aports commit and where each file came from. Each source file of a library is held to the SHA-512 its
+APKBUILD, Alpine's build script, gives it, and each APKBUILD and patch to the aports commit its package records
+([PackagesAppImage.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PackagesAppImage.md), "Licences").
+
 Each document's subject (`metadata.component`) is its file, by SHA-256 and SHA-512, so it cannot be mistaken for
-another file's. `build/asset-sbom.py` makes them: the release jobs of `.gitlab-ci.yml` make the packages' in
-`linux-build`, where the build ran, and the installer's in `release-sbom`, from the bytes Authenticode signed, and
-refuse to publish a release whose compiled file has no SBOM or one that describes other bytes. The apt and dnf
+another file's. `build/asset-sbom.py` makes them: the release jobs of `.gitlab-ci.yml` make the x86-64 packages' in
+`linux-build`, where the build ran; the generic AArch64 packages' are made by `deb-ubuntu26.04-arm64-sbom` and
+`rpm-fedora44-aarch64-sbom` from what each build recorded, in its distribution's own container, that it was built
+against; every other package's, the AppImages' and the tarball's by `release-packages` (`.gitlab/ci/release-packages.yml`)
+the same way, the AppImages' from what `appimage-build.sh` recorded; the installer's in `release-sbom`, from the bytes
+Authenticode signed. The Helm chart, which compiles nothing and names only the release's image, has none. The release
+jobs refuse to publish a release whose compiled file has no SBOM or one that describes other bytes. The apt and dnf
 repositories serve the release's own packages, so their SBOMs are those on the release page.
 
 To check one, download the file and its `.cdx.json` from the release page, then:
@@ -312,9 +470,9 @@ pipeline identity as its signature:
 
 ```
 cosign verify-attestation --type cyclonedx \
-  --certificate-identity https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/v<version> \
+  --certificate-identity https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v<version> \
   --certificate-oidc-issuer https://gitlab.com \
-  registry.gitlab.com/progressiverobot/hmailserver@sha256:<digest> | jq -r .payload | base64 -d | jq .predicate
+  registry.gitlab.com/hmailserver/hmailserver@sha256:<digest> | jq -r .payload | base64 -d | jq .predicate
 ```
 
 What an SBOM cannot say: the Linux libraries other than Boost are the distribution's, found at run time, so their
@@ -467,19 +625,23 @@ anything is published.
   key quoted in a document and the help pages made from it; the document describes it since, and the twelve are
   named too. The same scan on GitLab is a schedule the owner runs once
   ([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "Security scanning").
-- The one credential the release automation needed, for the Azure identity that Authenticode-signs the
-  installer, was held in GitHub Actions' secrets; the identity itself is in Azure. Release signatures are keyless
-  (Sigstore, bound to the workflow's own identity), so there is no signing key to protect. Release tags are signed
-  with a maintainer's SSH key, whose public half is in `.gitlab/allowed_signers`.
+- The one credential the release automation needed on GitHub, for the Azure identity that Authenticode-signs
+  the installer, was held in GitHub Actions' secrets. The identity itself is in Azure. On GitLab no secret is
+  needed: the release job's ID token is exchanged through a federated credential made for one tag at a time
+  ([RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), "On GitLab, from 6.3.5"). The client secret made for the GitHub workflow is still
+  on the app registration, valid until 10 September 2028. It is to be deleted.
+  Release signatures are keyless (Sigstore, bound to the pipeline's own identity), so there is no signing key to
+  protect. Release tags are signed with a maintainer's SSH key, whose public half is in `.gitlab/allowed_signers`.
 - A secret is rotated when a maintainer leaves, when the pipeline that uses it changes hands, or on any suspicion
-  of exposure; the Azure identity's secret has an expiry and is replaced before it.
+  of exposure. Every token that expires is replaced before its date
+  ([What must stay valid](#what-must-stay-valid-for-a-security-release)).
 - Test environments use throwaway credentials that the suite creates and destroys; none of them is a real
   account.
 
 ### Branch and tag names in the pipelines
 
 The GitHub workflows that ran until 18 September 2026 were removed from the tree when the project moved to
-GitLab; they are in the git history (at `6399e08a5`, the last commit that had them all). In them, `sign-release.yml`
+GitLab; they are in the git history (unchanged from `faca023d4` to `d8ba4b646`, the last commit that has them). In them, `sign-release.yml`
 took the tag through an environment variable and refused a tag that was lightweight, or not signed by a key in
 the allowed signers file, before it signed anything, and `package-managers.yml` wrote the
 tag into a command only after checking that it named a three-number version. `installer-smoke.yml` wrote its

@@ -10,9 +10,12 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 > checks, rulesets, release workflows, `gh` commands and security advisories - is the project as it was
 > on 4 September 2026. None of those workflows runs on GitLab; since 25 September 2026 GitLab CI
 > (`.gitlab-ci.yml`) defines their replacements, the cheap checks on GitLab's shared runners and the
-> builds and suites on the project's own two machines ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)); no GitLab
-> job had run yet when that document was written, on 25 September 2026, so sections 7 and 8
-> describe the pipeline as written. The
+> builds and suites on the project's own two machines, linix and bench150
+> ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The jobs have run since
+> 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). A change reaches `master` through a merge request that
+> the other maintainer approves (`build/land-via-mr.py`), and from 6.3.5 a release is made by the
+> tag's pipeline. 6.3.6 is to be the last release for the time being; security releases go on until
+> 30 September 2027 ([[Security Policy]], *While releases pause*). The
 > process now is in [[Contributing]], [[Security Policy]], [[Governance]] and [[Release Process]],
 > which copy the repository's own documents, and sections 7 to 12 below say what has changed.
 
@@ -209,8 +212,10 @@ GitLab's shared runners only: every Python checker, the script harnesses, the `.
 the path-bound checks whose files it changes, and the `sign-off` job, which checks every commit's
 DCO sign-off. The builds and both regression suites run on the project's own machines, which take
 only the refs a maintainer pushes (`master`, `batch*`, `v*`), so the contributor says in the merge
-request which other checks were run, and the change lands on `master` by fast-forward after the
-full gate has passed on a `batch*` branch. A defect or a question is an issue with the Bug or Question template
+request which other checks were run. A maintainer puts it on a `batch*` branch, whose pipeline runs
+the full gate, and lands the batch with `build/land-via-mr.py`: a merge request into `master`, merged
+by fast-forward once its pipeline has passed and somebody other than its author has approved it, from
+the first landing after 6.3.4 ([[Governance]], *Review*; the first is !1, batch41's). A defect or a question is an issue with the Bug or Question template
 (GitLab has no Discussions), and a security report goes to a confidential issue or the Service Desk
 address. Since 24 September 2026 the maintainer's commits are made as Christopher Holloway. The
 bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is the current text.
@@ -241,8 +246,12 @@ shared runners, and the Linux build, both regression suites, the packages, the S
 security scans on the project's own runners - and since 26 September 2026 the release chain too, as the `release`
 jobs for 6.3.5 onwards, written and not yet run
 ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
-GitHub repository's: on GitLab `master` is protected, no approval is required, and changes land by
-fast-forward. This section is the GitHub repository as it stood on 4 September 2026.
+GitHub repository's. On GitLab `master` is protected and merges by fast-forward only, a merge request
+merges only when its pipeline has passed, and from the first landing after 6.3.4 a batch needs the
+other maintainer's approval, which `build/land-via-mr.py` checks because GitLab's free tier cannot
+require it. The jobs have run since 26 September 2026: the note at the top of this page gives master's
+first full pipeline. This section is the GitHub
+repository as it stood on 4 September 2026.
 
 Twelve workflow files under `.github/workflows/` (names as declared, code):
 
@@ -390,9 +399,11 @@ inputs come from the `build-inputs-1` files in the project's package registry on
 a release is to be made by the tag's GitLab pipeline, whose release jobs are written and have not run
 ([[Release Process]], *The release on GitLab*); steps 11 and 12 below are how the releases up to 6.3.3
 were made. 6.3.4 was built and Authenticode-signed by hand outside either chain, and published as a GitLab release on
-27 September 2026 with no Sigstore bundle. Since 14 September
-2026 no approval is required, and since 24 September 2026 commits are made as Christopher Holloway;
-a tree that has passed the gate lands on `master` by fast-forward, with no pull request.
+27 September 2026 with no Sigstore bundle. Since 24 September 2026 commits are made as Christopher
+Holloway; up to 6.3.4 a tree that had passed the gate landed on `master` by fast-forward with no
+approval, and from the first landing after 6.3.4 it lands through a merge request the other
+maintainer approves. 6.3.6 is to be the last release for the time being, and [[Release Process]],
+*A security release during the pause*, says how a fix still ships.
 [[Release Process]] copies RELEASE.md as it is now, status note and all; the outline below is RELEASE.md on
 4 September 2026.
 
@@ -446,7 +457,7 @@ check below reads `gpg.ssh.allowedSignersFile=.gitlab/allowed_signers` in a curr
 
 ## 11. Security policy
 
-- Supported: 6.3.x yes; < 6.3 no (source: SECURITY.md:5-8 at master 540347500; it said 6.2.x when this page was written)
+- Supported: 6.3.x yes; < 6.3 no (source: SECURITY.md:5-8 at master 540347500; it said 6.2.x when this page was written). From 6.3.6 releases pause, and the 6.3 line receives security fixes until 30 September 2027, the maintainers' decision of 29 September 2026 ([[Security Policy]], *While releases pause*)
 - Report privately through a GitLab confidential issue, <https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded)
 - Targets: acknowledgement 5 working days; initial assessment 10 working days; fix for a confirmed vulnerability 90 days from acknowledgement; single maintainer, not contractual (source: SECURITY.md:26-34)
 - Coordinated disclosure on a 90-day timetable; the vulnerability published at fix or 90 days, whichever first; reporter credited unless they decline; no NDA, no bounties; a CVE ID requested through GitLab, a CVE Numbering Authority for public projects hosted on GitLab.com, from the report's confidential issue (source: SECURITY.md at master 540347500, *Coordinated disclosure*; this page first recorded advisories and CVEs through GitHub)
@@ -461,8 +472,9 @@ check below reads `gpg.ssh.allowedSignersFile=.gitlab/allowed_signers` in a curr
 Abidin (`zainulabidin1990` on GitLab), and since 26 September 2026 it says release tags are
 created by Christopher Holloway, as the `Progressiverobot` account, alone. Its status note says that where it describes the GitHub repository - the ruleset and its
 approvals, repository admin, private vulnerability reporting - it describes how the project ran
-there; on GitLab no approval is required, `master` is protected, and a change that has passed the
-gate lands by fast-forward. [[Governance]] copies it. The bullets below are GOVERNANCE.md on
+there. On GitLab `master` is protected, and from the first change after 6.3.4 every merge request
+needs the other maintainer's approval before the owner lands it by fast-forward, its pipeline green
+(*Review*). [[Governance]] copies it. The bullets below are GOVERNANCE.md on
 4 September 2026.
 
 - Single-maintainer project stewarded by Progressive Robot Ltd; Christopher Holloway (`@chrisholloway5` on GitHub) holds every role; decisions made in the open on the issue tracker (source: GOVERNANCE.md:13-15,29)
