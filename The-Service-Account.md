@@ -1,7 +1,7 @@
 The service account
 ===================
 
-> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ServiceAccount.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ServiceAccount.md)): the live update under this account and the administrator's install from the Control Panel (`AdminUpdate`, `HM7465` to `HM7469`), the service's login on SQL Server (`hMailServer.exe --grant-database-login`), a new installation whose database step did not complete, what an administrator's command writes and which links it goes through, `/GrantServiceAccess`'s exit code 7, the program folder's folders made private (`hMailServer.exe /ProtectFolders`, with `--report-only` written before the verb), and a command run as root on Linux. The document is new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. [[Security Hardening]] §17.3 is the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ServiceAccount.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ServiceAccount.md)): the live update under this account and the administrator's install from the Control Panel (`AdminUpdate`, `HM7465` to `HM7469`), the service's login on SQL Server (`hMailServer.exe --grant-database-login`), a new installation whose database step did not complete, what an administrator's command writes and which links it goes through, `/GrantServiceAccess`'s exit code 7, the program folder's folders made private (`hMailServer.exe /ProtectFolders`, with `--report-only` written before the verb), and a command run as root on Linux. One sentence departs from the tag's text, as `master` corrected it after the release: a command run as root on Linux writes no report but the stored-secrets code's `HM7496` and `HM7497`, which go to standard error, where the tag's text says every report goes there. The document is new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. [[Security Hardening]] §17.3 is the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 The Windows service reads mail from anybody on the internet, in C++, and for as
 long as this project has existed it has done that as LocalSystem, the most
@@ -727,9 +727,10 @@ and so can put a symbolic link anywhere in them. Since the re-check of 6.3.6:
   `--set-setting`, the stored-secrets commands, `--create-database`,
   `--upgrade-database`, `--set-admin-password`, `--check-database`,
   `--verify-update` and the rest need root for the configuration or say only what
-  they read; each says what it did on its own output, and what would have gone to
-  the error log goes to standard error. The server itself, and a command run as the
-  service's account, log as before.
+  they read; each says what it did, and why it failed, on its own output. What
+  would have gone to the error log is not written, but for the stored-secrets
+  code's `HM7496` and `HM7497`, which go to standard error ([[Secrets at Rest]]).
+  The server itself, and a command run as the service's account, log as before.
 * **`--create-database` makes `.new-installation` new.** Anything at that name in
   the data directory is removed first - a symbolic link itself, not what it names -
   and the file is then created exclusively, never through a link
