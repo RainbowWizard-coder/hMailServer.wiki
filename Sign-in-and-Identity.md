@@ -100,7 +100,7 @@ sent that could be captured and replayed.
   credential made in a frame of another site's page is refused: a parent-domain relying party is
   one a page at any host under it may ask the browser for, and before the audit of 6.3.4 such a
   page could collect a person's assertion and sign in as them
-  ([PasskeysAndSingleSignOn.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PasskeysAndSingleSignOn.md)).
+  ([PasskeysAndSingleSignOn.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PasskeysAndSingleSignOn.md)).
 - **Not verified:** the attestation statement - the manufacturer's word on what kind of device
   it is. So an installation cannot insist on hardware keys of one make.
 - **Not in the backup.** A passkey is bound to this server's name and to the device; enrol it
@@ -155,7 +155,7 @@ with that role (and, if you like, confined to named domains), and give the provi
 account whose authority reaches further than its own. Every write is on the audit trail under the
 key. **Not done:** bulk operations, sorting, the enterprise user extension (a department or a
 manager is accepted and not kept), and sharing groups - a SCIM group is a distribution list, never
-a folder-permission group. [Scim.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Scim.md)
+a folder-permission group. [Scim.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Scim.md)
 has the Entra ID and Okta mappings step by step.
 
 ### 5. Account recovery

@@ -114,7 +114,7 @@ TLS* item judges it. STARTTLS stays optional rather than required because on por
 requirement would refuse every sending server that cannot do TLS, and on the other three it
 would refuse this computer's own clients; the IP range's rule is what protects the password.
 Replace the certificate with ACME, which gives its certificate to every listener holding the
-self-signed one ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
+self-signed one ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
 
 ### 3.2 The columns behind the dialog
 
@@ -363,7 +363,7 @@ Control Deck's **Settings** view and of `hmctl settings`; there is **no COM prop
 Control Panel page** for them. Its enterprise arc is RFC 5612's documentation number, not one
 registered to this project. Open UDP 161 (or the port chosen) only from the managers, and
 only on the address the agent is bound to
-([Snmp.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Snmp.md)).
+([Snmp.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Snmp.md)).
 
 ## 5. What each listener says when you connect to it
 
@@ -427,14 +427,14 @@ your *outbound* firewall rules have to allow.
 | DNS resolvers | **53** UDP and TCP | The machine's own resolvers, or the custom server list under **Connections & protocols → DNS resolver** | MX lookups fail, so *nothing* is delivered externally; DNSBL, SPF, DKIM, DMARC, MTA-STS and DANE all stop working at once. Custom server entries must be given port **0** — the Windows DNS client supplies port 53 itself and rejects an entry that specifies one. |
 | SpamAssassin `spamd` | `spamassassinport`, seeded **783** | **Spam & virus filtering → Anti-spam settings** | Messages are still delivered; the SpamAssassin test contributes no score. A slow `spamd` shows up as a long "Spam test: SpamAssassin" time in the log. |
 | ClamAV `clamd` | ClamAV host and port, with no seeded default | **Spam & virus filtering → Anti-virus settings** | Depends on `AVFailAction`: messages are either delivered unscanned or held. `clamd` is PINGed before it is trusted. |
-| Database server | `[Database] Port`, default `0` = the provider's own default | The installer, or **hMailServer.INI** | The server marks the database unavailable and answers `451 4.3.2` rather than losing mail. See [[Migrating the Database Backend]]. Since 6.3.4 the connection to MySQL and MariaDB uses TLS whenever the database server offers it, SQL Server's providers encrypt the whole session, and PostgreSQL is unchanged when nothing is set - all on the same port; `[Database] TlsMode` (empty for `prefer`, `disable`, `require` or `verify-full`) and `TlsCaFile` choose otherwise on every backend that crosses a network ([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). |
+| Database server | `[Database] Port`, default `0` = the provider's own default | The installer, or **hMailServer.INI** | The server marks the database unavailable and answers `451 4.3.2` rather than losing mail. See [[Migrating the Database Backend]]. Since 6.3.4 the connection to MySQL and MariaDB uses TLS whenever the database server offers it, SQL Server's providers encrypt the whole session, and PostgreSQL is unchanged when nothing is set - all on the same port; `[Database] TlsMode` (empty for `prefer`, `disable`, `require` or `verify-full`) and `TlsCaFile` choose otherwise on every backend that crosses a network ([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). |
 | ACME directory | 443 | `AcmeDirectoryUrl` | Certificates are not issued or renewed. |
 | MTA-STS policy fetch (of *other* domains) | 443 | `MtaStsEnabled`, default `1` | Delivery to domains publishing an enforcing policy falls back to whatever DANE and your TLS settings allow. |
 | OTLP collector | as configured | `OtelEndpoint`, `OtelMetricsEndpoint`, `OtelLogsEndpoint` | Traces, metrics and logs are not exported; mail is unaffected. |
 | Forward proxy | as configured | `HttpProxy` *(new in 6.2.28)* | When set, every request the server makes as a web client goes through it — `CONNECT` for HTTPS, an absolute URL for plain HTTP. |
 | The update feed | 443, `updates.progressiverobot.com` (6.3.4); GitHub's API up to 6.3.3, which answers 404 | `UpdateCheckEnabled`, off by default; `UpdateFeedUrl` | The update check reports that the feed could not be read; the server runs on. See [[Upgrading hMailServer]] 18.4c. |
-| An object store *(6.3.4)* | 443, or the port in `MessageStoreObjectEndpoint` | `MessageStoreObjectService` (empty, none, as shipped) and the other `MessageStoreObject*` settings | Messages written to the local disk wait there for the background committer, and nothing is lost; IMAP and POP3 are told to try again for a message only the store holds. TLS to the store is always verified ([ObjectStorage.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)). |
-| A route of mail in to a webhook *(6.3.4)* | the URL's port | a route under `/api/v1/inbound-webhooks`; none as shipped | The post is retried on the outbound webhooks' schedule; when the attempts run out the route keeps the message, or returns it to its sender, as it says ([InboundWebhooks.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/InboundWebhooks.md)). |
+| An object store *(6.3.4)* | 443, or the port in `MessageStoreObjectEndpoint` | `MessageStoreObjectService` (empty, none, as shipped) and the other `MessageStoreObject*` settings | Messages written to the local disk wait there for the background committer, and nothing is lost; IMAP and POP3 are told to try again for a message only the store holds. TLS to the store is always verified ([ObjectStorage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)). |
+| A route of mail in to a webhook *(6.3.4)* | the URL's port | a route under `/api/v1/inbound-webhooks`; none as shipped | The post is retried on the outbound webhooks' schedule; when the attempts run out the route keeps the message, or returns it to its sender, as it says ([InboundWebhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/InboundWebhooks.md)). |
 | Outbound webhooks, the attachment sandbox, the password breach check, an OpenID Connect issuer, Web Push services, a migration's source server *(6.3.4)* | the URL's or the server's port | each feature's own settings; every one off, or empty, as shipped | Only that feature stops; mail flows. |
 
 DANE and TLS-RPT need no port of their own: DANE is DNS (TLSA records over the resolver above),

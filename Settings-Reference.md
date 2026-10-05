@@ -18,7 +18,7 @@ disagrees with the code the code is recorded and the disagreement is listed unde
 **Re-checked on 15 September 2026 at commit `3233b0cc4`, after 6.3.3: the set of
 `[Settings]` keys `IniFileSettings.cpp` reads is the same as in v6.3.3.** No `[Settings]` key has
 been added since 6.3.3 - and, by a rule adopted on the same day, none will be. The project's
-[CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md)
+[CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md)
 says that **a new setting goes in the database**, in `hm_settings` through the COM `Settings`
 object, with a Control Panel editor, and that no new key is added to the `[Settings]` section of
 `hMailServer.ini`; `build/check-ini-coverage.py` fails on one (in GitHub's CI until 18 September 2026, by hand since, and now in the `checkers` job of the project's `.gitlab-ci.yml`). **In 6.3.3
@@ -933,7 +933,7 @@ From schema 6042 a new setting is a row of `hm_settings`, never a `[Settings]` k
 | Password-protected messages (6082) | `ProtectedMessageDays` 30 | OpenPGP.md |
 | Zero-access mailboxes (6083) | `ZeroAccessAllowed` 0 (with levels) | ZeroAccess.md |
 | Message recall (6085) | `RecallDays` 14 (with levels) | MessageRecall.md |
-| Help (no step) | `HelpWikiBaseUrl` `https://gitlab.com/Progressiverobot/hmailserver/-/wikis/` | Help.md |
+| Help (no step) | `HelpWikiBaseUrl` `https://gitlab.com/hmailserver/hmailserver/-/wikis/` | Help.md |
 | Throttling per destination and per tenant (no step) | `MaxOutboundConnsPerDestination` 0 and `MaxOutboundConnsPerTenant` 0 (`Settings.MaxOutboundConnectionsPerDestination` and `...PerTenant` over COM; a row name is at most thirty characters), `OutboundBackoffMinutes` 2, `OutboundBackoffMaxMinutes` 60 | OutboundShaping.md |
 | Migrations (6090) | `MigrationConnectionsPerHost` 4 | Migration.md |
 | The attachment sandbox (6091) | `SandboxEnabled` 0, `SandboxSubmitUrl` '', `SandboxVerdictUrl` '', `SandboxToken` '' (write-only), `SandboxTypes` (exe, dll, scr, the script types, msi, jar, lnk, iso, img, the Office types with and without macros, rtf, pdf, zip, 7z, rar), `SandboxMaxSizeKB` 20480, `SandboxMaxFiles` 10, `SandboxPollSeconds` 30, `SandboxTimeoutMinutes` 15, `SandboxTimeoutAction` 0, `SandboxScoreThreshold` 70, `SandboxCacheHours` 24, `SandboxInternalMail` 0 | Sandbox.md |

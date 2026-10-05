@@ -253,7 +253,7 @@ DBUpdater's exit codes, which is what a scripted install reads:
    always fetches the newest stable release's installer, never a pre-release's, and
    `https://updates.progressiverobot.com/download/` leads to that release's page; for 6.3.4 the
    file is `hMailServer-6.3.4-x64.exe`. GitLab's own
-   [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
+   [latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest)
    follows the release published last, a pre-release included. Check the download: for 6.3.4,
    against the release's `hmailserver-6.3.4-SHA256SUMS.txt` and its SSH signature
    ([[Security Policy]], *Verifying a release*), and `Get-AuthenticodeSignature` on the installer
@@ -339,7 +339,7 @@ the binary that starts, so it can serve the upgrade to 6.3.4 itself.
   before installing ([[Installing on Linux]]).
 
 What a single node still cannot promise is written in the repository's
-[Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window):
+[Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window):
 a restart is still a restart, and the listeners are closed while the binary is replaced.
 
 #### 18.4c Upgrading to 6.3.4
@@ -364,7 +364,7 @@ nothing. So:
   --upgrade-database` itself. **6.3.4's Linux packages are x86-64 only**: it has no
   AArch64 package and no AppImage (the project has no ARM machine, and the AppImage
   tool is published only on GitHub). An AArch64 or AppImage installation stays on
-  [6.3.3's packages](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3)
+  [6.3.3's packages](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3)
   or builds 6.3.4 from source ([[Installing on Linux]]).
 
 **A server from 6.2.28 to 6.3.3 still looks at GitHub for updates**, which has answered
@@ -387,7 +387,7 @@ without being told and trusts both signers, so after the upgrade the line can go
 in the Control Panel, with `DELETE /api/v1/settings/ini/UpdateFeedUrl`, or on Linux with
 `hmailserver --set-setting UpdateFeedUrl=` - not in the file, where a changed line is put
 back (`HM5804`). The whole account is the repository's
-[UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md).
+[UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md).
 This wiki's copy of it is [[The Update Feed]].
 
 **The releases after 6.3.4 are to be signed by the project's own GitLab CI**, for their `v*`
@@ -444,7 +444,7 @@ audit trail and alerts, the IMAP answers, the database connection encrypted wher
 database server offers TLS, the administrator password re-hashed at sign-in, a COM change
 to a shared configuration object taking effect at `Save()`, and more - is listed in
 [Changes Since 6.2.10](Changes-Since-6210) section 5 and in the repository's
-[CHANGELOG.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md).
+[CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CHANGELOG.md).
 Read it before you upgrade a server that scripts itself over COM or relies on how IMAP
 answered.
 
@@ -529,7 +529,7 @@ the file as `HMK1:` envelopes, which an older server reads as they are - its `/R
 would hand `ServiceAccountPassword`'s envelope to Windows as the service's password, and
 the service would not start. Where you have no such copy, set those secrets again with the
 older version's Control Panel once it runs, and run `hMailServer.exe /Register` again
-([Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#rolling-back)).
+([Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#rolling-back)).
 
 The data directory does not normally need restoring - message files are not
 rewritten by an upgrade - but note the consequence: mail that arrived **after**
@@ -542,7 +542,7 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
 ### 18.7 Staying up to date
 
 - **Watch the project** on GitLab to be notified of releases: the notification bell on
-  <https://gitlab.com/Progressiverobot/hmailserver>, **Custom**, then **New release**.
+  <https://gitlab.com/hmailserver/hmailserver>, **Custom**, then **New release**.
 - Every release lists exactly what changed and why, and carries SBOMs.
 - Security fixes are called out explicitly in the release notes.
 - **Let the server check for you** *(new in 6.2.28)*. With `UpdateCheckEnabled=1` in
@@ -574,7 +574,7 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   the project's id for the group's path. Never point the three at the group's path on a
   server from 6.2.28 to 6.3.3, which checks no project id and would install whatever anyone
   who holds that path signs; once the project has moved, such a server is upgraded by hand
-  ([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), copied here as [[The Update Feed]]).
+  ([UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), copied here as [[The Update Feed]]).
 - **If this machine reaches the web through a forward proxy**, set
   `HttpProxy=<host>:<port>` (or `[ipv6]:<port>`) in the `[Settings]` section of
   `hMailServer.INI` - empty, the default, means a direct connection. The update check,

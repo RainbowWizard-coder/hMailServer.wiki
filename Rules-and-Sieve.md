@@ -220,8 +220,8 @@ attachment type and the recipients still do.
 
 All three collections run in `SMTPDeliverer` on every delivery attempt, after virus scanning
 and before DKIM signing, with the same conditions and actions. The repository's
-[MailFlowRules.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MailFlowRules.md)
-and [OutboundContentPolicy.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OutboundContentPolicy.md)
+[MailFlowRules.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MailFlowRules.md)
+and [OutboundContentPolicy.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/OutboundContentPolicy.md)
 have every field.
 
 #### 12.1b Rules, Sieve and a legal hold

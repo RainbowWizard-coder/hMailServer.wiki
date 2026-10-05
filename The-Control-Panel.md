@@ -123,7 +123,7 @@ a question that names it), **Move to NT SERVICE\hMailServer** and **Move to Loca
 *External setup* carries the same item, and the first-hour checklist judges the account as a
 recommendation, never an error. What only LocalSystem can do - the live update's apply, the
 auto-ban's firewall rules - is refused under the virtual account with a sentence. The full account is
-[ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md).
+[ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md).
 
 ### 5.1 Connecting
 

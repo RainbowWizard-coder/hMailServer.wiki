@@ -6,13 +6,13 @@ Building each component, running the tests, the contribution rules and required 
 Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-wave, v6.2.24-5-gf13ac06fc) and the GitHub repository Progressiverobot/hmailserver via `gh api`. Paths are relative to the repository root unless stated. "(doc)" means the fact is what a document says and was not independently checkable from code; "(code)" means it was grepped/parsed; "(gh)" means it came from the GitHub API.
 
 > GitHub has been unavailable to the project since 18 September 2026, and its home is GitLab:
-> <https://gitlab.com/Progressiverobot/hmailserver>. What this page says about GitHub - its required
+> <https://gitlab.com/hmailserver/hmailserver>. What this page says about GitHub - its required
 > checks, rulesets, release workflows, `gh` commands and security advisories - is the project as it was
 > on 4 September 2026. None of those workflows runs on GitLab; since 25 September 2026 GitLab CI
 > (`.gitlab-ci.yml`) defines their replacements, the cheap checks on GitLab's shared runners and the
 > builds and suites on the project's own two machines, linix and bench150
-> ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The jobs have run since
-> 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). A change reaches `master` through a merge request that
+> ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The jobs have run since
+> 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). A change reaches `master` through a merge request that
 > the other maintainer approves (`build/land-via-mr.py`), and from 6.3.5 a release is made by the
 > tag's pipeline. 6.3.6 is to be the last release for the time being; security releases go on until
 > 30 September 2027 ([[Security Policy]], *While releases pause*). The
@@ -22,7 +22,7 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 ## 1. Identity and versions
 
 - Product: hMailServer, a fork of the original Windows mail server (SMTP/IMAP/POP3), maintained by Christopher Holloway / Progressive Robot Ltd (source: README.md:7-9)
-- Repository: <https://gitlab.com/Progressiverobot/hmailserver>, since 22 September 2026. When this page was written it was the GitHub repository of the same name, whose addresses have answered 404 since GitHub suspended the project's account on 18 September 2026 (source: GOVERNANCE.md:5)
+- Repository: <https://gitlab.com/hmailserver/hmailserver>, since 22 September 2026. When this page was written it was the GitHub repository of the same name, whose addresses have answered 404 since GitHub suspended the project's account on 18 September 2026 (source: GOVERNANCE.md:5)
 - Current version 6.2.28, build 38: `HMAILSERVER_VERSION "6.2.28"`, `HMAILSERVER_VERSION_NUMERIC 6,2,28,38`, `HMAILSERVER_BUILD 38` (source: hmailserver/source/Server/Common/Application/Version.h:5-7, code)
 - The same version is stamped in exactly seven .csproj `<Version>` values: ControlPanel, DataDirectorySynchronizer, DBSetup, DBSetupQuick, DBUpdater, ImportTool, Shared (source: `grep -n "<Version>" hmailserver/source/Tools/*/*.csproj`, code; RELEASE.md:48-49 says "all seven")
 - Installer stamp: `AppVersion=6.2.28`, `OutputBaseFilename=hMailServer-6.2.28-x64`, `VersionInfoVersion=6.2.28.0` (the fourth component stays 0 on purpose) (source: hmailserver/installation/section_setup_64.iss:2,6,10, code)
@@ -245,7 +245,7 @@ what they checked to GitLab CI - the checkers listed in [[Contributing]] under *
 shared runners, and the Linux build, both regression suites, the packages, the SBOMs and the
 security scans on the project's own runners - and since 26 September 2026 the release chain too, as the `release`
 jobs for 6.3.5 onwards, written and not yet run
-([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
 GitHub repository's. On GitLab `master` is protected and merges by fast-forward only, a merge request
 merges only when its pipeline has passed, and from the first landing after 6.3.4 a batch needs the
 other maintainer's approval, which `build/land-via-mr.py` checks because GitLab's free tier cannot
@@ -435,7 +435,7 @@ Mechanics that are facts rather than advice:
 
 ## 10. Verifying a release (what a user can check)
 
-*Now:* the releases are on [GitLab](https://gitlab.com/Progressiverobot/hmailserver/-/releases). Every
+*Now:* the releases are on [GitLab](https://gitlab.com/hmailserver/hmailserver/-/releases). Every
 release up to 6.3.3 was first published on GitHub, and GitLab's releases page carries the same files,
 byte for byte, with the same signatures and Sigstore bundles, so the checks below verify them exactly
 as they did. The signing identity names GitHub's workflow because that is where those files were
@@ -458,7 +458,7 @@ check below reads `gpg.ssh.allowedSignersFile=.gitlab/allowed_signers` in a curr
 ## 11. Security policy
 
 - Supported: 6.3.x yes; < 6.3 no (source: SECURITY.md:5-8 at master 540347500; it said 6.2.x when this page was written). From 6.3.6 releases pause, and the 6.3 line receives security fixes until 30 September 2027, the maintainers' decision of 29 September 2026 ([[Security Policy]], *While releases pause*)
-- Report privately through a GitLab confidential issue, <https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded)
+- Report privately through a GitLab confidential issue, <https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded)
 - Targets: acknowledgement 5 working days; initial assessment 10 working days; fix for a confirmed vulnerability 90 days from acknowledgement; single maintainer, not contractual (source: SECURITY.md:26-34)
 - Coordinated disclosure on a 90-day timetable; the vulnerability published at fix or 90 days, whichever first; reporter credited unless they decline; no NDA, no bounties; a CVE ID requested through GitLab, a CVE Numbering Authority for public projects hosted on GitLab.com, from the report's confidential issue (source: SECURITY.md at master 540347500, *Coordinated disclosure*; this page first recorded advisories and CVEs through GitHub)
 - In scope: RCE/memory corruption in protocol handlers; auth/authz bypass; TLS/crypto (DANE, MTA-STS, DKIM/ARC, certificates); SQL injection; privilege escalation via the service or COM API (source: SECURITY.md:49-58)

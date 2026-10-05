@@ -342,7 +342,7 @@ mailbox and not in the quarantine - while the sandbox opens each file, and the a
   whether the configuration is complete.
 - It is **off** until you name a sandbox, and cannot be saved on while either address is empty.
 
-[Sandbox.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Sandbox.md)
+[Sandbox.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Sandbox.md)
 has the contract a sandbox service must answer.
 
 #### 11.6b A message sealed end to end

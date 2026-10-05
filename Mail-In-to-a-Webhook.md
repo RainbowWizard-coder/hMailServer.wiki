@@ -10,7 +10,7 @@ parse*, and it is what an application actually wants from a mail server: a helpd
 ticket from what `support@` receives, a CRM that files what `orders@` is sent, a service that reads
 the replies to `reply+<token>@`. Until 6.3.4 the only way to have it was a rule that ran a script
 ([[Rules and Sieve]]). The **outbound** webhooks tell another program what this server's mail *did*
-([Webhooks.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Webhooks.md));
+([Webhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Webhooks.md));
 this hands it the mail.
 
 ```mermaid
@@ -179,7 +179,7 @@ What it does not do
 - **Mailgun's field names are not sent**; SendGrid's are, and the JSON form is this server's own.
 
 The full document, with every field, header, error code and test, is
-[InboundWebhooks.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/InboundWebhooks.md).
+[InboundWebhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/InboundWebhooks.md).
 
 **See also:** [[Routes and Relays]] · [[Rules and Sieve]] · [[Aliases Lists and Public Folders]] ·
 [[The REST API]] · [[The Control Deck]]

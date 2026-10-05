@@ -53,7 +53,7 @@
   below. A new installation since 6.3.4 starts that way: the installer (or, on Linux, the
   unit's first start) gives a database it created a self-signed certificate, STARTTLS on
   every seeded listener and "Require TLS for auth" on the Internet range, and leaves *My
-  computer* as it was ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
+  computer* as it was ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
   An upgraded server is never changed; the setup checklist's *Passwords only over TLS* item
   judges it, and offers the range's change once every listener can start TLS.
   This wiki's copy of that document is [[Secure Defaults]].
@@ -231,7 +231,7 @@ and the protections in §17.5.
 Until 6.3.4 three kinds of secret were kept as written: the administrator password as the
 Windows installer wrote it (unsalted MD5), each account's TOTP second factor, and the
 `[Settings]` keys that hold secrets. What changed
-([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)):
+([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)):
 
 | Secret | Since 6.3.4 |
 |---|---|
@@ -271,7 +271,7 @@ service's own virtual account: no password, no account to create, and it reaches
 folders it is granted. **An upgrade keeps the account it has** - LocalSystem, for an
 installation that began before 6.3.4 - unless the installer's *Service account* page (or
 `/serviceaccount=virtual`) moves it. The Linux packages have always run as a user of their
-own (`User=hmailserver`). [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
+own (`User=hmailserver`). [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
 is the whole account; this wiki's copy of it is [[The Service Account]].
 
 To move a service that runs as LocalSystem: run the installer again and choose it; or use
@@ -698,7 +698,7 @@ catch a configuration that looks enabled and is inert.
 
 **Fixed in 6.3.4; present in every release from 6.0.0 to 6.3.3.** It is **CVE-2026-100741**
 (CVSS 3.1 base score 9.8), assigned by GitLab as CVE Numbering Authority and marked for
-publication; the project's [issue #43](https://gitlab.com/Progressiverobot/hmailserver/-/issues/43)
+publication; the project's [issue #43](https://gitlab.com/hmailserver/hmailserver/-/issues/43)
 is its public record. On Windows, with event
 scripting on, the script language JScript and an `OnClientValidatePassword` handler in
 `EventHandlers.js`, any client that could reach a sign-in - SMTP AUTH, POP3, IMAP or anything
@@ -720,7 +720,7 @@ U+2028, U+2029 and NUL - so a handler receives each value exactly as it was, and
 rule's function name that is not a plain identifier (ASCII letters, digits, `_` and `$`, not
 starting with a digit) as `HM5018` each time the rule fires. The Linux builds' JavaScript
 engine is handed values, not source text, and was never open to it
-([EventScripts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md)). **Upgrade.** Until a server
+([EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md)). **Upgrade.** Until a server
 can be, turning event scripting off closes every path; switching `ScriptLanguage` to VBScript
 closes the password, UID and error-text paths but not a rule's function name; and a
 `ScriptAllowedObjects` narrower than `*` limits what an injected script could reach.
@@ -730,7 +730,7 @@ The event scripts themselves, in each language and on each platform, are [[Event
 ### 17.12 The connection to the database
 
 **Since 6.3.4 the connection is encrypted whenever the database server offers TLS**
-([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). MySQL and MariaDB through
+([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). MySQL and MariaDB through
 MariaDB Connector/C - the client bundled on Windows, and Ubuntu's - had never used TLS,
 whatever the documents said; with nothing configured they now use it when offered, without
 checking the certificate, and connect without it when the server offers none. SQL Server

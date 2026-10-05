@@ -717,7 +717,7 @@ an object `/metrics` has no counter for is answered `noSuchObject`, not made up.
 HMAC-SHA-256 authentication and AES-128 privacy - and, as an option that stays off even when
 the agent is on, SNMPv2c. SNMPv1 is not answered, a Set is answered `noAccess`, and nothing is
 ever sent unasked: no traps, no informs
-([Snmp.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Snmp.md)).
+([Snmp.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Snmp.md)).
 
 | Setting (`hm_settings`) | REST key | Default | What it means |
 |---|---|---|---|
@@ -884,7 +884,7 @@ groups:
 ```
 
 **Grafana.** The repository ships a dashboard —
-[`hmailserver/docs/grafana-dashboard.json`](https://gitlab.com/Progressiverobot/hmailserver/-/raw/master/hmailserver/docs/grafana-dashboard.json)
+[`hmailserver/docs/grafana-dashboard.json`](https://gitlab.com/hmailserver/hmailserver/-/raw/master/hmailserver/docs/grafana-dashboard.json)
 — already wired to the metric names above. Import it and pick your Prometheus data
 source; the `$instance` variable selects the server.
 

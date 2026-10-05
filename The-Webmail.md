@@ -91,12 +91,12 @@ repository document that describes it in full.
 
 | Feature | What it does |
 |---|---|
-| **Important, and inbox sections** | Gmail's importance marker, worked out **in the browser** from whom this person writes to and what they open, written as the `$Important` IMAP keyword so every client sees it, corrected in one press. The inbox can be drawn as Important, Starred and Everything else. The server learns nothing ([ImportantMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ImportantMail.md)) |
+| **Important, and inbox sections** | Gmail's importance marker, worked out **in the browser** from whom this person writes to and what they open, written as the `$Important` IMAP keyword so every client sees it, corrected in one press. The inbox can be drawn as Important, Starred and Everything else. The server learns nothing ([ImportantMail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ImportantMail.md)) |
 | **Subscriptions** | Settings, Subscriptions: every sender whose recent mail offers a way out, how much each sent and how much is unread, one button to leave by the way the newest message names, block and delete |
-| **Brand logos** | A sender's BIMI logo as its avatar - only for mail this server judged `dmarc=pass`, only from a domain whose DMARC policy enforces, only as SVG Tiny PS ([BrandLogos.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/BrandLogos.md)) |
-| **Recover deleted items** | Outlook's *recover items deleted from this folder*: deleted mail kept aside for a window the administrator sets (off by default), which the person puts back themselves ([RecoverDeleted.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RecoverDeleted.md)). Under a legal hold the page also lists what the hold kept, whatever the window, and offers no delete for good ([[Compliance and eDiscovery]]) |
-| **Offline for the last N days** | The text, formatting and attachments of the last days kept in the browser's own storage, read and searched with no connection, and forgotten at sign-out - the reader's choice, under a ceiling the administrator sets ([OfflineMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OfflineMail.md)) |
-| **A second account** | Two mailboxes side by side at the top of the folder column, one press switching the whole page between them - Outlook's shape, not Gmail's ([SecondAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecondAccount.md)) |
+| **Brand logos** | A sender's BIMI logo as its avatar - only for mail this server judged `dmarc=pass`, only from a domain whose DMARC policy enforces, only as SVG Tiny PS ([BrandLogos.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/BrandLogos.md)) |
+| **Recover deleted items** | Outlook's *recover items deleted from this folder*: deleted mail kept aside for a window the administrator sets (off by default), which the person puts back themselves ([RecoverDeleted.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RecoverDeleted.md)). Under a legal hold the page also lists what the hold kept, whatever the window, and offers no delete for good ([[Compliance and eDiscovery]]) |
+| **Offline for the last N days** | The text, formatting and attachments of the last days kept in the browser's own storage, read and searched with no connection, and forgotten at sign-out - the reader's choice, under a ceiling the administrator sets ([OfflineMail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/OfflineMail.md)) |
+| **A second account** | Two mailboxes side by side at the top of the folder column, one press switching the whole page between them - Outlook's shape, not Gmail's ([SecondAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecondAccount.md)) |
 | **The installed app** | The page installs as an app with the unread count on its icon; a photo or a link shared from another app lands in a new message, and `mailto:` links open here once the reader says so |
 | **Languages** | Twenty-three beside English: to 6.3.3's twenty - the Control Panel's seventeen, and Greek, Korean and European Portuguese - 6.3.4 adds Arabic, Hebrew and Persian, for which the whole page is turned round right to left |
 
@@ -104,22 +104,22 @@ repository document that describes it in full.
 
 | Feature | What it does |
 |---|---|
-| **Emoji, pictures and tables** | In the formatted editor; a picture is checked by its bytes, drawn down to 1,200 pixels and sent as an inline part Gmail and Outlook display ([FormattedMessages.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/FormattedMessages.md)) |
+| **Emoji, pictures and tables** | In the formatted editor; a picture is checked by its bytes, drawn down to 1,200 pixels and sent as an inline part Gmail and Outlook display ([FormattedMessages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/FormattedMessages.md)) |
 | **Send as an address elsewhere** | An address at another provider, proved by a six-digit code mailed to it, then offered in the From picker |
 | **Masked addresses** | An address made for one shop or sign-up (`bookshop.k3v9qa@example.com`) that delivers here and can be replied from, and switched off the day it brings spam |
 | **Other accounts** | Mail collected from another mailbox - an old provider, a second address, the folders brought over for a move - with Gmail and Outlook.com signed in to by OAuth rather than a password ([[Migration]]) |
-| **A message that expires** | Gmail's confidential mode: the message stays on this server and a link goes instead; the reader proves they are a recipient, the sender can withdraw it early. **Not end-to-end encryption** - the server can read it while it exists ([ConfidentialMessages.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ConfidentialMessages.md)) |
-| **Recall** | An unread message sent to accounts on this server withdrawn from their mailboxes; the read copies stay, a recipient elsewhere is counted and never reached, and no notice goes to anybody ([MessageRecall.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MessageRecall.md)) |
+| **A message that expires** | Gmail's confidential mode: the message stays on this server and a link goes instead; the reader proves they are a recipient, the sender can withdraw it early. **Not end-to-end encryption** - the server can read it while it exists ([ConfidentialMessages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ConfidentialMessages.md)) |
+| **Recall** | An unread message sent to accounts on this server withdrawn from their mailboxes; the read copies stay, a recipient elsewhere is counted and never reached, and no notice goes to anybody ([MessageRecall.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MessageRecall.md)) |
 | **OpenPGP, and password-protected messages** | End-to-end encryption in the page beside S/MIME, and a message to somebody with no key, encrypted to a password - see [[Encryption for People]] |
 
 ### Calendar, tasks and contacts
 
 | Feature | What it does |
 |---|---|
-| **Calendar and tasks** | Month, week, day and agenda views over the same calendars a phone syncs over CalDAV; events made with a click, moved and resized by dragging; recurrence and reminders; several calendars with colours; tasks ticked off in the page or on the phone ([Calendar.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Calendar.md)) |
+| **Calendar and tasks** | Month, week, day and agenda views over the same calendars a phone syncs over CalDAV; events made with a click, moved and resized by dragging; recurrence and reminders; several calendars with colours; tasks ticked off in the page or on the phone ([Calendar.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Calendar.md)) |
 | **Sharing and invitations** | A calendar shared with a colleague, a group or a delegate who answers invitations on the owner's behalf; guests invited by mail (iMIP) with Accept, Maybe, Decline and a counter-proposal, the answer filed into the organiser's event on delivery; an availability strip from colleagues' free-busy |
-| **Contacts** | Several address books, shared with a colleague or a whole domain, read-only or writable; contact groups; collected addresses kept as *Other contacts* by choice; birthdays, notes, phones and photos from a phone's cards; import and export as vCard or CSV ([SharedAddressBooks.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SharedAddressBooks.md), [Contacts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Contacts.md)) |
-| **The directory** | Every active account and list of the person's own domain, with title, department, phones and photo, completing To, Cc and Bcc after their own contacts; an opt-out that is the person's ([Directory.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Directory.md)). Meeting rooms and equipment are listed with their kind and capacity, and booked by inviting their address ([[Rooms and Equipment]]) |
+| **Contacts** | Several address books, shared with a colleague or a whole domain, read-only or writable; contact groups; collected addresses kept as *Other contacts* by choice; birthdays, notes, phones and photos from a phone's cards; import and export as vCard or CSV ([SharedAddressBooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SharedAddressBooks.md), [Contacts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Contacts.md)) |
+| **The directory** | Every active account and list of the person's own domain, with title, department, phones and photo, completing To, Cc and Bcc after their own contacts; an opt-out that is the person's ([Directory.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Directory.md)). Meeting rooms and equipment are listed with their kind and capacity, and booked by inviting their address ([[Rooms and Equipment]]) |
 
 ### The Security page, and the person's own data
 
@@ -130,14 +130,14 @@ repository document that describes it in full.
 | **Recovery address and codes** | A second mailbox of the person's, confirmed by a link, to which *Forgotten your password?* sends a half-hour reset link; and ten one-time codes that stand in for the authenticator ([[Sign-in and Identity]]) |
 | **Devices** | Every client that has signed in as the account - browser, phone, mail program - with the credential it used, and a button that ends it and can turn off the app password it used |
 | **Zero-access** | The person's own switch that encrypts delivered mail to their OpenPGP key, so that nobody else can read it - [[Encryption for People]] |
-| **Everything as one .zip** | The person's mail as mbox, contacts as vCard, calendars, preferences, filters and the log lines naming the address, downloaded from their own Settings page ([PersonalData.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PersonalData.md)) |
+| **Everything as one .zip** | The person's mail as mbox, contacts as vCard, calendars, preferences, filters and the log lines naming the address, downloaded from their own Settings page ([PersonalData.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PersonalData.md)) |
 | **Help** | A help button on every page shows what the documentation says about it, from the server's own copy |
 
 A folder of a hundred thousand messages
 ---------------------------------------
 
 *6.3.4. Built, and not yet measured*: the method and the table the timings go in are in
-[Performance.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Performance.md),
+[Performance.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Performance.md),
 and every cell of that table still says it is to be measured on the bench. What changed is
 how much of a large folder each request copies and reads, not a claim about how fast it is.
 
@@ -200,9 +200,9 @@ The full documents
 ------------------
 
 The webmail's own behaviour is spread over the operator documents named above; the index of all
-of them is [hmailserver/docs/README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/README.md),
+of them is [hmailserver/docs/README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/README.md),
 the keyboard map and search operators are
-[WebmailShortcuts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/WebmailShortcuts.md),
+[WebmailShortcuts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/WebmailShortcuts.md),
 and every route the page uses is described in the OpenAPI document the server serves at
 `/api/v1/openapi.json` ([[The REST API]]).
 

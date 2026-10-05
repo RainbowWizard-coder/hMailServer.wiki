@@ -1,13 +1,13 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied on 26 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it: the members' GitLab roles as the owner set them that day - `Progressiverobot` the only Owner and the only member with the Maintainer role or above, Zain Ul Abidin and `chrisholloway5` Developers - the two maintainers as one from Progressive Robot Ltd and one independent of it, release tags created by the `Progressiverobot` account alone, and review through merge requests from the first change after 6.3.4. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied on 26 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it: the members' GitLab roles as the owner set them that day - `Progressiverobot` the only Owner and the only member with the Maintainer role or above, Zain Ul Abidin and `chrisholloway5` Developers - the two maintainers as one from Progressive Robot Ltd and one independent of it, release tags created by the `Progressiverobot` account alone, and review through merge requests from the first change after 6.3.4. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
 
 
 Governance
 ==========
 
 This document describes how the hMailServer fork at
-[Progressiverobot/hmailserver](https://gitlab.com/Progressiverobot/hmailserver)
+[Progressiverobot/hmailserver](https://gitlab.com/hmailserver/hmailserver)
 is run: who decides what, how decisions are made, and what each role is
 expected to do. It describes the project as it actually is today, not as an
 aspirational structure.
@@ -28,7 +28,7 @@ September 2026) lands it that way and refuses a merge request without that
 approval (see Review). No batch has landed that way yet: until one has, and the
 owner has taken direct pushes off `master`, he can still push a gated tree to
 `master` directly, as he did before. Security reports go
-by the routes in [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md). The release chain ran on GitHub
+by the routes in [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md). The release chain ran on GitHub
 Actions; its replacement, the release jobs of `.gitlab-ci.yml`, is written and
 has not run yet, so 6.3.4 was built and signed by hand. The installer's fetched
 build inputs come from the project's package registry on GitLab. Until a
@@ -56,7 +56,7 @@ Robot Ltd, and Zain Ul Abidin is independent of it (the owner's statement of
 the company, which was wrong). Until September 2026 this document named
 Christopher Holloway as the project's only maintainer.
 That is stated plainly here for the same reason the project's size is stated in
-[SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md): people relying on a mail server are
+[SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md): people relying on a mail server are
 entitled to know how much of it rests on how few people, and on which
 organisation. The [Continuity](#continuity) section below says what is and is
 not currently true about that.
@@ -75,13 +75,13 @@ The maintainers are accountable for the project. In practice this means:
 
 - **Accepting changes.** Reviewing and merging merge requests (pull requests,
   on GitHub), and deciding what does and does not belong in the fork.
-- **Releasing.** Producing releases according to [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md),
+- **Releasing.** Producing releases according to [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md),
   including running the full regression suite against the exact binary being
   shipped, and signing every release asset.
 - **Security response.** Receiving private vulnerability reports, triaging
   them, and meeting the timetable published in
-  [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md).
-- **Direction.** Keeping [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md) current, and deciding what
+  [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md).
+- **Direction.** Keeping [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/Roadmap.md) current, and deciding what
   the project will deliberately *not* do.
 - **Infrastructure.** Holding and protecting the credentials listed under
   [Critical assets](#critical-assets).
@@ -118,14 +118,14 @@ gives, or a decision not yet made:
    tagged commit on `master` - run as the tagged commit has them, so they stop
    a mistake and a tag pushed without his key, not a hostile commit; the Azure
    federated credential made for one tag at a time holds the installer's
-   Authenticode signature alone ([RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), "The release on
+   Authenticode signature alone ([RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), "The release on
    GitLab"). Whoever is given the Maintainer role can therefore sign a release
    the servers accept. A release also needs a machine set up to run
-   [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md) steps 4 to 11 — the regression suite, the fuzz runs
+   [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md) steps 4 to 11 — the regression suite, the fuzz runs
    and the installer build.
 2. **Security response** needs to see every report. Reports arrive as
    confidential issues on GitLab, opened directly or by mail to the Service
-   Desk address ([SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md)), and GitLab shows a confidential
+   Desk address ([SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md)), and GitLab shows a confidential
    issue only to its author, its assignees and the project's members with the
    Planner role or above. Zain Ul Abidin has been a member of the GitLab
    project since 24 September 2026 (`zainulabidin1990`), a Developer since
@@ -135,7 +135,7 @@ gives, or a decision not yet made:
    repository admins, security managers and organisation owners.)
 3. **Accepting changes** on GitLab needs the Maintainer role: `master` is
    protected, and only Maintainers may merge to it (or push to it, until the
-   push rule becomes *No one*; [ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
+   push rule becomes *No one*; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
    "Landing on master"). As a Developer, Zain Ul Abidin pushes branches of his
    own, opens merge requests and reviews others'; from the first change after
    6.3.4 he approves each merge request, the owner's batches included, before
@@ -146,7 +146,7 @@ gives, or a decision not yet made:
 ### Contributor
 
 Anyone who opens a merge request (a pull request, on GitHub). Contributors are expected to follow
-[CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md): keep changes focused, keep the
+[CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md): keep changes focused, keep the
 regression suite green, add or update regression tests for behaviour changes,
 use parameterised SQL exclusively, and accept that contributions are licensed
 under the AGPLv3.
@@ -156,8 +156,8 @@ Contributors do not need any prior status. There is no CLA to sign.
 ### Reporter
 
 Anyone who files an issue or a security report. Reporters are expected to
-follow [SUPPORT.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SUPPORT.md) for defects, and
-[SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) for anything security-relevant — in
+follow [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SUPPORT.md) for defects, and
+[SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md) for anything security-relevant — in
 particular, **not** to open a public issue for a security problem.
 
 Reporters are credited for security findings unless they ask not to be.
@@ -176,7 +176,7 @@ whoever decides, a change lands on `master` through the owner, the one member
 with the Maintainer role (note 3 under [Maintainers](#maintainers)), and, from
 the first batch it lands, through a merge request: the owner's own work as a
 `batch*` branch that `build/land-via-mr.py` lands
-([CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md), "Merge requests").
+([CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md), "Merge requests").
 
 **Review.** From the first change after 6.3.4, every change lands on `master`
 through a merge request, and Zain Ul Abidin reviews and approves each one
@@ -201,7 +201,7 @@ recorded on the merge request rather than anywhere private, because that record
 is what shows that a second person has read the change. Today `master` still
 takes a Maintainer's direct push, which is how 6.3.4 and the batch that carries
 it land, gated as before; once the pipeline on `master` is green, `master` is to
-be closed to direct pushes ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
+be closed to direct pushes ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
 "Landing on master"), leaving the merge request as the only way in.
 
 How Zain Ul Abidin, a Developer, reviews one of the owner's batches:
@@ -263,7 +263,7 @@ Compatibility with existing hMailServer deployments is a standing constraint,
 not a preference — an upgrade must preserve configuration and mail.
 
 **Security.** Security decisions are made under the disclosure timetable in
-[SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md), not by consensus. They are the
+[SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), not by consensus. They are the
 maintainers' to make, and either maintainer may decide alone when waiting for
 the other would miss that timetable. Until the second note under
 [Maintainers](#maintainers) is resolved, only Christopher Holloway is notified
@@ -303,8 +303,8 @@ so that a successor knows what to look for:
 
 Everything needed to *build, test, release and verify* the product is
 committed to this repository and documented — in
-[README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/README.md), [ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md),
-[RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), the scripts under `build/`, and the pipeline in
+[README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/README.md), [ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md),
+[RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), the scripts under `build/`, and the pipeline in
 `.gitlab-ci.yml`. Deliberately, nothing about producing a release depends
 on knowledge that exists only in one maintainer's head.
 
@@ -313,7 +313,7 @@ token: GitHub's for the releases up to 6.3.3, GitLab's from 6.3.5), so
 there is no private key behind it to inherit or to lose, which removes the
 single most common continuity failure for a small project. Release *tags* are
 signed with the owner's own SSH key, the one key
-[.gitlab/allowed_signers](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/.gitlab/allowed_signers) may hold, Christopher
+[.gitlab/allowed_signers](https://gitlab.com/hmailserver/hmailserver/-/blob/master/.gitlab/allowed_signers) may hold, Christopher
 Holloway's; a lost key is replaced by putting a new one in its place on
 `master`, not inherited.
 

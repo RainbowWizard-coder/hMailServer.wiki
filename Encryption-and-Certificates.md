@@ -29,7 +29,7 @@ on.
 > (optional)** with it, and sets **Require TLS for auth** on the Internet IP range; *My
 > computer* is left as it was. An upgraded or attached database is never changed, and the
 > container and the AppImage apply it only by hand
-> ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)). Mail clients warn
+> ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)). Mail clients warn
 > about a self-signed certificate, so replacing it (§9.1) is still step one.
 > [[Secure Defaults]] is this wiki's copy of SecureDefaults.md.
 
@@ -593,7 +593,7 @@ organisations. The partner's gateway decrypts it on arrival.
 Set it on **Mail flow & delivery → Remote domains** in the Control Panel, the Deck's remote
 domains, or `encrypt`, `encrypt_key` and `encrypt_fallback` on the remote-domain policy
 routes. The full account is
-[RemoteDomains.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RemoteDomains.md);
+[RemoteDomains.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RemoteDomains.md);
 the person's own encryption is [[Encryption for People]].
 
 ---
@@ -718,7 +718,7 @@ the client this server bundles on Windows, and the one Ubuntu packages - was **n
 encrypted**, whatever the documents said: an account made with `REQUIRE SSL` refused the
 server, and every other one was reached in plaintext, passwords, queries and rows alike.
 Found by the test lab on 25 September 2026, and measured, not read
-([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)).
+([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)).
 
 Now the same four words on every backend, in `[Database]` beside `Server`:
 
@@ -760,7 +760,7 @@ never that one, so such a certificate was refused; it is accepted now, and no se
   installation, and on an upgraded or packaged Linux installation by
   `--create-stored-secrets-key`. The key is in each server's `hMailServer.ini`, never in the
   database or a backup: export it and keep it apart from the backups
-  ([[Security Hardening]] §17.2b, [SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md), copied here as [[Secrets at Rest]]).
+  ([[Security Hardening]] §17.2b, [SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md), copied here as [[Secrets at Rest]]).
 - **Mailbox encryption at rest** (schema 6099). Switched on per account, once the domain's
   recovery key has been made (its passphrase is kept by the administrator and never stored
   by this server), every message stored in the account's folders from then on is encrypted
@@ -778,7 +778,7 @@ never that one, so such a certificate was refused; it is accepted now, and no se
   combined with a TOTP second factor. It is on REST and the Control Deck, with **no webmail
   card and no Control Panel page**; `--encrypt-store` and `--decrypt-store` rewrite what was
   stored before the switch. **Off on every account** as shipped
-  ([EncryptionAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md)).
+  ([EncryptionAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md)).
 - **An encrypted backup archive**: 7-Zip AES-256 with the headers encrypted, under a
   passphrase kept in the database and never in the archive ([[Backup and Restore]] §15.2).
 

@@ -1,6 +1,6 @@
 # High Availability Runbook
 
-> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0), the release; what it now says about stored settings, the stored-secrets key, the drain and `UpgradeOnStart` is new in 6.3.4, and the page says what 6.3.3 does instead.
+> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0), the release; what it now says about stored settings, the stored-secrets key, the drain and `UpgradeOnStart` is new in 6.3.4, and the page says what 6.3.3 does instead.
 
 
 This runbook describes a supported, operationally simple **active/passive**
@@ -125,7 +125,7 @@ hMailServer exposes Kubernetes-style probes on the metrics listener. Enable it o
 not yet on with `hmailserver --set-setting NAME=VALUE`, then reinitialise the server (the
 Control Panel's or the Deck's **Apply now**, or `POST /api/v1/server/reinitialize`) or restart
 the service: the listener's port and address are bound when it starts, so they wait for one
-of those ([SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)). They are shown
+of those ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)). They are shown
 below in the `[Settings]` shape they have always been written in, and that section of
 each node's `hMailServer.ini` still holds a copy — but since schema 6042 it is a copy
 the server maintains, not the place to change them.
@@ -307,7 +307,7 @@ while ($true) {
   second factor and the `[Settings]` secrets in the shared database are sealed
   under once the installation has one, and which must be the database's key on
   both nodes or every second factor refuses every code on B and SRS, BATV, HS256
-  tokens and `/metrics` stop working there ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+  tokens and `/metrics` stop working there ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
   It is made once, by an elevated step - `--create-stored-secrets-key`, or the
   installer on a new installation - never by a service's start, and the database
   records which key it is, so B can neither make one of its own beside A's nor
@@ -346,7 +346,7 @@ On 6.3.3, step 1 is a plain stop of A with `ShutdownDrainSeconds` set: A reports
    load balancer stops sending it anything. The sessions and deliveries in
    flight finish at their own pace; A's REST, metrics and web-services listeners
    stay up throughout (the Deck, the webmail, CalDAV and CardDAV keep answering;
-   see [Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window) for what a
+   see [Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window) for what a
    person sees), so you can watch: `GET /api/v1/server/drain` until `drained` is
    true. Nothing is cut, and nothing is accepted only to be cut, which is what a
    plain stop with `ShutdownDrainSeconds` used to do.
@@ -360,11 +360,11 @@ On 6.3.3, step 1 is a plain stop of A with `ShutdownDrainSeconds` set: A reports
    returns 200. If this is an upgrade and B's binaries are newer than the shared
    schema, B refuses to start (`HM5011`) unless its `hMailServer.ini` says
    `[Database] UpgradeOnStart=1`, in which case B applies the chain at its own
-   start - see [Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window). Take the
+   start - see [Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window). Take the
    database backup before this step, not after. An upgrade to a version that
    seals stored secrets makes no stored-secrets key: sealing stays off until you
    make one on one node (`--create-stored-secrets-key`), export it and import it
-   on the other ([Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md)). A node that starts without the
+   on the other ([Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md)). A node that starts without the
    database's key once there is one says so as `HM7495` at each start, seals
    nothing and makes no key of its own. **One node at a time:** start B
    and let it finish the chain before A's binaries are replaced and A is

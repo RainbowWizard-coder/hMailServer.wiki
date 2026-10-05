@@ -1,7 +1,7 @@
 The update feed
 ===============
 
-> Source of truth: [hmailserver/docs/UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([UpdateFeed.md at v6.3.4](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/UpdateFeed.md)); new in 6.3.4, whose servers read this feed without being told. The italic note under the opening paragraphs was written on 25 September 2026, before the site's first deployment: the site has served the feed over HTTPS since 26 September 2026, as *The download links* below says, and on 27 September 2026 at 05:31 UTC `/releases/latest` and `/releases.json` answered 200 with 6.3.4, and `/download/hMailServer-x64.exe` a 302 to 6.3.4's installer in the package registry. [[Upgrading hMailServer]] 18.4c and 18.7 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([UpdateFeed.md at v6.3.4](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/UpdateFeed.md)); new in 6.3.4, whose servers read this feed without being told. The italic note under the opening paragraphs was written on 25 September 2026, before the site's first deployment: the site has served the feed over HTTPS since 26 September 2026, as *The download links* below says, and on 27 September 2026 at 05:31 UTC `/releases/latest` and `/releases.json` answered 200 with 6.3.4, and `/download/hMailServer-x64.exe` a 302 to 6.3.4's installer in the package registry. [[Upgrading hMailServer]] 18.4c and 18.7 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 An installed server finds out whether a newer release exists by reading a
 release feed (`UpdateCheckEnabled`, the Control Panel's Status page, `POST
@@ -95,7 +95,7 @@ over COM. The check reads the feed then, whether or not the daily check is on.
   on the stable channel (6.3.3)."
 - On an older version the answer is that a newer release is available, with
   its version and date and a link to its page on
-  `gitlab.com/Progressiverobot/hmailserver/-/releases/`. `GET /api/v1/update`
+  `gitlab.com/hmailserver/hmailserver/-/releases/`. `GET /api/v1/update`
   shows the installer's address in the project's package registry
   (`https://gitlab.com/api/v4/projects/86730559/packages/generic/...`).
 - Before the change, the same check said "The update feed answered HTTP 404."
@@ -167,7 +167,7 @@ signer, they let the old server's live update install a GitLab-signed release:
 [Settings]
 UpdateSigningIdentity=https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/v
 UpdateSigningIssuer=https://gitlab.com
-UpdateSourceRepository=https://gitlab.com/Progressiverobot/hmailserver
+UpdateSourceRepository=https://gitlab.com/hmailserver/hmailserver
 ```
 
 This has costs. While the lines are set, the server refuses every GitHub-signed
@@ -210,7 +210,7 @@ repository id.
 | Signed | Every release from 6.2.19 to 6.3.3 | The releases from 6.3.5 until the project moves, by the `release-sign` job; 6.3.4 carries no bundle | The releases after the project moves to the group `hmailserver`; none yet |
 | Identity (the certificate's subject alternative name begins with) | `https://github.com/Progressiverobot/hmailserver/.github/workflows/sign-release.yml@` | `https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/v` | `https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v` |
 | Issuer | `https://token.actions.githubusercontent.com` | `https://gitlab.com` | `https://gitlab.com` |
-| Repository | `https://github.com/Progressiverobot/hmailserver` | `https://gitlab.com/Progressiverobot/hmailserver` | `https://gitlab.com/hmailserver/hmailserver` |
+| Repository | `https://github.com/Progressiverobot/hmailserver` | `https://gitlab.com/hmailserver/hmailserver` | `https://gitlab.com/hmailserver/hmailserver` |
 | Repository id (Fulcio's 1.3.6.1.4.1.57264.1.15) | `1267388815`, required | `86730559`, checked when the certificate carries one | `86730559`, required |
 | Issued | Before 2026-09-18T00:00:00Z | Any time | Any time |
 | Release | Only a release up to 6.3.3, the last it signed; where the workflow ran for a `v*` tag, that tag | The tag the certificate names | The tag the certificate names |
@@ -344,7 +344,7 @@ What the signing job produces
 
 The signing is the `release-sign` job of `.gitlab-ci.yml`, with
 `build/ci/release-sign.sh`, written on 26 September 2026 for 6.3.5 onwards
-([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/ContinuousIntegration.md), "The release"). It has not
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/ContinuousIntegration.md), "The release"). It has not
 run yet: 6.3.4 was released by hand, with an Authenticode signature and no bundle.
 Every server built after 6.3.3 refuses a bundle that is not exactly what this
 verifier reads, so the job is held to all of this. `build/check-release-chain.py`
@@ -516,14 +516,14 @@ How it is published
 through GitLab's public API, with no token, and writes the site into `public/`.
 The `pages` job in `.gitlab-ci.yml` runs it on GitLab's shared runners. The
 `package-repos` job then adds the signed apt and dnf repositories to the same
-site, when their signing key is set ([PackageManagers.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/PackageManagers.md),
+site, when their signing key is set ([PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/PackageManagers.md),
 "apt and dnf"), and GitLab Pages deploys the result. The two jobs run for a push
 to `master`, for a `v*` tag, and for a pipeline schedule on `master`, which runs
 those two alone.
 The schedule picks up a release made or edited after its tag's pipeline ran.
 What the job publishes depends on the releases at that moment and not on the
 commit, apart from the script itself. A merge request never runs it.
-[ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/ContinuousIntegration.md) says how the schedule is
+[ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/ContinuousIntegration.md) says how the schedule is
 made. The `checkers` job runs the script's self-test in every other pipeline,
 so a change that breaks a compiled feed address fails before it lands.
 

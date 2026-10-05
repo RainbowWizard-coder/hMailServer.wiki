@@ -172,7 +172,7 @@ account can reach on the machine. The fixture `API.PstImport`
 runs on Windows; nothing runs it on Linux yet.
 
 The full account, with every limit, refusal and code page, is the *Outlook data files (PST)* section
-of [Migration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Migration.md).
+of [Migration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Migration.md).
 
 What is not migrated
 --------------------
@@ -191,7 +191,7 @@ What is not migrated
   is still the route - add this server as an IMAP account in Outlook and drag the folders across.
 
 The full document, with every field, route and refusal, is
-[Migration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Migration.md).
+[Migration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Migration.md).
 
 **See also:** [[The Webmail]] · [[The Control Deck]] · [[Sign-in and Identity]] ·
 [[Connecting a Mail Client]] · [[Upgrading hMailServer]]

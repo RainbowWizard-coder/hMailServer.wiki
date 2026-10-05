@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, and brought up on 29 September 2026 to the document as it stands for 6.3.6, in `batch42` at `d8a84f66c` with the branch `b42-feeds-docs`: 6.3.6 is the last release for the time being, and *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 fifty-seven files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; no release tag has run them yet; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
+> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, and brought up on 29 September 2026 to the document as it stands for 6.3.6, in `batch42` at `d8a84f66c` with the branch `b42-feeds-docs`: 6.3.6 is the last release for the time being, and *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 fifty-seven files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; no release tag has run them yet; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
 
 
 The order below is not advisory. Each rule exists because violating it has
@@ -8,7 +8,7 @@ already cost a release cycle or nearly shipped a defect.
 
 **Status since 18 September 2026.** GitHub has been unavailable to the project
 since 18 September 2026, and its home has been
-[GitLab](https://gitlab.com/Progressiverobot/hmailserver) since 22 September
+[GitLab](https://gitlab.com/hmailserver/hmailserver) since 22 September
 2026. Steps 11 to 13 below describe the release chain as it ran on GitHub -
 the draft release, the Linux packages, the SBOMs, Sigstore and Authenticode
 signing, the installer smoke test and the package managers as GitHub Releases
@@ -162,7 +162,7 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
    a different hash means bench150's compiler, Windows SDK or libraries are
    not the ones step 8 used, and the notes would name an executable the
    release does not ship. Bring bench150 to that toolchain and retry
-   `windows-installer` first ([ReproducibleBuilds.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)).
+   `windows-installer` first ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)).
 4. **`release-authenticode`, `release-sbom`, `release-sign` and `release-verify`
    follow by themselves.** `release-sbom` makes the signed installer's own SBOM
    and the statement of the release's SLSA v1 provenance, which names every file
@@ -492,7 +492,7 @@ flowchart TB
      read `Version.h`, so it is written; `build/check-cli-packages.py` fails the
      `checkers` job while it differs. The PyPI package `hmailserver-cli` is not on
      this list: `build/ci/cli-packages.py` takes its version from `Version.h` when
-     it builds it ([CommandLinePackages.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/CommandLinePackages.md)).
+     it builds it ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/CommandLinePackages.md)).
    * `hmailserver/source/Server/platform/packaging/PKGBUILD` - `pkgver`, which
      is also the tag the PKGBUILD fetches. It cannot be derived: `makepkg`
      parses the PKGBUILD as a shell script and never runs CMake.
@@ -564,7 +564,7 @@ flowchart TB
    something has started embedding a timestamp or a path again. Two builds
    in one directory cannot show a path: until 26 September 2026 they were
    identical while a checkout elsewhere built another executable
-   ([ReproducibleBuilds.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)). Put
+   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)). Put
    the hash in the release notes' verification section so anyone
    with the same toolchain (v145, Windows SDK 10.0.26100) and library layout
    can check the published binary came from the published source. The two
@@ -602,7 +602,7 @@ flowchart TB
    modes, in another build directory, started under another umask and in
    another time zone, and requires the binary, the `.deb` and
    the `.rpm` to be byte for byte `linux-build`'s
-   ([ReproducibleBuilds.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)). The
+   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)). The
    AArch64 `.deb` and `.rpm` a release carries from 6.3.6 are the package
    jobs', built once and not compared.
 
@@ -643,7 +643,7 @@ flowchart TB
    *dependency-scan*, *static-analysis* and *semgrep* on the project's own runners, and all three
    failed, which they may do without failing the pipeline: GitLab refused the reports of two,
    and *static-analysis* and *semgrep* reported findings beyond their baselines
-   ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). *semgrep-sast* came in the batch after it. In
+   ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). *semgrep-sast* came in the batch after it. In
    master's first full pipeline, 2886389460 on 27 September 2026, *dependency-scan* and *semgrep-sast*
    passed, and *static-analysis* (175 findings beyond its baseline) and *semgrep* (4) failed with
    *secret_detection*; batch41, the branch of 6.3.5, writes both baselines again over the release's tree
@@ -689,7 +689,7 @@ flowchart TB
     `master` by fast-forward, with no pull request. From the first landing after 6.3.4 a
     batch reaches `master` through a GitLab merge request, signed off, once somebody other
     than its author has approved it, unless the owner overrides that for one landing, which
-    is recorded ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "Landing on master").
+    is recorded ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "Landing on master").
     `python3 build/land-via-mr.py batchN` makes that landing; the first merge request it serves is !1,
     batch41's, for 6.3.5, and its branch pipeline is the gate the project's setting *Pipelines must
     succeed* holds it to ([[Governance]], *Review*).
@@ -933,7 +933,7 @@ before publication rather than after somebody notices.
 ### Verifying what was published
 
 Anyone can check both halves without trusting this project's word for either. The
-releases are on [GitLab](https://gitlab.com/Progressiverobot/hmailserver/-/releases)
+releases are on [GitLab](https://gitlab.com/hmailserver/hmailserver/-/releases)
 now, carrying the same files, byte for byte, as when they were published on GitHub, so
 these checks work exactly as they did; nothing in them contacts GitHub:
 

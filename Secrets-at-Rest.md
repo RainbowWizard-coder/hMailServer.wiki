@@ -1,7 +1,7 @@
 Secrets at rest
 ===============
 
-> Source of truth: [hmailserver/docs/SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([SecretsAtRest.md at v6.3.4](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/SecretsAtRest.md)); new in 6.3.4. [[Security Hardening]] §17.2b and [[Encryption and Certificates]] §9.13 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([SecretsAtRest.md at v6.3.4](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/SecretsAtRest.md)); new in 6.3.4. [[Security Hardening]] §17.2b and [[Encryption and Certificates]] §9.13 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 Every secret this server keeps, where it is kept and how. A secret the server has to
 check a password against is kept as a salted, key-stretched hash. A secret it has to use
@@ -106,7 +106,7 @@ The administrator password
 **Where it lives.** `[Security] AdministratorPassword` in `hMailServer.ini` - beside
 `hMailServer.exe` on Windows (`<install folder>\Bin\hMailServer.ini`), in
 `/etc/hmailserver/hMailServer.ini` on Linux. Not in the database, because it is how an
-administrator gets in when there is none, and not in a backup ([Backup.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/Backup.md)).
+administrator gets in when there is none, and not in a backup ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/Backup.md)).
 It stays there; nothing about an existing installation moves.
 
 **How it is written.** As PBKDF2 (`$h1$<iterations>$<salt>$<key>`, the iterations
@@ -228,7 +228,7 @@ made by an elevated step only:
 **An upgrade gets no key by itself.** Without one the server behaves as it did before this
 row: second factors and `[Settings]` secrets are stored as written, one application-log line
 at each start says sealing is off, and the setup checklist's `stored_secrets_key` item
-offers the verb ([SetupChecklist.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/SetupChecklist.md)). To turn sealing on, make the key
+offers the verb ([SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/SetupChecklist.md)). To turn sealing on, make the key
 on one node, export it, import it on every other node that shares the database, and restart
 each; the next start seals what is stored as written.
 
@@ -265,7 +265,7 @@ reads, and says so once (`HM7496`); a start of the service seals it where the ke
 
 The key exists on the machines that hold it and in the files exported from them, and
 nowhere else. The product's own backup archive does not need it: it carries these secrets
-opened, and a restore seals them under the restoring server's key ([Backup.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/Backup.md)).
+opened, and a restore seals them under the restoring server's key ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/Backup.md)).
 **A database-level backup does** - a MySQL or PostgreSQL dump, a SQL Server backup, a copy
 of the `.sdf`: restored anywhere without the key, it brings back every second factor and
 `[Settings]` secret unopenable. A copy of `hMailServer.ini` is no copy of the key on Windows,
@@ -397,7 +397,7 @@ key is lost. It still signs in with an app password or a recovery code.
 other stored secrets, and the restore seals it again under the restoring server's key: an
 archive restores onto any server, whatever key it holds. So an archive that is not encrypted
 holds every account's second factor in the clear, beside its password hash: set a backup
-passphrase ([Backup.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/Backup.md)). A secret whose envelope did not open when the backup was
+passphrase ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/Backup.md)). A secret whose envelope did not open when the backup was
 taken is carried as its envelope, which is short enough for an older server's column.
 
 
@@ -415,7 +415,7 @@ without anybody remembering to add it, and what the lists mask and what the stor
 cannot drift apart. `IniSettingStore::IsProtectedName`.
 
 **How it is kept.** The row in `hm_inisettings` and the line in the `[Settings]` section -
-which since schema 6042 is the server's copy of the row ([SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/SettingsApply.md))
+which since schema 6042 is the server's copy of the row ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/SettingsApply.md))
 - hold the same envelope. Everything that reads a `[Settings]` value reads it opened: the
 settings loader, COM's `GetIniSetting`, `GET /api/v1/settings/ini/{name}`, the pending list,
 and whatever reads the file's copy with no database open - the bootstrap, a server whose
@@ -490,12 +490,12 @@ each stays as it is.
 
 | What | Where | Why |
 |---|---|---|
-| `PasswordPepper` | `[Settings]` in `hMailServer.ini` only | It is never in the database or a backup, which is what sealing would protect it from, and the way a restore onto new hardware gets it back is its value copied into that machine's file ([Backup.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/Backup.md)): a machine-bound envelope there would be a pepper that opens nowhere, and every Argon2id and scrypt account would stop signing in |
+| `PasswordPepper` | `[Settings]` in `hMailServer.ini` only | It is never in the database or a backup, which is what sealing would protect it from, and the way a restore onto new hardware gets it back is its value copied into that machine's file ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/Backup.md)): a machine-bound envelope there would be a pepper that opens nowhere, and every Argon2id and scrypt account would stop signing in |
 | The links in files sent as links, messages that expire, password-protected messages, quarantine digests and a list's member pages | `hm_files.filetoken`, `hm_confidential.cftoken`, `hm_protectedmessages.pmtoken`, `hm_digesttokens.dttoken`, `hm_distributionlistsrecipients.distributionlistrecipienttoken` | Bearer tokens the server finds a row by, so an envelope, which differs every time it is made, cannot be the key; three of them also name a file on disk. Kept as a digest, as a recovery token is (`rttoken`), is a change of its own |
 | An alert rule's signing secret, a managed list's link secret | `hm_alertrules.alertrulesecret`, `hm_distributionlists.distributionlistsecret` | HMAC keys the server reuses, in columns of 255 and 64 characters. The same treatment as the second factor, left for a row of its own |
 | A Web Push subscription's `auth` secret | `hm_pushsubscriptions.pskeyauth` | The browser's key for encrypting to it, in a 32-character column; the same |
 | Private keys a browser wrapped | `hm_pgpring.pgrsecret`, `hm_zeroaccess.zasecret`, `hm_smimekeys.smimekey` | Encrypted in the page under a passphrase this server never sees |
-| A mailbox key's password-wrapped half | `hm_accountkeys.akpassword` | Wrapped by the account's password (Argon2id, AES-256-GCM) - [EncryptionAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/EncryptionAtRest.md) |
+| A mailbox key's password-wrapped half | `hm_accountkeys.akpassword` | Wrapped by the account's password (Argon2id, AES-256-GCM) - [EncryptionAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/EncryptionAtRest.md) |
 | The administrator password given to the installer with `/adminpassword=` | The installer's command line | In transit rather than at rest, on the command line while setup runs. `HM_ADMIN_PASSWORD` keeps it off (*What the Windows installer did, and does*); the installer no longer puts it on the database tools' |
 
 

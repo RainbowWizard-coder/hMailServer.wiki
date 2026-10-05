@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written and have not run, and the live update trusts the group path the project is to move to. 6.3.4 itself carries an Authenticode signature and no Sigstore bundle, so no server's live update installs it: it is installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*).
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written and have not run, and the live update trusts the group path the project is to move to. 6.3.4 itself carries an Authenticode signature and no Sigstore bundle, so no server's live update installs it: it is installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*).
 
 
 Assurance case
@@ -17,19 +17,19 @@ in [Residual risk](#8-residual-risk).
 
 **Status since 18 September 2026.** GitHub has been unavailable to the project
 since 18 September 2026, and its home has been
-[GitLab](https://gitlab.com/Progressiverobot/hmailserver) since 22 September
+[GitLab](https://gitlab.com/hmailserver/hmailserver) since 22 September
 2026. Claim C7 rests on the release chain that ran on GitHub Actions
 (`sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml`, in the git
 history at `v6.3.3`). It holds for the releases that chain signed, 6.2.19 to
 6.3.3, whose Sigstore bundles verify without GitHub. 6.3.4 was built and signed
 by hand and carries no Sigstore bundle. The chain's replacement, the release
-jobs of `.gitlab-ci.yml` ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#the-release)),
+jobs of `.gitlab-ci.yml` ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#the-release)),
 is written for 6.3.5 onwards and has not run, so the claim cannot be made for a
 later release until one has been made by it.
 Likewise the CodeQL, Dependabot and dependency-review checks cited below ran on
 GitHub and do not run on GitLab. Since 25 September 2026 GitLab CI has
 replacements, not yet blocking - cppcheck, clang-tidy and Semgrep for CodeQL,
-Trivy with OSV for the dependency checks - and [SECURITY.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) says
+Trivy with OSV for the dependency checks - and [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md) says
 what runs.
 
 Contents:
@@ -74,7 +74,7 @@ These are the properties the project claims and argues for below.
 | **C7** | A user can verify that the software they downloaded is the software the project published. |
 
 What is explicitly **not** claimed is listed in
-[Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) under *Out of scope*, and repeated in
+[Security Policy](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md) under *Out of scope*, and repeated in
 [Residual risk](#8-residual-risk).
 
 ---
@@ -95,7 +95,7 @@ What is explicitly **not** claimed is listed in
 Administrators are **not** modelled as adversaries: an administrator can run
 event scripts and change configuration by design, so administrative access is
 equivalent to control of the service. This is stated in
-[Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md) and is a deliberate boundary, not an
+[Security Policy](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md) and is a deliberate boundary, not an
 oversight.
 
 ### Assets
@@ -184,7 +184,7 @@ flowchart TB
 through one interface — the COM API in `Server/COM/` — used by the Control
 Panel, the regression suite and external scripts alike. There is no second,
 lightly-tested management path to audit. This is the layering documented in
-[Architecture](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md).
+[Architecture](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md).
 
 **Complete mediation.** Mail access is mediated per account below B3; the
 persistence layer is reached only through the business objects, not directly
@@ -225,7 +225,7 @@ release.
 ### Injection (CWE-89)
 
 SQL is **exclusively parameterised**, as a stated project rule in
-[Contributing](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md): *"Use parameterised SQL
+[Contributing](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md): *"Use parameterised SQL
 exclusively — never build SQL strings manually."* Message and header content
 therefore never becomes query structure. The rule is enforced at review, and
 the persistence layer offers parameterised interfaces as the path of least
@@ -437,9 +437,9 @@ credible.
   server's line coverage was measured on 15 September 2026: 73.48% (67,790 of
   92,260 lines under `hmailserver/source/Server`), by OpenCppCoverage 0.9.9
   over the whole Windows regression suite, run against the 6.3.3 shipping
-  binary as a console server ([CHANGELOG.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md), *6.3.4*,
+  binary as a console server ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CHANGELOG.md), *6.3.4*,
   *Build and tests*; `test_statement_coverage80` in
-  [Roadmap.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap.md)). That is line coverage only - the tool has no
+  [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/Roadmap.md)). That is line coverage only - the tool has no
   branch mode, so branch coverage is not quantified - and below the 80% the
   OpenSSF silver level asks. The script that ran it is not in the repository,
   so the figure is not repeated for each release. The .NET Control Panel's
@@ -475,7 +475,7 @@ credible.
   key `.gitlab/allowed_signers` may hold), security triage rests on him until
   the second takes that duty on, and so far only one person has a record of
   changes to the codebase —
-  see [GOVERNANCE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/GOVERNANCE.md#continuity). A slow security response
+  see [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md#continuity). A slow security response
   remains a realistic failure mode.
 - **Administrators are inside the boundary.** Anyone who can administer the
   server can run code on it. Operators must treat administrative credentials
@@ -490,4 +490,4 @@ This assurance case should be revisited whenever the threat model changes — a
 new listener, a new external integration, a new authentication mechanism — and
 at minimum reviewed against the codebase once a year. Corrections are welcome
 through the normal merge-request process described in
-[CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md).

@@ -68,7 +68,7 @@ or later, 64-bit.
 | Elevation | Administrator | `section_setup.iss`, `PrivilegesRequired=admin` | Setup will not proceed: it creates a Windows service and writes to `HKLM` |
 | .NET 10 Desktop Runtime | Installed automatically when missing | bundled `windowsdesktop-runtime-10.0-win-x64.exe`, `section_files_64.iss` | Without it `DBSetup`, `DBSetupQuick` and `DBUpdater` cannot run, so the database is never created and the service starts against nothing |
 | Visual C++ runtime | Shipped app-local (v145) | `Microsoft.VC145.CRT\*` copied into `{app}\Bin` | Nothing to install — but never replace those DLLs with older ones; the service crashes on startup |
-| The service's account | `NT SERVICE\hMailServer` for a new installation since 6.3.4, or LocalSystem if the installer's page is answered so; an upgrade keeps what it had | the installer's *Service account* page, `/serviceaccount=` | The virtual account reaches only the folders it is granted. Plan the data, log and backup folders inside the program folder, or approve them for the service when the installer asks; SQL Server with Windows authentication on the same machine needs a login for `NT SERVICE\hMailServer` first ([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)) |
+| The service's account | `NT SERVICE\hMailServer` for a new installation since 6.3.4, or LocalSystem if the installer's page is answered so; an upgrade keeps what it had | the installer's *Service account* page, `/serviceaccount=` | The virtual account reaches only the folders it is granted. Plan the data, log and backup folders inside the program folder, or approve them for the service when the installer asks; SQL Server with Windows authentication on the same machine needs a login for `NT SERVICE\hMailServer` first ([ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)) |
 | RAM | 2 GB minimum, more for a busy server | operational guidance | Thrashing under load. Nothing enforces it |
 | Uptime | Always on | operational reality | A mail server that is asleep is a mail server that is losing mail |
 
@@ -189,7 +189,7 @@ another machine must start TLS before it sends a password; the webmail or a scri
 server itself is unaffected, and mail from other servers is taken with or without TLS as
 before. Mail clients warn about the self-signed certificate until you replace it with one
 from ACME or your own ([[Encryption and Certificates]]). An upgraded server keeps its
-listeners and ranges as they were ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
+listeners and ranges as they were ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
 
 ### 3.4 Reverse DNS (PTR)
 
@@ -241,7 +241,7 @@ in [[Third-Party Binaries]].)
 whenever the database server offers it, the certificate unchecked; SQL Server through the
 Microsoft OLE DB Driver (MSOLEDBSQL) encrypts the whole session; PostgreSQL is as it was.
 `[Database] TlsMode=verify-full` with `TlsCaFile` requires TLS and checks the certificate
-([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). Before 6.3.4 a MySQL or
+([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). Before 6.3.4 a MySQL or
 MariaDB connection through the bundled client was never encrypted.
 
 **If in doubt, take the built-in database.** You can migrate later — see
@@ -284,7 +284,7 @@ makes a key that seals each account's second factor and the secret settings in t
 database, and keeps it in `hMailServer.INI` alone - never in the database or a backup. The
 installer asks you to export it; keep that file with the database backups, stored apart from
 them, or a database restored on another machine opens none of those secrets
-([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
 
 ### 3.6 Decide your host name
 

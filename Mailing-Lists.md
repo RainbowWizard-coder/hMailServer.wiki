@@ -200,8 +200,8 @@ What it does not do
   the list - posting rules and all. Route the addresses you mean rather than a list's whole domain.
 
 The full account, with every field, route and COM member, is
-[MailingLists.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MailingLists.md)
-and [DistributionLists.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DistributionLists.md).
+[MailingLists.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MailingLists.md)
+and [DistributionLists.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DistributionLists.md).
 
 **See also:** [[Aliases Lists and Public Folders]] · [[Outbound Shaping]] · [[The Webmail]] ·
 [[DNS for Your Domain]]

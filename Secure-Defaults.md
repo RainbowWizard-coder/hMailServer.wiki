@@ -1,6 +1,6 @@
 # A new installation is secure before anyone configures it
 
-> Source of truth: [hmailserver/docs/SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([SecureDefaults.md at v6.3.4](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/SecureDefaults.md)); new in 6.3.4. One thing in it has moved on by the tag: the installer smoke test it names, `build/ci/installer-smoke.ps1`, is in the tree at the tag rather than on a branch, and does not yet make the checks listed under *What an installation on a clean machine is to check*. [[Security Hardening]] §17.1 and [[Encryption and Certificates]] give the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([SecureDefaults.md at v6.3.4](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/SecureDefaults.md)); new in 6.3.4. One thing in it has moved on by the tag: the installer smoke test it names, `build/ci/installer-smoke.ps1`, is in the tree at the tag rather than on a branch, and does not yet make the checks listed under *What an installation on a clean machine is to check*. [[Security Hardening]] §17.1 and [[Encryption and Certificates]] give the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 Until 25 September 2026 a new installation listened on ports 25, 587, 110 and
 143 with no TLS at all, and neither IP range it shipped with required TLS for
@@ -257,7 +257,7 @@ in to at all. The line says which, and the checklist shows what is left.
 
 ## The checklist, for every server
 
-The setup checklist ([SetupChecklist.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/SetupChecklist.md)) judges every server
+The setup checklist ([SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/SetupChecklist.md)) judges every server
 the same way, new or upgraded:
 
 * **Passwords only over TLS** (`sign_in_tls`): for every IP range that lets a

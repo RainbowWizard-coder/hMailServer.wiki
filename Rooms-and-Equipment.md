@@ -176,7 +176,7 @@ leaves empty turns that room's automatic answers **off** rather than opening it 
 ([[Compliance and eDiscovery]]).
 
 The full document, with every rule, message and test, is
-[RoomsAndEquipment.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RoomsAndEquipment.md).
+[RoomsAndEquipment.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RoomsAndEquipment.md).
 
 **See also:** [[Aliases Lists and Public Folders]] · [[Connecting a Mail Client]] · [[The Webmail]] ·
 [[The Control Deck]] · [[Your First Domain and Mailbox]]

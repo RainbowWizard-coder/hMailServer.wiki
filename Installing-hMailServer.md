@@ -22,9 +22,9 @@ Work through [[Before You Install]] first.
 ### 4.1 Download
 
 Get `hMailServer-6.3.4-x64.exe` from the
-[latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest) - 6.3.4, published on
+[latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest) - 6.3.4, published on
 27 September 2026 - or by the link that always fetches the latest installer:
-<https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
+<https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
 GitLab picks that release by date and has no pre-release flag, so the project's own download link,
 <https://updates.progressiverobot.com/download/hMailServer-x64.exe>, always leads to the newest stable
 release, never a pre-release, and `/download/` to that release's page; the site has had its certificate
@@ -102,7 +102,7 @@ Verified OK
 GitHub identity and issuer (`SigstoreVerifier.cpp`), and reads GitHub's release feed by
 default, which has answered 404 since 18 September 2026: point it at
 `UpdateFeedUrl=https://updates.progressiverobot.com/releases.json` ([[Upgrading hMailServer]]
-§18.7, [UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)). 6.3.4 reads
+§18.7, [UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)). 6.3.4 reads
 https://updates.progressiverobot.com, which GitLab Pages serves from the project's releases,
 without being told, and trusts two signers: the GitHub workflow, for a certificate issued
 before the suspension and a release no later than 6.3.3, and the project's GitLab CI
@@ -138,7 +138,7 @@ project's package registry on GitLab (`build/make-package-manifests.ps1`), and t
 workflow that rendered and submitted them was a GitHub Actions workflow, which has not run
 since GitHub became unavailable to the project on 18 September 2026 and was not ported to
 GitLab, so they are rendered and submitted by hand. The full account is in
-[PackageManagers.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
+[PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
 note that an unattended install through either **deliberately leaves the administrator
 password unset**, and you must set one before the server is reachable from anywhere but the
 machine itself.
@@ -254,7 +254,7 @@ to the database tools in `HM_ADMIN_PASSWORD`, never on a command line (step 4 be
 below, under *The setting profile page*.
 
 **8. Service account** *(since 6.3.4)*. Which account the Windows service runs as. The page
-says which case applies ([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)):
+says which case applies ([ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)):
 
 | The machine | The page offers | The default |
 |---|---|---|
@@ -344,7 +344,7 @@ them.
 | 3 | Create the hMailServer service | `hMailServer.exe --service-account <choice> /Register`, then `sc failure` and `sc description`. A service to be moved to `NT SERVICE\hMailServer` is registered as LocalSystem here and moved after step 4; one that already runs as an account of its own is granted its folders again (`/GrantServiceAccess`) | Error dialog naming the exit code; step 5 is skipped |
 | 3a | Set the administrator password *(since 6.3.4)* | `hMailServer.exe --set-admin-password`, with the password in the installer's environment (`HM_ADMIN_PASSWORD`), never on a command line; the server writes it as PBKDF2. Only when a password was collected and the file has none | The installer says so and the install **fails**; the server is left with no administrator password until one is set on *Administrative access* |
 | 4 | Create or upgrade the database | `DBSetupQuick.exe` for the built-in engine or an existing configuration, `DBSetup.exe` when an external engine is being chosen for the first time. `/silent` is forwarded, and since 6.3.4 the password - or the live update's token, as `token:<hex>` - reaches the tool in its environment, `HM_ADMIN_PASSWORD`, emptied as soon as it has finished, and DBSetupQuick hands it to `DBUpdater.exe` the same way; until then it was `password:<value>` on their command lines, unquoted, and a password with a space, a double quote or backslashes before one failed this step with exit code 3 | Error dialog naming the exit code, and the install **fails** |
-| 4a | Secure a new installation *(since 6.3.4)* | `hMailServer.exe --apply-new-install-defaults`, on a database this installation created: a self-signed certificate, STARTTLS on 25, 587, 110 and 143, and TLS required for authentication on the Internet IP range ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)) | Said in a message box, and logged - except an exit 5 after `DBSetup.exe`, a database it attached rather than created, which is only logged; the installation succeeds either way, and the setup checklist says what is left |
+| 4a | Secure a new installation *(since 6.3.4)* | `hMailServer.exe --apply-new-install-defaults`, on a database this installation created: a self-signed certificate, STARTTLS on 25, 587, 110 and 143, and TLS required for authentication on the Internet IP range ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)) | Said in a message box, and logged - except an exit 5 after `DBSetup.exe`, a database it attached rather than created, which is only logged; the installation succeeds either way, and the setup checklist says what is left |
 | 4b | Apply the chosen profile *(since 6.3.4)* | `hMailServer.exe --apply-profile NAME --once --if-new --confirm` (below) | Said, naming the profile as not applied; the installation succeeds with the shipped settings |
 | 4c | Make the stored-secrets key *(since 6.3.4)* | `hMailServer.exe --create-stored-secrets-key`, on a new installation only; a message then asks you to export it (§4.6) | Said, with the command to run by hand; the installation succeeds, and each account's second factor and the secret settings are kept as written until a key is made |
 | 4d | Move the service to `NT SERVICE\hMailServer` *(since 6.3.4)* | When the service account page chose it: `hMailServer.exe /GrantServiceAccess` (with `--confirm` in an attended installation), and only when that ends in 0, `--service-account virtual /Register` | The service stays on LocalSystem, working, and the installer says why; the installation succeeds |
@@ -523,7 +523,7 @@ service**: it works on with the database's values, says once a start that the co
 refreshed, and refuses with a sentence what would write the file - a change of the
 administrator password over COM among them, which is then made with
 `hMailServer.exe /SetAdministratorPassword` from an elevated prompt
-([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). The file also holds
+([ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). The file also holds
 `[Security] StoredSecretsKey` once the installation has a stored-secrets key, sealed under
 the machine's DPAPI.
 
@@ -581,7 +581,7 @@ an older MD5 or SHA-256 value again as PBKDF2 at the first successful administra
 sign-in - the Control Panel, COM, REST, `hmctl` or the Control Deck - where the service can
 write the file; under `NT SERVICE\hMailServer` it cannot, keeps the old value and says so
 once (`HM7494`), and `hMailServer.exe --set-admin-password` from an elevated prompt rewrites
-it ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+it ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
 
 **The stored-secrets key.** A new 6.3.4 installation makes one (step 4c) and says so: each
 account's TOTP second factor and the `[Settings]` secrets (`SRSSecret`, `BATVSecret`,
@@ -642,7 +642,7 @@ LocalSystem could do is refused with a sentence: the live update's apply (an adm
 installs the verified installer from the release page), the auto-ban's Windows Firewall
 rules (`AutoBanFirewall`, HM7460) and `Utilities.MakeDependent`. SQL Server reached with
 integrated authentication on the same machine needs a login for `NT SERVICE\hMailServer`
-before the move. [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md) has the
+before the move. [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md) has the
 whole table, and how to move back.
 
 ### 4.7 What an upgrade does differently

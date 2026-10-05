@@ -1,7 +1,7 @@
 Diagnosing slow or stalled mail
 ===============================
 
-> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; the additions this copy makes are listed at the end.
+> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; the additions this copy makes are listed at the end.
 
 This guide covers the case where mail is not moving and the server appears
 healthy: no crash, no error, the service is running, and the logs seem to stop
@@ -336,7 +336,7 @@ thread:
   `held` column of `hmctl queue list`), and in the Deck's queue page under
   *Held for a sandbox*, where it can be delivered without the verdict or
   discarded. The application log says when it was submitted and what the sandbox
-  answered. See [Sandbox.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Sandbox.md).
+  answered. See [Sandbox.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Sandbox.md).
 * **The database.** Check for errors mentioning the connection pool.
 
 Check the delivery queue in the Control Panel, and the SMTP log for the
@@ -434,7 +434,7 @@ Settings that bound each stage
 On 6.3.3 and earlier all are in `hMailServer.ini` under `[Settings]`, and all are in seconds.
 Since 6.3.4 all are stored in the database: change one in the Control
 Panel, over the REST API at `/api/v1/settings/ini/<name>`, or with `hmctl`; the
-save applies it, because each is read where it is used ([SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)).
+save applies it, because each is read where it is used ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)).
 They also appear in the `[Settings]`
 section of `hMailServer.ini`, which since schema 6042 is a copy the server keeps
 current rather than the place they are set — editing one there is named in
@@ -478,7 +478,7 @@ If the above does not identify it, open an issue with:
 3. Which scanners and event scripts are enabled.
 4. Whether the message eventually arrives, arrives twice, or never arrives.
 
-See [SUPPORT.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SUPPORT.md).
+See [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SUPPORT.md).
 
 Verified against the code
 -------------------------
@@ -518,7 +518,7 @@ hold budget and its log line); `Configuration::GetMaxNoOfDeliveryThreads` with t
 create scripts; the `smtpnoofretries` (4) and `smtpminutesbetweenretries` (60)
 defaults from the same scripts; and `ServerStatus::GetUnsortedMessageStatus` for the
 field order of `Status.UndeliveredMessages`. The wiki copy of this page differs from
-[hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md)
+[hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md)
 only in these additions, in its links, which point at GitLab, and in the labels that say
 what is new in 6.3.4. The repository text was re-copied from master 92b8f9f63 on 26 September 2026,
 and is the same at the tag v6.3.4 (51e2dbda0), the release.

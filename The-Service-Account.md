@@ -1,7 +1,7 @@
 The service account
 ===================
 
-> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([ServiceAccount.md at v6.3.4](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/ServiceAccount.md)); new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. Where it says `ServiceAccountName` and `ServiceAccountPassword` are no longer read, it means that the server no longer uses them: at the tag the settings loader still loads both (`IniFileSettings.cpp:457-458`), but nothing calls the two getters that return them, and `/Register` takes the account from `--service-account` alone. [[Security Hardening]] §17.3 is the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([ServiceAccount.md at v6.3.4](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/ServiceAccount.md)); new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. Where it says `ServiceAccountName` and `ServiceAccountPassword` are no longer read, it means that the server no longer uses them: at the tag the settings loader still loads both (`IniFileSettings.cpp:457-458`), but nothing calls the two getters that return them, and `/Register` takes the account from `--service-account` alone. [[Security Hardening]] §17.3 is the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 The Windows service reads mail from anybody on the internet, in C++, and for as
 long as this project has existed it has done that as LocalSystem, the most
@@ -307,7 +307,7 @@ update changes.
 
 ## Where you see it
 
-* **The checklist** (`GET /api/v1/setup/checklist`, [SetupChecklist.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/SetupChecklist.md)):
+* **The checklist** (`GET /api/v1/setup/checklist`, [SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/SetupChecklist.md)):
   the tenth item, `service_account`. `service_account_local_system` (on Linux
   `service_account_root`) is *action needed* while the server runs as the most
   privileged account - a recommendation, as the missing profile is, never an

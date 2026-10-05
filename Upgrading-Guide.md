@@ -1,7 +1,7 @@
 Upgrading
 =========
 
-> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
+> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
 
 How to move an existing hMailServer installation to this fork, or from one release
 of it to the next, and what the database upgrade actually does. Written because the
@@ -39,7 +39,7 @@ Restart-Service hMailServer
 then `--import-stored-secrets-key` the same file on every other server that shares the
 database, and restart each. Keep the exported file with the database backups, stored
 apart from them: from then on a database-level backup restored without it opens none
-of those secrets ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). A new installation's installer
+of those secrets ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). A new installation's installer
 makes the key itself and says to export it.
 
 Where you can upgrade from
@@ -178,7 +178,7 @@ service on LocalSystem when there is one. Under the virtual account the live
 update is checked and an administrator installs it from the release page, since
 the service cannot run an installer itself, and `hMailServer.INI` is read-only to
 the service - the administrator password is then changed with
-`hMailServer.exe /SetAdministratorPassword`. [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
+`hMailServer.exe /SetAdministratorPassword`. [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
 has the rest.
 
 How a backend's own behaviour changes the failure mode
@@ -349,7 +349,7 @@ ends maintenance mode**: SIGHUP, the Control Panel's Reinitialize, `POST
 and restart the servers in place, and the restarted servers accept again; the
 server records the `left` event itself (actor `server`), so the trail pairs your
 `entered` with what ended it. **Apply now**, on the Control Panel's pending bar
-and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)), is a
+and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)), is a
 reinitialise too: while the server is draining its question says the drain ends,
 and `POST /api/v1/server/reinitialize` answers `drained: true` when it did.
 
@@ -446,7 +446,7 @@ stored settings, and the older server reads the file as the truth, so settings c
 after the upgrade survive. [[Upgrading hMailServer]] 18.6 has the detail.
 
 **Restore `hMailServer.ini` with it, when the version you roll back from sealed the
-stored secrets** (schema 6103 on, [SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). Such a server
+stored secrets** (schema 6103 on, [SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). Such a server
 writes the `[Settings]` secrets into the file as `HMK1:` envelopes, and an older server
 reads the file's lines as they are: its `/Register` - which the older installer runs -
 hands `ServiceAccountPassword`'s envelope to Windows as the service account's password,
@@ -472,7 +472,7 @@ something goes wrong you know which of the two changes caused it.
 
 Two values that are not in the database go with it by hand, before the new machine's
 service first starts on the restored database: `PasswordPepper`, whose value is copied
-into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Backup.md)), and - from schema
+into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Backup.md)), and - from schema
 6103, where the installation has one - the **stored-secrets key** every account's second
 factor and the `[Settings]` secrets are sealed under. Export it on the old machine
 (`hMailServer.exe --export-stored-secrets-key FILE`, elevated, or `sudo hmailserver
@@ -484,7 +484,7 @@ the new machine's `hMailServer.ini` first, or the import is refused. Never copy 
 from the old machine, which is sealed under its own DPAPI. Without the key every second
 factor refuses every code on the new machine and those settings read as not set, and the
 error log says `HM7495` and names this step; with the key lost for good,
-`--forget-sealed-secrets KEYID` clears what it sealed ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). A
+`--forget-sealed-secrets KEYID` clears what it sealed ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). A
 move through a backup archive rather than the database does not need the key: the archive
 carries those secrets opened, and the restore seals them under the new machine's own. It
 still needs the pepper.
@@ -509,7 +509,7 @@ still needs the pepper.
 > server re-protect it - rather than expecting a copied ini to work. The same is true
 > of every other secret the server stores in that envelope.
 
-**Upgrading silently** - see the [unattended install](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/README.md#unattended-install)
+**Upgrading silently** - see the [unattended install](https://gitlab.com/hmailserver/hmailserver/-/blob/master/README.md#unattended-install)
 notes. Until 6.2.23 a silent upgrade of an installation with an administrator password
 set hung: `DBSetupQuick.exe` forwarded only `/SilentIfOk` and `/silent` to
 `DBUpdater.exe`, not the password, and DBUpdater then opened a modal password dialog
@@ -578,7 +578,7 @@ invisible locally.
 **MySQL and MariaDB: schema 6102 rebuilds every table.** The step converts every
 table to `utf8mb4` under `utf8mb4_general_ci`, InnoDB and `ROW_FORMAT=DYNAMIC`, so
 that a character outside the Basic Multilingual Plane - an emoji - is stored instead
-of refused; [MigratingDatabaseBackend.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md#mysql-and-mariadb)
+of refused; [MigratingDatabaseBackend.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md#mysql-and-mariadb)
 says why each of the three. What it means for the upgrade:
 
 * **It takes as long as copying the database.** Each table is rebuilt, one after the
@@ -671,7 +671,7 @@ restart, and now changes nothing; and another object for the same item, read bef
 the `Save()`, used to show the new value, and now keeps the value it read - read the
 item again from its collection after the save. The Control Panel already reads,
 changes and saves each item in turn, and is not affected. The reason is in
-[ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md) ("A COM change to an item of a shared
+[ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md) ("A COM change to an item of a shared
 collection is written onto a copy"): the old behaviour wrote the fields of the very
 object the server's sessions were reading.
 

@@ -33,7 +33,7 @@ machine SMTP `AUTH` is not offered before `STARTTLS` and is refused with
 and `AUTH` answer `-ERR`; after `STARTTLS` every one of them works. Set the client to STARTTLS,
 never to "none". The certificate is self-signed, so a client warns about it until it is replaced
 with one a client trusts, or ACME gets one ([[Encryption and Certificates]]). The full account is
-[SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md).
+[SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md).
 
 #### 7.1.1 Which port a client should use, decided once
 
@@ -217,7 +217,7 @@ capability list is unchanged. A client that relied on the old answers may notice
 
 The fixes were built with clang and run against `imaptest` on the lab, and the regression suite's
 IMAP fixtures pass on the batch they were folded into. The whole list is 6.3.4's entry in the
-[CHANGELOG](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CHANGELOG.md), under
+[CHANGELOG](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CHANGELOG.md), under
 *What changes on upgrade without a switch*.
 
 ### IMAP or POP3?

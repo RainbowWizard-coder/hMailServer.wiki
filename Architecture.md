@@ -1,6 +1,6 @@
 # Architecture
 
-> Source of truth: [ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md), kept in the repository and copied here. This copy was corrected against master 40ae9491d on 8 September 2026 (the optional-listener paragraphs, the `ExternalFetcher/` and `Util/` rows, the scheduled tasks) and extended on the same date with the diagrams, the thread-pool table and the pipeline walk-throughs, all drawn from the code cited beside them; the repository file has not yet had the same corrections. Items marked "new in 6.2.28" ship for the first time in 6.2.28, published on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0), the release. What it describes that arrived after 6.3.3 - SPF as an RFC 7208 implementation, the Linux update helper, the settings store in the database and a save that publishes a setting, the rule that a new setting goes in `hm_settings`, the locked copies of shared collections, a COM change to an item of a shared collection written onto a copy until `Save()`, `MessageStore` as the one door to a message's file, and JavaScript event scripts through QuickJS on Linux - is new in 6.3.4.
+> Source of truth: [ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md), kept in the repository and copied here. This copy was corrected against master 40ae9491d on 8 September 2026 (the optional-listener paragraphs, the `ExternalFetcher/` and `Util/` rows, the scheduled tasks) and extended on the same date with the diagrams, the thread-pool table and the pipeline walk-throughs, all drawn from the code cited beside them; the repository file has not yet had the same corrections. Items marked "new in 6.2.28" ship for the first time in 6.2.28, published on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0), the release. What it describes that arrived after 6.3.3 - SPF as an RFC 7208 implementation, the Linux update helper, the settings store in the database and a save that publishes a setting, the rule that a new setting goes in `hm_settings`, the locked copies of shared collections, a COM change to an item of a shared collection written onto a copy until `Save()`, `MessageStore` as the one door to a message's file, and JavaScript event scripts through QuickJS on Linux - is new in 6.3.4.
 
 
 Architecture
@@ -11,8 +11,8 @@ change go" rather than "how does mail work", and it records the constraints that
 not obvious from reading any single file — the ones that have actually caused bugs
 here.
 
-Pair it with [Contributing](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md) for process and
-[Release Process](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md) for the release gates.
+Pair it with [Contributing](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md) for process and
+[Release Process](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md) for the release gates.
 
 The whole server on one page
 ----------------------------
@@ -691,7 +691,7 @@ value when the servers start subscribes and re-latches it
 the block. `docs/SettingsApply.md` has the marks, the inventory and the reasons.
 
 **A new server-wide setting goes in `hm_settings`, not in the file.** That is the
-rule from 15 September 2026, written in [CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md) and held by
+rule from 15 September 2026, written in [CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md) and held by
 `build/check-ini-coverage.py` against the committed baseline
 `build/ini-settings-baseline.txt`: a key that appears in `[Settings]` and is not in
 the baseline fails the check. The existing 241 keep the shape they have - a getter in

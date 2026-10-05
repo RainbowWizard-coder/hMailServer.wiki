@@ -5,7 +5,7 @@ Installing on Linux
 > to carry Linux packages, and the reason that number is 6.3 and not 6.2.29. From 6.3.0 to
 > 6.3.3 every release carried a `.deb`, an `.rpm` and an AppImage for x86-64
 > and AArch64, built by the tag's own GitHub workflow. **6.3.4, the
-> [latest release](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest)
+> [latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest)
 > (27 September 2026, schema 6104), carries the x86-64 `.deb` and `.rpm` only**: it was
 > built by hand after GitHub's suspension, with no ARM machine to build on, and the tool the
 > AppImage is made with is published only on GitHub. For AArch64, or for an AppImage, take
@@ -17,9 +17,9 @@ Installing on Linux
 > claim on it was checked against the tree that day, and brought up to 6.3.4 (master
 > 92b8f9f63, and 8adce850a, the commit the tag v6.3.4 was first made on, for the schema and the checks of a download, which are the same at the tag, 51e2dbda0) on
 > 26 September 2026; section 5 of
-> [Roadmap2](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md#5-the-linux-port-beyond-compiling),
+> [Roadmap2](https://gitlab.com/hmailserver/hmailserver/-/blob/master/Roadmap2.md#5-the-linux-port-beyond-compiling),
 > *The Linux port beyond compiling*, is the running record of the rows still open, and the
-> [packaging README](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Server/platform/packaging/README.md)
+> [packaging README](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/source/Server/platform/packaging/README.md)
 > is the file this page is drawn from.
 
 **Read this first.** The Linux build is the *server*: the same SMTP, POP3, IMAP,
@@ -91,7 +91,7 @@ runner until GitHub became unavailable on 18 September 2026, and have not yet be
 on ARM hardware by hand; the roadmap says so. 6.3.4 has none. Since 25 September 2026 GitLab
 CI has a `linux-cross` job, written to compile every core translation unit for AArch64 on
 the project's own runner and to build no package. It passed in master's first full pipeline,
-2886389460 on 27 September 2026, in 9 min 19 s ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The
+2886389460 on 27 September 2026, in 9 min 19 s ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The
 generic AArch64 `.deb` and `.rpm` are built and installed under emulation by the package jobs of
 `.gitlab/ci/`, and a release carries them again from 6.3.6.
 
@@ -105,22 +105,22 @@ x86-64 packages for 6.3.4**:
 | Artefact | For | Name | In 6.3.4 |
 |---|---|---|---|
 | Debian package | Debian, Ubuntu and derivatives, x86-64 | `hmailserver_X.Y.Z_amd64.deb` | Yes: `hmailserver_6.3.4_amd64.deb` |
-| Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | No - [6.3.3's](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hmailserver_arm64.deb) |
+| Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | No - [6.3.3's](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/hmailserver_arm64.deb) |
 | RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` | Yes: `hmailserver-6.3.4-1.x86_64.rpm` |
-| RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | No - [6.3.3's](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hmailserver.aarch64.rpm) |
-| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | No - 6.3.3's, [x86-64](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hMailServer-x86_64.AppImage) and [AArch64](https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/hMailServer-aarch64.AppImage) |
+| RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | No - [6.3.3's](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/hmailserver.aarch64.rpm) |
+| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | No - 6.3.3's, [x86-64](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/hMailServer-x86_64.AppImage) and [AArch64](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/hMailServer-aarch64.AppImage) |
 
 On GitLab the two x86-64 packages also have a version-less address that always fetches the
-latest release's file, `https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/`
+latest release's file, `https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/`
 followed by `hmailserver_amd64.deb` or `hmailserver.x86_64.rpm`. GitLab picks that release by
 date and has no pre-release flag, so the project's own download links,
 `https://updates.progressiverobot.com/download/hmailserver_amd64.deb` and
 `/download/hmailserver.x86_64.rpm`, always lead to the newest stable release's file instead,
 never a pre-release's. The site has served HTTPS since 26 September 2026
-([issue #30](https://gitlab.com/Progressiverobot/hmailserver/-/issues/30)), and on 27 September 2026
+([issue #30](https://gitlab.com/hmailserver/hmailserver/-/issues/30)), and on 27 September 2026
 both addresses led to 6.3.4's packages. The AArch64 packages and
 the AppImages have none while the latest release lacks them: the links in the table are
-6.3.3's own, `https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.3/downloads/`
+6.3.3's own, `https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/`
 followed by `hmailserver_arm64.deb`, `hmailserver.aarch64.rpm`,
 `hMailServer-x86_64.AppImage` or `hMailServer-aarch64.AppImage`. The server's own update
 checker still looks for the versioned names above.
@@ -147,7 +147,7 @@ architecture would install and looks for exactly that on the release page.
 One more thing exists and is **not** a release asset: a `PKGBUILD` for Arch in the
 tree (`hmailserver/source/Server/platform/packaging/PKGBUILD`), which builds from the
 tag on your own machine, which is what Arch asks for. Its `source` line clones the tag
-from the project's repository on GitLab (its `url`, `https://gitlab.com/Progressiverobot/hmailserver`).
+from the project's repository on GitLab (its `url`, `https://gitlab.com/hmailserver/hmailserver`).
 The AppImage (`build-appimage.sh` makes one from a built tree, with linuxdeploy and its
 AppImage plugin put in `build/.appimage-tools` by hand, since the script no longer downloads
 them from GitHub) is a try-it-out artefact for a daemon
@@ -224,7 +224,7 @@ Two things to change, and the file has a paragraph on each:
   reached over TLS whenever the database server offers it, the certificate unchecked;
   before 6.3.4 the connection through MariaDB Connector/C was never encrypted.
   `sudo -u hmailserver hmailserver --check-database` makes one connection and says
-  what it got ([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). A MySQL or
+  what it got ([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). A MySQL or
   MariaDB server must be MySQL 5.7.9 or MariaDB 10.2.2 or later, since every table is
   `utf8mb4` from schema 6102.
 
@@ -271,7 +271,7 @@ its clock and still as the create script left it, and never on an upgraded or at
 one. A `DataFolder` outside the unit's `ReadWritePaths` needs a drop-in adding it before
 that first start. Mail clients warn about the self-signed certificate: replace it with
 ACME or your own ([[Encryption and Certificates]],
-[SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
+[SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)).
 
 **The stored-secrets key** *(since 6.3.4)*. Each account's TOTP second factor and the
 `[Settings]` secrets are sealed in the database under a key that lives in
@@ -285,7 +285,7 @@ sudo hmailserver --export-stored-secrets-key /root/hmailserver-stored-secrets.ke
 ```
 
 Until a key is made those secrets are kept as written, and the setup checklist says so
-([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
 
 **5. Check what it read, before opening anything.**
 
@@ -406,9 +406,9 @@ The server's command line
 | `--apply-profile NAME [--confirm] [--once] [--if-new]`, `--revert-profile` | *Since 6.3.4.* Apply one of the four setting profiles, or put back what the last one changed ([[Profiles and Environment]]). `--confirm` is needed where an entry closes a listener, trusts an address range, weakens a check or shortens a window; `--if-new` does nothing on a server with ten accounts or more. Run with the server stopped, as the service user |
 | `--apply-new-install-defaults [--if-marked [<file>]]` | *Since 6.3.4.* The secure defaults of a new installation, above. Only to a database `--create-database` marked, still as the create script left it; exit 5 and nothing changed otherwise. Run as the service user, with the server stopped |
 | `--sample-domain create`, `--sample-domain remove` | *Since 6.3.4.* Make, or take away again, the throwaway `example.test` with three mailboxes, a list, a rule and eight delivered messages ([[Your First Domain and Mailbox]]). Remove it before the server takes real mail: its password is in the documentation |
-| `--measure-store`, `--compress-store [--decompress]`, `--recount-store` | *Since 6.3.4.* What compressing the message store and holding its large parts once would save, and the rewrite either way, with the server stopped ([MessageStore.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MessageStore.md)) |
+| `--measure-store`, `--compress-store [--decompress]`, `--recount-store` | *Since 6.3.4.* What compressing the message store and holding its large parts once would save, and the rewrite either way, with the server stopped ([MessageStore.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MessageStore.md)) |
 | `--encrypt-store`, `--decrypt-store` | *Since 6.3.4.* Encrypt, or decrypt with the domain's recovery passphrase, what a mailbox encrypted at rest stored before it was switched on ([[Encryption and Certificates]]) |
-| `--copy-store-to-object-storage`, `--copy-store-from-object-storage` | *Since 6.3.4.* Copy the message store into the object store the settings name, or back, each file verified and a stopped run resumed ([ObjectStorage.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)) |
+| `--copy-store-to-object-storage`, `--copy-store-from-object-storage` | *Since 6.3.4.* Copy the message store into the object store the settings name, or back, each file verified and a stopped run resumed ([ObjectStorage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)) |
 | `--verify-update <file>` | *Since 6.3.4.* Check a downloaded package or AppImage against the Sigstore bundle beside it, the way the server does before applying one; exit 0 when a signer the server trusts made it |
 | `--create-stored-secrets-key`, `--export-stored-secrets-key <file>`, `--import-stored-secrets-key <file>`, `--forget-sealed-secrets <key id>` | *Since 6.3.4.* Make, export, import on another node, or - lost for good - clear what was sealed under the stored-secrets key. Run as root |
 | `--version`, `--help` | |
@@ -493,7 +493,7 @@ There is no Control Panel and no COM here. These surfaces:
   build embeds, for the same events and function names as on Windows, with
   `ScriptLanguage=JavaScript`; a script has no file, process or network access, and
   `ScriptTimeout` and a 64 MB ceiling bound it. Before 6.3.4 a Linux server refused
-  any script ([EventScripts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md)).
+  any script ([EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md)).
 * **SNMP** *(since 6.3.4)*: a read-only SNMPv3 agent, off, and answering nobody until
   a manager's address is in `SnmpAllowedAddresses`; binding UDP 161 needs the unit's
   `CAP_NET_BIND_SERVICE`, which the packaged unit has ([[Monitoring and Health]]).
@@ -588,7 +588,7 @@ and tells you. A 6.3.4 server reads https://updates.progressiverobot.com, which 
 Pages serves from the project's releases; a server from 6.3.0 to 6.3.3 reads GitHub's
 feed, which answers 404 since 18 September 2026, until
 `UpdateFeedUrl=https://updates.progressiverobot.com/releases.json` points it there
-([UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
+([UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
 
 *Since 6.3.4*, it can also apply it - a release signed by a signer it trusts, which 6.3.4's own packages are not. The server
 runs unprivileged and cannot install a package, so it writes a one-file request
@@ -704,7 +704,7 @@ section, which is where the current state lives.
 Building it yourself
 --------------------
 
-The [packaging README](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Server/platform/packaging/README.md)
+The [packaging README](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/source/Server/platform/packaging/README.md)
 has the full text; the short form:
 
 ```sh

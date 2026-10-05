@@ -246,9 +246,9 @@ What none of this does
   first when they must see all of it.
 
 The full documents, with every setting, error code and what proves each claim:
-[MessageStore.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MessageStore.md),
-[EncryptionAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md) and
-[ObjectStorage.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md).
+[MessageStore.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MessageStore.md),
+[EncryptionAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md) and
+[ObjectStorage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md).
 
 **See also:** [[Encryption for People]] · [[Compliance and eDiscovery]] · [[Backup and Restore]] ·
 [[The Control Deck]] · [[The COM API and Scripting]] · [[Security Hardening]]

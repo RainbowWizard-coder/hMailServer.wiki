@@ -91,5 +91,5 @@
 - hMailServer 6.3.4 is the latest release (27 September 2026, schema 6104)
 - Pages say *since 6.3.4* where a feature is new in it
 - AGPL-3.0-or-later
-- [Repository](https://gitlab.com/Progressiverobot/hmailserver)
-- [Report a documentation error](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issuable_template=Default): a GitLab issue naming the page
+- [Repository](https://gitlab.com/hmailserver/hmailserver)
+- [Report a documentation error](https://gitlab.com/hmailserver/hmailserver/-/issues/new?issuable_template=Default): a GitLab issue naming the page

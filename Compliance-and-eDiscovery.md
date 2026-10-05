@@ -232,7 +232,7 @@ and keeping that record is what a case is for.
 other people's calendars, configuration somebody made that names the address (a forward, a rule, a
 list's moderator), the hash-chained audit trail, which ages out by `audit_retention_days`, and
 backups. The full list, with each reason, is in
-[PersonalData.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PersonalData.md).
+[PersonalData.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PersonalData.md).
 
 What it does not do
 -------------------
@@ -251,9 +251,9 @@ What it does not do
 - **Cases are not in the backup**: a restored server has no holds until they are placed again.
 
 The full documents are
-[Discovery.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Discovery.md),
+[Discovery.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Discovery.md),
 with every route, field, refusal and what proves each claim, and
-[PersonalData.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PersonalData.md).
+[PersonalData.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PersonalData.md).
 
 **See also:** [[The Control Deck]] · [[Sign-in and Identity]] · [[Rules and Sieve]] ·
 [[Message Storage]] · [[Backup and Restore]] · [[Security Hardening]]

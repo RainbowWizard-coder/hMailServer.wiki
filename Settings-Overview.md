@@ -46,7 +46,7 @@ more - and 2 for a restart, each marked, listed while it waits, and applied with
 
 **The direction is settled, and dated: from 15 September 2026 a new setting goes in the database.** The
 rule is written where a contributor meets it, in
-[CONTRIBUTING.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/CONTRIBUTING.md):
+[CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md):
 a new setting belongs in `hm_settings`, reached through the COM `Settings` object's `Property` and
 `PropertySet`, with a Control Panel editor - and **no new key is added to the `[Settings]` section of
 `hMailServer.ini`**. The file keeps only what is needed to reach the database or to be let in without
@@ -161,7 +161,7 @@ its line in `build/ini-settings-baseline.txt`, decided from the code that reads 
 |---|---|---|
 | `now` | 211 | Applies on save. Its readers ask for the value when they use it, or a subscriber takes the new one - the greylist cleaner's period, the backup schedule, the OpenTelemetry exporters, the CalDAV and CardDAV redirects, the two per-minute rate limits |
 | `reinitialize` | 28 | Waits for a reinitialise, because it is bound into something the servers build when they start: the REST, metrics, web-services and ManageSieve listeners' addresses, ports, credentials and certificates, the six TLS context keys, `MaxNumberOfExternalFetchThreads`, `DatabaseStatementTimeout`, `AcmeEnabled` and `AcmeCertificateDirectory` |
-| `restart` | 2 | Waits for the service to restart: `ServiceAccountName` and `ServiceAccountPassword`. `hMailServer.exe /Register` read them with no database open up to the service-account change of 6.3.4; since then it takes the account from its command line alone, and the two keys are still read and no longer used for it ([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). Every bootstrap key - `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]` - is `restart` too, and is never in the store |
+| `restart` | 2 | Waits for the service to restart: `ServiceAccountName` and `ServiceAccountPassword`. `hMailServer.exe /Register` read them with no database open up to the service-account change of 6.3.4; since then it takes the account from its command line alone, and the two keys are still read and no longer used for it ([ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). Every bootstrap key - `[Database]`, `[Directories]`, `[Security]`, `[GUILanguages]` - is `restart` too, and is never in the store |
 
 A key marked `reinitialize` or `restart` whose stored value is not the value the server runs on is
 **pending**, recomputed at every request rather than remembered:
@@ -331,7 +331,7 @@ archive; the database records only its id (`StoredSecretsKeyId`). What this chan
   PBKDF2 hash in `[Security] AdministratorPassword`, and since 6.3.4 an older MD5 or SHA-256 value is hashed
   again at the next administrator sign-in.
 
-[SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)
+[SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)
 has the whole account, and [[Upgrading hMailServer]] 18.4c what an upgrade does.
 
 ## How the file is found, read and applied
@@ -589,7 +589,7 @@ the project's present path, and at the path of the group `hmailserver` it is to 
 certificate must also carry the project's id. 6.3.4
 itself carries no Sigstore bundle, so no server's live update installs it; it is installed by hand
 ([[Upgrading hMailServer]] 18.4c,
-[UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
+[UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
 
 | Key | Default | What you see when it is wrong |
 |---|---|---|
@@ -634,7 +634,7 @@ win when set). The application log says at every start what the connection got, 
 | `TlsCaFile` | empty | Read by `verify-full` only. A file that is not there refuses the connection (HM7531) rather than falling back to the system's store. SQL Server does not read it and checks against the Windows store (HM7532, once) |
 
 `AllowUnencryptedConnection` is still read and changes nothing: what it described is the default now
-([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)).
+([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)).
 
 ### Secret protection and least privilege
 
@@ -654,7 +654,7 @@ and service-account rows quoted above are further down it than this capture reac
 | Key | Default | What you see when it is wrong |
 |---|---|---|
 | `ProtectStoredSecretsWithDPAPI` | `1` | Protection is **machine-scoped** (`CRYPTPROTECT_LOCAL_MACHINE`). A `DPAPI:`-prefixed value copied to a different machine cannot be decrypted there — which matters when you restore a configuration onto new hardware. Legacy Blowfish values stay readable either way, and if DPAPI fails the server falls back to Blowfish rather than losing a secret. |
-| `ServiceAccountName` | empty (LocalSystem) | Up to 6.3.3, applied **only** by `hMailServer.exe /Register`; editing the key alone changes nothing, and the service keeps logging on as whatever the SCM already records. **Since 6.3.4 `/Register` no longer reads it** (nor `ServiceAccountPassword`): it takes the account from its command line alone, `hMailServer.exe --service-account virtual\|localsystem\|keep\|DOMAIN\name$ /Register`, because the key is a row of the settings store that people who are not Windows administrators can set. Any other account with a password is set in `services.msc`, and every upgrade keeps it. A new installation runs the service as `NT SERVICE\hMailServer`; an upgrade keeps its account ([ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). |
+| `ServiceAccountName` | empty (LocalSystem) | Up to 6.3.3, applied **only** by `hMailServer.exe /Register`; editing the key alone changes nothing, and the service keeps logging on as whatever the SCM already records. **Since 6.3.4 `/Register` no longer reads it** (nor `ServiceAccountPassword`): it takes the account from its command line alone, `hMailServer.exe --service-account virtual\|localsystem\|keep\|DOMAIN\name$ /Register`, because the key is a row of the settings store that people who are not Windows administrators can set. Any other account with a password is set in `services.msc`, and every upgrade keeps it. A new installation runs the service as `NT SERVICE\hMailServer`; an upgrade keeps its account ([ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). |
 | `ServiceAccountPassword` | empty | Leave empty for virtual and managed accounts. |
 
 A related trap that belongs here: `[Database] Passwordencryption` is read with a

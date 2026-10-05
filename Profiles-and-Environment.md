@@ -136,10 +136,10 @@ a generator run in the repository), more than one snapshot, parameters, and a pr
 The full documents
 ------------------
 
-- [SettingsApply.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md) - every `reinitialize` and `restart` key, and why
-- [SettingLevels.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SettingLevels.md) - the twenty-seven, where each level is held, and what proves it
-- [EnvironmentConfiguration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EnvironmentConfiguration.md) - the naming rule, every refusal, Kubernetes and Compose
-- [Profiles.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Profiles.md) - every entry of the four profiles, generated from the JSON the server applies
+- [SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md) - every `reinitialize` and `restart` key, and why
+- [SettingLevels.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SettingLevels.md) - the twenty-seven, where each level is held, and what proves it
+- [EnvironmentConfiguration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EnvironmentConfiguration.md) - the naming rule, every refusal, Kubernetes and Compose
+- [Profiles.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Profiles.md) - every entry of the four profiles, generated from the JSON the server applies
 
 **See also:** [[Settings Overview]] · [[Settings Reference]] · [[Running in a Container]] ·
 [[The Control Panel]] · [[The Control Deck]]

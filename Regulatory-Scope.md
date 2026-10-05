@@ -1,7 +1,7 @@
 Regulatory scope determination
 ==============================
 
-> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it, which has caught up with the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries, what runs on GitLab and, last, what the release half of its list depends on: 6.3.4 was built and Authenticode-signed by hand, with no Sigstore bundle, and the GitLab release jobs that replace the GitHub workflows, for 6.3.5 onwards, are written and have not run. The GitHub workflows it names are in the git history at `v6.3.3`. The update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions.
+> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it, which has caught up with the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries, what runs on GitLab and, last, what the release half of its list depends on: 6.3.4 was built and Authenticode-signed by hand, with no Sigstore bundle, and the GitLab release jobs that replace the GitHub workflows, for 6.3.5 onwards, are written and have not run. The GitHub workflows it names are in the git history at `v6.3.3`. The update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions.
 
 **Status: out of scope as a manufacturer. Reviewed 12 August 2026.**
 
@@ -23,7 +23,7 @@ facts staying true:
 
 * AGPLv3, source public, no paid edition, no paid support, no hosted service.
 * Released as an installer and source on GitLab
-  (<https://gitlab.com/Progressiverobot/hmailserver>), and on GitHub until GitHub
+  (<https://gitlab.com/hmailserver/hmailserver>), and on GitHub until GitHub
   suspended the project's account on 18 September 2026; every release up to 6.3.3
   is re-published on GitLab, byte for byte, with its original signatures. No
   charge, no licence key, no mandatory registration, no telemetry. Where the
@@ -159,7 +159,7 @@ also a fair summary of why the "What we do anyway" list is worth the effort.
 
 | Annex I theme, as summarised above | Today | Where |
 |---|---|---|
-| Secure-by-default configuration | Largely met: TLS 1.2/1.3 only, outbound MTA-STS and DANE with DNSSEC on from the first start, PBKDF2 by default, every optional listener off until given a port; and since 6.3.4 a new installation's database is given a self-signed certificate, STARTTLS on 25, 587, 110 and 143 and TLS required for authentication on the Internet IP range, and on Windows the service runs as `NT SERVICE\hMailServer` rather than LocalSystem - an upgraded installation keeps what it had ([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), [ServiceAccount.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)) | [[Capabilities and Configuration]] |
+| Secure-by-default configuration | Largely met: TLS 1.2/1.3 only, outbound MTA-STS and DANE with DNSSEC on from the first start, PBKDF2 by default, every optional listener off until given a port; and since 6.3.4 a new installation's database is given a self-signed certificate, STARTTLS on 25, 587, 110 and 143 and TLS required for authentication on the Internet IP range, and on Windows the service runs as `NT SERVICE\hMailServer` rather than LocalSystem - an upgraded installation keeps what it had ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)) | [[Capabilities and Configuration]] |
 | No known exploitable vulnerabilities at release | A full regression gate on the exact shipped binary, an assertion build before it, a timed fuzz run, CodeQL while CI ran on GitHub, and cppcheck, clang-tidy, Semgrep and GitLab's SAST in GitLab CI, which since 26 September 2026 hold a release while they report a finding no baseline or written exception accepts ([[Security Policy]], *Before a release*), and release notes that name unfixed issues rather than omitting them | [[Release Process]] steps 8b, 8c, 9, 10 |
 | Security update distribution with integrity verification | **New in 6.2.28.** The server checks the release feed, fetches a newer installer with its Sigstore bundle, verifies the bundle in-process against this project's release signers, and applies it inside a configured window after a backup. 6.3.4 carries no Sigstore bundle, so no server's live update installs it: it is installed by hand, and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key | [[Changes-Since-6210]] section 4a |
 | An SBOM | SPDX and CycloneDX on every release from 6.2.3, with the native dependencies merged in — without which a CVE-feed check would conclude this server does not link OpenSSL - and from 6.3.4 a CycloneDX SBOM of its own beside every compiled file a release carries | `sbom.yml` up to 6.3.3; `build/asset-sbom.py` and the `linux-sbom` job from 6.3.4 |
@@ -231,8 +231,8 @@ changed:
   the build machine's Visual Studio and checked by version, copied from Windows
   itself, or generated from this repository's own IDL, and every one is
   inventoried with an upstream, a version, a licence and the reason the build
-  needs it ([`third-party-binaries.json`](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json),
-  explained in [Third-Party Binaries](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md)). Until 18 September
+  needs it ([`third-party-binaries.json`](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json),
+  explained in [Third-Party Binaries](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md)). Until 18 September
   2026 every push and pull request ran
   the GitHub workflow `verify-binary-provenance.yml` (in the git history at
   `v6.3.3`), which failed if a binary appeared that the inventory did not describe, or one it
@@ -248,26 +248,26 @@ changed:
 * **The Windows installer Authenticode-signed since 6.3.1** (11 September 2026),
   with Azure Artifact Signing against a certificate profile issued to Progressive
   Robot Ltd, by the `authenticode` job of the same workflow
-  ([RELEASE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/RELEASE.md), *Authenticode*). Cosign and Authenticode are
+  ([RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), *Authenticode*). Cosign and Authenticode are
   complementary rather than alternatives — SmartScreen and the UAC prompt read
   Authenticode and know nothing about Sigstore. The Linux packages carry no
   Authenticode, and the releases before 6.3.1 stay unsigned because a published
   release is immutable.
 * A documented security policy and private disclosure route
-  ([Security Policy](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/SECURITY.md)), plus a machine-readable `security.txt`
+  ([Security Policy](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md)), plus a machine-readable `security.txt`
   (RFC 9116) served at `/.well-known/security.txt` by the web services listener.
   The same listener serves the other well-known paths this server answers:
   `/.well-known/acme-challenge/`, `/.well-known/mta-sts.txt`,
   `/.well-known/caldav` and `/.well-known/carddav`, and
   `/.well-known/openpgpkey/` - the OpenPGP Web Key Directory, which publishes
   public keys only and is off until an administrator, a domain and an account
-  each say otherwise ([OpenPGP.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OpenPGP.md)).
+  each say otherwise ([OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/OpenPGP.md)).
 * Static analysis with CodeQL, and OpenSSF Scorecard, on every push to master on
   GitHub until 18 September 2026; neither runs on GitLab. Since 25 September 2026
   GitLab CI runs replacements for `master`, `batch*` branches and release tags,
   not yet blocking: cppcheck, clang-tidy and Semgrep, dependency scanning with
   Trivy and OSV, and a check of the repository settings Scorecard read
-  ([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#security-scanning)). A full regression suite
+  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#security-scanning)). A full regression suite
   gating every release.
 * Release notes that name unfixed known issues rather than omitting them.
 * Security-update distribution with integrity verification, shipped in 6.2.28
@@ -279,7 +279,7 @@ changed:
   workflow for the releases up to 6.3.3 and this project's GitLab CI pipeline
   for the later ones, at the project's present path and at the group's it is to
   move to (`SigstoreVerifier.cpp`,
-  [UpdateFeed.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md#what-a-server-built-after-633-checks)). The Roadmap's Product Liability Directive row
+  [UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md#what-a-server-built-after-633-checks)). The Roadmap's Product Liability Directive row
   was closed on 7 September 2026 against this document's determination.
 
 What the release half of this list now depends on: up to 6.3.3 the SBOMs, the
@@ -292,8 +292,8 @@ September 2026. The releases up to 6.3.3 are on GitLab with their original
 signatures; 6.3.4 was built and Authenticode-signed by hand and carries no
 Sigstore bundle or provenance; and the GitLab release jobs that replace the
 workflows, for 6.3.5 onwards, are written and have not run
-([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#the-release)). Moving the
-chain off a single forge is its own row in [Roadmap2.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/Roadmap2.md),
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#the-release)). Moving the
+chain off a single forge is its own row in [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/Roadmap2.md),
 *The release chain off a single forge*.
 
 What in this document is checkable, and what is not

@@ -11,7 +11,7 @@ Running in a Container
 > registry, which is switched on and **holds no image yet**: GitLab CI's `linux-image` job
 > builds the image without pushing it, and publishing it is the release chain's work still
 > to do. The x86-64 `.deb` the image is made from is on every GitLab release, 6.3.4's included
-> ([latest](https://gitlab.com/Progressiverobot/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb);
+> ([latest](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb);
 > `https://updates.progressiverobot.com/download/hmailserver_amd64.deb`, which always leads to
 > the newest stable release's), so until an image is published on GitLab, build it yourself - see
 > [Building the image yourself](#building-the-image-yourself) - and put your own tag
@@ -72,7 +72,7 @@ the file in the `/etc/hmailserver` volume.
 
 **Since 6.3.4, every setting has a name in the environment**
 (written on 23 September 2026;
-[EnvironmentConfiguration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EnvironmentConfiguration.md)
+[EnvironmentConfiguration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EnvironmentConfiguration.md)
 is the full account). The database is the settings store from schema 6042 on, so the
 entrypoint no longer relies on a line in the file: after it has created or upgraded
 the database it runs the server's own verb, `hmailserver --apply-environment`, which
@@ -135,7 +135,7 @@ than written into the file, and two more write the `[Database]` section:
 | `HM_DB_TYPE` | `[Database] Type` | `PostgreSQL` or `MySQL` (MariaDB is `MySQL`). Setting this is what makes the section be written at all |
 | `HM_DB_HOST`, `HM_DB_PORT` | `Server`, `Port` | Defaults `db`, and the type's port (5432 or 3306) |
 | `HM_DB_NAME`, `HM_DB_USER`, `HM_DB_PASSWORD` | `Database`, `Username`, `Password` | Defaults `hmailserver`, `hmailserver`, empty. The user needs the right to create the database on first start |
-| `HM_DB_TLS_MODE`, `HM_DB_TLS_CA` | `TlsMode`, `TlsCaFile` | *Since 6.3.4.* TLS to the database: `disable`, `prefer` (empty, the default: TLS whenever the database offers it, the certificate unchecked), `require` or `verify-full`, and the path of a PEM file of CA certificates mounted into the container ([DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) |
+| `HM_DB_TLS_MODE`, `HM_DB_TLS_CA` | `TlsMode`, `TlsCaFile` | *Since 6.3.4.* TLS to the database: `disable`, `prefer` (empty, the default: TLS whenever the database offers it, the certificate unchecked), `require` or `verify-full`, and the path of a PEM file of CA certificates mounted into the container ([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) |
 | `HM_ADMIN_PASSWORD` | `[Security] AdministratorPassword` | Through the server's own `--set-admin-password`: the file holds a PBKDF2 hash, never the password. **Without one the REST API refuses to start**, and the REST API is the only administration this build has |
 | `HM_REST_PORT` | `[Settings] RestApiPort` | The packaged file has 0, which is off. 8045 is the conventional port. Since 6.3.4, an alias of `HM_SETTING_RestApiPort`, stored at every start |
 | `HM_REST_BIND_ADDRESS` | `RestApiBindAddress` | The packaged file has `127.0.0.1`, which inside a container is the container's own loopback - see the next section |
@@ -261,7 +261,7 @@ itself.** On a package installation the systemd unit's first start gives a datab
 TLS required for authentication on the Internet IP range; the image has no unit, so that
 step is run by hand, as the service's user, with the server stopped:
 `hmailserver --apply-new-install-defaults`
-([SecureDefaults.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), *By hand*). Until then
+([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), *By hand*). Until then
 the setup checklist's *Passwords only over TLS* item says what is left.
 
 Then the server is up, and the first domain is one request away, as on the
@@ -320,7 +320,7 @@ change to either, until GitHub became unavailable on 18 September 2026. Since 25
 2026 GitLab CI has a `chart-and-compose` job, on GitLab's shared runners, written to lint
 and render the chart and resolve the Compose file on a change to either; it passed in master's
 first full pipeline, 2886389460, on 27 September 2026
-([ContinuousIntegration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)).
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)).
 
 Volumes, ports and the health check
 -----------------------------------
@@ -371,7 +371,7 @@ docker cp <container>:/var/lib/hmailserver/stored-secrets.key ./stored-secrets.k
 ```
 
 A replacement container takes it back with `--import-stored-secrets-key FILE`
-([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). [[Backup and Restore]] applies; the
+([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). [[Backup and Restore]] applies; the
 server's own backup writes into the data volume.
 
 Auto-ban in a container
@@ -418,13 +418,13 @@ short. Use the `docker` directory of the **same tag** as the package - 6.3.4's e
 runs verbs a 6.3.3 binary does not have:
 
 ```sh
-git clone https://gitlab.com/Progressiverobot/hmailserver.git
+git clone https://gitlab.com/hmailserver/hmailserver.git
 cd hmailserver
 git checkout v6.3.4
 cd hmailserver/source/Server/platform/packaging/docker
 mkdir packages
 curl -L -o packages/hmailserver_6.3.4_amd64.deb \
-  https://gitlab.com/Progressiverobot/hmailserver/-/releases/v6.3.4/downloads/hmailserver_amd64.deb
+  https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.4/downloads/hmailserver_amd64.deb
 docker build -t hmailserver:6.3.4 .
 ```
 

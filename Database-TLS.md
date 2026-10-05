@@ -1,6 +1,6 @@
 # Encrypted database connections, and certificates for IP addresses
 
-> Source of truth: [hmailserver/docs/DatabaseTls.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([DatabaseTls.md at v6.3.4](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/DatabaseTls.md)); new in 6.3.4. [[Encryption and Certificates]] §9.11 and §9.12 and [[Security Hardening]] §17.12 are the short version, and [[Migrating the Database Backend]] says what each backend does in transit. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([DatabaseTls.md at v6.3.4](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/DatabaseTls.md)); new in 6.3.4. [[Encryption and Certificates]] §9.11 and §9.12 and [[Security Hardening]] §17.12 are the short version, and [[Migrating the Database Backend]] says what each backend does in transit. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 **TLS between this server and its database, the same four words on every
 backend - and an HTTPS endpoint named by its address accepted on Linux as it
@@ -130,7 +130,7 @@ Connected. MySQL/MariaDB: encrypted with TLS (TLS_AES_256_GCM_SHA384), the serve
 **In a container**, the entrypoint writes `[Database]` from the environment at every
 start, so a line added to the file by hand does not survive one: `HM_DB_TLS_MODE`
 and `HM_DB_TLS_CA` (the path of a PEM file mounted into the container - not a
-`_FILE` form) become `TlsMode` and `TlsCaFile` ([EnvironmentConfiguration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/v6.3.4/hmailserver/docs/EnvironmentConfiguration.md)).
+`_FILE` form) become `TlsMode` and `TlsCaFile` ([EnvironmentConfiguration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/EnvironmentConfiguration.md)).
 
 ---
 

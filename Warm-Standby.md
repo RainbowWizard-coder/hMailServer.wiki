@@ -6,7 +6,7 @@ fails, what actually has to be replicated, and the three constraints that decide
 the shape of the whole thing. Everything here was verified against the code on
 21 August 2026 and re-checked against 6.2.28 on 8 September 2026; the *Verified
 against the code* section at the end says where. This wiki copy of
-[hmailserver/docs/WarmStandby.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/WarmStandby.md)
+[hmailserver/docs/WarmStandby.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/WarmStandby.md)
 adds the diagrams, the worked commands and the recovery-window table; everything
 else is the repository document verbatim. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; the settings store it
 describes is schema 6042, new in 6.3.4, and where 6.3.3 differs the page says so.
@@ -94,7 +94,7 @@ What is where
 | DKIM signing keys | **files on disk** — `hm_domains` stores *paths* (`domaindkimprivatekeyfile`); keys the DKIM key rotation generates are in `<DataDirectory>\DKIM` | replicate the files to the same paths — the `DKIM` folder with the rest of the data directory |
 | DKIM key rotation state | the database (`hm_dkimrotations`) | sharing the database |
 | Route / external-fetch / per-domain-relay passwords | the database, **DPAPI-protected** | **they do not travel — see below** |
-| An account's second factor, and the `[Settings]` secrets (`SRSSecret`, `BATVSecret`, `OAuth2HmacSecret`, the metrics listener's credentials and the rest) | the database, **sealed under the installation's stored-secrets key** from schema 6103 ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)), a key that is not the machine's | sharing the database - **once the standby holds the key**: `hMailServer.exe --export-stored-secrets-key FILE` on the primary, `--import-stored-secrets-key FILE` on the standby (setup step 5). Without it every second factor refuses every code on the standby, and those settings read as not set |
+| An account's second factor, and the `[Settings]` secrets (`SRSSecret`, `BATVSecret`, `OAuth2HmacSecret`, the metrics listener's credentials and the rest) | the database, **sealed under the installation's stored-secrets key** from schema 6103 ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)), a key that is not the machine's | sharing the database - **once the standby holds the key**: `hMailServer.exe --export-stored-secrets-key FILE` on the primary, `--import-stored-secrets-key FILE` on the standby (setup step 5). Without it every second factor refuses every code on the standby, and those settings read as not set |
 
 Two rows in that table do more work than the rest:
 
@@ -173,7 +173,7 @@ standby whose paths differ from the primary's rows serves no TLS the moment it
 matters most.
 
 **A rotated DKIM key is a file the standby must have before the switch.** The
-key rotation ([DkimKeyRotation.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DkimKeyRotation.md)) writes each new key into
+key rotation ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DkimKeyRotation.md)) writes each new key into
 `<DataDirectory>\DKIM` and records its path in the shared database. A node whose
 copy of that folder has not caught up reports the next key as unreadable and does
 not switch to it; a standby promoted with an out-of-date copy signs with a key file

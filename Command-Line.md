@@ -4,7 +4,7 @@
 > `/usr/bin/hmctl`. The Windows installer carries neither client; on Windows, take them from the
 > repository (`hmailserver/source/Tools/Cli/`).
 
-> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; one note under *What it does not carry* is this wiki's own addition.
+> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; one note under *What it does not carry* is this wiki's own addition.
 
 Administering the server from a command line
 ============================================
@@ -86,25 +86,25 @@ hmctl [--url URL] [--api-key KEY | --password PASSWORD | --password-file FILE]
 | `bounces` | classify, expire | How the server would read a status or a reply, and the list's hourly sweep run now. |
 | `complaint` | list | The abuse reports a domain's mail has drawn, under `--domain`, with `--search` over the complained-of address, the sender, the subject and the provider. |
 | `complaints` | rates, expire | Every domain's complaint rate over the last seven days, and the feedback loops' hourly sweep run now. |
-| `dmarc` | summary, reports, report, tls, expire | The reports a domain receives, read ([DmarcReports.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DmarcReports.md)): who sends as the domain and with what result over `--days`, the aggregate reports a page at a time with what carried each (`message_from`, `message_dmarc`), one report's records by id, the TLS-RPT reports, and the retention sweep run now (`--older-than-days 0` removes every report; it says when a hundred passes of 5,000 left rows for another run). |
-| `openpgp` | list, show, store, remove, publish | The OpenPGP PUBLIC keys this server publishes ([OpenPGP.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OpenPGP.md)): a domain's whole listing, one account's document, a key stored from a file or from standard input, one removed by fingerprint, and an account's own publishing switched on or off. |
+| `dmarc` | summary, reports, report, tls, expire | The reports a domain receives, read ([DmarcReports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DmarcReports.md)): who sends as the domain and with what result over `--days`, the aggregate reports a page at a time with what carried each (`message_from`, `message_dmarc`), one report's records by id, the TLS-RPT reports, and the retention sweep run now (`--older-than-days 0` removes every report; it says when a hundred passes of 5,000 left rows for another run). |
+| `openpgp` | list, show, store, remove, publish | The OpenPGP PUBLIC keys this server publishes ([OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/OpenPGP.md)): a domain's whole listing, one account's document, a key stored from a file or from standard input, one removed by fingerprint, and an account's own publishing switched on or off. |
 | `queue` | list, retry, delete | |
 | `spamtrap` | list, create, delete | A domain's spam traps: addresses of it that were never real. Made under the domain, taken back at the address itself. |
 | `traphits` | list, clear | What has addressed a spam trap - the trap, the connecting address, the sender and what was done - and the clearing of that record. |
-| `journalrule` | list, create, update, delete | Journaling and dual delivery ([Journaling.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Journaling.md)): a copy of a domain's mail, or of one account's, sent to an address - as the Exchange envelope report with the original attached, or as the message itself. Server-wide; nothing is copied until a rule exists. |
-| `reputation` | status, check | This server's own outbound addresses against the DNS block lists ([ReputationWatch.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ReputationWatch.md)). Exits 1 when an address is listed, and when a list could not be asked - an unanswered check is not a clean one - so a monitoring job reads the exit code rather than the table. A pair no check has covered yet also exits 1 while the watch is on; with the watch off it does not, because then nothing is being checked and the output says so. |
-| `webhook` | list, get, create, update, delete | The outbound webhook subscriptions: where this server's mail events go, signed with what, and confined to which domains and addresses. The secret is write-only and never read back ([Webhooks.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Webhooks.md)). |
+| `journalrule` | list, create, update, delete | Journaling and dual delivery ([Journaling.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Journaling.md)): a copy of a domain's mail, or of one account's, sent to an address - as the Exchange envelope report with the original attached, or as the message itself. Server-wide; nothing is copied until a rule exists. |
+| `reputation` | status, check | This server's own outbound addresses against the DNS block lists ([ReputationWatch.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ReputationWatch.md)). Exits 1 when an address is listed, and when a list could not be asked - an unanswered check is not a clean one - so a monitoring job reads the exit code rather than the table. A pair no check has covered yet also exits 1 while the watch is on; with the watch off it does not, because then nothing is being checked and the output says so. |
+| `webhook` | list, get, create, update, delete | The outbound webhook subscriptions: where this server's mail events go, signed with what, and confined to which domains and addresses. The secret is write-only and never read back ([Webhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Webhooks.md)). |
 | `webhooks` | deliveries, run, test | The delivery queue with `--webhook`, `--state` and `--limit`; one delivery pass now; and one event raised through the path a real one takes, to see whether it arrives. |
 | `quarantine` | list, release, delete | |
-| `settings` | get, set, breach-test | A group whole, or one setting: `settings`, `antispam`, `antivirus`, `logging`, `backup`, `cache`, `indexing`, `scripting`, `bounces`, `complaints`, `directories`, `openpgp`. `breach-test [--endpoint URL]` asks the password breach check's endpoint for a range and exits 1 when it could not be used ([PasswordBreachCheck.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PasswordBreachCheck.md)). |
+| `settings` | get, set, breach-test | A group whole, or one setting: `settings`, `antispam`, `antivirus`, `logging`, `backup`, `cache`, `indexing`, `scripting`, `bounces`, `complaints`, `directories`, `openpgp`. `breach-test [--endpoint URL]` asks the password breach check's endpoint for a range and exits 1 when it could not be used ([PasswordBreachCheck.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PasswordBreachCheck.md)). |
 | `ini` | list, get, set, delete | The server settings that were the `[Settings]` section of `hMailServer.ini` - stored in the database since schema 6042, under the names they have always had. `list` shows a secret as `(set)`; `get` reads it. |
-| `sample-domain` | status, create, remove | A throwaway `example.test` with three mailboxes, a distribution list, a rule and eight delivered messages, so that every page has something in it while somebody is learning - and its removal, which says how many mailboxes, lists, rules and messages went. Never creates over, and never removes, an `example.test` this server did not make. Exit 2 for a refusal, which is an answer rather than a failure. The one password is minted by the server and printed once by `create`; `status` cannot answer it, because nothing stores it. Remove the sample before the server takes real mail ([SampleDomain.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SampleDomain.md)). |
+| `sample-domain` | status, create, remove | A throwaway `example.test` with three mailboxes, a distribution list, a rule and eight delivered messages, so that every page has something in it while somebody is learning - and its removal, which says how many mailboxes, lists, rules and messages went. Never creates over, and never removes, an `example.test` this server did not make. Exit 2 for a refusal, which is an answer rather than a failure. The one password is minted by the server and printed once by `create`; `status` cannot answer it, because nothing stores it. Remove the sample before the server takes real mail ([SampleDomain.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SampleDomain.md)). |
 | `log` | list, tail | |
-| `backup` | status, start, restore, passphrase | The server's own backup, and putting one back. `restore FILE --domains --messages` replaces what it restores and is refused before anything is touched when the archive cannot be opened; `passphrase set` and `passphrase clear` are the passphrase its archives are encrypted with. A passphrase is read from `--passphrase-file FILE` (or `-` for standard input) or asked for with `--ask`, never taken as an argument - the process list is public. See [Backup.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Backup.md). |
+| `backup` | status, start, restore, passphrase | The server's own backup, and putting one back. `restore FILE --domains --messages` replaces what it restores and is refused before anything is touched when the archive cannot be opened; `passphrase set` and `passphrase clear` are the passphrase its archives are encrypted with. A passphrase is read from `--passphrase-file FILE` (or `-` for standard input) or asked for with `--ask`, never taken as an argument - the process list is public. See [Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Backup.md). |
 | `dkim` | status, rotate, check, switch, retire, cancel, run | A domain's DKIM key rotation and the records it needs published. The schedule is five keys of the domain: `domain update`. |
-| `mailbox` | status, move | Renaming a mailbox, or moving it to another domain on this server. `status` says whether anything is holding it and what it has been through; `move` takes the address it is to have. [MailboxMove.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MailboxMove.md). |
+| `mailbox` | status, move | Renaming a mailbox, or moving it to another domain on this server. `status` says whether anything is holding it and what it has been through; `move` takes the address it is to have. [MailboxMove.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MailboxMove.md). |
 | `app-password` | list, create, delete | Under an account's address. |
-| `device` | list, revoke | The clients that have signed in to an account - protocol, address, program, which credential, first and last seen - under its address. `revoke ID` ends what one holds now (its browser session, its live IMAP, POP3 and SMTP connections); `--credential` also turns off the app password it signed in with, `--forget` removes the entry ([DevicesAndSessions.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DevicesAndSessions.md)). |
+| `device` | list, revoke | The clients that have signed in to an account - protocol, address, program, which credential, first and last seen - under its address. `revoke ID` ends what one holds now (its browser session, its live IMAP, POP3 and SMTP connections); `--credential` also turns off the app password it signed in with, `--forget` removes the entry ([DevicesAndSessions.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DevicesAndSessions.md)). |
 | `match` | *(a criterion and a value)* | What a rule criterion would decide, without a rule. |
 | `accounts` | import, export | A CSV file, with a dry run. |
 | `report` | *(a section)* | What happened on this server, per domain and per day. `sections` first: it says what can be reported and what cannot. |
@@ -170,7 +170,7 @@ off - which is the default - and "the message trace is switched off" is not the
 same statement as "nothing happened". `hmctl report sections` says which sources
 are recording, how long each is kept, and the two questions this server cannot
 answer at all: spam and virus counts per domain, and storage growth per domain.
-[Reports.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Reports.md) is why.
+[Reports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Reports.md) is why.
 
 DKIM keys that rotate
 ---------------------
@@ -235,7 +235,7 @@ days; it needs the administrator password or a server-wide key. **It is a test's
 tool, not for a production server**: a switch or retire the pass makes happens at
 once, early, and the times it records are the moved clock's and stay recorded, so
 the server's own passes afterwards wait that much longer.
-[DkimKeyRotation.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DkimKeyRotation.md) is the whole walk.
+[DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DkimKeyRotation.md) is the whole walk.
 
 In the PowerShell module the same verbs are `Get-HmDkimRotation` (with
 `-Records`, one object per record), `Start-HmDkimRotation`, `Test-HmDkimRotation`,
@@ -261,7 +261,7 @@ hmctl bounces expire
 rule that matters is the server's: a code a remote did not send itself - a bare
 `550` - is never read as a dead mailbox, and the answer says so when it is not
 trusted. Deleting an entry sends the next message to the address and starts its
-run of hard bounces again. [BounceSuppression.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/BounceSuppression.md) is the
+run of hard bounces again. [BounceSuppression.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/BounceSuppression.md) is the
 whole of it.
 
 OpenPGP keys
@@ -287,7 +287,7 @@ is thousands of characters and a command line is not where it belongs. Only the
 PUBLIC half is ever accepted: a secret key is refused with a sentence saying so,
 here and at every other door. A domain listing that is not being served says
 which of the three switches is in the way before it prints the table.
-[OpenPGP.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/OpenPGP.md) is the whole of it.
+[OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/OpenPGP.md) is the whole of it.
 
 Outbound webhooks
 -----------------
@@ -310,7 +310,7 @@ now rather than within the minute, which is what an administrator wants
 immediately after configuring an endpoint. A subscription's shared secret is
 never returned by any read, so it is not in `webhook list` and not in a
 configuration export; keep it wherever you keep the rest of your secrets.
-[Webhooks.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Webhooks.md) is the whole of it.
+[Webhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Webhooks.md) is the whole of it.
 
 Complaints and the feedback loops
 ---------------------------------
@@ -334,7 +334,7 @@ listing, because the window, the volume below which a rate is not judged and the
 denominator are the server's, and a second implementation of them would drift
 from the one the `complaints.rate.high` alert fires on. A domain that has sent too
 little is said to be so rather than given a rate.
-[Complaints.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Complaints.md) is the whole of it.
+[Complaints.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Complaints.md) is the whole of it.
 
 The reports a domain receives: DMARC and TLS-RPT
 ------------------------------------------------
@@ -363,7 +363,7 @@ aligned DKIM or an aligned SPF, judged once in `DomainReports::SummaryJson`, and
 the sources are the addresses that sent as the domain, most messages first. With
 no report mailbox named on the domain the command says so, because an empty
 summary and one nobody is filling look the same otherwise.
-[DmarcReports.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/DmarcReports.md) is the whole of it.
+[DmarcReports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DmarcReports.md) is the whole of it.
 
 Renaming a mailbox, and moving one to another domain
 ----------------------------------------------------
@@ -389,7 +389,7 @@ POP3 or IMAP session is holding cannot be moved, and it says which.
 In PowerShell, `Get-HmMailboxMove` and `Move-HmMailbox`. `Move-HmMailbox` asks
 before it moves anything and `-WhatIf` sends nothing at all.
 
-[MailboxMove.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/MailboxMove.md) says what moves, what deliberately does not, and
+[MailboxMove.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MailboxMove.md) says what moves, what deliberately does not, and
 what an interrupted move leaves behind.
 
 Accounts from a spreadsheet
@@ -413,7 +413,7 @@ columns. These are the columns, and there are no others:
 | Column | Required | Sent as | Notes |
 |---|---|---|---|
 | `address` | yes | text | Created under the address's own domain. |
-| `password` | yes | text | Digits alone are still a password: `20260915` is sent as the text it is. Never trimmed: white space at either end is refused. Judged by the server's password policy and, when it is switched on, the breach check ([PasswordBreachCheck.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/PasswordBreachCheck.md)), then stored under its configured hash. |
+| `password` | yes | text | Digits alone are still a password: `20260915` is sent as the text it is. Never trimmed: white space at either end is refused. Judged by the server's password policy and, when it is switched on, the breach check ([PasswordBreachCheck.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PasswordBreachCheck.md)), then stored under its configured hash. |
 | `first_name` | | text | At most 60 characters, counted as UTF-16 code units, so a character outside the Basic Multilingual Plane (an emoji) counts two. |
 | `last_name` | | text | As `first_name`. |
 | `active` | | true or false | `true`, `yes`, `on` or `1`; `false`, `no`, `off` or `0`. Default true. |
@@ -505,7 +505,7 @@ What it does not carry, and why:
   own disk, and the directories are that machine's paths; copying either between
   machines would describe a server that does not exist.
 * **The journaling rules.** A journal rule copies somebody's mail to an address
-  ([Journaling.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Journaling.md)), and an address chosen for one server is
+  ([Journaling.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Journaling.md)), and an address chosen for one server is
   almost never the right one for another. A document exported here and applied
   to a second server would quietly start sending that server's mail somewhere the
   person applying it had not thought about. `hmctl journalrule` edits them, one
@@ -630,7 +630,7 @@ What neither client does
 * **It sets no administrator password.** `hmailserver --set-admin-password` on
   the server does that - on Windows `hMailServer.exe --set-admin-password`, with the
   password in `HM_ADMIN_PASSWORD` or on standard input and never as an argument
-  ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)) - and the Control Panel does it on Windows.
+  ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)) - and the Control Panel does it on Windows.
 * **It does not make or carry the stored-secrets key.** The key the second factors
   and the `[Settings]` secrets are sealed under in the database is made with
   `--create-stored-secrets-key`, exported with `--export-stored-secrets-key FILE` -
@@ -638,7 +638,7 @@ What neither client does
   which take it with `--import-stored-secrets-key FILE` - and, lost for good, what
   it sealed is cleared with `--forget-sealed-secrets KEYID`: all run on the server itself
   (`hMailServer.exe`, elevated, or `sudo hmailserver`), never over the API
-  ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+  ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
 * **It cannot turn the REST listener on**, since both clients need it. On a
   Linux server `sudo hmailserver --set-setting RestApiPort=8080` stores the
   setting - the database is the settings store since schema 6042, so editing
@@ -660,7 +660,7 @@ What neither client does
   environment - `HM_SETTING_<key>`, `HM_PROPERTY_<name>`, and `_FILE` after either
   for a Secret - stored by `hmailserver --apply-environment`, which the image's
   entrypoint runs whenever there is anything to apply
-  ([EnvironmentConfiguration.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EnvironmentConfiguration.md)). The server
+  ([EnvironmentConfiguration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EnvironmentConfiguration.md)). The server
   refuses a change to such a setting (409) until a start without the variable;
   `hmctl config changed` prints `(set by the environment)` beside it, and
   `hmctl config export` and `Export-HmConfiguration` leave every such setting out
@@ -668,7 +668,7 @@ What neither client does
   `[Settings]` key the ini list's `environment` map names - since the value is
   the deployment's and not the configuration's.
 * **A profile is applied from either, and from the server's own verb.** `hmctl
-  settings profiles` lists the four setting profiles ([Profiles.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Profiles.md))
+  settings profiles` lists the four setting profiles ([Profiles.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Profiles.md))
   with how many of each one's settings would change here; `hmctl settings profile
   office` is the diff, every setting beside the value the server holds, and prints
   the diff's token; `hmctl settings apply-profile office` applies it, with

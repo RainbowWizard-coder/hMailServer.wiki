@@ -1,7 +1,7 @@
 Third-party binaries
 ====================
 
-> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (51e2dbda0), the release, whose container image installs `7zip` and `python3` with the package. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
+> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (51e2dbda0), the release, whose container image installs `7zip` and `python3` with the package. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
 
 This repository commits no executable binary. Until 11 September 2026 it held
 forty - DLLs, two MSIs, an EXE and two type libraries - and a committed binary
@@ -12,7 +12,7 @@ nothing needed were deleted.
 
 This document is the record of each of those build inputs: what it is, where it
 comes from, how the build gets it and checks it, and why the build needs it. The
-machine-readable half is [third-party-binaries.json](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json),
+machine-readable half is [third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json),
 and `build/get-installer-binaries.ps1` is the script that reads it and puts the
 files in place.
 
@@ -70,7 +70,7 @@ generic package registry on GitLab
 (`https://gitlab.com/api/v4/projects/86730559/packages/generic/build-inputs/<n>/<asset>`),
 where `build-inputs-1` was re-published byte for byte after GitHub suspended the
 project's account on 18 September 2026
-(<https://gitlab.com/Progressiverobot/hmailserver/-/releases/build-inputs-1>).
+(<https://gitlab.com/hmailserver/hmailserver/-/releases/build-inputs-1>).
 Until 26 September 2026 it downloaded from GitHub's address, which has answered
 404 since. A file already in the script's cache
 (`%LOCALAPPDATA%\hmailserver\build-inputs`, or the folder given to `-Cache`)
@@ -88,7 +88,7 @@ What the build already does right
 The three largest and most security-relevant native dependencies - OpenSSL,
 Boost and PostgreSQL's libpq - have never been in this repository. They live
 outside the tree under `%hMailServerLibs%`, and
-[post-build.bat](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
+[post-build.bat](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
 DLLs into the output directory. Since 11 September 2026 every other binary the
 build uses has followed the same model.
 
@@ -106,7 +106,7 @@ byte for byte as released, with its LICENSE and VERSION; the licence text is als
 `docs/Licenses/` and is installed by every Linux package as
 `/usr/share/hmailserver/licenses/QuickJS.txt` - the .deb, the .rpm and the PKGBUILD
 through the CMake install rule, the AppImage by its build script. It is the engine the event scripts run
-in on the Linux builds ([EventScripts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md)), built by CMake alone: the
+in on the Linux builds ([EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md)), built by CMake alone: the
 release has no MSVC support, so it is in no Visual Studio project and not in
 `hMailServer.exe`. `quickjs-libc.c`, where QuickJS's `std` and `os` modules live, was
 left out of the tree. It came from its author's site,
@@ -187,7 +187,7 @@ The inventory
 -------------
 
 Grouped by component. Per-file hashes are in
-[third-party-binaries.json](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json).
+[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json).
 
 ### Fetched from `build-inputs-1`
 
@@ -213,7 +213,7 @@ Grouped by component. Per-file hashes are in
 
 | Component | Files | Note |
 |---|---|---|
-| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL. It stays in the manifest as `generated` so that it is refused if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/source/Tools/Interop/README.md). |
+| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL. It stays in the manifest as `generated` so that it is refused if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/source/Tools/Interop/README.md). |
 
 ### Deleted on 11 September 2026
 
@@ -345,7 +345,7 @@ Not pinned, and why:
 ### The ARM64 installer's entries
 
 The entries marked `"platform": "arm64"` are the ARM64 installer's
-([WindowsOnArm.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/WindowsOnArm.md)): the ARM64 C++ runtime, 7-Zip's ARM64
+([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/WindowsOnArm.md)): the ARM64 C++ runtime, 7-Zip's ARM64
 console (the `arm64/7za.exe` member of the same pinned 7-Zip Extra archive) and
 the `win-arm64` .NET Desktop Runtime of the same release as the x64 one, all
 under `hmailserver/installation/ARM64`. `get-installer-binaries.ps1` and

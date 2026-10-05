@@ -43,7 +43,7 @@
 | **Database** | Your database server, or `Database\hMailServer.sdf` for the built-in one | Its *contents* are exported to XML — see §15.3 for what is and is not exported |
 | **`hMailServer.INI`** | `Bin\hMailServer.INI` | `[Settings]` yes (mirrored into the database since schema 6011; since 6.3.4, schema 6042, the database *is* where those keys are stored and the file is a copy). `[Database]` and `[Directories]` **no**, deliberately. **`PasswordPepper` no**, since 6.3.4: it is kept in the file only, so that a copy of the database or an archive is not enough to attack the password hashes — keep a copy of the file, or of that one value, beside your backups, because a restore onto another machine needs it to sign anybody in |
 | **The stored-secrets key** (since 6.3.4) | `[Security] StoredSecretsKey` in `hMailServer.INI`, and the file you exported it to | **No, never.** The archive does not need it - it carries the second factors and `[Settings]` secrets opened, and a restore seals them under the restoring server's own key - but a dump, a SQL Server backup or a copy of `hMailServer.sdf` does: restored without the key, every second factor and `[Settings]` secret in it is unopenable. Export it once (`hMailServer.exe --export-stored-secrets-key FILE`, elevated, or `sudo hmailserver --export-stored-secrets-key FILE`) and keep the file with the database backups, **stored apart from them** |
-| **Messages in an object store** (since 6.3.4) | An S3-compatible bucket or Azure Blob container, when `MessageStoreBackend` names one | Yes, with **Back up messages** ticked: the run reads every message and blob the database names that is only in the store into the archive, and a store that cannot be read fails the backup. A restore puts the files back on the local disk. The store's own credentials are not carried ([ObjectStorage.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)) |
+| **Messages in an object store** (since 6.3.4) | An S3-compatible bucket or Azure Blob container, when `MessageStoreBackend` names one | Yes, with **Back up messages** ticked: the run reads every message and blob the database names that is only in the store into the archive, and a store that cannot be read fails the backup. A restore puts the files back on the local disk. The store's own credentials are not carried ([ObjectStorage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)) |
 | **Manually placed TLS certificates and private keys** | Wherever you put them | **No.** The database stores the *paths*, not the files. Copy the files yourself |
 | **Manually placed DKIM private keys** | Wherever you put them | **No.** Same reason: `hm_domains` stores the path |
 
@@ -231,7 +231,7 @@ puts it back; "not in" means it does not, whatever the run reported.
 | Area | Detail |
 |---|---|
 | Domains | Name, postmaster, AD domain, active flag, size and message-size limits, plus-addressing, per-domain anti-spam options, signatures, account/alias/list limits, DKIM selectors and key **paths**, domain vacation messages |
-| Accounts | Address, name, active flag, **password hash and its algorithm**, mailbox size limit, AD binding, vacation settings, admin level, forwarding, per-account spam thresholds, signature, last logon, **TOTP secret**, password-changed timestamp. Since 6.3.4 the TOTP secret is carried opened and sealed again under the restoring server's stored-secrets key, so a restore onto new hardware keeps every second factor; a mailbox encrypted at rest carries its key row (`hm_accountkeys`) and the domain its recovery key, so the restored mail opens as it did ([EncryptionAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md)) |
+| Accounts | Address, name, active flag, **password hash and its algorithm**, mailbox size limit, AD binding, vacation settings, admin level, forwarding, per-account spam thresholds, signature, last logon, **TOTP secret**, password-changed timestamp. Since 6.3.4 the TOTP secret is carried opened and sealed again under the restoring server's stored-secrets key, so a restore onto new hardware keeps every second factor; a mailbox encrypted at rest carries its key row (`hm_accountkeys`) and the domain its recovery key, so the restored mail opens as it did ([EncryptionAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md)) |
 | Per account | External fetch accounts (with their passwords), **app passwords** (hashes), account rules. **Since 6.3.4**, also the address book, webmail preferences, scheduled sends, file-link records, S/MIME keys, password history, calendars and the first-contact memory (§15.1a) |
 | Folders | Folder name, subscription state, create time, `UIDNEXT`, RFC 6154 SPECIAL-USE flags; sub-folders recursively; ACL permissions **for public folders** |
 | Messages | One row per message in a folder: file name, sender, state, size, retry count, IMAP flags, id and UID — plus the file itself when messages are included - as it is stored, so a compressed container, the `Blobs` directory of parts held once and a file encrypted at rest travel as they are. Since 6.3.4 the row also carries the message's IMAP keywords (labels, second and third stars, follow-up flags) |
@@ -510,7 +510,7 @@ Windows installer ships moved from 19.00 to **26.03** in the same release - fetc
 and pinned by its SHA-256 - because 19.00 predated the fixes for CVE-2023-31102 and
 CVE-2025-55188, and 26.03 itself drops a `..` and a drive from what it extracts; the check
 depends on neither, nor on which 7-Zip or p7zip a Linux server has
-([Backup.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Backup.md)).
+([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Backup.md)).
 
 **The procedure:**
 
@@ -566,11 +566,11 @@ answer, but make it deliberately.
   restoring server's key. By copying or restoring the database itself they survive **only
   with the exported key**, imported on the machine that restores (`--import-stored-secrets-key
   FILE`); lost with no copy anywhere, `--forget-sealed-secrets KEYID` clears only what it
-  sealed ([SecretsAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+  sealed ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
 - **A mailbox encrypted at rest** travels as its encrypted files with its key row and the
   domain's recovery key, and opens after a restore as it did - to the account's password, or
   the domain's recovery passphrase. A mailbox restored on another Windows machine before its
-  first sign-in is opened through the recovery ([EncryptionAtRest.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md)).
+  first sign-in is opened through the recovery ([EncryptionAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EncryptionAtRest.md)).
 
 - **A zero-access mailbox** is encrypted to the account's own OpenPGP key after the filters
   run. The backup carries the ciphertext and the account's public key, never a way to read it:

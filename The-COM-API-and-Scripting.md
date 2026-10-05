@@ -226,9 +226,9 @@ greylisting lists, blocked senders and sender list entries, and everything loade
 the COM object itself (domains, accounts, aliases, lists, rules, fetch accounts, app
 passwords, folder permissions) - were never shared this way and behave as before. The
 rule and every class it covers are in the repository's
-[ARCHITECTURE.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/ARCHITECTURE.md)
+[ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md)
 ("A COM change to an item of a shared collection is written onto a copy"), and
-[Upgrading.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md)
+[Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md)
 says what an upgrader's scripts now see; `build/check-com-shared-copies.py` holds the
 shape.
 
@@ -473,7 +473,7 @@ script then stays in force), naming the language to use - not once per event.
 
 The member-by-member contract, a ported handler and every error code are in the
 repository's
-[EventScripts.md](https://gitlab.com/Progressiverobot/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md).
+[EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md).
 This wiki's copy of it is [[Event Scripts]].
 
 #### How an event actually reaches your function
@@ -531,7 +531,7 @@ refuses a delivery with and the failed recipient's address (`OnDeliveryFailed`),
 a JScript server with that handler. The code was there in every release from 6.0.0 to
 6.3.3. VBScript servers were not open through a password, a UID or an error text, and
 the Linux builds had no script engine. The flaw is CVE-2026-100741 (CVSS 3.1 base score
-9.8); the project's [issue #43](https://gitlab.com/Progressiverobot/hmailserver/-/issues/43)
+9.8); the project's [issue #43](https://gitlab.com/hmailserver/hmailserver/-/issues/43)
 is its public record.
 
 Since 6.3.4 (commit `5a3de9001`) every JScript value is escaped in one helper
@@ -554,7 +554,7 @@ is escaped in both. What that means for you:
   upgrade and rename any function that does not qualify.
 
 Reporting a security problem goes through a
-[GitLab confidential issue](https://gitlab.com/Progressiverobot/hmailserver/-/issues/new?issue[confidential]=true)
+[GitLab confidential issue](https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true)
 or the Service Desk address `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`
 ([[Security Policy]]).
 
