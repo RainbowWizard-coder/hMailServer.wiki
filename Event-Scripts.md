@@ -1,6 +1,6 @@
 # Event scripts
 
-> Source of truth: [hmailserver/docs/EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([EventScripts.md at v6.3.4](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/EventScripts.md)); the document, and the JavaScript engine of the Linux builds it describes, are new in 6.3.4, and it covers VBScript and JScript on Windows as well. [[The COM API and Scripting]] §23.6 to §23.10 describe event scripts as an administrator meets them, with the JScript escaping fix of 6.3.4; this page is the contract, member by member. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([EventScripts.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/EventScripts.md)): QuickJS 2026-06-04, and the language it runs, ES2025; the document, and the JavaScript engine of the Linux builds it describes, are new in 6.3.4, and it covers VBScript and JScript on Windows as well. [[The COM API and Scripting]] §23.6 to §23.10 describe event scripts as an administrator meets them, with the JScript escaping fix of 6.3.4; this page is the contract, member by member. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 **The server running your code when something happens to mail: VBScript and JScript on Windows, JavaScript on Linux.**
 
@@ -14,13 +14,15 @@ deny this logon, keep that download on the remote server. A rule's "Run function
 action calls a function of the same file by name.
 
 No handler is called until you switch scripting on: the switch is off as shipped,
-and with it off no handler is called for any event. The file is loaded all the same -
+and with it off no handler is called for any event. With it off the file is read -
 at start, at every reload, at `Reload()` and at `POST /api/v1/settings/scripting/reload` -
-and on every engine loading a file runs its code outside functions: once to compile
-it and once more for each of the fifteen handlers looked for, switch on or off. Keep
-that code to declarations. A top level that throws, or runs past the timeout, is
-reported then as a load that failed (HM5016, HM5710 or HM5021), whether scripting is
-on or not.
+but no engine runs it and nothing in it is checked. Switching scripting on - the
+Control Panel, COM's `Scripting.Enabled`, `PUT /api/v1/settings/scripting` or the
+environment - loads the file before the switch takes effect, and so does
+every load while it is on: on every engine loading a file runs its code outside
+functions, once to compile it and once more for each of the fifteen handlers looked
+for. Keep that code to declarations. A top level that throws, or runs past the
+timeout, is reported then as a load that failed (HM5016, HM5710 or HM5021).
 
 ---
 
@@ -32,7 +34,7 @@ There are three languages, and each build runs the ones it has an engine for.
 |---|---|---|---|---|
 | `VBScript` | runs | refused at load | Windows Active Scripting (vbscript.dll) | `EventHandlers.vbs` |
 | `JScript` | runs | refused at load | Windows Active Scripting (jscript.dll), ECMAScript 3 | `EventHandlers.js` |
-| `JavaScript` | refused at load | runs | QuickJS 2025-04-26, embedded in the server, ES2023 | `EventHandlers.js` |
+| `JavaScript` | refused at load | runs | QuickJS 2026-06-04, embedded in the server, ES2025 | `EventHandlers.js` |
 
 The language is the database setting `scriptlanguage`: `Settings.Scripting.Language`
 over COM, `"language"` in `PUT /api/v1/settings/scripting` over REST, and the
@@ -48,14 +50,15 @@ Storing the language loads nothing. The script in force goes on running, in the
 language it was loaded in, until the next load; every event is called in that
 language, never in the one the setting names meanwhile.
 
-A language the build does not run is refused **when the script is loaded** - at
-start, at every reload, at `Reload()` and `POST /api/v1/settings/scripting/reload` -
-with one line in the ERROR log (HM5016, or HM5710 when an earlier script stays in
-force, as it then does), naming the language to use instead, whether the file for it
-exists or not. Not once per event: the load refuses, nothing of the new file is
-registered, and no event tries it. While scripting is switched off the file is left
-alone and nothing is reported; a script loaded then in a language the build does not
-run registers no handler, and if scripting is switched on without a reload, the first
+A language the build does not run is refused **when the script is loaded with
+scripting on** - when scripting is switched on, and while it is on at start, at every
+reload, at `Reload()` and `POST /api/v1/settings/scripting/reload` - with one line in
+the ERROR log (HM5016, or HM5710 when an earlier script stays in force, as it then
+does), naming the language to use instead, whether the file for it exists or not. Not
+once per event: the load refuses, nothing of the new file is registered, and no event
+tries it. While scripting is switched off the file is read but not run and nothing is
+reported; a script loaded then registers no handler, and if the load that switches
+scripting on refuses the file, that script stays in force, never compiled: the first
 event that reaches it - a rule's "Run function" action, the one call no handler gates
 - is reported (HM5018) and the rest are skipped without a line until the next load.
 
@@ -89,7 +92,8 @@ hmctl settings set scripting --set enabled=true
 hmctl settings get scripting current_script_file
 ```
 
-Then `POST /api/v1/settings/scripting/reload` loads the file, and
+Switching scripting on loads the file, `POST /api/v1/settings/scripting/reload`
+loads it again after an edit, and
 `POST /api/v1/settings/scripting/check` answers `{"result":""}` when it compiles
 and the error, with its line, when it does not. Over REST alone the first and
 fourth steps are `PUT /api/v1/settings/scripting` with `{"language":"JavaScript"}`
@@ -298,11 +302,13 @@ and the Control Panel's.
   Windows. Both exist on JavaScript only to throw a `TypeError` that says so. The
   objects a handler can use are the server's own, above; `ScriptAllowedObjects`, the
   list of COM classes a Windows script may create, has nothing to apply to.
-- **The language is ES2023**, not ECMAScript 3: `let`, `const`, classes with
+- **The language is ES2025**, not ECMAScript 3: `let`, `const`, classes with
   private fields, arrow functions, template literals, optional chaining (`?.`),
   nullish coalescing (`??`), `Array.prototype.findLast` and `toReversed`,
-  `Object.hasOwn`, `async` and `await`. A handler may be declared with `function`,
-  or as a `var`, `let` or `const` holding a function.
+  `Object.hasOwn`, `async` and `await`, and since 6.3.6 the iterator helpers
+  (`[].values().map(...)`) and the Set methods (`union`, `isSubsetOf`). A handler
+  may be declared with `function`, or as a `var`, `let` or `const` holding a
+  function.
 - **An `async` handler is waited for**, inside the same timeout: the server reads
   `Result` once its promise has settled, and a rejected promise is a Script Error.
 - **Values arrive as values.** Nothing is quoted into source text; see the event table.
@@ -402,7 +408,7 @@ is that the script cannot reach past the objects it is given.
 
 | What | Where |
 |---|---|
-| A script that does not compile, or whose top level throws | HM5016 at start (nothing loaded), HM5710 at a reload (the earlier script stays in force) - one line naming the file, the error, `Line: n Column: n` and the stack |
+| A script that does not compile, or whose top level throws - loaded with scripting on, or when scripting is switched on | HM5016 at start (nothing loaded), HM5710 at a reload or a switch (the earlier script stays in force) - one line naming the file, the error, `Line: n Column: n` and the stack |
 | A script whose handlers could not be looked for - a later run of its top level threw, or reached the memory ceiling | HM5016 or HM5710, as a script that does not compile: the load is refused rather than installed with a handler switched off |
 | A language this build does not run | HM5016 or HM5710, once per load, naming the language to use, whether the file for it exists or not |
 | A top level that runs past the timeout | HM5021, and the load refused |
@@ -410,7 +416,7 @@ is that the script cannot reach past the objects it is given.
 | A handler stopped at the timeout | HM7341 |
 | A handler stopped at the memory ceiling | HM7342 |
 | The engine could not be started (memory) | HM7340 |
-| An event that reaches a script loaded, while scripting was off, in a language this build does not run - in practice a rule's "Run function" | HM5018, once per load |
+| An event that reaches a script loaded while scripting was off and never compiled since - the load that switched scripting on refused it, in a language this build does not run or one that does not compile - in practice a rule's "Run function" | HM5018, once per load |
 | On Windows, an event whose call was built for VBScript while a reload installed JScript, or the reverse | HM5018, once per load; that one event is skipped rather than run in the other language |
 | On Windows, a rule's "Run function" whose name is not a plain identifier | HM5018, each time the rule matches; the function is not run |
 | On Linux, a rule's "Run function" whose name is not a plain identifier | a `Script Error: ... ReferenceError - Description: <name> is not a function defined in the event script` line in the ERROR log, each time the rule matches; the name is never evaluated and nothing is run |
@@ -423,17 +429,18 @@ switches a working `OnClientValidatePassword` off.
 
 ## The engine
 
-QuickJS, Fabrice Bellard's JavaScript engine, release 2025-04-26, MIT-licensed. It is
+QuickJS, Fabrice Bellard's JavaScript engine, release 2026-06-04, MIT-licensed. It is
 vendored as source under `hmailserver/source/Server/quickjs` - the engine, its
 regular expression and Unicode libraries, `cutils` and `dtoa`, byte for byte as
 released, with its `LICENSE` and `VERSION` - and built by the CMake build into the
 Linux server, with the definitions its own Makefile gives it. It came from its
-author's site, bellard.org/quickjs/quickjs-2025-04-26.tar.xz (sha256
-`2f20074c25166ef6f781f381c50d57b502cb85d470d639abccebbef7954c83bf`), and was checked
-against the Ubuntu archive's pristine copy of the same release,
-quickjs_2025.04.26.orig.tar.xz (sha256
-`ec81da5b3249ed648dbc7df4a1654988910e66a118d9b71cb63534216efcfbbe`): the files are
-identical. The Linux packages install its licence as
+author's site, bellard.org/quickjs/quickjs-2026-06-04.tar.xz (sha256
+`b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a`), and was checked
+against Alpine Linux's package of the same release, whose APKBUILD (aports,
+`community/quickjs`, commit `a7a96a01`) records the archive's SHA-512,
+`e02722a82de0d2b7d6c95edc57daccecb5680b8d87f3580424a143a04df197c0df5bcd51d138c5e1e8b0d78b423acfa39169e8c0bfc1ace8387e13fc3bca22e2`:
+the same file. It replaced release 2025-04-26 in 6.3.6, for the memory-safety fixes
+in the engine since then ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/CHANGELOG.md)). The Linux packages install its licence as
 `/usr/share/hmailserver/licenses/QuickJS.txt`, and the SBOM names it
 ([[Third-Party Binaries]]).
 

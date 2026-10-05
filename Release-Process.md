@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, and brought up on 29 September 2026 to the document as it stands for 6.3.6, in `batch42` at `d8a84f66c` with the branch `b42-feeds-docs`: 6.3.6 is the last release for the time being, and *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 fifty-seven files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; no release tag has run them yet; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
+> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([RELEASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/RELEASE.md)): 6.3.6 is the last release for the time being, and *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 sixty-two files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; 6.3.5 was the first release they made, on 29 September 2026; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
 
 
 The order below is not advisory. Each rule exists because violating it has
@@ -9,7 +9,8 @@ already cost a release cycle or nearly shipped a defect.
 **Status since 18 September 2026.** GitHub has been unavailable to the project
 since 18 September 2026, and its home has been
 [GitLab](https://gitlab.com/hmailserver/hmailserver) since 22 September
-2026. Steps 11 to 13 below describe the release chain as it ran on GitHub -
+2026, in the group `hmailserver` since 29 September 2026. Steps 11 to 13
+below describe the release chain as it ran on GitHub -
 the draft release, the Linux packages, the SBOMs, Sigstore and Authenticode
 signing, the installer smoke test and the package managers as GitHub Releases
 and GitHub Actions - and are kept as the history of how releases up to 6.3.3
@@ -28,11 +29,18 @@ and from the first change after 6.3.4 every change, a release's included, lands
 through a merge request that the other maintainer approves before the owner
 merges it by fast-forward, its pipeline green (GOVERNANCE.md, Review). A batch
 lands that way with `python3 build/land-via-mr.py batchN` (written on 26
-September 2026; none has landed yet), which refuses a merge request without that
-approval unless the owner overrides it for one landing (`--land-without-approval
-"<reason>"`), and every commit it lands is signed off (`git commit -s`;
-CONTRIBUTING.md, "Merge requests"). Until the first such landing, a tree that has
-passed the gate is pushed to `master` directly.
+September 2026; the first, batch41, landed through merge request !1 on 29
+September 2026, with the owner's override, and is reviewed afterwards), which
+refuses a merge request without that approval unless the owner overrides it for
+one landing (`--land-without-approval "<reason>"`), and every commit it lands is
+signed off (`git commit -s`; CONTRIBUTING.md, "Merge requests"). Before that
+first landing, a tree that had passed the gate was pushed to `master` directly.
+
+**From 6.3.6, releases pause.** 6.3.6 is the last release for the time being.
+Security releases are still made, until 30 September 2027
+(SECURITY.md, "While releases pause"), in the way
+[A security release during the pause](#a-security-release-during-the-pause)
+describes below.
 
 **From 6.3.6, releases pause.** 6.3.6 is the last release for the time being.
 Security releases are still made, until 30 September 2027
@@ -42,10 +50,11 @@ describes below.
 
 ## The release on GitLab
 
-For 6.3.5 onwards. Written on 26 September 2026 and not yet run: the first
-release made this way is also the first test of it, and
-`hmailserver/docs/ContinuousIntegration.md` ("The release") lists what only that
-run can show and the one-time steps the owner takes first. The jobs are in
+For 6.3.5 onwards. Written on 26 September 2026, and first run for 6.3.5,
+which tag pipeline 2892097590 published on 29 September 2026 at 10:20:45 UTC.
+`hmailserver/docs/ContinuousIntegration.md` ("The release") lists what that run
+showed - its release links' paths and its `update-feed` job failed, and 6.3.6
+changes both - and the one-time steps the owner takes first. The jobs are in
 `.gitlab-ci.yml`, and `build/check-release-chain.py` holds them to what a server
 built after 6.3.3 needs.
 
@@ -110,8 +119,9 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
 3. **Start `release`** once every job before it has passed, within three days of
    the tag's pipeline (`linux-build`'s artifact is kept three days; retry
    `linux-build` otherwise). GitLab offers the button only when every job of
-   `.gitlab-ci.yml` that can fail the pipeline has passed and `static-analysis`,
-   `semgrep`, `dependency-scan` and `semgrep-sast` have finished, whatever they
+   `.gitlab-ci.yml` that can fail the pipeline has passed - `static-analysis`
+   and `semgrep` among them, which fail on a finding new to their baselines -
+   and `dependency-scan` and `semgrep-sast` have finished, whatever they
    found; it does not wait for `ci-image-packages` or `repo-hygiene`, which are
    `allow_failure`, or for the manual `db-matrix`. Of the package jobs of
    `.gitlab/ci/packages-*.yml` it waits for the two whose generic files the
@@ -122,11 +132,12 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
    (`.gitlab/ci/release-packages.yml`), which waits in turn for every other
    distribution release's `.deb` and `.rpm` build and its install job, both
    AppImages and their test jobs, `appimage-runtime-sources` (the source of the
-   libraries linked into the AppImages' runtime) and the source tarball, and
-   gathers those files, each but the runtime's sources with an SBOM; and for
+   libraries linked into the AppImages' runtime), `appimage-bundled-sources` (the
+   source of the libraries they carry in `usr/lib`) and the source tarball, and
+   gathers those files, each but the two sources files with an SBOM; and for
    `helm-chart-package`, the chart. (Release may need fifty jobs at most,
-   GitLab's `ci_needs_size_limit`; `release-packages` waits for forty-two, forty
-   of them jobs `release` does not need itself.) It does not wait for the Windows packages, whose installers no
+   GitLab's `ci_needs_size_limit`; `release-packages` waits for forty-three,
+   forty-one of them jobs `release` does not need itself.) It does not wait for the Windows packages, whose installers no
    release carries: the release's installer is `windows-installer`'s. It reads
    the four scans'
    reports first (`build/ci/security-gate.py`) and refuses while one did not
@@ -149,7 +160,12 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
    signing jobs after it, and a second signing never makes the same bytes (a new
    timestamp, a new certificate). And it counts what GitLab and Pages will take
    before anything is signed: every link of the release GitLab must accept (a
-   `direct_asset_path` of at most 128 characters of letters, digits, `_ . - /`),
+   `direct_asset_path` of at most 128 characters of letters, digits, `_ . - /`:
+   the file's name without the version after one slash, which GitLab serves at
+   `/-/releases/vX.Y.Z/downloads/<name>` and, while the release is the latest, at
+   `/-/releases/permalink/latest/downloads/<name>` - never a path beginning
+   `/downloads/`, which GitLab would serve at `.../downloads/downloads/<name>`, as
+   it served 6.3.5's links until they were corrected by hand),
    and the update feed's site with the release in it - `_redirects`, with the apt
    and dnf repositories' rules, under the 1,000 rules and 64 KiB Pages reads, and
    `releases.json` under the 4 MiB a server reads, the repositories kept as
@@ -157,38 +173,54 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
    has been signed or sent when it refuses.
 
    Before starting it, compare the line `hMailServer.exe <SHA-256>` that
-   `windows-installer` printed with the hash step 8 measured and the notes
-   give. The installer carries that executable, built in bench150's checkout;
-   a different hash means bench150's compiler, Windows SDK or libraries are
-   not the ones step 8 used, and the notes would name an executable the
-   release does not ship. Bring bench150 to that toolchain and retry
-   `windows-installer` first ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)).
+   `windows-installer` printed in its job log with the hash step 8 measured,
+   which the version's `CHANGELOG.md` section gives (step 8). The installer
+   carries that executable, built in bench150's checkout; a different hash
+   means bench150's compiler, Windows SDK or libraries are not the ones step 8
+   used, and the notes would name an executable the release does not ship.
+   Bring bench150 to that toolchain and retry `windows-installer` first
+   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ReproducibleBuilds.md)). The
+   verification section `release-verify` adds to the notes names the release's
+   files by their SHA-256 - the installer among them - and not the executable
+   inside the installer, so the line in the job log is the only place the
+   pipeline states it. 6.3.5's section gave no such hash, and nothing was
+   compared.
 4. **`release-authenticode`, `release-sbom`, `release-sign` and `release-verify`
-   follow by themselves.** `release-sbom` makes the signed installer's own SBOM
+   follow by themselves.** `release-authenticode` signs the x64 installer, the
+   ARM64 one, `windows-packages-arm64`'s, and the PowerShell module's
+   `HmailServer.psd1` and `HmailServer.psm1`, which `release` collected from the
+   tree, each by its own call; `psgallery-publish` later sends the Gallery those
+   signed files ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/CommandLinePackages.md)).
+   `release-sbom` makes each signed installer's own SBOM
    and the statement of the release's SLSA v1 provenance, which names every file
    by its SHA-256; the x86-64 `.deb`'s and `.rpm`'s SBOMs come from `linux-build`,
    the generic AArch64 ones' from `deb-ubuntu26.04-arm64-sbom` and
    `rpm-fedora44-aarch64-sbom`, and every other package's, both AppImages' and the
    tarball's from `release-packages`, and every compiled file goes out with its
    `<file>.cdx.json` (SECURITY.md, "Software bills of materials"). From 6.3.6 a
-   release is fifty-seven files, each with its bundle: the installer; the generic
+   release is sixty-two files, each with its bundle: the two installers, x64 and ARM64; the generic
    `.deb` and `.rpm` for x86-64 and for AArch64; a `.deb` for Debian 12 and 13 and
    Ubuntu 24.04 and an `.rpm` for Fedora 44 and 43, EL 10 and 9, openSUSE Leap 16.0
    and Tumbleweed, each for both, eighteen; the two AppImages; the source of the
    libraries linked into their runtime, `hmailserver-X.Y.Z-appimage-runtime-sources.tar.gz`,
    which the LGPL-2.1 and the GPL of two of them ask for and each AppImage names
-   (hmailserver/docs/PackagesAppImage.md, "Licences"); the source tarball; the
-   Helm chart; the sums of every Linux file, the runtime's sources and the chart;
-   the twenty-six SBOMs of the compiled files and the tarball, and the tree's two.
+   (hmailserver/docs/PackagesAppImage.md, "Licences"); the source of the libraries
+   they carry in `usr/lib`, `hmailserver-X.Y.Z-appimage-bundled-sources.tar.gz`,
+   Ubuntu's source packages, which the LGPL of GnuTLS and six others asks for and
+   each AppImage names in `bundled.txt`; the source tarball; the PowerShell
+   module's `HmailServer.psd1` and `HmailServer.psm1`, Authenticode-signed; the Helm chart; the
+   sums of every Linux file, the two sources files and the chart;
+   the twenty-seven SBOMs of the compiled files and the tarball, and the tree's two.
    Each primary file's bundle goes out a second time as `<file>.sigstore.json`,
    and `hmailserver-X.Y.Z.intoto.sigstore.json` is the provenance, signed as the
-   pipeline with `cosign attest-blob`: 146 links in all. `release-sign` finds every
+   pipeline with `cosign attest-blob`: 160 links in all. `release-sign` finds every
    file in the provenance with cosign, and `release-verify` holds the provenance
    and the copies to the files. Read `release-verify`'s `verification.md`: the identity must
-   be `https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/vX.Y.Z`,
-   or, once the project has moved to the group, `https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/vX.Y.Z`.
-   Note the repository id it gives: until one release signed before the move
-   shows `86730559`, the project does not move (hmailserver/docs/UpdateFeed.md).
+   be `https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/vX.Y.Z`,
+   the group's path the project has been at since 29 September 2026 (6.3.5,
+   before the move, was signed as `https://gitlab.com/hmailserver/hmailserver//...`),
+   and the repository id `86730559`, which a server requires at the group's path
+   (hmailserver/docs/UpdateFeed.md).
 5. **The installer smoke test**, on the signed installer: download
    `release-signed/` from `release-sign`'s artifacts to the VMware host and run
    `bash build/ci/installer-smoke-run.sh <the previous release's installer>
@@ -203,7 +235,7 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
    started it, and the package protection rules let only an Owner push to the
    package `hmailserver`: started by anyone else, its uploads are refused
    (`hmailserver/docs/ContinuousIntegration.md`, "What waits for the owner").
-   It uploads the release's 146 files - the fifty-seven, their bundles, the
+   It uploads the release's 160 files - the sixty-two, their bundles, the
    `.sigstore.json` copies and the provenance - to
    the package `hmailserver/X.Y.Z` - refusing, before it sends anything, a
    compiled file whose SBOM is missing or describes other bytes, a copy that is
@@ -214,8 +246,11 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
    the digest that was signed, creates the release with a
    link per file named after it, and checks that the feed the API now gives
    offers the release to Windows servers, to Debian and RPM servers on
-   x86-64 and AArch64, and to the AppImages. `update-feed` then
-   runs `pages` on `master`. Check the site:
+   x86-64 and AArch64, and to the AppImages. `pages` and `package-repos`, which
+   wait for it, then render the feed with the release in it and deploy the site
+   from the same pipeline (6.3.5's `update-feed`, a trigger of a pipeline on
+   `master`, was refused by GitLab, and its feed was deployed by a `master`
+   pipeline started by hand). Check the site:
 
    ```
    python3 build/generate-update-feed.py --check --site https://updates.progressiverobot.com
@@ -297,6 +332,14 @@ off as a signature of the sums, or the other way round. Both files are
 uploaded and linked like every other file of the release. SECURITY.md,
 "Verifying a release", gives users the same two commands.
 
+The tag's own pipeline, when one runs for a release made by hand, stays
+blocked: `pages` and `package-repos` wait for `release-publish`, which such a
+release never starts. The update feed then gains the release at the next
+scheduled pipeline on `master`, or at once from a `master` pipeline started by
+hand, which runs `pages` and `package-repos` without waiting
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md), "The
+update feed").
+
 ## A security release during the pause
 
 From 6.3.6 no feature release is made, but a confirmed vulnerability still ships
@@ -319,8 +362,8 @@ particular, check four things:
 - linix and bench150 are up and online on GitLab
   (`hmailserver/docs/ContinuousIntegration.md`, "The runners");
 - the project's path, which the federated credential's subject names:
-  `Progressiverobot/hmailserver` until the move into the group,
-  `hmailserver/hmailserver` after it.
+  `hmailserver/hmailserver` since the move into the group on 29 September
+  2026 (`Progressiverobot/hmailserver` before it, for 6.3.5).
 
 1. **Fix it without pushing.** Write the fix and its regression test, which must
    fail against the build before the fix. Then run steps 2 to 9 of
@@ -357,17 +400,26 @@ particular, check four things:
    [The release on GitLab](#the-release-on-gitlab)), with the previous release
    and on its own.
 8. **Owner: start `release-publish`.** Only an Owner's job may upload to the
-   package `hmailserver`. `update-feed` then brings the site up to date. Check
-   it with
+   package `hmailserver`. `pages` and `package-repos` then bring the site up to
+   date in the same pipeline. Check it with
    `python3 build/generate-update-feed.py --check --site https://updates.progressiverobot.com`
    and `python3 build/check-atom-feed.py --site https://updates.progressiverobot.com`.
 9. **Owner: remove the federated credential** (`az ad app federated-credential
    delete`, [On GitLab, from 6.3.5](#on-gitlab-from-635)).
 10. **Disclose.** Make the confidential issue public. Request the CVE ID from it,
     if that has not been done, and quote it on the issue. Answer the reporter,
-    and announce the release. The update feed carries the release to every
-    server whose live update is on. A server from 6.2.28 to 6.3.3 still needs
-    the one `UpdateFeedUrl` line (`hmailserver/docs/UpdateFeed.md`).
+    and announce the release. The update feed offers the release to every
+    server whose update check is on; which of them install it by the live
+    update, and which are upgraded by hand, the notes say (as 6.3.6's do in
+    "Signing, and who installs this release by the live update"). A server
+    from 6.2.28 to 6.3.3 is upgraded by hand, once, after the backup
+    `hmailserver/docs/Upgrading.md` describes: it trusts only the GitHub
+    workflow that signed the releases up to 6.3.3, so its live update refuses a
+    release signed on GitLab, even with the `UpdateFeedUrl` line that points it
+    at the feed; so is a server installed from an AArch64 package or an
+    AppImage whose last release was 6.3.3. After that one upgrade the server
+    trusts the group's signer and reads the feed without the line
+    (`hmailserver/docs/UpdateFeed.md`, "A server from 6.2.28 to 6.3.3").
 
 **If Authenticode cannot be had in time**, for example because the identity
 validation has lapsed, the pipeline cannot publish. `release-sbom`, and every
@@ -484,20 +536,36 @@ flowchart TB
    several steps past the last stable - and it was missing from this step until
    6.2.23.
 
-7. **Version stamp**, twelve files. The Windows nine: `Version.h` (version,
+7. **Version stamp**, seventeen files. The Windows nine: `Version.h` (version,
    numeric, build), `section_setup_64.iss`, and all seven `.csproj`
-   `<Version>` values. Then three outside the Windows build:
+   `<Version>` values. Then eight more:
    * `hmailserver/source/Tools/Cli/HmailServer.psd1` - `ModuleVersion`, the
      PowerShell module's version on the PowerShell Gallery. A data file cannot
      read `Version.h`, so it is written; `build/check-cli-packages.py` fails the
      `checkers` job while it differs. The PyPI package `hmailserver-cli` is not on
      this list: `build/ci/cli-packages.py` takes its version from `Version.h` when
-     it builds it ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/CommandLinePackages.md)).
+     it builds it ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/CommandLinePackages.md)).
+   * `hmailserver/source/Tools/Cli/hmctl` - `VERSION`, what `hmctl --version`
+     says and its requests' `User-Agent` names. The script runs as it is from
+     `/usr/bin` with no `Version.h` beside it, so it is written;
+     `build/check-cli-packages.py` fails the `checkers` job while it differs.
    * `hmailserver/source/Server/platform/packaging/PKGBUILD` - `pkgver`, which
      is also the tag the PKGBUILD fetches. It cannot be derived: `makepkg`
      parses the PKGBUILD as a shell script and never runs CMake.
-   * `hmailserver/source/Tools/ImportTool.Tests/packages.lock.json` - the entry
-     for the project's own version. Regenerate it (`dotnet restore
+   * `hmailserver/source/Server/platform/packaging/alpine/APKBUILD` - `pkgver`,
+     the release whose source tarball the Alpine package builds, for the same
+     reason: `abuild` parses it as a shell script
+     ([Alpine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Alpine.md)).
+   * `hmailserver/source/Server/platform/packaging/debian-src/debian/changelog` -
+     its one entry, `hmailserver (<version>+ds-1) unstable`, and the date line
+     under it ([SourcePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SourcePackages.md)).
+   * `hmailserver/source/Server/platform/packaging/rpm/hmailserver.spec` -
+     `Version:` and its one `%changelog` entry, `- <version>-1`.
+     `build/check-linux-version-stamp.sh` holds both to `Version.h`, each with a
+     single entry.
+   * `hmailserver/source/Tools/ImportTool.Tests/packages.lock.json` and
+     `hmailserver/source/Tools/DBSetup.Tests/packages.lock.json` - the entry
+     for the project's own version. Regenerate each (`dotnet restore
      --force-evaluate` on that project) rather than editing it by hand.
      **Nothing enforces this one.** Measured on 10 September 2026: `dotnet
      restore --locked-mode` with a stale project-reference version exits 0,
@@ -564,8 +632,10 @@ flowchart TB
    something has started embedding a timestamp or a path again. Two builds
    in one directory cannot show a path: until 26 September 2026 they were
    identical while a checkout elsewhere built another executable
-   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)). Put
-   the hash in the release notes' verification section so anyone
+   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ReproducibleBuilds.md)). Put
+   the hash in the release notes - on GitLab, the version's `CHANGELOG.md`
+   section, before the tag, since `release-verify`'s verification section names
+   the installer and not the executable in it - so anyone
    with the same toolchain (v145, Windows SDK 10.0.26100) and library layout
    can check the published binary came from the published source. The two
    builds in the release tree rewrite the `hMailServer.exe` step 9 tests
@@ -602,7 +672,7 @@ flowchart TB
    modes, in another build directory, started under another umask and in
    another time zone, and requires the binary, the `.deb` and
    the `.rpm` to be byte for byte `linux-build`'s
-   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ReproducibleBuilds.md)). The
+   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ReproducibleBuilds.md)). The
    AArch64 `.deb` and `.rpm` a release carries from 6.3.6 are the package
    jobs', built once and not compared.
 
@@ -1010,7 +1080,7 @@ is the one that matters.
 ### On GitLab, from 6.3.5
 
 The `release-authenticode` job (`build/ci/windows-authenticode.ps1`, on bench150)
-signs the installer with **Azure Artifact Signing** through SignTool and
+signs the installers, and from 6.3.6 the PowerShell module, with **Azure Artifact Signing** through SignTool and
 Microsoft's Artifact Signing plugin, with an RFC 3161 timestamp from
 `http://timestamp.acs.microsoft.com`, and holds no secret: the job's GitLab ID
 token, with the audience `api://AzureADTokenExchange`, is what Microsoft Entra
@@ -1023,7 +1093,7 @@ token carried. What the owner creates:
    app registration that holds the *Artifact Signing Certificate Profile
    Signer* role on the certificate profile (the one used for 6.3.1 to 6.3.4
    will do), before the tag is pushed: issuer `https://gitlab.com`, subject
-   `project_path:Progressiverobot/hmailserver:ref_type:tag:ref:vX.Y.Z` - a
+   `project_path:hmailserver/hmailserver:ref_type:tag:ref:vX.Y.Z` - a
    GitLab ID token's subject for that tag, which Entra ID matches exactly -
    and audience `api://AzureADTokenExchange`. The portal has it under the app
    registration's Certificates & secrets, Federated credentials, *Other
@@ -1033,7 +1103,7 @@ token carried. What the owner creates:
    {
      "name": "gitlab-hmailserver-vX.Y.Z",
      "issuer": "https://gitlab.com",
-     "subject": "project_path:Progressiverobot/hmailserver:ref_type:tag:ref:vX.Y.Z",
+     "subject": "project_path:hmailserver/hmailserver:ref_type:tag:ref:vX.Y.Z",
      "audiences": ["api://AzureADTokenExchange"]
    }
    ```

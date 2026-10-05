@@ -1,7 +1,7 @@
 Setting up the regression environment
 ======================================
 
-> Source of truth: [hmailserver/docs/RegressionEnvironment.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the one line the tag v6.3.4 (51e2dbda0), the release, changes, where the GitHub workflow it names is now in the git history. The repository document writes the 7-Zip path in step 10 with a control character where `\7` belongs; this copy reads `installation\Extras\7za.exe`. Where the document says the suite has roughly 2,000 tests, this copy gives the count of `[Test]` attributes at 6.3.3 and at the tag. The CI jobs it names ran on GitHub Actions until 18 September 2026; since 25 September 2026 their place is taken by GitLab CI's jobs on the project's own runners, which the document now names ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The jobs have run since 26 September 2026: master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). Brought up on 29 September 2026 to the document as it stands for 6.3.6 (`batch42` at `d8a84f66c`), which counts the Linux suite's files and tests again and names the coverage schedule's run of it.
+> Source of truth: [hmailserver/docs/RegressionEnvironment.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the one line the tag v6.3.4 (51e2dbda0), the release, changes, where the GitHub workflow it names is now in the git history. The repository document writes the 7-Zip path in step 10 with a control character where `\7` belongs; this copy reads `installation\Extras\7za.exe`. Where the document says the suite has roughly 2,000 tests, this copy gives the count of `[Test]` attributes at 6.3.3 and at the tag. The CI jobs it names ran on GitHub Actions until 18 September 2026; since 25 September 2026 their place is taken by GitLab CI's jobs on the project's own runners, which the document now names ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The jobs have run since 26 September 2026: master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). Brought up on 29 September 2026 to the document as it then stood for 6.3.6, which counts the Linux suite's files and tests again and names the coverage schedule's run of it, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([RegressionEnvironment.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/RegressionEnvironment.md)): `tlds.txt` is no longer copied from `installation\Extras`, since the Public Suffix List is compiled in, and the libraries are OpenSSL 4.0.3 and PostgreSQL 18.6.
 
 The regression suite (`hmailserver/test/RegressionTests`, 3,811 `[Test]` attributes in 6.3.4 and 2,302 in
 6.3.3)
@@ -164,9 +164,9 @@ permissions the build needs on the output directory.
 Provision the output directory as the installed layout expects:
 `hMailServer.ini` with a `[Directories]` section and an empty
 `AdministratorPassword`, the `Logs`, `Temp` and `Events` folders, a copy of
-`DBScripts\` with CRLF line endings, `Languages\`, `dh2048.pem` and `tlds.txt`
-from `installation\Extras`, and a `Bin\` folder holding `7za.exe` and a second
-copy of `hMailServer.ini`.
+`DBScripts\` with CRLF line endings, `Languages\`, `dh2048.pem` from
+`installation\Extras`, and a `Bin\` folder holding `7za.exe` and a second copy
+of `hMailServer.ini`.
 
 2. SQL Server Compact and the bench database
 --------------------------------------------
@@ -298,7 +298,7 @@ the list of what any new bench needs beyond this document:
   the bootstrapper is `https://aka.ms/vs/18/stable/vs_BuildTools.exe` (the
   `/release/` names are dead).
 * The prebuilt libraries under `C:\Dev\hMailLibs` - Boost 1.92 (only `boost\`
-  and `stage\` are used), OpenSSL 4.0.2's `out64` and PostgreSQL 18.3 - and the
+  and `stage\` are used), OpenSSL 4.0.3's `out64` and PostgreSQL 18.6 - and the
   machine-wide `hMailServerLibs` variable pointing at them.
 * Four things the repository does not carry, copied from a working bench:
   `libraries\msado28`, `libraries\mariadb-connector-c-3.4.9`,
@@ -326,7 +326,7 @@ Since 25 September 2026 GitLab CI runs the whole suite, in one run, on the
 second bench itself for `master`, `batch*` branches and release tags: the
 `windows-gate` job, `build/ci/windows-gate.ps1`. The job and the split gate
 take one lock, `C:\bench\gate.lock`, so that neither checks a commit out under
-the other's running suite ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)).
+the other's running suite ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md)).
 GitLab CI runs the Linux suite whole as well, on the project's Linux runner.
 
 A faster bench finds what a slower one cannot: the first split run found a
@@ -348,7 +348,7 @@ test that passes on Windows. It began at 52 files - the ones that drive the
 server through SMTP, IMAP, POP3 and MIME and nothing else - and grew as the
 shim layer learned to answer more of what COM answers.
 `build/ci/linux-coverage.sh` runs it against a server built for coverage
-([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), *The coverage
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md), *The coverage
 schedule*).
 
 What the fixture layer does instead of COM: the test domain `example.test` is
@@ -385,7 +385,7 @@ host; the defaults are the PostgreSQL-backed tree the CI job lays out
 (`build/ci/linux-suite.sh`, run by the `linux-suite` job of `.gitlab-ci.yml`;
 before that, the GitHub workflow `linux-build.yml`'s `regression-on-linux`, in the git history at `v6.3.3`), which is also
 the recipe for a hand-made one: `DBScripts` from the checkout beside the binary,
-`tlds.txt` and `dh2048.pem` from `installation/Extras`, an INI with
+`dh2048.pem` from `installation/Extras`, an INI with
 `Type=PostgreSQL` and `RestApiPort=8045`, `--create-database`, the SMTP, POP3
 and IMAP listeners moved off the privileged ports with an `UPDATE` of
 `hm_tcpipports` (the submission listener keeps its stock 587 where the server

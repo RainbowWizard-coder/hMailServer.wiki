@@ -1,7 +1,7 @@
 Upgrading
 =========
 
-> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
+> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. Re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([Upgrading.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Upgrading.md)): the schema steps 6106, 6107 and 6108 and what an upgrade from 6.3.5 needs; the installer's exit codes 10 and 11, and the rule that the earlier version is put back only onto a database as it left it, on Windows and on Linux (`hmailserver --schema-version`); the token the live update hands a 6.3.6 installer in its environment; and the live update's five trust settings, read from the file alone. Where the repository document says there is no first-class route from one database backend to another, this copy points at [[Migrating the Database Backend]], the repository's own document on it. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
 
 How to move an existing hMailServer installation to this fork, or from one release
 of it to the next, and what the database upgrade actually does. Written because the
@@ -174,9 +174,18 @@ virtual account `NT SERVICE\hMailServer`. The page offers the way each side, and
 A move is made after the database is upgraded, and only once the service's folders
 are granted cleanly: an attended installation asks about any folder or key file
 the configuration names outside the program folder, a silent one leaves the
-service on LocalSystem when there is one. Under the virtual account the live
-update is checked and an administrator installs it from the release page, since
-the service cannot run an installer itself, and `hMailServer.INI` is read-only to
+service on LocalSystem when there is one. On SQL Server with Windows
+authentication the installer first gives `NT SERVICE\hMailServer` a login there, a
+user in the database and `db_owner`, as the administrator running it
+(`hMailServer.exe --grant-database-login`); and a service it has moved is held to
+opening its database as that account, and moved back to LocalSystem, with the
+statements a SQL Server administrator runs and exit code 10 or 11, when it does
+not. Under the virtual account the live
+update is checked, downloaded and verified, and an administrator installs it with
+*Install update* in the Control Panel on the server, which asks Windows once and
+checks the installer itself, since the service cannot run an installer - from
+6.3.6; a server on 6.3.4 or 6.3.5 is brought to 6.3.6 from the release page, once,
+as below - and `hMailServer.INI` is read-only to
 the service - the administrator password is then changed with
 `hMailServer.exe /SetAdministratorPassword`. [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
 has the rest.
@@ -270,6 +279,8 @@ section, because the difference matters when you plan.
    the same code `hmailserver --upgrade-database` runs, one step at a time, one
    log line per step (`Schema: 6086 -> 6087 (Upgrade6086to6087MSSQLCE.sql)`), each
    step in a transaction where the backend has one - and then continues the start.
+   The lines go to the application log when application logging is on, written as
+   soon as the start has read the settings, since the logger writes nothing before.
    Without it, or when a step fails, the start is refused with `HM5011` as before,
    and the message names the failing step and the version the database is at; the
    steps before it have been applied and a second start resumes there. The key is
@@ -343,13 +354,21 @@ outcome every five seconds, for up to **ten minutes** (a constant,
 written while the service is still running, or the ten minutes passing with no
 stop, and the server leaves the drain itself, records `left` on the audit trail
 as `server`, logs why, and reports the outcome then rather than at the next start
-(`HM7151` when the helper wrote nothing at all). **A reinitialise
+(`HM7151` when the helper wrote nothing at all). On Linux the server also asks
+systemd, at each of those polls, about the unit the helper runs as
+(`hmailserver-update.service`, or `hmailserver-update-<version>.service` when
+`systemd-run` started it): a helper that has ended without stopping the service
+and wrote no outcome - it refused the request, which it reports in its journal and
+nowhere else - has the drain left at that poll, with `HM7151` naming the unit and
+its exit status, rather than after the ten minutes (until 6.3.6 the server refused
+connections for all of them). Where `systemctl` cannot be asked, the ten minutes
+stand. **A reinitialise
 ends maintenance mode**: SIGHUP, the Control Panel's Reinitialize, `POST
 /api/v1/server/reinitialize`, a backup restore and an ACME deployment all stop
 and restart the servers in place, and the restarted servers accept again; the
 server records the `left` event itself (actor `server`), so the trail pairs your
 `entered` with what ended it. **Apply now**, on the Control Panel's pending bar
-and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)), is a
+and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SettingsApply.md)), is a
 reinitialise too: while the server is draining its question says the drain ends,
 and `POST /api/v1/server/reinitialize` answers `drained: true` when it did.
 
@@ -370,13 +389,145 @@ drain's state is per process, so a warm-standby pair drains one node at a time.
 If the upgrade fails
 --------------------
 
-The installer checks both that the database tool launched *and* its exit code, and
-**a non-zero exit code now fails the installation**: the specific dialog naming the
-exit code, and telling you to re-run `DBSetupQuick.exe`, is shown, the service start is still attempted, and then setup raises and
-finishes with a non-zero exit code of its own. A scripted deployment can therefore
-tell, which it could not in earlier releases - the dialog used to be the only
-signal and the wizard still reported success. If you script installs, treat a non-zero exit code, or a `hm_dbversion` that is still on
-the old value afterwards, as the failure; do not treat "the installer finished" as success.
+The installer checks both that the database tool launched *and* its exit code, so a
+failed or cancelled schema upgrade is reported instead of passing silently: on a
+non-zero exit code the installer shows an error dialog naming the exit code and
+telling you what to run again - `DBSetupQuick.exe`, for an upgrade; for a new
+installation, the setup itself again, or for its external database, which DBSetup
+sets up, `DBSetup.exe` as an administrator, either of which finishes the
+installation as a new one ([[The Service Account]], "A new
+installation whose database step did not complete") - and then **fails the
+install**. Setup ends with one of two exit codes whenever a step after the files
+did not complete - the service account's folders, the administrator password, the
+database, the service, or the move to `NT SERVICE\hMailServer` when that account
+cannot open the database (the service then runs as LocalSystem, and serves mail)
+- and which one says whether the database is still the earlier version's:
+
+| Exit code | The database | What it means |
+|---|---|---|
+| **10** | As the earlier version left it | The step's failure changed nothing in the database: a step before the database step, or a database step that failed without moving the database's version. The earlier version can be put back on it. |
+| **11** | Changed by the database step, or not shown unchanged | The database step moved the database's version - all the way, or part-way before it failed - or its version could not be read before the step, or after it on an upgrade whose new version needs a newer schema than the database had, and then a step did not complete. **Do not reinstall the earlier version** without restoring the database first: it may refuse a newer database, and serve no mail. |
+
+The installer tells the two apart by the database's version, `hm_dbversion`, which it
+reads through the hMailServer service - as DBUpdater does, with the service's own
+connection - before the installation (from the running service it replaces) and again
+after the database step. Where it cannot read it after the step - the new version's
+service does not start, or does not answer - a database that was already at the
+version the new build needs (`REQUIRED_DB_VERSION`, which the installer is compiled
+with), or past it, is still known unchanged: nothing in the step moves such a database,
+DBUpdater having no step to run on it and the service's own start none either. So an
+update that changes no schema, and whose new service does not start, ends with 10 and
+is put back. So does one whose database step could not run at all: `DBSetupQuick.exe`,
+which the step starts, exits with **4** when it cannot reach the hMailServer service
+through COM - the service does not start, or does not answer - having started no
+DBUpdater, and says why in the installer's log ("DBSetupQuick.exe returned 4:" and its
+reason, the COM error's HRESULT among it); with `[Database] UpgradeOnStart` off, the
+service's own start ran no step either, and the database is known unchanged ("Database
+step left the database unchanged ... DBSetupQuick.exe could not reach the hMailServer
+service (exit code 4)"). Until 6.3.6 it died of the COM error unhandled, with exit code
+-532462766, and said nothing anywhere. A database step on SQL Server Compact, SQL Server
+or PostgreSQL that fails moves nothing, since DBUpdater runs the whole chain in one
+transaction there, which takes the schema's changes back with the rest on all three -
+except a chain from a database older than 6072 that crosses 6107 on SQL Server Compact,
+where DBUpdater commits the steps before 6107 so that 6107's greylisting keying runs
+outside the transaction, whose temporary file Compact limits in size ([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Greylisting.md#the-triplet-key-281),
+"The triplet key"), so that a failure from 6107 on leaves the database at 6106 and setup ends
+with 11; on MySQL and
+MariaDB each step's DDL commits as it goes, so a chain of steps can stop part-way, and
+so can the service's own start with `[Database] UpgradeOnStart=1`, which takes one step
+at a time. On MySQL and MariaDB the step that failed may also have left part of itself
+behind without moving the version - a column or a table the earlier version does not
+read - which an exit code read from the version cannot see: setup ends with 10, the
+earlier version runs on the database, and the next upgrade's run of that step may stop
+on what it left, as *Repairing a database an earlier build left half done* below
+describes. The installer's log says what it found ("Database step begun", "Database
+step changed the database: it was at version 6105 before the step and is at version
+6106", or "Database step left the database unchanged").
+
+Before 6.3.6 setup ended with 0 there: the step raised an error that Inno Setup logs
+and shows and then carries on past, so a scripted deployment could not tell it from
+success, and neither could the live update's helper, which reported such an update
+installed. If you script installs, treat a non-zero exit code, or a `hm_dbversion`
+that is still on the old value afterwards, as the failure; do not treat "the
+installer finished" as success; and roll back by reinstalling the earlier version on
+10 only.
+
+**The live update and the administrator's one-click install** run the installer
+through `hMailServer.Updater`, and **a rollback is only ever made while the database
+is as the earlier version left it**:
+
+* The Updater tells the installer which version it puts back
+  (`HM_UPDATE_ROLLBACK_VERSION`, beside the token), when it holds that version's
+  installer to run: it opens the rollback image and checks its SHA-256 before the
+  installer runs, and holds it so, unchanged and undeletable, until it has run or is
+  not needed. A rollback image that is gone or changed by then is not run, and the
+  installer is not told of it. A step before the database step that does not complete - the .NET
+  runtime, SQL Server Compact, the service's registration, the grant of its folders,
+  the administrator password - then **stops the installation before its database
+  step**, with the service not started, and setup ends with 10: the Updater puts the
+  earlier version back on the database it left. An installation run by hand, or by an
+  Updater with no version to put back, carries on to the database step as it always
+  did, since the new version is then the only one that can run on what the step
+  leaves.
+* On **10**, or when the service does not come back after 0, the Updater runs the
+  rollback image, as before ([[The Update Feed]]). On 10 and 11 it does
+  not first wait for the service to come back, since what it does next does not
+  depend on it: an installation that stopped before its database step does not start
+  the service, and the wait only kept the server down for its length.
+* On **11** it puts nothing back. Nor does it when the installer's log says its
+  database step began and not that it left the database unchanged - a service that
+  stopped again after setup ended with 0, an installer that crashed or ran for more
+  than the Updater's hour. The outcome is **`upgraded-incomplete`**: what did not
+  complete, how the database's version moved, and what to do. Where the failed step
+  came after the database step (the service's start, say), put it right and start
+  the service: the database is the new version's. Where the database upgrade itself
+  stopped part-way, run `DBSetupQuick.exe` from the `Bin` folder to finish it once its
+  cause is put right - DBUpdater resumes from the version the database reports - or,
+  to go back, restore the backup the update took before it (`UpdateBackupBeforeApply`;
+  the outcome names the backup destination and when the backup finished, from
+  `Updates\update-backup-<version>.txt`, which the service writes for the Updater) and
+  reinstall the earlier version, as *Rolling back* below says. The service reports
+  the outcome at its next start as **HM5481** (HM5480 is the update that did not
+  succeed and changed nothing); the Control Panel, after an administrator's install,
+  says it in the administrator's language; `Status.UpdateApplyOutcome` and `apply`
+  in `GET /api/v1/update` carry it as they carry the others.
+
+An Updater from 6.3.5 or earlier knows neither: it rolls back only when the service
+does not come back, and does not tell the installer to stop. So the update *to* 6.3.6
+from those versions is made as before, and these rules hold from the update after it.
+
+**On Linux the live update holds to the same rule.** There the schema step is the
+package's own: the `.deb`'s `postinst` and the `.rpm`'s `%post` run `hmailserver
+--upgrade-database` as the service user while the package is installed, and a server
+with `[Database] UpgradeOnStart=1` - an AppImage's too - runs the chain at its own start.
+Either can move the database before the new version's server fails to come back.
+`hmailserver-update`, the helper that installs the update as root, reads the database's
+version with `hmailserver --schema-version` (which prints `required <n>`, the version
+that program needs, and then `database <n>`, the database's `hm_dbversion`; exit 0, or
+1 when the database's cannot be read, or 2 with no `[Database]`), run as the user the
+unit runs the server as and in the unit's own sandbox, which systemd sets up for it as
+for the server (where systemd will not, the version is not read), before it installs and
+again when the new version is not back.
+It reinstalls the earlier version only while that version is what it was before - or,
+where it cannot be read afterwards, was already at or past what the new version needs,
+which nothing in the install moves. Otherwise it puts nothing back, with a rollback
+image or without one, and the outcome is `upgraded-incomplete`, reported at the server's
+next start as HM5481: what did not come back, how the database moved ("the database
+was at schema version 6105 before the install and is at 6108 now", with "short of the
+6108 hMailServer 6.3.7 needs" when its upgrade stopped part-way) or that its version
+could not be read, and what to do - put right what keeps the service from starting
+(`journalctl -u hmailserver`) and start it, finish an upgrade that stopped part-way
+with `sudo -u hmailserver hmailserver --upgrade-database`, or restore the backup the
+update took (`UpdateBackupBeforeApply`; the outcome names where, from the request the
+server writes) and reinstall the earlier version. A version that cannot be read before
+the install - a database the earlier version's program cannot reach, or a program from
+before 6.3.6, which has no `--schema-version` - leaves nothing to hold the database to
+afterwards, and nothing is put back. On MySQL and MariaDB a step that failed may have
+left part of itself behind without moving the version, as on Windows (above). The update
+*to* 6.3.6 is made by 6.3.5's helper, which puts the earlier version back whenever the
+service does not come back; the rule holds from the update after it.
+`sudo /usr/lib/hmailserver/hmailserver-update check` says whether the database's
+version can be read on a machine.
 
 Two other things the installer refuses to do, both of which produce a failed
 install rather than a broken one:
@@ -472,7 +623,7 @@ something goes wrong you know which of the two changes caused it.
 
 Two values that are not in the database go with it by hand, before the new machine's
 service first starts on the restored database: `PasswordPepper`, whose value is copied
-into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Backup.md)), and - from schema
+into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Backup.md)), and - from schema
 6103, where the installation has one - the **stored-secrets key** every account's second
 factor and the `[Settings]` secrets are sealed under. Export it on the old machine
 (`hMailServer.exe --export-stored-secrets-key FILE`, elevated, or `sudo hmailserver
@@ -509,7 +660,7 @@ still needs the pepper.
 > server re-protect it - rather than expecting a copied ini to work. The same is true
 > of every other secret the server stores in that envelope.
 
-**Upgrading silently** - see the [unattended install](https://gitlab.com/hmailserver/hmailserver/-/blob/master/README.md#unattended-install)
+**Upgrading silently** — see the [unattended install](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/README.md#unattended-install)
 notes. Until 6.2.23 a silent upgrade of an installation with an administrator password
 set hung: `DBSetupQuick.exe` forwarded only `/SilentIfOk` and `/silent` to
 `DBUpdater.exe`, not the password, and DBUpdater then opened a modal password dialog
@@ -531,9 +682,11 @@ exit code 3. So:
   the variable in an elevated prompt: setup started without administrator rights
   elevates itself through the UAC prompt, and the variable does not cross it.
 
-*(New in 6.2.28: the live update's helper passes a single-use `/upgradetoken=<hex>` in
-place of the password, so an unattended update never handles the administrator password
-at all.)*
+*(New in 6.2.28: the live update's helper
+passes a single-use `/upgradetoken=<hex>` in place of the password, so an unattended
+update never handles the administrator password at all. From 6.3.6 it gives a 6.3.6
+or later installer the token in its environment, `HM_UPGRADE_TOKEN`, instead, so that
+it is on no command line and in no log.)*
 
 **Coming from before hMailServer 5**, `hMailServer.ini` lived in the Windows
 directory. The installer copies it to `Bin\hMailServer.ini`, leaves a `.old` copy
@@ -658,6 +811,29 @@ says why each of the three. What it means for the upgrade:
   `longtext`: MySQL widens a column it converts to four bytes a character so that it
   holds as many characters as it did. A fresh database keeps the declared types; the
   server reads both alike.
+
+**Schema 6107 keys the greylisting triplets.** The step gives every greylisting triplet
+written before schema 6072 its key - in the server, since no database can compute it -
+deletes the ones in which an address had been cut to the old columns' 200 characters and
+the second row of any triplet, and then makes the key `NOT NULL` and unique
+([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Greylisting.md#the-triplet-key-281) says why each). A sender whose row
+was deleted is greylisted once more; the output of `--upgrade-database`, or with
+DBUpdater and `UpgradeOnStart` the application log when application logging is on, says how
+many rows were keyed and deleted. What it means for the upgrade:
+
+* **On a large `hm_greylisting_triplets` the time is the keying**, a few thousand rows a
+  query and a hundred to a statement, and it is done before the step's transaction, each
+  statement committed as it goes. An upgrade stopped part-way keeps what it keyed, the
+  database is meanwhile a valid one at the schema before, and the next run of DBUpdater,
+  `hmailserver --upgrade-database` or `UpgradeOnStart` continues from the first row still
+  without a key.
+* **From before 6072 with DBUpdater on SQL Server Compact or MySQL**, where the key
+  columns do not exist until step 6072 has run, DBUpdater commits the steps up to 6106 once
+  their probes pass and keys the rows outside a transaction then; a failure in step 6107
+  leaves the database at 6106, and the next run continues there. On SQL Server and
+  PostgreSQL the upgrade stays one transaction.
+* **Clear greylisting triplets** (the Control Panel's Anti-spam page, Greylisting tab) before the upgrade
+  leaves the step nothing to key, at the cost of greylisting every sender once.
 
 **Scripts that change the configuration over COM.** Since 6.3.4, a
 COM change to a route (and a route's addresses), an incoming relay, a DNS black

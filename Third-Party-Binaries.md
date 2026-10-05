@@ -1,7 +1,7 @@
 Third-party binaries
 ====================
 
-> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (51e2dbda0), the release, whose container image installs `7zip` and `python3` with the package. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
+> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (51e2dbda0), the release, whose container image installs `7zip` and `python3` with the package; and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ThirdPartyBinaries.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ThirdPartyBinaries.md)): OpenSSL 4.0.3, PostgreSQL 18.6's libpq and QuickJS 2026-06-04. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
 
 This repository commits no executable binary. Until 11 September 2026 it held
 forty - DLLs, two MSIs, an EXE and two type libraries - and a committed binary
@@ -12,7 +12,7 @@ nothing needed were deleted.
 
 This document is the record of each of those build inputs: what it is, where it
 comes from, how the build gets it and checks it, and why the build needs it. The
-machine-readable half is [third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json),
+machine-readable half is [third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/third-party-binaries.json),
 and `build/get-installer-binaries.ps1` is the script that reads it and puts the
 files in place.
 
@@ -88,7 +88,7 @@ What the build already does right
 The three largest and most security-relevant native dependencies - OpenSSL,
 Boost and PostgreSQL's libpq - have never been in this repository. They live
 outside the tree under `%hMailServerLibs%`, and
-[post-build.bat](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
+[post-build.bat](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
 DLLs into the output directory. Since 11 September 2026 every other binary the
 build uses has followed the same model.
 
@@ -100,7 +100,7 @@ Source, not a binary, so it is outside this inventory; since 25 September 2026
 `build/native-dependencies.ps1` lists it, reading the version from `zlib.h`'s
 `ZLIB_VERSION`, so the SBOM names it.
 
-QuickJS 2025-04-26, Fabrice Bellard's JavaScript engine (MIT), is vendored as source
+QuickJS 2026-06-04, Fabrice Bellard's JavaScript engine (MIT), is vendored as source
 under `hmailserver/source/Server/quickjs` - the engine and the four libraries it needs,
 byte for byte as released, with its LICENSE and VERSION; the licence text is also under
 `docs/Licenses/` and is installed by every Linux package as
@@ -110,12 +110,11 @@ in on the Linux builds ([EventScripts.md](https://gitlab.com/hmailserver/hmailse
 release has no MSVC support, so it is in no Visual Studio project and not in
 `hMailServer.exe`. `quickjs-libc.c`, where QuickJS's `std` and `os` modules live, was
 left out of the tree. It came from its author's site,
-bellard.org/quickjs/quickjs-2025-04-26.tar.xz (sha256
-`2f20074c25166ef6f781f381c50d57b502cb85d470d639abccebbef7954c83bf`), and was checked
-against the Ubuntu archive's pristine copy of the same release,
-quickjs_2025.04.26.orig.tar.xz (sha256
-`ec81da5b3249ed648dbc7df4a1654988910e66a118d9b71cb63534216efcfbbe`): the files are
-identical, and only the top directory's name and the compression differ. Source, not a
+bellard.org/quickjs/quickjs-2026-06-04.tar.xz (sha256
+`b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a`), and was checked
+against Alpine Linux's package of the same release, whose APKBUILD (aports,
+`community/quickjs`, commit `a7a96a01`) records the archive's SHA-512,
+`e02722a82de0d2b7d6c95edc57daccecb5680b8d87f3580424a143a04df197c0df5bcd51d138c5e1e8b0d78b423acfa39169e8c0bfc1ace8387e13fc3bca22e2`: the same file. Source, not a
 binary, so it is outside this inventory too; `build/native-dependencies.ps1` does list
 it, reading the version from `quickjs/VERSION` (the one place the CMake build reads it
 from as well), so the SBOM names it.
@@ -181,13 +180,14 @@ legitimate vendor patch bump. The gathered MSVC runtime is checked by version
 rather than by hash, and its signer is recorded in the manifest; the SQL CE MSI is
 checked by hash. Until 18 September 2026 a Windows job of the provenance workflow
 also fetched the build inputs and checked that the MSI's signature was valid and
-its signer the one recorded - see "What checks it" below.
+its signer the one recorded; from 6.3.6 the bench150 job `build-inputs-authenticode`
+does so again, for every fetched file - see "What checks it" below.
 
 The inventory
 -------------
 
 Grouped by component. Per-file hashes are in
-[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/third-party-binaries.json).
+[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/third-party-binaries.json).
 
 ### Fetched from `build-inputs-1`
 
@@ -213,7 +213,7 @@ Grouped by component. Per-file hashes are in
 
 | Component | Files | Note |
 |---|---|---|
-| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL. It stays in the manifest as `generated` so that it is refused if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/source/Tools/Interop/README.md). |
+| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL. It stays in the manifest as `generated` so that it is refused if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/source/Tools/Interop/README.md). |
 
 ### Deleted on 11 September 2026
 
@@ -247,9 +247,38 @@ extension (the `.tlb` type libraries were two). A Windows job of the same
 workflow fetched the build inputs, checked their hashes, and checked the
 signature of every fetched file the manifest records as signed.
 
-It does not run on GitLab, and nothing there runs it yet. By hand,
-`build/get-installer-binaries.ps1 -Verify` answers the second question for what
-is in place on the machine; the other two have no script outside the workflow.
+On GitLab, from 6.3.6, two jobs do what it did. `checkers` runs
+`build/check-binary-manifest.py` in every pipeline, merge requests included: the
+first and third questions over every tracked file. And `build-inputs-authenticode`,
+on bench150 for every protected ref (`.gitlab/ci/packages-windows.yml`), runs
+`build/ci/build-inputs-authenticode.ps1` before any build of the pipeline uses the
+inputs - `windows-packages-x64`, `windows-packages-arm64` and `windows-installer`
+need it:
+
+1. every entry of `build_inputs` is downloaded afresh into an empty folder, from
+   the package registry for a `build-inputs-<n>` release and from the publisher's
+   address, following no redirect, for an https one, and must have its pinned
+   SHA-256;
+2. every fetched artifact, x64 and ARM64, is taken from its input - the input
+   itself, or the member of an archive, extracted as
+   `build/get-installer-binaries.ps1` extracts it - and must have its own pinned
+   SHA-256;
+3. a file whose `authenticode` is `Valid` must have a valid signature by exactly
+   the `authenticode_signer` recorded, with an RFC 3161 timestamp; one recorded
+   `NotSigned` must carry none. A fetched file recorded any other way - with no
+   record, `NotRecorded`, or either word spelt otherwise - is refused, since it
+   would pass unchecked; so is a manifest that records no fetched file as `Valid`,
+   since the job would then check no signature.
+
+On 2 October 2026 it passed on the maintainer's laptop: the three inputs had their
+hashes, the SQL Server Compact runtime its Microsoft signature and timestamp, and
+the twenty-two unsigned files no signature. `build/ci/authenticode-selftest.ps1`,
+which the job runs next, takes the inputs once and refuses a manifest recording
+another signer, an unsigned file as `Valid`, the signed one as `NotSigned`, a
+fetched file as `NotRecorded` or `notsigned`, another hash or no `Valid` file; the
+key of the throwaway certificate it signs with is made by a name of its own and
+deleted when SignTool is done. By hand, `build/get-installer-binaries.ps1 -Verify` answers
+the second question for what is in place on the machine.
 
 Updating the manifest
 ---------------------
@@ -296,8 +325,8 @@ CycloneDX document to the same rule.
 
 | Input | Fetched by, from | Pinned by | In the SBOM |
 |---|---|---|---|
-| OpenSSL 4.0.2, Boost 1.92.0 and PostgreSQL 18.3's libpq, as source | `libraries/build-openssl.ps1`, `build-boost.ps1` and `build-pgsql.ps1`, Boost's and PostgreSQL's from each project's own release server; OpenSSL's release archive from Debian's archive (`deb.debian.org`'s pool, or `snapshot.debian.org` once a version has left it), which ships it unchanged as `openssl_<version>.orig.tar.gz` - OpenSSL publishes its archives only on GitHub, which the project does not download from - or from a copy passed with `-Archive` | The archive's SHA-256, in the script; the version, by the include paths in `hMailServer.vcxproj` | Yes, at the include paths' version |
-| zlib 1.3.2 and QuickJS 2025-04-26 | Vendored as source in the tree | git | Yes; zlib since 25 September 2026 |
+| OpenSSL 4.0.3, Boost 1.92.0 and PostgreSQL 18.6's libpq, as source | `libraries/build-openssl.ps1`, `build-boost.ps1` and `build-pgsql.ps1`, Boost's and PostgreSQL's from each project's own release server; OpenSSL's release archive from Debian's archive (`deb.debian.org`'s pool, or `snapshot.debian.org` once a version has left it), which ships it unchanged as `openssl_<version>.orig.tar.gz` - OpenSSL publishes its archives only on GitHub, which the project does not download from - or from a copy passed with `-Archive` | The archive's SHA-256, in the script; the version, by the include paths in `hMailServer.vcxproj` | Yes, at the include paths' version |
+| zlib 1.3.2 and QuickJS 2026-06-04 | Vendored as source in the tree | git | Yes; zlib since 25 September 2026 |
 | 7-Zip 26.03 | `build/get-installer-binaries.ps1`, from `https://www.7-zip.org/a/7z2603-extra.7z` | SHA-256 in `third-party-binaries.json`, of the package and of the member | Yes, with the package's SHA-256 |
 | MariaDB Connector/C 3.4.9, SQL Server Compact 4.0 SP1 | `build/get-installer-binaries.ps1`, from the `build-inputs-1` release's files in the project's package registry on GitLab (from GitHub until 26 September 2026; the copy is byte for byte) | SHA-256 in `third-party-binaries.json`, of each archive and each file | Yes, with the archive's SHA-256, since 25 September 2026 |
 | The MSVC v145 runtime, 14.51.36231.0 | The same script, from the build machine's Visual Studio | Its version (major.minor), against the toolset | Yes, by version, since 25 September 2026 |
@@ -307,29 +336,65 @@ CycloneDX document to the same rule.
 
 Not pinned, and why:
 
-* **The AppImage tools.** `hmailserver/source/Server/platform/packaging/build-appimage.sh`
-  no longer downloads linuxdeploy and its AppImage plugin: they are published
-  only on GitHub, which the project does not download from, so the script
-  uses copies already in `TOOLS_DIR` and refuses otherwise, and checks no
-  hash. Until 18 September 2026 it took them from their GitHub releases'
-  `continuous` tag, which moves. The plugin's runtime is inside every AppImage
-  built. A pin needs a chosen non-GitHub source and a hash read from a copy;
-  it is the input most in need of one.
+* **The AppImage's runtime and packing tools.**
+  `hmailserver/source/Server/platform/packaging/build-appimage.sh` no longer
+  uses linuxdeploy or its AppImage plugin, which are published only on GitHub;
+  until 18 September 2026 it took them from their GitHub releases' `continuous`
+  tag, which moves, and the plugin's runtime was inside every AppImage built.
+  The runtime is now the project's own, `appimage/runtime.c` beside the script,
+  built by `build/ci/packages/appimage-runtime.sh` in an `alpine:3.24` image
+  pinned by digest and linked statically against Alpine's squashfuse, libfuse3
+  and decompressor packages; the script packs the AppDir with ldd, patchelf and
+  mksquashfs from the Ubuntu 24.04 image's archive
+  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/PackagesAppImage.md)). Those packages are not pinned
+  by version: `apk add` and `apt-get install` take what the release's archive
+  holds that day. `runtime-<arch>.txt`, kept beside each runtime, records each
+  Alpine package it was linked from with its version, and the runtime's
+  SHA-256; `runtime-<arch>-linked.txt` records each file the link took, from
+  the linker's map, with its package, version and the aports commit it was
+  built from. The `appimage-runtime-sources` job fetches the source of each of
+  those libraries at exactly that version and commit - the upstream archive
+  from Alpine's distfiles mirror and Alpine's build script and patches from
+  aports, each held to the SHA-512 the build script gives - and the release
+  carries it, so an unpinned version is still one whose source goes out with it
+  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/PackagesAppImage.md), "Licences"). So with the Ubuntu
+  libraries the image carries in `usr/lib`: each image's `bundled.txt` records
+  each one's package, version and source package and version, and the
+  `appimage-bundled-sources` job fetches each source package at exactly that
+  version from Ubuntu's archive (or its snapshot service), each file held to the
+  checksums of the signed index and of its `.dsc`, and the release carries it.
 * **The Public Suffix List.** `build/generate-public-suffix-list.ps1` downloads
   the current list from publicsuffix.org, as its maintainers ask. What the
   build compiles is the generated `PublicSuffixListData.h`, committed with the
   list's own VERSION and COMMIT lines, so the review of that diff is the pin;
-  `-ListFile` regenerates it from a saved copy.
+  `-ListFile` regenerates it from a saved copy, and `-Version` and `-Commit`
+  from a copy out of the list's repository, which carries no such lines. The
+  header was last regenerated that way on 30 September 2026, to add the
+  PRIVATE section's rules as arrays of their own (the SURBL test's lookup by
+  the ICANN section alone): from `public_suffix_list.dat` in Debian's
+  `publicsuffix_20260725.1419.orig.tar.gz` (snapshot.debian.org, SHA-256
+  `d6f19f4a59dacf493080d154f9296f1407adc318dd6b83ea166a9b04753ed4a7`), whose
+  rules came out byte for byte as the published list of VERSION
+  2026-07-25_14-20-03_UTC had made them, since publicsuffix.org serves only
+  today's list.
 * **The container image's packages.** The Dockerfile pins `ubuntu:24.04` by
   digest and installs `ca-certificates`, `libcap2-bin`, `7zip` and `python3`
   from the archive at whatever version it has that day.
 * **The toolchains.** Visual Studio (toolset v145, which the project names),
   the Windows SDK, Inno Setup 6 - whose setup loader is part of every
-  installer - Strawberry Perl, Meson, Ninja and winflexbison are installed on
-  the build machine, not fetched by a script. Only the .NET SDK is pinned, by
-  `global.json`.
+  installer - and Strawberry Perl are installed on the build machine, not
+  fetched by a script. So is the .NET SDK: `global.json` names the lowest one a
+  build accepts, 10.0.303, and a build runs the newest .NET 10 SDK installed
+  (`rollForward: latestFeature`). Python, Meson,
+  Ninja and winflexbison, which only libpq's build runs, are installed on a
+  developer's machine, or fetched by `libraries/get-libpq-tools.ps1`, which
+  `windows-packages-arm64` runs on bench150: Python 3.14.7 from nuget.org,
+  Meson 1.11.1 and Ninja 1.13.2 from PyPI and winflexbison 2.5.24 from
+  SourceForge, each held to the SHA-256 the script pins
+  ([PackagesWindows.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/PackagesWindows.md), "The ARM64 libraries"). None of them
+  is in anything the build ships.
 * **What the GitHub workflows fetched.** They have not run since
-  18 September 2026, and are in the git history at `6399e08a5`. The two inputs they left unpinned were the SLSA generator,
+  18 September 2026, and are in the git history at `faca023d4`. The two inputs they left unpinned were the SLSA generator,
   referenced by tag because its verifier requires it (`sign-release.yml`), and
   wingetcreate's `latest` (`package-managers.yml`, which refused it unless its
   Authenticode signature was valid).
@@ -345,7 +410,7 @@ Not pinned, and why:
 ### The ARM64 installer's entries
 
 The entries marked `"platform": "arm64"` are the ARM64 installer's
-([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/WindowsOnArm.md)): the ARM64 C++ runtime, 7-Zip's ARM64
+([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/WindowsOnArm.md)): the ARM64 C++ runtime, 7-Zip's ARM64
 console (the `arm64/7za.exe` member of the same pinned 7-Zip Extra archive) and
 the `win-arm64` .NET Desktop Runtime of the same release as the x64 one, all
 under `hmailserver/installation/ARM64`. `get-installer-binaries.ps1` and

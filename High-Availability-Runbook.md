@@ -1,6 +1,6 @@
 # High Availability Runbook
 
-> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0), the release; what it now says about stored settings, the stored-secrets key, the drain and `UpgradeOnStart` is new in 6.3.4, and the page says what 6.3.3 does instead.
+> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0), the release; what it now says about stored settings, the stored-secrets key, the drain and `UpgradeOnStart` is new in 6.3.4, and the page says what 6.3.3 does instead. Re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([HighAvailabilityRunbook.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/HighAvailabilityRunbook.md)): from 6.3.6 the five settings of the live update's trust live in the file only, as `PasswordPepper` does, and `ActiveActive.md` designs a topology that is not built.
 
 
 This runbook describes a supported, operationally simple **active/passive**
@@ -11,7 +11,8 @@ message storage, a floating virtual IP, and a health check). This keeps the mail
 server itself simple and avoids split-brain message corruption.
 
 For an active/active or sharded design you would need a different storage and
-locking model; that is out of scope here.
+locking model; that is out of scope here. [ActiveActive.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ActiveActive.md)
+designs one for two or more nodes on one database. It is not built.
 
 ---
 
@@ -125,7 +126,7 @@ hMailServer exposes Kubernetes-style probes on the metrics listener. Enable it o
 not yet on with `hmailserver --set-setting NAME=VALUE`, then reinitialise the server (the
 Control Panel's or the Deck's **Apply now**, or `POST /api/v1/server/reinitialize`) or restart
 the service: the listener's port and address are bound when it starts, so they wait for one
-of those ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md)). They are shown
+of those ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SettingsApply.md)). They are shown
 below in the `[Settings]` shape they have always been written in, and that section of
 each node's `hMailServer.ini` still holds a copy — but since schema 6042 it is a copy
 the server maintains, not the place to change them.
@@ -300,9 +301,12 @@ while ($true) {
 * What *is* per node, and is yours to keep in step by hand or with your
   configuration-management tooling: `[Directories]`, `[Database]` and
   `[Security]` in each node's INI (the paths, the connection, the administrator
-  password and its second factor); `PasswordPepper`, the one `[Settings]` key
+  password and its second factor); `PasswordPepper`, a `[Settings]` key
   that lives in the file only and must be identical on both nodes or no
-  account whose password is an Argon2id or scrypt hash signs in on B; the
+  account whose password is an Argon2id or scrypt hash signs in on B; from
+  6.3.6 the five settings of the live update's trust, where a site sets them,
+  which live in the file only as well ([[The Update Feed]], "Where
+  the trust is read from"); the
   **stored-secrets key**, `[Security] StoredSecretsKey`, which every account's
   second factor and the `[Settings]` secrets in the shared database are sealed
   under once the installation has one, and which must be the database's key on

@@ -1,13 +1,13 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied on 26 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it: the members' GitLab roles as the owner set them that day - `Progressiverobot` the only Owner and the only member with the Maintainer role or above, Zain Ul Abidin and `chrisholloway5` Developers - the two maintainers as one from Progressive Robot Ltd and one independent of it, release tags created by the `Progressiverobot` account alone, and review through merge requests from the first change after 6.3.4. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied on 26 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([GOVERNANCE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/GOVERNANCE.md)): the members' GitLab roles as the owner set them on 26 September 2026 - `Progressiverobot` the only Owner among the project's people and the only person with the Maintainer role or above, the project access token `laptop-git` holding the Owner role too until 27 September 2027, Zain Ul Abidin and `chrisholloway5` Developers - the two maintainers as one from Progressive Robot Ltd and one independent of it, release tags created by the `Progressiverobot` account alone, and review through merge requests from the first change after 6.3.4. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
 
 
 Governance
 ==========
 
 This document describes how the hMailServer fork at
-[Progressiverobot/hmailserver](https://gitlab.com/hmailserver/hmailserver)
+[hmailserver/hmailserver](https://gitlab.com/hmailserver/hmailserver)
 is run: who decides what, how decisions are made, and what each role is
 expected to do. It describes the project as it actually is today, not as an
 aspirational structure.
@@ -43,12 +43,16 @@ and is stewarded by Progressive Robot Ltd. Decisions are made by the
 maintainers, in the open, on the issue tracker.
 
 On GitLab, since 26 September 2026, Christopher Holloway's account
-`Progressiverobot` is the project's only Owner and its only member with the
-Maintainer role or above. Zain Ul Abidin (`zainulabidin1990`) and Christopher
-Holloway's older account `chrisholloway5` hold the Developer role; the owner
-decided both. `master` and the `v*` tags are protected for Maintainers, so
-every change reaches `master` through the owner, Zain Ul Abidin's included,
-and only the owner can create a release tag.
+`Progressiverobot` is the project's only Owner among its people and its only
+person with the Maintainer role or above. One project access token, `laptop-git`,
+which the maintainers' machine works with, holds the Owner role too until it
+expires on 27 September 2027; it is the owner's, used on the owner's machine,
+and SECURITY.md lists what it can do. Zain Ul Abidin (`zainulabidin1990`) and
+Christopher Holloway's older account `chrisholloway5` hold the Developer role;
+the owner decided both. `master` and the `v*` tags are protected for
+Maintainers, so every change reaches `master` through the owner or that token,
+Zain Ul Abidin's included, and only they can create a release tag, which the
+`release` job also holds to the one key in `.gitlab/allowed_signers`.
 
 The two maintainers are unassociated: Christopher Holloway is from Progressive
 Robot Ltd, and Zain Ul Abidin is independent of it (the owner's statement of
@@ -80,8 +84,8 @@ The maintainers are accountable for the project. In practice this means:
   shipped, and signing every release asset.
 - **Security response.** Receiving private vulnerability reports, triaging
   them, and meeting the timetable published in
-  [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md).
-- **Direction.** Keeping [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/Roadmap.md) current, and deciding what
+  [[Security Policy]].
+- **Direction.** Keeping [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/Roadmap.md) current, and deciding what
   the project will deliberately *not* do.
 - **Infrastructure.** Holding and protecting the credentials listed under
   [Critical assets](#critical-assets).
@@ -135,7 +139,7 @@ gives, or a decision not yet made:
    repository admins, security managers and organisation owners.)
 3. **Accepting changes** on GitLab needs the Maintainer role: `master` is
    protected, and only Maintainers may merge to it (or push to it, until the
-   push rule becomes *No one*; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
+   push rule becomes *No one*; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md),
    "Landing on master"). As a Developer, Zain Ul Abidin pushes branches of his
    own, opens merge requests and reviews others'; from the first change after
    6.3.4 he approves each merge request, the owner's batches included, before
@@ -156,8 +160,8 @@ Contributors do not need any prior status. There is no CLA to sign.
 ### Reporter
 
 Anyone who files an issue or a security report. Reporters are expected to
-follow [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SUPPORT.md) for defects, and
-[SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md) for anything security-relevant — in
+follow [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/SUPPORT.md) for defects, and
+[[Security Policy]] for anything security-relevant — in
 particular, **not** to open a public issue for a security problem.
 
 Reporters are credited for security findings unless they ask not to be.
@@ -201,7 +205,7 @@ recorded on the merge request rather than anywhere private, because that record
 is what shows that a second person has read the change. Today `master` still
 takes a Maintainer's direct push, which is how 6.3.4 and the batch that carries
 it land, gated as before; once the pipeline on `master` is green, `master` is to
-be closed to direct pushes ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
+be closed to direct pushes ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md),
 "Landing on master"), leaving the merge request as the only way in.
 
 How Zain Ul Abidin, a Developer, reviews one of the owner's batches:
@@ -303,8 +307,8 @@ so that a successor knows what to look for:
 
 Everything needed to *build, test, release and verify* the product is
 committed to this repository and documented — in
-[README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/README.md), [ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md),
-[RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), the scripts under `build/`, and the pipeline in
+[README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/README.md), [[Architecture]],
+[[Release Process]], the scripts under `build/`, and the pipeline in
 `.gitlab-ci.yml`. Deliberately, nothing about producing a release depends
 on knowledge that exists only in one maintainer's head.
 
@@ -313,7 +317,7 @@ token: GitHub's for the releases up to 6.3.3, GitLab's from 6.3.5), so
 there is no private key behind it to inherit or to lose, which removes the
 single most common continuity failure for a small project. Release *tags* are
 signed with the owner's own SSH key, the one key
-[.gitlab/allowed_signers](https://gitlab.com/hmailserver/hmailserver/-/blob/master/.gitlab/allowed_signers) may hold, Christopher
+[.gitlab/allowed_signers](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/.gitlab/allowed_signers) may hold, Christopher
 Holloway's; a lost key is replaced by putting a new one in its place on
 `master`, not inherited.
 

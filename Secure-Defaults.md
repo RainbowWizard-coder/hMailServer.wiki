@@ -1,6 +1,6 @@
 # A new installation is secure before anyone configures it
 
-> Source of truth: [hmailserver/docs/SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0), the release, has it ([SecureDefaults.md at v6.3.4](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/SecureDefaults.md)); new in 6.3.4. One thing in it has moved on by the tag: the installer smoke test it names, `build/ci/installer-smoke.ps1`, is in the tree at the tag rather than on a branch, and does not yet make the checks listed under *What an installation on a clean machine is to check*. [[Security Hardening]] §17.1 and [[Encryption and Certificates]] give the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([SecureDefaults.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SecureDefaults.md)): port 25 is a Honeypot on a new installation, which takes no password there and bans an address that offers one. The document is new in 6.3.4. [[Security Hardening]] §17.1 and [[Encryption and Certificates]] give the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 Until 25 September 2026 a new installation listened on ports 25, 587, 110 and
 143 with no TLS at all, and neither IP range it shipped with required TLS for
@@ -16,7 +16,7 @@ from anywhere but this computer waits for TLS.
 
 | | Before | A new installation now | An upgraded server |
 |---|---|---|---|
-| Port 25, SMTP | no TLS | STARTTLS offered, optional | as it was |
+| Port 25, SMTP | no TLS | STARTTLS offered, optional; **SMTP authentication Honeypot**: `AUTH` offered, refused without the password being looked at, the address banned ([SmtpAuthOnDeliveryPorts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SmtpAuthOnDeliveryPorts.md)) | as it was, AUTH On; the checklist flags it |
 | Port 587, SMTP submission | no TLS | STARTTLS offered, optional | as it was |
 | Port 110, POP3 | no TLS | STARTTLS (STLS) offered, optional | as it was |
 | Port 143, IMAP | no TLS | STARTTLS offered, optional | as it was |
@@ -34,6 +34,9 @@ So, on a new installation:
 * **From this computer** - a webmail on the same machine, a script, a monitoring
   check on 127.0.0.1 - nothing has changed.
 * **Mail from other servers** on port 25 is taken with or without TLS, as before.
+  Nobody signs in there: an `AUTH` on port 25 is answered `502 5.5.1` and bans the
+  address that sent it for `AutoBanMinutes` - never this computer, nor an address
+  on `AutoBanNeverBan`. Mail clients sign in on 587.
 
 ### Why STARTTLS is optional and not required
 
@@ -68,7 +71,12 @@ packages), recorded as the certificate **Self-signed (made at installation)**.
   as anything but LocalSystem (a virtual account such as `NT SERVICE\hMailServer`,
   or `ServiceAccountName`), that account, read from the service controller; on
   Linux mode 0600 owned by the service's user - as the DKIM rotation's keys are.
-  A key that account could not be given is removed, and nothing is changed.
+  A key that account could not be given is removed, and nothing is changed. The
+  Windows installer runs the verb while the service is still LocalSystem's, so
+  the key it writes names SYSTEM, the Administrators and the administrator who
+  installed; the move to `NT SERVICE\hMailServer` that follows grants that
+  account Read on the key, as it grants the key of every certificate the
+  database names (`/GrantServiceAccess`, [[The Service Account]]).
 
 **Mail clients warn about it.** It encrypts - nobody on the network reads the
 password - but nothing vouches for it, so a client asks its user to accept it the
@@ -119,7 +127,8 @@ asking for the defaults now, and the mark the unit kept is there for it. And it
 still asks the shape the create script leaves:
 
 * the four listeners - SMTP 25 and 587, POP3 110, IMAP 143 - on every address,
-  with no TLS, no certificate and no client certificate asked for, and no fifth;
+  with no TLS, no certificate, no client certificate asked for and SMTP
+  authentication On, and no fifth;
 * the two IP ranges with the options, priorities and addresses the create scripts
   give them, and no third;
 * no certificate at all;
@@ -145,7 +154,8 @@ its ranges, and the setup checklist tells its administrator what is left (below)
 ## Where it runs
 
 **The Windows installer**, after the database step of a new installation and
-before the profile the last page chose and the service's start - with the
+before the profile the last page chose, the stored-secrets key, the move to
+`NT SERVICE\hMailServer` and the service's start - with the
 service stopped, since the verb refuses to change a running server (exit 4). On
 the built-in database's branch, DBSetupQuick has just created the database, so
 anything but 0 is said in a message box (suppressed by `/SUPPRESSMSGBOXES`). On
@@ -159,6 +169,12 @@ saying for an exit 1 that where the error log says nothing was changed, a second
 run still applies them. A
 database COM created but could not mark is **HM7512** in the error log, which is
 then the reason for the exit 5 that follows. The installation succeeds either way.
+When the database step of a new installation did not complete, none of this has
+run: setup run again, or `DBSetup.exe` run as an administrator, sets the database
+up and then runs the verb the same way, with the service stopped
+([[The Service Account]], "A new installation whose database step
+did not complete"); until 6.3.6 DBSetup did not, and the database kept its mark
+with no certificate made.
 
 **The Linux packages** (`.deb`, `.rpm`). The packages do not create a database:
 the administrator names one in `[Database]` and runs
@@ -205,13 +221,21 @@ sudo systemctl edit hmailserver
 `--create-database` says which of these it found when it made the database: that
 the first start under systemd secures it, if it comes within a day of
 `--create-database`, and a run by hand after that; that it will once the unit may write to
-the data directory; or - with a configuration other than the packaged one, or on
-a machine systemd does not run, such as a container - that nothing will do it by
+the data directory; that the OpenRC service's next start does (below); or - with a
+configuration other than the packaged one, or on a machine neither systemd runs
+nor OpenRC is installed on, such as a container - that nothing will do it by
 itself, and the command that does.
 
 The Arch package installs the same unit, and `--create-database` is the same
 command there, so its first start does the same; it needs no maintainer script
 for it.
+
+**The Alpine package's OpenRC service** (`/etc/init.d/hmailserver`,
+[Alpine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Alpine.md)) runs the same `--apply-new-install-defaults --if-marked`
+as the service's account before every start, so its next start does the same
+within the same day. `--create-database` says so where `openrc-run` and that
+service are installed and the configuration is the packaged one; OpenRC has no
+`ReadWritePaths` to add a moved `DataFolder` to.
 
 **By hand**, for anything else - the AppImage, the container, a server started
 by hand rather than by the unit, or a database whose defaults were left for
@@ -257,7 +281,7 @@ in to at all. The line says which, and the checklist shows what is left.
 
 ## The checklist, for every server
 
-The setup checklist ([SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.4/hmailserver/docs/SetupChecklist.md)) judges every server
+The setup checklist ([SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SetupChecklist.md)) judges every server
 the same way, new or upgraded:
 
 * **Passwords only over TLS** (`sign_in_tls`): for every IP range that lets a
@@ -278,6 +302,11 @@ the same way, new or upgraded:
 * **TLS on the submission port** says `submission_self_signed`, action needed,
   while the port's certificate is the self-signed one - with the sentence that
   says to replace it and that ACME can.
+* **No password on port 25** (`delivery_port_auth`) says `delivery_port_auth_on`,
+  action needed and with no fix, while an SMTP listener on 25 takes AUTH - an
+  upgraded server's does until it is changed, because changing it is what arms
+  the ban. A new installation's port 25 is a honeypot, and the item is done
+  ([SmtpAuthOnDeliveryPorts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SmtpAuthOnDeliveryPorts.md)).
 
 ## The regression benches
 
@@ -308,39 +337,91 @@ service.
 ## What an installation on a clean machine is to check
 
 The regression fixtures drive the verb without the installer. The proof that the
-installer and the packages do it is an installation on a clean machine, and these
-checks are **not yet written**: the installer smoke test, `build/ci/installer-smoke.ps1`
-on the branch `ci-installer-smoke`, is to add them.
+installer does it is an installation on a clean machine: the installer smoke
+test, `build/ci/installer-smoke.ps1`, which `build/ci/installer-smoke-run.sh` runs
+on a throwaway Windows Server VM, reverted to a clean snapshot before the run and
+after it ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md), "The installer
+smoke test"). It makes the checks below, each named in its output as this list
+names the property. A new installation and an upgrade are two runs, each from the
+clean snapshot: the new installer on its own, and the previous release's
+installer followed by the new one.
 
-* **After a new installation with the built-in database**: the certificate record
-  *Self-signed (made at installation)* over COM, its two files under
-  `Data\Certificates`, and the key's ACL granting nothing to `BUILTIN\Users`; each
-  of 25, 587, 110 and 143 with optional STARTTLS and that certificate; *Internet*
-  requiring TLS for authentication and *My computer* not; no
-  `NewInstallDefaultsPending` row left; from 127.0.0.1, STARTTLS offered and
-  completing on all four (EHLO, IMAP `CAPABILITY`, POP3 `CAPA` with `STLS`) with
-  a peer certificate whose subject says *self-signed at installation*; from the
-  machine's own LAN address, no `AUTH` in EHLO on 587, `AUTH LOGIN` answered 530,
-  IMAP `LOGIN` answered `BAD`, POP3 `USER` answered `-ERR`, and each taking the
-  account's password after STARTTLS; the existing sign-ins over 127.0.0.1 passing
-  without TLS as before.
-* **After an upgrade** from a release that had no such defaults: every port's
-  security and both ranges exactly as they were, no certificate record made, and
-  the checklist over COM (`Utilities.GetSetupChecklist(false)`) answering
-  `sign_in_tls` as action needed with `sign_in_no_tls` for *Internet*, and no fix.
+* **After a new installation with the built-in database** (an installer from
+  6.3.4 on): the certificate record *Self-signed (made at installation)* over COM,
+  and no other; its two files under `Data\Certificates`, and the key's ACL
+  granting nothing to `BUILTIN\Users` - protected, and naming no one but SYSTEM,
+  the Administrators, the administrator who installed and the account the
+  service logs on as, which must be able to read it; the certificate RSA 2048,
+  for 825 days, naming the host as its common name and its subjectAltName, with
+  the organisation *hMailServer, self-signed at installation*; each of 25, 587,
+  110 and 143 with optional STARTTLS and that certificate, and no fifth port;
+  *Internet* requiring TLS for authentication and *My computer* not; no
+  `NewInstallDefaultsPending` row left (read from the database itself); the
+  verb's `exited 0` in Inno's log; each change on the audit trail under
+  `hmailserver --apply-new-install-defaults` - the certificate, the four ports
+  and the *Internet* range; and the checklist over COM answering `sign_in_tls`
+  done (`sign_in_tls_required` for *Internet*) and `submission_self_signed` for
+  587. Then, with an account made: from 127.0.0.1, STARTTLS offered and completing
+  on all four (EHLO, IMAP `CAPABILITY`, POP3 `CAPA` with `STLS`) with a peer
+  certificate whose subject says *self-signed at installation* and which is the
+  file on disk; from the machine's own LAN address, no `AUTH` in EHLO on 587,
+  `AUTH LOGIN` answered 530, IMAP `LOGIN` answered `BAD` (its `CAPABILITY` saying
+  `LOGINDISABLED`), POP3 `USER` answered `-ERR` (its `CAPA` leaving `USER` out),
+  and each taking the account's password after STARTTLS; from that address,
+  mail on port 25 taken without TLS and after STARTTLS, with no `AUTH` offered
+  before it; and the existing sign-ins over 127.0.0.1 passing without TLS as
+  before - SMTP `AUTH` on 587, POP3 and IMAP.
+* **After an upgrade** from a release that had no such defaults: the installer
+  not even running the verb (no line for it in Inno's log); every port's security
+  and both ranges exactly as they were - every property the COM objects have,
+  read before the upgrade and after it; no certificate record made, and no key
+  under `Data\Certificates`; no `NewInstallDefaultsPending` row; the checklist
+  over COM (`Utilities.GetSetupChecklist(false)`) answering `sign_in_tls` as
+  action needed with `sign_in_no_tls` for *Internet*, and no fix; and the verb,
+  run by hand with the service stopped, refusing the upgraded server with exit 5
+  because its database has no mark, and changing nothing. An upgrade from a
+  release that had the defaults is held to the same, but for the checklist.
 * **After a new installation attached to an existing external database** (DBSetup,
   *Select a new hMailServer default database*): nothing changed, and exit 5 in
-  Inno's log.
+  Inno's log. **This one is not in the smoke test**: DBSetup is a wizard with no
+  silent mode - `Tools/DBSetup/Program.cs` shows it whatever the command line
+  says - so a silent installation cannot choose an external database, and the VM
+  has no database server to attach. What stands for it is the rule it rests on,
+  which the upgrade run proves: a database no create step marked is refused
+  (exit 5) and left exactly as it was. That the installer then only logs the
+  exit 5 on that branch is `ApplyNewInstallDefaults(false)`, read in the code, not
+  run.
 * **After the uninstall**: `Data\Certificates` kept with the rest of the data
   directory.
 
+**The run that proves them**, on 27 September 2026, against the released 6.3.4
+installer as signed (`hMailServer-6.3.4-x64.exe`, SHA-256
+`843cb07b753f8d3d764b3120029e47ea407aa6874468cb3351a06777e3f2310f`), on the
+smoke VM:
+
+| Run | Result |
+|---|---|
+| 6.3.4 on its own: a new installation, then the uninstall | 59 passed, 0 failed; 21 of the checks are new |
+| 6.3.3, then 6.3.4 over it, then the uninstall | 73 passed, 0 failed; 8 of the checks are new |
+
+Every check passed, the new ones and the old, and they found no defect in the
+product. The first run of the new installation failed one old check, not one
+of these: the uninstall left `Bin\hMailServerApiKeys.ini`, the REST API's key
+store, which `/GrantServiceAccess` makes empty when a new installation's service
+moves to `NT SERVICE\hMailServer`. The server writes that file, not the
+installer, and it sits beside `hMailServer.INI`, which the uninstall keeps, so
+the check's list of what the uninstall keeps was short of it; every earlier run
+had kept LocalSystem and never made it.
+
 The Linux packaging job of the GitHub workflow `linux-build.yml` (in the git
-history at `6399e08a5`) has these checks for the `.deb` - the file and the mark
+history at `faca023d4`) has these checks for the `.deb` - the file and the mark
 removed, the record, the four listeners, the two ranges, the key's owner and
 mode, STARTTLS on all four, and `AUTH` refused before STARTTLS from the runner's
 own address and offered after it - but it ran only on GitHub Actions, and GitLab
-CI's `linux-package-deb` job does not carry them yet, so nothing runs them
-today.
+CI's `linux-package-deb` job and the package install tests (`deb-*-install`,
+`rpm-*-install` and the AppImage's) do not carry them yet, so nothing runs them
+today. The Windows smoke test cannot: it installs the Windows installer, and no
+package.
 
 ## Where the code is
 

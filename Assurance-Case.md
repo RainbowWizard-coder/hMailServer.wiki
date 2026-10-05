@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` are written and have not run, and the live update trusts the group path the project is to move to. 6.3.4 itself carries an Authenticode signature and no Sigstore bundle, so no server's live update installs it: it is installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*).
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ASSURANCE-CASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ASSURANCE-CASE.md)): the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` have made the releases since 6.3.5, and the live update trusts the group's path, which the project moved to on 29 September 2026, with the project's id. 6.3.4 carries an Authenticode signature and no Sigstore bundle, so no server's live update installed it: it was installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*).
 
 
 Assurance case
@@ -18,14 +18,15 @@ in [Residual risk](#8-residual-risk).
 **Status since 18 September 2026.** GitHub has been unavailable to the project
 since 18 September 2026, and its home has been
 [GitLab](https://gitlab.com/hmailserver/hmailserver) since 22 September
-2026. Claim C7 rests on the release chain that ran on GitHub Actions
+2026 (in the group `hmailserver` since 29 September 2026). Claim C7 rests on the release chain that ran on GitHub Actions
 (`sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml`, in the git
 history at `v6.3.3`). It holds for the releases that chain signed, 6.2.19 to
 6.3.3, whose Sigstore bundles verify without GitHub. 6.3.4 was built and signed
-by hand and carries no Sigstore bundle. The chain's replacement, the release
-jobs of `.gitlab-ci.yml` ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#the-release)),
-is written for 6.3.5 onwards and has not run, so the claim cannot be made for a
-later release until one has been made by it.
+by hand and carries no Sigstore bundle. The chain's replacement, the release jobs of `.gitlab-ci.yml`
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md#the-release)),
+made 6.3.5 on 29 September 2026: every file of it carries a Sigstore bundle
+signed by the tag's pipeline, which verifies without GitHub, so the claim holds
+for 6.3.5 and for each later release the jobs make.
 Likewise the CodeQL, Dependabot and dependency-review checks cited below ran on
 GitHub and do not run on GitLab. Since 25 September 2026 GitLab CI has
 replacements, not yet blocking - cppcheck, clang-tidy and Semgrep for CodeQL,
@@ -303,25 +304,26 @@ binary is inventoried with a SHA-256 and its provenance, and an unlisted or
 changed binary fails the build — closing the "a DLL appeared and nobody
 noticed" gap that a diff review cannot catch.
 
-New in 6.2.28: the server's own update path applies the same verification.
-`UpdateChecker` reads the release feed and `SigstoreVerifier` checks the
-installer against its `.cosign.bundle` in-process - the file's SHA-256 is the
-one signed and the one Rekor recorded, the certificate chains to the embedded
-Sigstore trust root, and its identity must be one of this project's two release
-signers, whole: the `sign-release.yml` workflow issued by GitHub's token service,
-which signed every release up to 6.3.3 and is trusted only for certificates issued
-before the account's suspension on 18 September 2026, or this project's GitLab CI
-pipeline issued by GitLab's, for the `v*` tag of the release being installed, which
-is to sign the releases after and has signed none yet - at the project's path now,
-and at the path of the group `hmailserver` it is to move to, where the certificate
-must also record the project's id, so that the servers built before the move take
-what is signed after it. A GitHub-signed file is installed only as a release up to 6.3.3, and on Windows the installer's own version
-resource must name the release it is installed as - so a substituted installer, or
-a genuine older one offered as a newer release, is refused before it is run. On
-Windows the `Updates` folder that holds it admits changes from SYSTEM, the
-Administrators and the service alone, and the update helper runs the installer,
-and the rollback image, only with the SHA-256 the server read when it last checked
-them, through a handle it holds until they have finished. The feed it reads is
+New in 6.2.28, the server's own update path applies the same verification. `UpdateChecker` reads the release feed and
+`SigstoreVerifier` checks the installer against its `.cosign.bundle` in-process -
+the file's SHA-256 is the one signed and the one Rekor recorded, the certificate
+chains to the embedded Sigstore trust root, and its identity must be one of this
+project's two release signers, whole: the `sign-release.yml` workflow issued by
+GitHub's token service, which signed every release up to 6.3.3 and is trusted
+only for certificates issued before the account's suspension on 18 September
+2026, or this project's GitLab CI pipeline issued by GitLab's, for the `v*` tag
+of the release being installed, which signs the releases after, from 6.3.5 -
+at the path the project began at, which signed 6.3.5, and at the path of the
+group `hmailserver` it moved to on 29 September 2026, which signs every release
+from 6.3.6 and where the certificate must also record the project's id, so that
+the servers built before the move take what is signed after it. A GitHub-signed file is installed only as a release up to
+6.3.3, and on Windows the installer's own version resource must name the release
+it is installed as - so a substituted installer, or a genuine older one offered
+as a newer release, is refused before it is run. On Windows the `Updates` folder
+that holds it admits changes from SYSTEM, the Administrators and the service
+alone, and the update helper runs the installer, and the rollback image, only
+with the SHA-256 the server read when it last checked them, through a handle it
+holds until they have finished. The feed it reads is
 https://updates.progressiverobot.com, served by GitLab Pages from the project's
 releases (`hmailserver/docs/UpdateFeed.md`). Where the server reaches the
 network through a forward proxy (`[Settings] HttpProxy`, also new in 6.2.28), an
@@ -342,7 +344,7 @@ not the transport, is still what is trusted.
 | C4 | `Server/Common/TCPIP/TCPConnection.cpp` verify mode and callbacks; `SslContextInitializer.cpp` |
 | C5 | Parameterised-SQL rule in `CONTRIBUTING.md`; persistence layer; SMTP terminator tests |
 | C6 | Account scoping in the BO layer; administrative boundary in `SECURITY.md` |
-| C7 | Up to 6.3.3, the GitHub workflows `sign-release.yml`, `verify-binary-provenance.yml` and `sbom.yml` (git history, `v6.3.3`); from 6.3.5, the release jobs of `.gitlab-ci.yml` (`build/ci/release-chain.py`, `release-sign.sh`, `release-verify.sh`); `SigstoreVerifier.cpp` |
+| C7 | Up to 6.3.3, the GitHub workflows `sign-release.yml`, `verify-binary-provenance.yml` and `sbom.yml` (git history, `v6.3.3`); from 6.3.5, the release jobs of `.gitlab-ci.yml` (`build/ci/release-chain.py`, `release-sign.sh`, `release-verify.sh`); `SigstoreVerifier.cpp`. That a published binary corresponds to the published source: the reproducible builds, RELEASE.md step 8 and the `linux-repro` job (`build/ci/linux-repro.sh`; [ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ReproducibleBuilds.md)) |
 
 Release validation is not a smoke test: the full regression suite runs against
 the exact binary being shipped, with live SpamAssassin and ClamAV (real EICAR
@@ -433,28 +435,60 @@ credible.
 - **Memory safety is mitigated, not guaranteed.** This is a large C++
   codebase with a pre-authentication attack surface. The controls in §6 raise
   the cost of exploitation; they do not make it impossible.
-- **Coverage is measured once, by hand, and below the bar.** The native
-  server's line coverage was measured on 15 September 2026: 73.48% (67,790 of
+- **Coverage is below the bar.** The native server's line coverage over the
+  whole Windows regression suite was 73.48% on 15 September 2026 (67,790 of
   92,260 lines under `hmailserver/source/Server`), by OpenCppCoverage 0.9.9
-  over the whole Windows regression suite, run against the 6.3.3 shipping
-  binary as a console server ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CHANGELOG.md), *6.3.4*,
-  *Build and tests*; `test_statement_coverage80` in
-  [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/Roadmap.md)). That is line coverage only - the tool has no
-  branch mode, so branch coverage is not quantified - and below the 80% the
-  OpenSSF silver level asks. The script that ran it is not in the repository,
-  so the figure is not repeated for each release. The .NET Control Panel's
-  coverage was collected by CI on GitHub (`ci.yml`) until 18 September 2026 and
-  is not collected on GitLab yet.
-- **Reproducibility has been shown on one toolchain only.** Since 22 August
-  2026 two clean Release builds of the same tree produce a byte-identical
-  `hMailServer.exe` (`/Brepro`, `/d1trimfile`, `/pdbaltpath`,
-  `OPENSSL_NO_FILENAMES`; RELEASE.md step 8 repeats the check for every
-  release and the notes carry the hash). What has not happened is an
-  independent rebuild on a second machine with an independently built OpenSSL,
-  Boost and libpq, so a third party's ability to confirm a released binary
-  still rests on matching this toolchain exactly. Artifact signatures establish
-  *who published* a binary; the hash lets anyone with the toolchain check that
-  it corresponds to the source.
+  against the 6.3.3 shipping binary run as a console server
+  ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/CHANGELOG.md), *6.3.4*, *Build and tests*;
+  `test_statement_coverage80` in [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/Roadmap.md)) - lines only, the
+  tool having no branch mode. Branches are counted on Linux: on 26 September
+  2026 the Linux build under clang's source-based coverage, driven by the
+  Linux regression suite and the tester programs, reached 49.01% of its lines,
+  47.23% of its regions and 38.87% of its branches
+  (`build/ci/linux-coverage.sh`; the suite in two runs whose counters were
+  merged - the whole of it before 29 fixtures were linked into it that day,
+  and those fixtures on their own). That is a floor rather than the Windows
+  figure's equal: the Linux suite runs only the fixtures its REST shims can
+  drive, the Linux build has no COM layer, and llvm-cov counts every line of a
+  function where OpenCppCoverage counts the lines an optimised build keeps.
+  Every figure is below the 80% the OpenSSF silver level asks of statements,
+  and the branch figure far below the 80% gold asks of branches. Both scripts
+  are in the repository - `build/coverage-windows.ps1`, and
+  `build/ci/linux-coverage.sh`, which the `linux-coverage` job runs on a
+  weekly schedule the owner has yet to create - but neither is a release step,
+  the job has not run on GitLab and the Windows script has not run from the
+  tree, so the figures are not yet repeated for each release. The .NET Control
+  Panel's coverage was collected by CI on GitHub (`ci.yml`) until 18 September
+  2026 and is not collected on GitLab yet.
+- **Reproducibility has been shown on the project's own machines only.**
+  ([hmailserver/docs/ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ReproducibleBuilds.md)
+  has the procedure and the evidence.) Since 22 August 2026 two clean Release
+  builds of the same tree produce a byte-identical `hMailServer.exe`
+  (`/Brepro`, `/d1trimfile`, `/pdbaltpath`, `OPENSSL_NO_FILENAMES`; RELEASE.md
+  step 8 repeats the check for every release and the notes carry the hash); on
+  26 September 2026 two builds of `40c7d3e0c`, the commit v6.3.4 was first
+  tagged at that day, were both `c42e31bb...`. The same day a build of that commit from
+  a second checkout at another path was *not* identical: `/d1trimfile`
+  trimmed only the project file's directory, and sixteen source paths and 31
+  Boost header paths stayed absolute. With the checkout's root and the
+  libraries' root trimmed, two checkouts at two paths build the same
+  executable (`53f9801f...`), and step 8 now builds once more in another
+  checkout. 6.3.4, built before the change, reproduces only from its own
+  paths. On Linux the `linux-repro` job builds `linux-build`'s commit a
+  second time from another path with other file modes, in another build
+  directory, umask and time zone, and requires the binary and the x86-64
+  `.deb` and `.rpm` to be byte for byte identical before a release (the
+  packages became so the same day, when it found their directories' modes
+  following the umask, the `.deb`'s maintainer scripts the checkout's modes
+  and the `.rpm` stamping the clock); the AArch64 `.deb` and `.rpm` a release
+  carries from 6.3.6 are built once, by the package jobs, and not compared;
+  the image's Ubuntu packages are the archive's of the day it was built, so it
+  pins the build, not the toolchain's history. What has not happened is an
+  independent rebuild by someone outside the project, with an independently
+  built OpenSSL, Boost and libpq, so a third party's ability to confirm a
+  released binary still rests on matching this toolchain exactly. Artifact
+  signatures establish *who published* a binary; the hash lets anyone with
+  the toolchain check that it corresponds to the source.
 - **Control Flow Guard is on, and its cost is small but real.** Since 6.2.23
   Alpha 2 the server is compiled and linked with `/guard:cf` (Release and
   Debug), so an indirect call through a corrupted function pointer or vtable -
