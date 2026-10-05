@@ -1,6 +1,6 @@
 # Upgrading hMailServer
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4, the latest release (27 September 2026, schema 6104), from master 92b8f9f63 and, for what the release's last batch changed - step 6104, the installer's `HM_ADMIN_PASSWORD`, the download links and the checks of a download - from `8adce850a`, the commit the tag v6.3.4 was first made on, with its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`, all of it the same at the tag, `51e2dbda0`; §18.4c is what is particular to upgrading to 6.3.4.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4 (27 September 2026, schema 6104), from master 92b8f9f63 and, for what the release's last batch changed - step 6104, the installer's `HM_ADMIN_PASSWORD`, the download links and the checks of a download - from `8adce850a`, the commit the tag v6.3.4 was first made on, with its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`, all of it the same at the tag, `51e2dbda0`; §18.4c is what is particular to upgrading to 6.3.4. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 ### 18.1 How upgrades work
@@ -167,6 +167,10 @@ will it take and what should I watch".
 | 6101 to 6102 | 6.3.4 | **MySQL and MariaDB: every table converted to `utf8mb4`** under `utf8mb4_general_ci`, InnoDB and `ROW_FORMAT=DYNAMIC`, and the database's default with them. SQL Server, SQL Server Compact and PostgreSQL only move the version | **On MySQL and MariaDB, the slowest step since 6025: every table is rebuilt**, the message tables taking the time, with free disk of the order of the largest table. It needs MySQL 5.7.9 or MariaDB 10.2.2 and the ALTER privilege on the database, and it can stop on error 1062 - see 18.4c |
 | 6102 to 6103 | 6.3.4 | `hm_accounts.accounttotpsecret` widened to 1024 characters, to hold a sealed second factor (secrets at rest) | Fast; accounts are few. Nothing is sealed by the step - see 18.4c |
 | 6103 to 6104 | 6.3.4 | `hm_fetchaccounts.faorigin`, 0 on every row: who set a fetch account's server and user name, so that one a person makes in the webmail is fetched only from a public address (unless `ReaderFetchPrivateHosts` is on) and one made without the server's authority is never given the server's own OAuth2 token | Fast; fetch accounts are few. An existing fetch account behaves as it did |
+| 6104 to 6105 | 6.3.5 | `hm_quarantine.quarantinehelo`, the HELO name of a held message | Instant; messages held before have no HELO name recorded |
+| 6105 to 6106 | 6.3.6 | No column changes: every IMAP external account's *days to keep messages* is translated to the one meaning both fetchers read from 6.3.6 (18.4e) | Instant; no account starts deleting |
+| 6106 to 6107 | 6.3.6 | The greylisting key finished: every row keyed, the key unique, one row per triplet; rows whose address had been cut to 200 characters are deleted | **On a very large `hm_greylisting_triplets`, the keying runs before the transaction and commits as it goes**, so a run stopped part-way continues where it stopped; a sender whose row was deleted is greylisted once more |
+| 6107 to 6108 | 6.3.6 | New table `hm_neverbannames`; `hm_tcpipports.portsmtpauth` (On, Off or Honeypot), On for every listener an upgrade finds | Instant |
 
 So: from 6.2.24 or later, the upgrade is quick whatever the size of your store, with
 the caveats of 6036 and 6101 on a very large `hm_messages`, 6072 on a very large
@@ -448,6 +452,144 @@ to a shared configuration object taking effect at `Save()`, and more - is listed
 Read it before you upgrade a server that scripts itself over COM or relies on how IMAP
 answered.
 
+#### 18.4d Upgrading to 6.3.5
+
+6.3.5 (29 September 2026, build 44, schema 6105) is the first release made by the tag's GitLab
+pipeline: Authenticode-signed through Azure Artifact Signing, and signed with Sigstore as the
+pipeline at the path the project began at, which a 6.3.4 server trusts - so a 6.3.4 server's live
+update installs it, on Windows and on Linux. A server from 6.2.28 to 6.3.3 is upgraded by hand
+(18.4c). One schema step, 6104 to 6105, adds `hm_quarantine.quarantinehelo`. What changes without a
+switch is the Control Panel's sidebar order and two group names, the quarantine's HELO column and
+grouping, the webmail's keyboard, an Outlook-style invitation shown as one, and the fields and COM
+members a script may meet ([[Changes-Since-6210|Changes-Since-6210]] 4f).
+
+#### 18.4e Upgrading to 6.3.6
+
+6.3.6 (6 October 2026, build 45, schema 6108) is the first release signed at the group's path,
+`gitlab.com/hmailserver/hmailserver`, the first that carries every file its pipeline makes (the
+ARM64 Windows installer, a preview, among them), and **the last release for the time being**:
+after it the project makes security releases only ([[Security Policy]], *While releases pause*).
+**Upgrade every server running 6.3.5 or earlier**: it fixes the flaws the project's own reviews
+of the code found ([[Changes-Since-6210|Changes-Since-6210]] 4g has the list) and takes OpenSSL
+4.0.3 into the Windows installers. In the order that matters:
+
+- **Back up the database and the data directory first.** The three schema steps are one-way:
+  **6106** changes no column and gives every external account's *days to keep messages* the one
+  meaning both fetchers now read; **6107** finishes the greylisting key, deleting the rows in which
+  an address had been cut to 200 characters (a sender whose row was deleted is greylisted once more;
+  on a large table the keying commits as it goes, so a run stopped part-way continues); **6108**
+  adds the never-ban list by reverse name and, for each SMTP listener, what it does with `AUTH`,
+  On for every listener an upgrade finds. From 6.3.4 the upgrade runs 6.3.5's step 6105 first;
+  from 6.3.3 or older it runs 6.3.4's steps too, and 18.4c applies.
+- **Mail can stop flowing if your resolver strips DNSSEC.** With `DaneEnforcementEnabled` and
+  `DnssecValidationEnabled` on, as they are by default, an MX or TLSA lookup that cannot tell is
+  no longer read as "unsigned": the host is not used, and a delivery with no host left is deferred
+  with `4.7.0`. **A server whose resolver cannot answer DNSSEC queries** - one that strips
+  signatures, or a firewall that drops DNS answers longer than 512 octets - **defers its mail to
+  every domain it cannot prove unsigned**, says so in each deferral and in the application log
+  once in ten minutes. Make the resolver answer DNSSEC queries, or set `DaneEnforcementEnabled` to
+  0. A private name under a signed public domain, answered by an internal DNS server, is delivered
+  to through a route ([[Encryption and Certificates]], *What DANE actually does*;
+  [[DNS for Your Domain]]).
+- **Two more outbound TLS deferrals.** A host that publishes only DANE-TA records and whose
+  certificate does not meet them is deferred where it was delivered to as if no record were
+  published; a host that TLSA records or an MTA-STS policy require TLS of, and that offers no
+  `STARTTLS`, is deferred with `450 4.7.0` where the message bounced at the first attempt. A
+  route's own *STARTTLS (required)* still refuses permanently ([[Routes and Relays]]).
+- **External accounts: *days to keep messages* has one meaning** - -1 deletes each message on the
+  remote server once collected, 0 leaves every message there, N deletes it N days after
+  collection, for POP3 and IMAP alike; from 6.2.25 to 6.3.5 the IMAP fetcher read 0 and -1 the
+  other way round. After upgrading, **look at your IMAP external accounts** - one that was emptying
+  its remote INBOX now shows -1 and goes on doing so until you set it to 0 - and **at your POP3
+  accounts at -1**, which go on deleting. Change any program or script that writes the value, and an
+  `OnExternalAccountDownload` script that answers 1 for an IMAP account: from 6.3.6 the message is
+  deleted, as the event has always said ([[The COM API and Scripting]]). A webmail or Deck page
+  left open across the upgrade says the earlier meaning until it is reloaded; a change it sends
+  with a negative number is refused with 409, *reload the page*.
+- **Scripts and programs that use COM** (Windows, with an administrator password set):
+  `Utilities.BlowfishEncrypt`, `BlowfishDecrypt`, `ResolveMXRecords`, `GetMailServer`,
+  `IsLocalHost`, `CheckSieveSyntax`, `EvaluateSieveScript` and `CriteriaMatch` answer only a caller
+  that has called `Authenticate`, or an event script in the service. A `hMailServer.Message` or
+  `hMailServer.FetchAccount` a program creates itself takes the credential of an `Application` the
+  same program holds and has signed in on; with none, `Message.Save` and `Copy`,
+  `FetchAccount.Save` and the other writes are refused. The new `Application.CreateMessage()` gives
+  a message that carries the credential; `Attachments.Add` and `Attachment.SaveAs` answer the server
+  administrator alone ([[The COM API and Scripting]], *Send a message from a script*). Event scripts
+  in the service, the Control Panel and the shipped `DecryptBlowfish.vbs` need no change.
+- **The administrator's commands, the service account and the installer.** `hMailServer.exe`'s
+  command lines - every one but `RunAsService`, `/Debug` and `/Test` - write nothing to the error
+  log and say what they did on their own standard output and standard error: **a script that read
+  the error log after one of them reads its output instead.** Every store command stops (exit 1)
+  on a junction, mount point or symbolic link in the data folder that the administrators do not
+  alone control, and names it ([[Message Storage]]). On Linux a store command, a profile or
+  `--apply-environment` run as root runs as the service's account, or on as root over a data
+  directory root owns and nobody else could have written into ([[Installing on Linux]]).
+  **The program folder's `Data`, `Logs`, `Temp`, `Database` and `Events` and `hMailServer.INI`
+  become the administrators' and the service's alone**: Setup runs `hMailServer.exe
+  /ProtectFolders` at every installation and upgrade, whatever account the service runs as - on a
+  large message store the first run takes minutes - and a script, backup program or monitoring
+  agent that read the logs or the store without running as an administrator needs an entry of its
+  own (`icacls "<folder>" /grant "<account>:(OI)(CI)RX"`), which later runs keep; the Control Panel
+  not run as administrator says *Could not read the file* on its live log page
+  ([[Security Hardening]] §17.3, [[Troubleshooting]]). An upgrade whose data, log or database
+  folder sits behind a junction no longer fails at the service account's grant; `/GrantServiceAccess`
+  that cannot read the database ends in 7 unless an administrator confirmed; and the installer
+  exits **10** or **11** when a step after the files did not complete (18.6) - a script that runs
+  the installer should read the two ([[Installing hMailServer]], [[The Service Account]]).
+- **The live update's trust is read from `hMailServer.ini` alone** - `UpdateSigningIdentity`,
+  `UpdateSigningIssuer`, `UpdateSourceRepository`, `UpdateTrustRootsFile` and
+  `UpdateLogPublicKeyFile`, never from the database; COM and the REST API refuse a change (409).
+  Most servers set none of the five. **Three settings left from 6.3.5's by-hand route**: a server
+  whose three GitLab values still name the path the project began at refuses 6.3.6 - clear them
+  first, as 18.5 says, not in the file. **On Windows under `NT SERVICE\hMailServer`** a 6.3.4 or
+  6.3.5 server still says to install 6.3.6 by hand: download `hMailServer-6.3.6-x64.exe`, check that
+  `Get-AuthenticodeSignature` reports it `Valid` and signed by `CN=Progressive Robot Ltd`, and run it
+  as an administrator, keeping the service account on the installer's *Service account* page; from
+  6.3.6 on, *Install update* in the Control Panel on the server installs the next release with one
+  Windows prompt. **On Linux, install 6.3.6 with the package manager** (`apt`, `dnf` or `zypper`):
+  the update to 6.3.6 is applied by the helper of the version it replaces, or turn the apply off
+  until then with `systemctl disable --now hmailserver-update.path`. A server under a unit of
+  another name needs `--unit` in a drop-in for `hmailserver-update.service`; an AppImage under the
+  path unit needs `--image` there and 6.3.6's script copied to `/usr/lib/hmailserver/`. Every
+  `.rpm` requires glibc's extra character-set converters where `dnf` is installed on Fedora or
+  Enterprise Linux and recommends them elsewhere ([[Installing on Linux]]). A server from 6.2.28
+  to 6.3.3, or one installed from an AArch64 package or an AppImage, is upgraded by hand, once.
+- **Behind a reverse proxy.** The REST listener's plain loopback port answers only a request whose
+  `Host` is `localhost`, an IP address, the server's host name or the host of the webmail's
+  outside address, and refuses any other with 421: **a proxy that forwards the browser's own `Host`
+  needs that name set first.** The proxy must pass the Control Deck's page through unchanged. A
+  wrong administrator password costs a growing delay, up to ten seconds, from every source
+  including the loopback address ([[APIs Reference]], the listener).
+- **Port 25 still takes `AUTH` on an upgraded server**: every SMTP listener stays On, so nobody is
+  banned on the morning of the upgrade; the setup checklist's new item *No password on port 25*
+  says so until you move clients that sign in on 25 to 587 and set port 25 to Honeypot or Off
+  ([[Ports Reference]]). **The URI blocklists** are asked about every domain a message links to,
+  up to 256 queries per active list where it was 16, and a message whose links name more than 200
+  domains scores `SurblTooManyDomainsScore` (5 by default) once; a list's error answer is never a
+  listing ([[Stopping Spam]] §10.6). **ManageSieve has bounds** ([[Rules and Sieve]] §12.3). **An
+  IP address in text is read the same way on Windows as on Linux**: a value kept in a form Windows
+  used to take (`192.168.1`, `3232235777`, `0x7f.1`, a leading zero, an address with a port) is
+  read the new way from the first start - an API key's source restriction so written makes the key
+  refused from every address, a REST, web-services or SNMP bind address so written leaves that
+  listener stopped, an `AutoBanNeverBan` entry so written protects nothing (`HM6524`), and
+  `DNSServer=8.8.8` is reported invalid (`HM4401`). **What the auto-ban put below the server is
+  lifted after a stop too** (`AutoBanCommand` is told `unban`; the Linux hook is told `reset`).
+- **The webmail's S/MIME certificates of correspondents** are kept only when the chain is trusted
+  and under the From address; those kept before the upgrade stay - review them on the webmail's
+  Security page ([[The Webmail]], [[Encryption for People]]).
+- **After upgrading, an account's retention (Windows)**: from 6.2.25 to 6.3.5 an account saved
+  through the object COM's `Authenticate` hands out - a webmail's password or out-of-office plugin -
+  could have its `MessageRetentionDays` overwritten. Check the retention of the accounts whose
+  holders use such a plugin (the account's page in the Control Panel, COM
+  `Account.MessageRetentionDays`, REST `message_retention_days`).
+- **A full restore keeps this installation's own self-signed pair** when the archive's key is not
+  the same ([[Backup and Restore]]); a full restore of messages that failed on an installation made
+  new with 6.3.4 or 6.3.5 is made again from the same archive once 6.3.6 runs.
+- Smaller: the packaging Compose file runs PostgreSQL 18 ([[Running in a Container]]); a monitor
+  that matches "The response carried no HTTP headers." needs the new sentence, which says who ended
+  the connection, after how many bytes and seconds; `tlds.txt` is removed and the Public Suffix
+  List compiled in decides, so a sender at a public suffix with no MX now fails the MX-record test.
+
 ### 18.5 Things that changed, and what to do about them
 
 **Coming from 5.x or early 6.x, the administration GUI is different.**
@@ -501,6 +643,22 @@ differ, in either direction**, reporting `HM5011` with both numbers appended:
 `DBSetupQuick.exe` and `DBUpdater.exe` do the same job; the installer drives the
 first, and the error message names the second because that is the one you run by
 hand.
+
+**The installer's exit codes 10 and 11** (*since 6.3.6*). Setup ends with one of the two whenever
+a step after the files did not complete, and which one says whether the database is still the
+earlier version's: **10**, the database is as the earlier version left it - a step before the
+database step failed, or the database step failed without moving the version - and the earlier
+version can be put back on it; **11**, the database step moved the version, all the way or
+part-way, or its version could not be read - nothing is put back, and the outcome is
+`upgraded-incomplete`, reported at the next start as `HM5481` (`HM5480` is an update that did
+not succeed and changed nothing). The live update's helper rolls back on 10 only; on 11, finish
+the upgrade with `DBSetupQuick.exe` from `Bin` once its cause is put right, or restore the backup
+the update took and reinstall the earlier version. `DBSetupQuick.exe` itself exits **4** when it
+cannot reach the service through COM, having changed nothing. On Linux the helper holds to the
+same rule: it reads the database's version with `hmailserver --schema-version` (`required <n>`,
+then `database <n>`; exit 1 when the database's cannot be read, 2 with no `[Database]`) before it
+installs and again when the new version is not back, and puts the earlier version back only onto
+a database the step did not move ([[Upgrading Guide]], *If it goes wrong*).
 
 #### Rolling back
 
@@ -563,14 +721,18 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   nothing needs setting.
 - **What the live update installs.** It verifies every installer against its Sigstore
   bundle and the signers compiled into the server. 6.3.4 carries no bundle, so no
-  server's live update installs it (18.4c); the releases after it are to be signed by the
+  server's live update installs it (18.4c); the releases after it are signed by the
   project's GitLab CI, which a 6.3.4 server trusts beside the GitHub workflow that signed
-  every release up to 6.3.3 - at the project's present path, and at the path of the group
-  `hmailserver` it is to move to, where the certificate must carry the project's id. A server
+  every release up to 6.3.3 - 6.3.5 at the path the project began at, and 6.3.6 onwards at
+  the path of the group `hmailserver`, which the project moved to on 29 September 2026, where
+  the certificate must carry the project's id. A server
   that still has the three GitLab values `UpdateSigningIdentity`, `UpdateSigningIssuer` and
-  `UpdateSourceRepository` set to the GitLab signer's values, which let a server from 6.2.28 to
-  6.3.3 install a GitLab-signed release, trusts the present path alone and would refuse what
-  is signed after the move: clear them once the new version is running. No setting relaxes
+  `UpdateSourceRepository` set to the signer of the project's first path, which let a server
+  from 6.2.28 to 6.3.3 install a GitLab-signed release, trusts that path alone and refuses
+  6.3.6, which is signed at the group's path. Clear the three **before** the update - in the
+  Control Panel, with `DELETE /api/v1/settings/ini/<name>`, or on Linux with `hmailserver
+  --set-setting <name>=` - not in the file, which 6.3.4 and 6.3.5 put back. Once 6.3.6 runs,
+  the five trust keys are read from the file alone (18.4e). No setting relaxes
   the project's id for the group's path. Never point the three at the group's path on a
   server from 6.2.28 to 6.3.3, which checks no project id and would install whatever anyone
   who holds that path signs; once the project has moved, such a server is upgraded by hand

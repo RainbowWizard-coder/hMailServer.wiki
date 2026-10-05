@@ -4,12 +4,15 @@ Installing on Linux
 > **Released in 6.3.0, on 10 September 2026** - the first release in this server's history
 > to carry Linux packages, and the reason that number is 6.3 and not 6.2.29. From 6.3.0 to
 > 6.3.3 every release carried a `.deb`, an `.rpm` and an AppImage for x86-64
-> and AArch64, built by the tag's own GitHub workflow. **6.3.4, the
+> and AArch64, built by the tag's own GitHub workflow. **6.3.6, the
 > [latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest)
-> (27 September 2026, schema 6104), carries the x86-64 `.deb` and `.rpm` only**: it was
-> built by hand after GitHub's suspension, with no ARM machine to build on, and the tool the
-> AppImage is made with is published only on GitHub. For AArch64, or for an AppImage, take
-> 6.3.3's, or build from source as below.
+> (6 October 2026, schema 6108), carries the generic `.deb` and `.rpm` for x86-64 and AArch64,
+> a `.deb` for Debian 12 and 13 and Ubuntu 24.04 and an `.rpm` for Fedora 44 and 43, EL 10 and
+> 9, openSUSE Leap 16.0 and Tumbleweed, each for both architectures, and both AppImages**,
+> built by the tag's GitLab pipeline; the AArch64 files are cross-compiled and tested under
+> emulation. 6.3.4 and 6.3.5 carried the x86-64 `.deb` and `.rpm` only - built by hand after
+> GitHub's suspension, with no ARM machine to build on - so an AArch64 or AppImage
+> installation's last release before 6.3.6 is 6.3.3, and it upgrades to 6.3.6 by hand. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 >
 > hMailServer runs on Linux, on x86-64 and AArch64, since the work of 8 September 2026.
 > This page says exactly how far that goes: what is packaged, what is proven, what is not
@@ -79,9 +82,9 @@ On 8 September 2026, against a live PostgreSQL 18:
 | IMAP `SELECT INBOX` / `FETCH` | The same message, subject intact |
 
 The schema version in the first row is the one the binary of 8 September carried: 6.3.0
-and 6.3.1 shipped 6031, 6.3.2 6038, 6.3.3 6040 and 6.3.4 - the latest release - 6104
-([Changes Since 6.2.10](Changes-Since-6210) section 2), so a database created by 6.3.4 is
-stamped 6104.
+and 6.3.1 shipped 6031, 6.3.2 6038, 6.3.3 6040, 6.3.4 6104, 6.3.5 6105 and 6.3.6 - the latest
+release - 6108 ([Changes Since 6.2.10](Changes-Since-6210) section 2), so a database created
+by 6.3.6 is stamped 6108.
 
 Both architectures compile every one of the 496 core translation units (x86-64
 natively, AArch64 cross-compiled); the `.deb` was installed on a machine, created
@@ -99,16 +102,17 @@ What you get
 ------------
 
 For a tag `vX.Y.Z` the release page holds, beside the Windows installer, the artefacts
-below - every one of them for 6.3.0 to 6.3.3, and **only the two
-x86-64 packages for 6.3.4**:
+below - every one of them for 6.3.0 to 6.3.3 and from 6.3.6, and **only the two
+x86-64 packages for 6.3.4 and 6.3.5**:
 
-| Artefact | For | Name | In 6.3.4 |
+| Artefact | For | Name | In 6.3.6 |
 |---|---|---|---|
-| Debian package | Debian, Ubuntu and derivatives, x86-64 | `hmailserver_X.Y.Z_amd64.deb` | Yes: `hmailserver_6.3.4_amd64.deb` |
-| Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | No - [6.3.3's](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/hmailserver_arm64.deb) |
-| RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` | Yes: `hmailserver-6.3.4-1.x86_64.rpm` |
-| RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | No - [6.3.3's](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/hmailserver.aarch64.rpm) |
-| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | No - 6.3.3's, [x86-64](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/hMailServer-x86_64.AppImage) and [AArch64](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/hMailServer-aarch64.AppImage) |
+| Debian package | Debian, Ubuntu and derivatives, x86-64 | `hmailserver_X.Y.Z_amd64.deb` | Yes: `hmailserver_6.3.6_amd64.deb` (and in 6.3.4 and 6.3.5) |
+| Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | Yes: `hmailserver_6.3.6_arm64.deb` (6.3.4 and 6.3.5 had none; 6.3.3's was the last) |
+| RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` | Yes: `hmailserver-6.3.6-1.x86_64.rpm` (and in 6.3.4 and 6.3.5) |
+| RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | Yes: `hmailserver-6.3.6-1.aarch64.rpm` (6.3.4 and 6.3.5 had none) |
+| Distribution packages *(6.3.6)* | a `.deb` for Debian 12 and 13 and Ubuntu 24.04, an `.rpm` for Fedora 44 and 43, EL 10 and 9, openSUSE Leap 16.0 and Tumbleweed, each for x86-64 and AArch64 | the release page names each | Yes: eighteen, new in 6.3.6 |
+| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | Yes: `hMailServer-6.3.6-x86_64.AppImage` and `hMailServer-6.3.6-aarch64.AppImage` (6.3.4 and 6.3.5 had none; 6.3.3's were the last) |
 
 On GitLab the two x86-64 packages also have a version-less address that always fetches the
 latest release's file, `https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/`
@@ -118,11 +122,12 @@ date and has no pre-release flag, so the project's own download links,
 `/download/hmailserver.x86_64.rpm`, always lead to the newest stable release's file instead,
 never a pre-release's. The site has served HTTPS since 26 September 2026
 ([issue #30](https://gitlab.com/hmailserver/hmailserver/-/issues/30)), and on 27 September 2026
-both addresses led to 6.3.4's packages. The AArch64 packages and
-the AppImages have none while the latest release lacks them: the links in the table are
-6.3.3's own, `https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3/downloads/`
+both addresses led to 6.3.4's packages. Since 6.3.6 the AArch64 packages and
+the AppImages have the same: `https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/`
 followed by `hmailserver_arm64.deb`, `hmailserver.aarch64.rpm`,
-`hMailServer-x86_64.AppImage` or `hMailServer-aarch64.AppImage`. The server's own update
+`hMailServer-x86_64.AppImage` or `hMailServer-aarch64.AppImage` (the link paths carry no
+version), or the update site's `/download/` names; while 6.3.4 and 6.3.5 were the latest
+release, which lacked them, the links in the table were 6.3.3's own. The server's own update
 checker still looks for the versioned names above.
 
 Up to 6.3.3 each has a Sigstore `.cosign.bundle` beside it, signed by the same workflow that
@@ -152,6 +157,12 @@ The AppImage (`build-appimage.sh` makes one from a built tree, with linuxdeploy 
 AppImage plugin put in `build/.appimage-tools` by hand, since the script no longer downloads
 them from GitHub) is a try-it-out artefact for a daemon
 that is not meant to run out of a home directory, and is labelled as such on its way out.
+Since 6.3.6 the AppImage makes its `data`, `logs`, `temp`, `events` and `database` folders
+under `$HMAILSERVER_HOME` (by default `$XDG_DATA_HOME/hmailserver`, or
+`~/.local/share/hmailserver`) under umask 077 and sets them 0700 on every run, so that a tree
+an earlier AppImage made under the user's umask - 0755 under the usual 022, in a home other
+users may enter on many distributions - is closed too; its configuration is 0600 (the
+packages' folders were 0750 and their configuration 0640 already, below).
 
 Installing the package
 ----------------------
@@ -183,6 +194,8 @@ What the maintainer scripts do, so you know what to undo:
 | On upgrade | run `hmailserver --upgrade-database` as the service user (only if a database is configured), then `try-restart` the service if it was running |
 | On remove | stop and disable; **leave the mail store and the logs alone**, and say so |
 | On purge (`.deb`) | remove `/etc/hmailserver` as well; still leave the store |
+| Require *(6.3.6)* | `ca-certificates`, which apt and dnf install with the package. Every `.rpm` the project makes also requires `((glibc-gconv-extra(<arch>) or glibc-gconv-modules-extra(<arch>)) if (dnf and system-release))` and recommends the same pair: required where `dnf` is installed on Fedora or EL, whose release package provides `system-release` - there `dnf` installs them with the package, the live update's `dnf install` included - and only recommended elsewhere, because on openSUSE the live update installs with `rpm -Uvh`; zypper installs the recommendation unless `solver.onlyRequires` is on. On Fedora and EL a server without them whose `dnf` has no repository enabled (an unregistered RHEL, say) has the update refused, and stays on the earlier version, until `glibc-gconv-extra` is installed. The RPM spec, whose packages have no live update, requires its distribution's one by name; an AppImage runs on its host's glibc and cannot require a package - on Fedora, EL or openSUSE install it by hand. Without the converters the server reads and writes no text in a character set but Unicode's, US-ASCII, UTF-7, ISO-8859-1, ISO-8859-15 and Windows-1252 (BIG5, ISO-2022-JP, Windows-1251 and ISO-8859-2 came out empty), and from 6.3.6 it says so at its start and in `--check-config` (PackagesRpm.md, *The character sets*) |
+| Install *(6.3.6)* | `/usr/share/hmailserver/licenses/AGPL-3.0.txt` and a copyright file - `/usr/share/doc/hmailserver/copyright` from the `.deb`, `/usr/share/licenses/hmailserver/copyright` from the `.rpm`. Alpine Linux (musl; an APKBUILD and an OpenRC service) and Nix (a flake with a NixOS module) are supported from the tree (Alpine.md, Nix.md); the Debian source package and the RPM spec a distribution's maintainer starts from are SourcePackages.md |
 
 First start, step by step
 -------------------------
@@ -396,7 +409,7 @@ The server's command line
 |---|---|
 | `--config <file>` | The configuration file to read. Default: `hMailServer.ini` beside the executable, then `/etc/hmailserver/hMailServer.ini` |
 | `--foreground` | Run in the foreground and log to standard error as well as to the log directory. This is the default; the option exists so the unit file can say so |
-| `--check-config` | Read the configuration, report what it says, exit without opening a listener or the database |
+| `--check-config` | Read the configuration, report what it says, exit without opening a listener or the database. Since 6.3.6 it ends with a line `Character sets:` that says every character set the server converts text in - the code page table's 24 and the PST import's - converts here, or names those that do not, with the package that has them on Fedora, EL and openSUSE; a start with any missing writes the same to standard error and to the application log. A warning, not a refusal: it still exits 0 |
 | `--set-admin-password` | Read a new administrator password from standard input (echo off), hash it with PBKDF2, write it to the configuration, exit |
 | `--create-database` | Create the database `[Database]` names on the server it names, and run the create script for its type |
 | `--upgrade-database` | Run every upgrade script from the database's version to this build's, in order. Refuses a database from a newer build; stops rather than loops if a script runs and the version does not move |
@@ -406,7 +419,7 @@ The server's command line
 | `--apply-profile NAME [--confirm] [--once] [--if-new]`, `--revert-profile` | *Since 6.3.4.* Apply one of the four setting profiles, or put back what the last one changed ([[Profiles and Environment]]). `--confirm` is needed where an entry closes a listener, trusts an address range, weakens a check or shortens a window; `--if-new` does nothing on a server with ten accounts or more. Run with the server stopped, as the service user |
 | `--apply-new-install-defaults [--if-marked [<file>]]` | *Since 6.3.4.* The secure defaults of a new installation, above. Only to a database `--create-database` marked, still as the create script left it; exit 5 and nothing changed otherwise. Run as the service user, with the server stopped |
 | `--sample-domain create`, `--sample-domain remove` | *Since 6.3.4.* Make, or take away again, the throwaway `example.test` with three mailboxes, a list, a rule and eight delivered messages ([[Your First Domain and Mailbox]]). Remove it before the server takes real mail: its password is in the documentation |
-| `--measure-store`, `--compress-store [--decompress]`, `--recount-store` | *Since 6.3.4.* What compressing the message store and holding its large parts once would save, and the rewrite either way, with the server stopped ([MessageStore.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MessageStore.md)) |
+| `--measure-store`, `--compress-store [--decompress]`, `--recount-store` | *Since 6.3.4.* What compressing the message store and holding its large parts once would save, and the rewrite either way, with the server stopped ([MessageStore.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/MessageStore.md)). *Since 6.3.6*, run as root, a store command, an object-store copy, `--sample-domain`, a profile or `--apply-environment` becomes the service's account - the data directory's owner, with its groups - before it opens anything, and refuses (exit 2) a data directory that cannot be examined, or whose way is not root's and its owner's alone. Over a data directory that belongs to root - a service run as root, as a source build or a container without `User=` has it - it runs on as root, and says so on standard error, where the data directory and every folder under it, the log, temporary, event and database folders and every folder under them, every folder a link in them leads to, the configuration that names them, and the ways to all of them are root's alone (each folder root's and written by no other account, no default access control list giving another account a write, each link root's); it then makes what it makes with every other account's write taken away, whatever the umask. Otherwise it refuses (exit 2), naming the first folder, file or link another account owns or may write - a log directory below Ubuntu's `/var/log`, which the `syslog` group may write, among them - and what to do: give it to root and take the other accounts' write from it (`chown root:root`, `chmod go-w`, `setfacl -bk`), name folders that are root's alone in the configuration, or give the data directory to the service's account, as the package does. Every other command line run as root (`--set-setting`, the stored-secrets verbs, `--create-database`, `--upgrade-database` and the rest) writes nothing to the log directory; what it did is on its own output and a report goes to standard error ([[The Service Account]], *On Linux, a command run as root*). The package's layout - data and logs the `hmailserver` account's, below folders only root writes - is the first case and is unchanged |
 | `--encrypt-store`, `--decrypt-store` | *Since 6.3.4.* Encrypt, or decrypt with the domain's recovery passphrase, what a mailbox encrypted at rest stored before it was switched on ([[Encryption and Certificates]]) |
 | `--copy-store-to-object-storage`, `--copy-store-from-object-storage` | *Since 6.3.4.* Copy the message store into the object store the settings name, or back, each file verified and a stopped run resumed ([ObjectStorage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)) |
 | `--verify-update <file>` | *Since 6.3.4.* Check a downloaded package or AppImage against the Sigstore bundle beside it, the way the server does before applying one; exit 0 when a signer the server trusts made it |
@@ -424,8 +437,10 @@ From the package's install rules:
 
 ```
 /usr/bin/hmailserver                          the server; one file
-/usr/bin/tlds.txt, /usr/bin/dh2048.pem        read from beside the binary; the second is
-                                              required by every TLS context
+/usr/bin/dh2048.pem                           read from beside the binary; required by
+                                              every TLS context (tlds.txt is gone since
+                                              6.3.6: the Public Suffix List is compiled
+                                              in, and apt and dnf remove the old file)
 /usr/share/hmailserver/DBScripts/*.sql        schema creation and upgrade scripts
 /usr/lib/systemd/system/hmailserver.service   the unit
 /etc/hmailserver/hMailServer.ini              the configuration (a conffile: an upgrade
@@ -535,9 +550,12 @@ Logs and the journal
 --------------------
 
 The server's own logs are in `/var/log/hmailserver`, in the same format as on
-Windows ([[Troubleshooting]] reads them), and the files the server marks with a
-byte-order mark - the backup and event logs, Sieve scripts, the backup index -
-are UTF-16LE on both platforms, so a file written on one reads on the other.
+Windows ([[Troubleshooting]] reads them). Sieve scripts and the backup index, which the
+server marks with a byte-order mark, are UTF-16LE on both platforms, so a file written on
+one reads on the other. The backup and event logs are UTF-8 on Linux since 6.3.6, as the
+application and error logs are - the server converts `hmailserver_backup.log` and
+`hmailserver_events.log` in place the first time it opens each, and logrotate's earlier
+copies stay UTF-16LE - and UTF-16LE on Windows.
 A memory-safety fault is recorded in `/var/log/hmailserver/crash-oracle.log`
 (one line: signal, address, thread, event number), after which the process dies
 by the signal it caught and the kernel's core-dump policy applies; the unit
@@ -611,6 +629,34 @@ and the Control Deck shows. A refused request is explained in
 nothing into the service user's directory while a process of theirs may still be
 running.
 
+Since 6.3.6 the unit the helper stops and, for an AppImage, the image that verifies
+the new one come from its own command line (`--unit`, `--image`), never from the
+request; after the stop it checks that the unit is down and that nothing of the
+service account still runs, and it verifies, reads and installs only copies of the
+package and the rollback image that it made after the stop under `/var/tmp`. Before
+installing it reads the database's schema with `hmailserver --schema-version` - where
+systemd runs the machine, in the unit's own sandbox, as the unit's `User=`; where
+systemd will not, the version is not read, never outside the sandbox - and puts the
+earlier version back only onto the database it left ([[Upgrading Guide]], *On Linux
+the live update holds to the same rule*). A server under a unit of another name
+needs `--unit` in a drop-in for `hmailserver-update.service`; an AppImage under the
+path unit needs `--image` there and 6.3.6's script copied to `/usr/lib/hmailserver/`.
+`apt-get` runs quietly. The helper opens the Updates directory, and makes and opens
+its log and its outcome, while the server is confirmed stopped, gives them to the
+service account through the open files before it starts the server, writes them
+through those files alone, and renames each into place through the open directory,
+which replaces a symbolic link and never follows it; 6.3.4 and 6.3.5 wrote, `chown`ed
+and renamed them by name after the restart. **The update to 6.3.6 is applied by the
+helper of the version it replaces**, so install 6.3.6 with the package manager, or
+`systemctl disable --now hmailserver-update.path` until then (item 24 of 6.3.6's
+"What changes on upgrade").
+
+A request the helper refuses before it stops anything - an AppImage under the path
+unit with no `--image`, a line that fails a check - no longer leaves the server
+refusing connections for ten minutes: since 6.3.6 the server asks systemd about the
+helper's unit every five seconds and leaves the drain once it has ended with no
+outcome written (`HM7151`, naming the unit and its exit status).
+
 Check that the machine can do it at all with
 
 ```sh
@@ -630,7 +676,7 @@ In a container
 > In the tree since 11 September 2026; the release workflow on GitHub pushed the image to
 > `ghcr.io/progressiverobot/hmailserver` from 6.3.2, which has answered 404 since GitHub became
 > unavailable on 18 September 2026. The Compose file and the chart now name
-> `registry.gitlab.com/progressiverobot/hmailserver`, the project's GitLab container registry,
+> `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container registry,
 > which is switched on and holds no image yet, so for now the image is built from the release's
 > `.deb` ([[Running in a Container]]).
 
@@ -688,6 +734,17 @@ cloud firewall or a router. And before turning either on, list the addresses you
 administer from in `AutoBanNeverBan`: a ban that reaches the firewall locks that
 address out of every mail port on the machine, not just out of one connection.
 
+*Since 6.3.6* what the auto-ban put below the server is lifted after a stop too. At every
+start and reinitialise, before the first listener opens, the packaged hook is told `reset`
+and then every ban in force - wherever it is installed, whether `AutoBanFirewall` is on or
+off - and again when `AutoBanFirewall` is switched off; its `iptables` calls wait for the
+xtables lock. `AutoBanCommand`'s account is kept in `autoban-command.ledger` in the temp
+folder, under the SHA-256 of the command line and never its text, and at a start the command
+is told `unban` for each address it was left holding that is not banned now; a command
+replaced or cleared is never run again, and the addresses it was told to ban and not to
+un-ban are named in the error log (`HM6523`). A command that starts the server short of its
+listeners (`--sample-domain`, `--apply-environment`, `--apply-profile`) does none of this.
+
 What is not there yet
 ---------------------
 
@@ -697,7 +754,7 @@ section, which is where the current state lives.
 | Gap | What it means for you |
 |---|---|
 | **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error`, on GitHub Actions until GitHub became unavailable to the project on 18 September 2026; since 25 September 2026 `.gitlab-ci.yml` gives it a job, `linux-suite`, written to run it whole on the project's own runner for `master`, `batch*` branches and release tags, which had not yet run when ContinuousIntegration.md was written. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,811 tests in 6.3.4 (2,302 in 6.3.3) |
-| **AArch64 on hardware, and in 6.3.4** | CI built and installed the packages on an ARM runner until GitHub became unavailable on 18 September 2026; nobody has installed one on ARM hardware by hand yet, and 6.3.4 has no AArch64 package or AppImage at all |
+| **AArch64 on hardware** | CI built and installed the packages on an ARM runner until GitHub became unavailable on 18 September 2026; 6.3.4 and 6.3.5 had no AArch64 package or AppImage at all; 6.3.6 carries them again, cross-compiled and tested under emulation on the project's own runners, and nobody has installed one on ARM hardware by hand yet |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |
 

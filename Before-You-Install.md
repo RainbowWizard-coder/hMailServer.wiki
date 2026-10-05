@@ -6,13 +6,14 @@
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. The
-> Linux, container, service-account, secure-defaults and first-hour notes describe 6.3.4, the
-> latest release (27 September 2026, schema 6104), checked against master 92b8f9f63
-> (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e).
+> Linux, container, service-account, secure-defaults and first-hour notes describe 6.3.4 (27 September 2026, schema 6104), checked against master 92b8f9f63
+> (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e). Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 > **Not Windows?** Since 6.3.0 the server itself also runs on **Linux**, on x86-64 and
-> AArch64, and as a **container** built from the `.deb`. 6.3.4 carries the x86-64 `.deb`
-> and `.rpm` only; the AArch64 packages and the AppImages are 6.3.3's
+> AArch64, and as a **container** built from the `.deb`. 6.3.6 carries the x64 and
+> ARM64 (preview) Windows installers, the `.deb` and `.rpm` for x86-64 and AArch64, each
+> supported distribution release's own package, both AppImages, the source tarball and the
+> Helm chart; 6.3.4 and 6.3.5 carried the x86-64 `.deb` and `.rpm` only
 > ([[Installing on Linux]] has the links). Everything on this page about DNS, the IP address,
 > port 25, the PTR record and the host name applies unchanged; section 3.1 and the
 > built-in database do not. A Linux server keeps its data in **PostgreSQL or MariaDB**
@@ -231,7 +232,7 @@ for the host, database name and credentials.
 | **Built-in (SQL Server Compact 4.0 SP1)** | `MSSQLCE` | Getting started; small installations | `SSCERuntime_x64-ENU.msi`, installed by setup | Nothing. This is the default |
 | **MySQL / MariaDB** | `MYSQL` | Most production use | MariaDB Connector/C 3.4.9 as `Bin\libmysql.dll`, plus its authentication plugins under `Bin\plugin\` | A reachable server - MySQL 5.7.9 or MariaDB 10.2.2 or later, since every table is `utf8mb4` from 6.3.4 - an empty database, and a user that may create tables |
 | **Microsoft SQL Server** | `MSSQL` | Windows shops that already run it | Nothing — uses the OS's own data stack | The same, including Express edition |
-| **PostgreSQL** | `PostgreSQL` | Larger installations | `libpq` from PostgreSQL 18.3 | The same |
+| **PostgreSQL** | `PostgreSQL` | Larger installations | `libpq` from PostgreSQL 18.6 since 6.3.6 (18.3 up to 6.3.5) | The same |
 
 (Type strings from `IniFileSettings.cpp:129-136`; bundled clients from
 `installation/section_files_common.iss` and `section_files_64.iss`. Versions cross-checked
@@ -331,7 +332,7 @@ button that makes a throwaway `example.test` domain to learn on
 ### Pre-flight checklist
 
 - [ ] Windows machine, 64-bit, build 14393 or newer, always on - or a Linux machine on
-      x86-64 (AArch64 from 6.3.3's packages or a build of your own) with PostgreSQL or
+      x86-64 or AArch64 (6.3.6 carries both; 6.3.4 and 6.3.5 had x86-64 only) with PostgreSQL or
       MariaDB to hand ([[Installing on Linux]])
 - [ ] Administrator access to the machine
 - [ ] Domain name with DNS access

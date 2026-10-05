@@ -258,7 +258,7 @@ flowchart LR
 | **Prometheus** | The metrics format the metrics listener exposes | **MetricsServerPort**, 0 (off) by default |
 | **OpenTelemetry / OTLP** | The vendor-neutral protocol for exporting traces, metrics and logs | **OtelEndpoint**; a no-op until set |
 | **Event script** | A VBScript or JScript handler (Windows), or since 6.3.4 a JavaScript one (Linux, in the QuickJS engine), run at a named point in delivery (`OnDeliveryStart`, `OnDeliverMessage`, …) | Maintenance → Event scripts; [[The COM API and Scripting]] 23.6 |
-| **QuickJS** | Fabrice Bellard's small JavaScript engine, embedded in the server | 6.3.4: release 2025-04-26, vendored as source under `Server/quickjs`, running event scripts on Linux with no file, process or network access |
+| **QuickJS** | Fabrice Bellard's small JavaScript engine, embedded in the server | 6.3.4: release 2025-04-26, vendored as source under `Server/quickjs`, running event scripts on Linux with no file, process or network access; 6.3.6: release 2026-06-04, ES2025 |
 | **Sealed secret** | A secret stored in the database encrypted under a key that is not in the database, so a copy of the database does not give it away | 6.3.4 (schema 6103): an account's TOTP secret and ten `[Settings]` secrets, as `HMK1:<key id>:<base64>` (AES-256-GCM); off after an upgrade until a stored-secrets key is made. [SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md) |
 | **Stored-secrets key** | The installation's key the sealed secrets are sealed under, held by every server that shares the database | 6.3.4: `[Security] StoredSecretsKey` in each server's `hMailServer.ini` under DPAPI or the Linux key file, never in the database or a backup; `--create-stored-secrets-key`, `--export-`, `--import-`, `--forget-sealed-secrets` |
 | **Virtual service account** | A Windows service identity made from the service's name, with no password and only the rights it is granted | 6.3.4: a new installation runs as `NT SERVICE\hMailServer`, an upgrade keeps its account; `hMailServer.exe /GrantServiceAccess`. [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md) |
@@ -281,6 +281,6 @@ flowchart LR
 
 ---
 
-*hMailServer 6.3.4, the latest release (27 September 2026) — maintained by Christopher Holloway / Progressive Robot Ltd.
+*hMailServer 6.3.6, the latest release (6 October 2026) — maintained by Christopher Holloway / Progressive Robot Ltd.
 Licensed under AGPL-3.0. Source and issue tracker:
 <https://gitlab.com/hmailserver/hmailserver>*

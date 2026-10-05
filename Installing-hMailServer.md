@@ -8,7 +8,10 @@
 > [[Settings Reference]], which is generated from the code, the reference is right. The
 > profile page, the service-account page, the secure defaults of a new installation, the
 > stored-secrets key, the first-hour checklist and the upgrade notes were checked against
-> 6.3.4, the latest release (27 September 2026, schema 6104), in its installer script at
+> 6.3.4 (27 September 2026, schema 6104) - and on 5 October 2026 against 6.3.6, the latest
+> release (6 October 2026, schema 6108), for what 6.3.6 changes on this page: the folders made
+> private, the exit codes, the grant through a junction, the SQL Server login, a new installation
+> with no window - in 6.3.4's installer script at
 > master 92b8f9f63, and the administrator password's hand-off, the download links and the
 > checks of a download against the tag v6.3.4 (51e2dbda0), the release.
 
@@ -22,8 +25,8 @@ Work through [[Before You Install]] first.
 ### 4.1 Download
 
 Get `hMailServer-6.3.4-x64.exe` from the
-[latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest) - 6.3.4, published on
-27 September 2026 - or by the link that always fetches the latest installer:
+[latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest) - 6.3.6, published on
+6 October 2026 - or by the link that always fetches the latest installer:
 <https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
 GitLab picks that release by date and has no pre-release flag, so the project's own download link,
 <https://updates.progressiverobot.com/download/hMailServer-x64.exe>, always leads to the newest stable
@@ -341,7 +344,7 @@ them.
 |---|---|---|---|
 | 1 | Install the .NET 10 Desktop Runtime | `windowsdesktop-runtime-10.0-win-x64.exe /install /quiet /norestart`, only when `DotNetDesktopMissing()` says the shared framework has no `Microsoft.WindowsDesktop.App\10.*` directory. Since 6.3.4 the runtime the installer carries is pinned to 10.0.12 by version and SHA-512 | Error dialog naming the exit code, and pointing at the download page and `DBSetupQuick.exe`. Exit codes `0`, `3010` (reboot required) and `1638` (a newer build already present) are all treated as success |
 | 2 | Initialise the database backend | `msiexec /I "{tmp}\SSCERuntime_x64-ENU.msi" /quiet /norestart`, only for a fresh built-in install or an upgrade already on `MSSQLCE` | Error dialog; **step 4 is then skipped entirely**, because the tools cannot possibly succeed without it |
-| 3 | Create the hMailServer service | `hMailServer.exe --service-account <choice> /Register`, then `sc failure` and `sc description`. A service to be moved to `NT SERVICE\hMailServer` is registered as LocalSystem here and moved after step 4; one that already runs as an account of its own is granted its folders again (`/GrantServiceAccess`) | Error dialog naming the exit code; step 5 is skipped |
+| 3 | Create the hMailServer service | `hMailServer.exe --service-account <choice> /Register`, then `sc failure` and `sc description`. A service to be moved to `NT SERVICE\hMailServer` is registered as LocalSystem here and moved after step 4; one that already runs as an account of its own is granted its folders again (`/GrantServiceAccess` - since 6.3.6 through a junction or mount point the administrators alone control, which up to 6.3.5 failed the upgrade; and one that cannot read the database says `NOT READ` and ends in 7 unless an administrator confirmed, a silent move then waiting and Setup saying what to run). Then, since 6.3.6, at every installation and upgrade and whatever account the service runs as, `hMailServer.exe /ProtectFolders`, before the service is granted its folders again and before the database step, so that the database it makes and the logs the service starts are made inside folders already private (the progress page says *Making the program's data, log and database folders private...*; on a large message store the first time takes a few minutes; the progress bar still counts six) | Error dialog naming the exit code; step 5 is skipped. A `/ProtectFolders` that does not end in 0 is said in a message, with the command to run again, and in the setup log; the installation goes on, and what it could not change is as it was |
 | 3a | Set the administrator password *(since 6.3.4)* | `hMailServer.exe --set-admin-password`, with the password in the installer's environment (`HM_ADMIN_PASSWORD`), never on a command line; the server writes it as PBKDF2. Only when a password was collected and the file has none | The installer says so and the install **fails**; the server is left with no administrator password until one is set on *Administrative access* |
 | 4 | Create or upgrade the database | `DBSetupQuick.exe` for the built-in engine or an existing configuration, `DBSetup.exe` when an external engine is being chosen for the first time. `/silent` is forwarded, and since 6.3.4 the password - or the live update's token, as `token:<hex>` - reaches the tool in its environment, `HM_ADMIN_PASSWORD`, emptied as soon as it has finished, and DBSetupQuick hands it to `DBUpdater.exe` the same way; until then it was `password:<value>` on their command lines, unquoted, and a password with a space, a double quote or backslashes before one failed this step with exit code 3 | Error dialog naming the exit code, and the install **fails** |
 | 4a | Secure a new installation *(since 6.3.4)* | `hMailServer.exe --apply-new-install-defaults`, on a database this installation created: a self-signed certificate, STARTTLS on 25, 587, 110 and 143, and TLS required for authentication on the Internet IP range ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md)) | Said in a message box, and logged - except an exit 5 after `DBSetup.exe`, a database it attached rather than created, which is only logged; the installation succeeds either way, and the setup checklist says what is left |
@@ -638,12 +641,50 @@ folder's own `Data`, `Logs`, `Temp` and `Database`, Read on its other folders, M
 names elsewhere - a data or backup folder, a certificate folder - only once an administrator
 approves it (`hMailServer.exe --confirm /GrantServiceAccess`, or the Control Panel's
 *Windows service account* card under *Server limits & expert settings*). What only
-LocalSystem could do is refused with a sentence: the live update's apply (an administrator
-installs the verified installer from the release page), the auto-ban's Windows Firewall
-rules (`AutoBanFirewall`, HM7460) and `Utilities.MakeDependent`. SQL Server reached with
-integrated authentication on the same machine needs a login for `NT SERVICE\hMailServer`
-before the move. [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md) has the
-whole table, and how to move back.
+LocalSystem could do is refused with a sentence: the live update's apply (since 6.3.6 *Install
+update* in the Control Panel on the server installs it with one Windows prompt; on 6.3.4 and
+6.3.5 an administrator installed the verified installer from the release page), the auto-ban's
+Windows Firewall rules (`AutoBanFirewall`, HM7460) and `Utilities.MakeDependent`. SQL Server
+reached with integrated authentication on the same machine needs a login for
+`NT SERVICE\hMailServer` before the move: since 6.3.6 a new installation's installer makes it
+(`hMailServer.exe --grant-database-login` - a login, a database user and `db_owner` on a SQL
+Server on this computer; none on another computer, and none in a database with DDL triggers of
+its own), and where it cannot, on a database Setup has just created, the service stays on
+LocalSystem, the message gives the four statements and the `sqlcmd` line, and Setup exits
+**10**; every moved service is then held to opening its database as the virtual account, and
+moved back with exit 10 or 11 if it cannot ([[The Service Account]], *Its login on SQL
+Server*). [[The Service Account]] has the whole table, and how to move back.
+
+**Since 6.3.6, whatever account the service runs as**, the program folder's own `Data`, `Logs`,
+`Temp`, `Database` and `Events` and `Bin\hMailServer.INI` are private: SYSTEM and the
+Administrators with full control; the service with what its grant gave it - Modify on the four
+data folders, Read on `Events` - where it runs as anything but LocalSystem; and the service's
+Read on `hMailServer.INI` under every account. Up to 6.3.5 they kept what `Program Files` hands
+down, `BUILTIN\Users`' Read among it ([[Security Hardening]] §17.3, *Who else on the computer
+may read the mail*). The grant also goes through a link the administrators alone control -
+owned by `BUILTIN\Administrators`, `SYSTEM` or `TrustedInstaller`, and nobody else may change
+it or remove it - the path it holds held from that volume's root, every link on it asked about,
+on a fixed local drive; the grant is written on the folder the link leads to; any other link is
+still refused, the message naming who may change it or who owns it (`icacls <link> /setowner
+*S-1-5-32-544 /L` and `icacls <link> /inheritance:r /grant:r *S-1-5-32-544:(F) *S-1-5-18:(F)
+*S-1-5-32-545:(RX) /L` give a link to the administrators alone).
+
+**A new installation, since 6.3.6.** One whose database step did not complete leaves the mark
+`NewInstallationPending` (and `NewInstallationProfile`) under
+`HKEY_LOCAL_MACHINE\SOFTWARE\hMailServer`; Setup run again, or `DBSetup.exe` (its wizard, or
+`/unattended` run elevated), finishes it as a new installation - secure defaults, profile,
+stored-secrets key, the move to the virtual account. One whose administrator cannot open the
+database gets its secure defaults from the service itself, started with `sc start hMailServer
+--apply-new-install-defaults` (Setup and DBSetup do it) before its listeners start, and its
+stored-secrets key when the service runs as LocalSystem, which may write `hMailServer.ini`;
+`HM7498` (the key), `HM7510` and `HM7511` (the defaults) name what it could not do, and the
+setup checklist shows the outcome. Both installers take an external database on the command
+line (`/dbtype=`, `/dbhost=`, `/dbport=`, `/dbname=`, `/dbuser=`, `/dbpasswordfile=`,
+`/createdatabase=`, `/dbservice=`) or in `HM_DB_*`; the ARM64 installer refuses a silent new
+installation given no database (this path has not been run against a server by a pipeline; the
+smoke test's `--database` run is made by hand). An older database named with
+`/createdatabase=0` is no longer reported as "too old" while it is upgraded, and
+`DBSetupQuick.exe` exits 4 when it cannot reach the service, having changed nothing.
 
 ### 4.7 What an upgrade does differently
 

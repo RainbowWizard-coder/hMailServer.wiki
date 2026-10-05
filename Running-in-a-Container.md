@@ -7,7 +7,7 @@ Running in a Container
 > registry belongs to the project's GitHub organisation, which has been unavailable to
 > the project since 18 September 2026, so this wiki cannot say whether an image can
 > still be pulled from it. The Compose file and the chart in the tree now name
-> `registry.gitlab.com/progressiverobot/hmailserver`, the project's GitLab container
+> `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container
 > registry, which is switched on and **holds no image yet**: GitLab CI's `linux-image` job
 > builds the image without pushing it, and publishing it is the release chain's work still
 > to do. The x86-64 `.deb` the image is made from is on every GitLab release, 6.3.4's included
@@ -18,7 +18,7 @@ Running in a Container
 > wherever this page, the Compose file and the chart say `registry.gitlab.com/...` or `ghcr.io/...`.
 
 The Linux server ([[Installing on Linux]]) as a container image:
-`registry.gitlab.com/progressiverobot/hmailserver:<version>` as the Compose file and the chart
+`registry.gitlab.com/hmailserver/hmailserver:<version>` as the Compose file and the chart
 name it (`ghcr.io/progressiverobot/hmailserver:<version>` as the release workflow on GitHub named it),
 and `:latest` for a stable release only, so `latest` never points at an alpha. It is
 the x86-64 `.deb` the release's workflow built, installed on Ubuntu 24.04 (the distribution release the
@@ -188,22 +188,35 @@ First start, with Compose
 > one below in two deliberate ways: the two passwords are Compose **secrets** read
 > from files rather than environment variables, and the REST certificate and key are
 > mounted in. Use it; the version below is kept because it is the shortest thing that
-> starts.
+> starts. Since 6.3.6 the packaging file's database is **PostgreSQL 18**, with the data volume
+> mounted at `/var/lib/postgresql` (not `/var/lib/postgresql/data`), as below; PostgreSQL 18
+> does not open 16's data, so a deployment made from an earlier copy moves it once with a dump
+> and a load ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContainerImage.md),
+> *PostgreSQL 16 to 18, in the Compose file*); one that keeps its own copy of the file keeps
+> PostgreSQL 16. The image is published at `registry.gitlab.com/hmailserver/hmailserver:6.3.6`
+> (also `6.3` and `latest`), one index over linux/amd64 and linux/arm64, signed with cosign as the
+> tag's pipeline (`cosign verify --certificate-identity
+> https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.6
+> --certificate-oidc-issuer https://gitlab.com ...`, ContainerImage.md, *Checking an image*). In
+> the container the update check names the image to pull and installs nothing
+> (`HM_INSTALL_KIND=container`); `HM_DB_WAIT_SECONDS` (0 to 999999, default 0) waits for the
+> database; the entrypoint refuses (exit 64) an `HM_DB_*` value with a control character, outer
+> white space or quotation marks around it.
 
 ```yaml
 services:
   db:
-    image: postgres:16
+    image: postgres:18
     environment:
       POSTGRES_USER: hmailserver
       POSTGRES_PASSWORD: change-me
       POSTGRES_DB: postgres
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     restart: unless-stopped
 
   mail:
-    image: registry.gitlab.com/progressiverobot/hmailserver:6.3.4
+    image: registry.gitlab.com/hmailserver/hmailserver:6.3.6
     depends_on:
       - db
     environment:
@@ -432,5 +445,5 @@ The Dockerfile copies `packages/hmailserver_*_amd64.deb` (the `HM_DEB` build arg
 names another path) and pins its Ubuntu base by digest. A 6.3.3 package carries a Sigstore
 bundle to check it against before you build, as [[Installing on Linux]] describes; 6.3.4's
 carries none. Then use `hmailserver:6.3.4` wherever this page, the Compose file or the chart's
-`image.repository` names `registry.gitlab.com/progressiverobot/hmailserver`. The image is x86-64
+`image.repository` names `registry.gitlab.com/hmailserver/hmailserver`. The image is x86-64
 only: the Dockerfile takes the amd64 package.
