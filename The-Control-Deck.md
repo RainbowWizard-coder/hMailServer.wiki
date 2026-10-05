@@ -2,8 +2,7 @@
 
 > Written on 24 September 2026 from the root README's *Administration* section,
 > `hmailserver/docs/DeckParity.md` (the census a checker regenerates from the sources) and the
-> operator documents it names, and brought up to **6.3.4, the latest release (27 September 2026,
-> schema 6104)**, on 26 September 2026. What is marked *since 6.3.4* is in 6.3.4 and not in 6.3.3.
+> operator documents it names, and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026. What is marked *since 6.3.4* is in 6.3.4 and not in 6.3.3. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.5's quarantine view - the HELO column, the grouping and its own Yes or No - is not yet written in.
 
 The **Control Deck** is the browser administration page: the front end of the REST API, served
 at `/` by the same listener as the webmail. On Linux, where there is no Control Panel and no
@@ -143,7 +142,7 @@ The first hour
 --------------
 
 *Since 6.3.4.* The **Checklist** view is the server's own
-judgement of what a new server still needs - twelve items - each `done`, `action needed`,
+judgement of what a new server still needs - thirteen items since 6.3.6, *No password on port 25* the new one; twelve before - each `done`, `action needed`,
 `cannot tell` or `not needed`, with a sentence saying what it found:
 
 | Item | Done when |
@@ -191,6 +190,16 @@ What it does not do
   among the Deck's.
 - **No API key signs in to it**, and it does not store the administrator password in the
   browser.
+- **Since 6.3.6**: the page is served under a script policy that names the SHA-256 of its one
+  inline script, with Trusted Types, `X-Frame-Options` and `Cross-Origin-Opener-Policy`, so a
+  proxy in front of the server must pass it through unchanged (6.2.28 to 6.3.5 allowed any
+  inline script on the page); an address the server hands it is drawn as a link only when it
+  is http or https; a single sign-on error is shown only in a tab that started a sign-in in
+  the last hour, and the pending half of a sign-in is carried by the browser, sealed; a
+  translation that is not text is left out; the Update page shows a sentence where its
+  Install button stood when the service runs as `NT SERVICE\hMailServer`; the Lists view has
+  the never-ban list by reverse name, and the Ports view each SMTP listener's *SMTP
+  authentication*; the quarantine's HELO column and grouping arrived in 6.3.5.
 
 **See also:** [[The Control Panel]] · [[The REST API]] · [[Command Line]] · [[APIs Reference]] ·
 [[Installing on Linux]]

@@ -1,6 +1,6 @@
 # Ports Reference
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. It was brought up to 6.3.4, the latest release (27 September 2026, schema 6104), from `92b8f9f63`, before the last batch the release carries: the SNMP agent, the one listener 6.3.4 adds (section 4.6); the four listeners a new installation now gets with STARTTLS (section 3.1); and the outbound connections of the features 6.3.4 adds (section 6). The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. It was brought up to 6.3.4 (27 September 2026, schema 6104), from `92b8f9f63`, before the last batch the release carries: the SNMP agent, the one listener 6.3.4 adds (section 4.6); the four listeners a new installation now gets with STARTTLS (section 3.1); and the outbound connections of the features 6.3.4 adds (section 6). The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 Every socket hMailServer can open, and every socket it can open *towards* something else.
@@ -129,6 +129,7 @@ API, so they never change meaning between versions.
 | Connection security | `portconnectionsecurity` | 0 = None, 1 = SSL/TLS (implicit), 2 = STARTTLS optional, 3 = STARTTLS required |
 | Certificate | `portsslcertificateid` | The SSL certificate row to present; 0 = none |
 | Client certificates | `portclientcertificatepolicy` | 0 = off, 1 = request, 2 = require |
+| SMTP authentication *(6.3.6, schema 6108)* | `portsmtpauth` | 0 = On, 1 = Off, 2 = Honeypot, as COM `TCPIPPort.SMTPAuthentication` (hMailServer.idl, id 12) and REST `smtp_authentication`; only On on a POP3 or IMAP port |
 
 ![The TCP/IP port dialog: protocol, IP address, port number, connection security and certificate](images/cp-tcpip-port-dialog.png)
 
@@ -211,7 +212,7 @@ listener, *request* only logs.
 
 | Setting | Where | Default | What it does |
 |---|---|---|---|
-| `DisableAUTHList` | `hMailServer.INI`, `[Settings]` | empty | Comma-separated list of local port numbers on which SMTP `AUTH` is neither advertised nor accepted. Use it to keep authentication off port 25. |
+| `DisableAUTHList` | `hMailServer.INI`, `[Settings]` | empty | Comma-separated list of local port numbers on which SMTP `AUTH` is neither advertised nor accepted. Use it to keep authentication off port 25. **Since 6.3.6 each SMTP listener also has its own *SMTP authentication*** (the port dialog, `smtp_authentication` over REST, `portsmtpauth`): **On** (as before), **Off** (`AUTH` not offered) or **Honeypot** (offered exactly as On). On Off and Honeypot an `AUTH` is answered `502 5.5.1 AUTH not permitted on this port.` without the account being looked up, and the first `AUTH` of a session bans the address for `AutoBanMinutes` (never this computer, a never-ban address or name, or an authenticated session). A new installation's port 25 is a Honeypot and 587 On; an upgraded server's listeners stay On, and the setup checklist's *No password on port 25* says so. `DisableAUTHList` still applies to an On listener alone (`504 Authentication not enabled.`, no ban) ([SmtpAuthOnDeliveryPorts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SmtpAuthOnDeliveryPorts.md)). |
 | `SMTPProxyProtocolEnabled` / `SMTPProxyProtocolTrustedIPs` | `hMailServer.INI` | `0` / empty | Accept a HAProxy PROXY header from a listed peer, so the session behaves as if the real client had connected. A `PROXY` line from an *untrusted* peer closes the connection without a reply. |
 | `SMTPXClientEnabled` / `SMTPXClientTrustedIPs` | `hMailServer.INI` | `0` / empty | The Postfix `XCLIENT` verb, same purpose. Advertised only to a trusted peer, decided against the real TCP address; anyone else never learns the verb exists. |
 | `SMTPDMinTimeout` / `SMTPDMaxTimeout` | `hMailServer.INI` | `10` / `1800` seconds | Idle timeout for an inbound SMTP session, scaled down towards the minimum as load rises. |
@@ -241,11 +242,16 @@ this table because its settings are `hm_settings` rows, not `[Settings]` keys.
 | Feature | Port key | Default | Bind key | Bind default | TLS | Refuses to start when… |
 |---|---|---|---|---|---|---|
 | Metrics + health probes | `MetricsServerPort` | `0` (off) | `MetricsServerBindAddress` | `127.0.0.1` | `MetricsServerCertificateFile` + `MetricsServerPrivateKeyFile`; plain HTTP otherwise | — |
-| REST API + `/portal` | `RestApiPort` | `0` (off) | `RestApiBindAddress` | `127.0.0.1` | `RestApiCertificateFile` + `RestApiPrivateKeyFile`, falling back to the ACME `fullchain.pem`/`privkey.pem` | the administrator password is not set; **or** no certificate is configured and the bind address is not `127.0.0.1`, `localhost` or `::1` |
-| Public web services | `WebServicesHttpPort`, `WebServicesHttpsPort` | `0`, `0` (off) | `WebServicesBindAddress` | `0.0.0.0` | `WebServicesCertificateFile` + `WebServicesPrivateKeyFile` on the HTTPS port | — |
+| REST API + `/portal` | `RestApiPort` | `0` (off) | `RestApiBindAddress` | `127.0.0.1` | `RestApiCertificateFile` + `RestApiPrivateKeyFile`, falling back to the ACME `fullchain.pem`/`privkey.pem` | the administrator password is not set; **or** no certificate is configured and the bind address is not `127.0.0.1`, `localhost` or `::1`; **or** (6.3.6) the bind address is written in a form Windows used to take (`192.168.1`, `0x7f.1`, an address with a port), which the application log says |
+| Public web services | `WebServicesHttpPort`, `WebServicesHttpsPort` | `0`, `0` (off) | `WebServicesBindAddress` | `0.0.0.0` | `WebServicesCertificateFile` + `WebServicesPrivateKeyFile` on the HTTPS port | (6.3.6) the bind address is written in a form Windows used to take, which leaves the listener stopped and the application log saying so |
 | ManageSieve | `ManageSieveServerPort` | `0` (off) | `ManageSieveServerBindAddress` | `127.0.0.1` | Reuses the certificate configured on an IMAP, POP3 or SMTP port; STARTTLS is advertised only when one is available | — |
 | ACME http-01 challenge | `AcmeHttpPort` | `80` | — | every address | never | — |
-| SNMP agent *(6.3.4)*, UDP | `SnmpPort` (an `hm_settings` row, section 4.6) | `161`, with `SnmpEnabled` off | `SnmpBindAddress` | empty = every address | SNMPv3 USM (authPriv) instead of TLS | an address or allow-list entry a check refuses is refused when it is saved |
+| SNMP agent *(6.3.4)*, UDP | `SnmpPort` (an `hm_settings` row, section 4.6) | `161`, with `SnmpEnabled` off | `SnmpBindAddress` | empty = every address | SNMPv3 USM (authPriv) instead of TLS | an address or allow-list entry a check refuses is refused when it is saved; (6.3.6) a bind address kept in a form Windows used to take leaves the agent stopped, `HM7420` in the error log |
+
+*Since 6.3.6*, on Windows the metrics, ManageSieve, ACME http-01 and both web listeners no
+longer set `SO_REUSEADDR`, and the SMTP, POP3, IMAP, ManageSieve, metrics, web and SNMP
+listeners claim `SO_EXCLUSIVEADDRUSE`: a port another program holds fails to bind, and the
+listener says so.
 
 ### 4.1 Metrics and health
 
@@ -305,6 +311,23 @@ a worse failure.
 
 ### 4.4 ManageSieve
 
+*Since 6.3.6 every wait has a deadline* (CHANGELOG items 29 and 37): a command line must arrive
+whole within 30 seconds of the server waiting for it, which is also how long a session may sit
+idle between commands; the TLS handshake after `STARTTLS` has 30 seconds; a literal (a script, a
+SASL response) and the writing of each response 300; and a connection must complete
+`AUTHENTICATE` within 60 seconds of being accepted, or of `UNAUTHENTICATE`. Up to 16 connections
+are served at once and up to 64 wait for a thread. Before it has signed in an address - an IPv6
+one by its `/64`, an IPv4 client of NAT64 or Teredo by its own IPv4 address - has one connection
+served at a time, its others waiting their turn, four at most (a fifth is refused with `BYE
+(TRYLATER)`), and a connection that runs out of time before signing in counts as a failed logon
+from its address for the auto-ban (with the shipped `MaxInvalidLogonAttempts` of 3, a ban after
+three) - but not from this computer's loopback address. A signed-in session ends with `BYE`
+after ten lines in a row that do nothing (`NOOP`, `CAPABILITY`, an empty or unknown command) or
+once it has waited two minutes in all for its commands; an account has at most four sessions, a
+fifth sign-in answered `NO (TRYLATER)`. A reinitialise or a stop ends each session at its next
+command. The figures are constants; there is no setting. A client that keeps a session open to
+edit in signs in again. Until 6.3.6 the service served one connection at a time (since 6.2.3).
+
 Off by default and bound to loopback when on. It has no certificate of its own: STARTTLS is
 offered only if an IMAP, POP3 or SMTP port has one, and if none does, the log says so —
 `ManageSieveServer: No TLS certificate is configured on an IMAP, POP3 or SMTP port, so
@@ -351,7 +374,7 @@ trap or inform is ever sent.
 |---|---|---|---|
 | `SnmpEnabled` | `snmp_enabled` | off | Off, no socket is opened |
 | `SnmpPort` | `snmp_port` | `161` | The UDP port, 1 to 65535 |
-| `SnmpBindAddress` | `snmp_bind_address` | empty | Every address (one dual-stack socket where the machine has IPv6), or one address of this machine. `127.0.0.1` for a manager on the same machine; otherwise an address on a management network |
+| `SnmpBindAddress` | `snmp_bind_address` | empty | Every address (one dual-stack socket where the machine has IPv6), or one address of this machine. `127.0.0.1` for a manager on the same machine; otherwise an address on a management network. Since 6.3.6 four decimal parts, or IPv6 as RFC 4291 writes it: a value in an older form leaves the agent stopped (`HM7420`) |
 | `SnmpAllowedAddresses` | `snmp_allowed_addresses` | empty | Addresses and CIDR ranges, comma-separated, at most 64. **Empty answers nobody.** Name managers one by one: UDP does not prove a source address |
 | `SnmpV3User`, `SnmpV3AuthPassword`, `SnmpV3PrivPassword` | `snmp_v3_user`, `snmp_v3_auth_password`, `snmp_v3_priv_password` (the passwords write-only) | empty | The one SNMPv3 user and its two passwords, 8 to 64 characters each |
 | `SnmpV2cEnabled`, `SnmpV2cCommunity` | `snmp_v2c_enabled`, `snmp_v2c_community` (write-only) | off, empty | SNMPv2c, off even with the agent on; an empty community answers no SNMPv2c request |
@@ -431,7 +454,7 @@ your *outbound* firewall rules have to allow.
 | ACME directory | 443 | `AcmeDirectoryUrl` | Certificates are not issued or renewed. |
 | MTA-STS policy fetch (of *other* domains) | 443 | `MtaStsEnabled`, default `1` | Delivery to domains publishing an enforcing policy falls back to whatever DANE and your TLS settings allow. |
 | OTLP collector | as configured | `OtelEndpoint`, `OtelMetricsEndpoint`, `OtelLogsEndpoint` | Traces, metrics and logs are not exported; mail is unaffected. |
-| Forward proxy | as configured | `HttpProxy` *(new in 6.2.28)* | When set, every request the server makes as a web client goes through it — `CONNECT` for HTTPS, an absolute URL for plain HTTP. |
+| Forward proxy | as configured | `HttpProxy` *(new in 6.2.28)* | When set, every request the server makes as a web client goes through it — `CONNECT` for HTTPS, an absolute URL for plain HTTP (the MTA-STS fetch, the OAuth2 token and the ACME requests, and the brand logo, WKD, Web Push, unsubscribe and inbound webhook routes held to public addresses, since 6.3.6; a request held to public addresses asks for a tunnel to the address the server checked, never the name). |
 | The update feed | 443, `updates.progressiverobot.com` (6.3.4); GitHub's API up to 6.3.3, which answers 404 | `UpdateCheckEnabled`, off by default; `UpdateFeedUrl` | The update check reports that the feed could not be read; the server runs on. See [[Upgrading hMailServer]] 18.4c. |
 | An object store *(6.3.4)* | 443, or the port in `MessageStoreObjectEndpoint` | `MessageStoreObjectService` (empty, none, as shipped) and the other `MessageStoreObject*` settings | Messages written to the local disk wait there for the background committer, and nothing is lost; IMAP and POP3 are told to try again for a message only the store holds. TLS to the store is always verified ([ObjectStorage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)). |
 | A route of mail in to a webhook *(6.3.4)* | the URL's port | a route under `/api/v1/inbound-webhooks`; none as shipped | The post is retried on the outbound webhooks' schedule; when the attempts run out the route keeps the message, or returns it to its sender, as it says ([InboundWebhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/InboundWebhooks.md)). |

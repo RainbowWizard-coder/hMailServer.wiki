@@ -1,11 +1,10 @@
 # The Control Panel
 
-> **The Control Panel was redesigned on 15 September 2026, and the redesign is in 6.3.4, the latest
-> release (27 September 2026, schema 6104).** The page keeps 6.3.3 as its base: a paragraph that says
+> **The Control Panel was redesigned on 15 September 2026, and the redesign is in 6.3.4 (27 September 2026, schema 6104).** The page keeps 6.3.3 as its base: a paragraph that says
 > *since 6.3.4* describes the redesigned shell, the first-run tour, the new pages or the settings
 > store, which a reader still running 6.3.3 will not see. What did **not** change in the redesign is
 > the part you have learned or scripted: the navigation map, every page title, every tab header,
-> every setting caption and every automation id are exactly what they were.
+> every setting caption and every automation id are exactly what they were. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.5's own changes - the sidebar's order and two group names, the Webmail page and the 137 settings given editors - are not yet written in.
 >
 > **Also in 6.3.4** (brought up to date on 26 September 2026): ten more pages - Suppression list,
 > Journaling and dual delivery, Audit trail, Discovery, Administrator roles, Remote domains, Allow
@@ -237,7 +236,7 @@ you learn, then shows what is in it and turns into a **Remove** button
 ([[Your First Domain and Mailbox]]). The **first-hour checklist** the server judges for
 itself - a setting profile, a domain, an account, TLS on the submission port, passwords only
 over TLS, SPF, DKIM, DMARC, a backup destination, a second factor for the administrator, the
-stored-secrets key and the account the server runs as: twelve items - heads the
+stored-secrets key and the account the server runs as: thirteen items since 6.3.6 (*No password on port 25* the new one; twelve before) - heads the
 *External setup* page and the Dashboard's "needs attention" card, and the profiles
 themselves are on **Maintenance → Setting profiles** ([[Profiles and Environment]]).
 
@@ -498,7 +497,7 @@ channel to a remote machine — only the COM one.
 
 | Works fully over DCOM | Degrades on a remote session | What you see |
 |---|---|---|
-| Domains, accounts, aliases, distribution lists, groups, public folders | **Live logs** | "Log folder not found on this machine (live logs need a local server)." |
+| Domains, accounts, aliases, distribution lists, groups, public folders | **Live logs** | "Log folder not found on this machine (live logs need a local server)."; since 6.3.6 "Could not read the file: {0}" when the Control Panel is not run as administrator, the log folder being the administrators' and the service's alone (`/ProtectFolders`) - run it as administrator |
 | Rules, routes, incoming relays, server messages, server sendout | **REST API keys** | The key store is a file beside `hMailServer.INI`; the page needs it |
 | IP ranges, TCP/IP ports, SSL certificates, all COM settings pages | **The "Listening" badge** on TCP/IP ports | Every port reads "Unknown" — the TCP table it probes is this machine's |
 | Delivery queue, message trace, quarantine, server status, diagnostics | **Certificate and private-key inspection** | "cannot be checked from here" rather than a confident answer about the wrong disk |

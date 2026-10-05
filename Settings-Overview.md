@@ -1,6 +1,6 @@
 # Settings Overview
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The sections on what 6.3.4 changed were read again against master `540347500` on 24 September 2026, and against `92b8f9f63` on 26 September 2026, before the last batch the release, 6.3.4 (27 September 2026, schema 6104), carries; the new `hm_settings` rows of 6.3.4, and the secrets now sealed in the database, are in the last two subsections of *Two stores*.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The sections on what 6.3.4 changed were read again against master `540347500` on 24 September 2026, and against `92b8f9f63` on 26 September 2026, before the last batch the release, 6.3.4 (27 September 2026, schema 6104), carries; the new `hm_settings` rows of 6.3.4, and the secrets now sealed in the database, are in the last two subsections of *Two stores*. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 Everything here is also editable in the Control Panel. On 6.3.3 a change is saved at
@@ -577,7 +577,8 @@ UpdateServiceWaitSeconds=180  ; how long the helper waits for the service before
 
 The trust settings (`UpdateTrustRootsFile`, `UpdateLogPublicKeyFile`, `UpdateSigningIdentity`,
 `UpdateSigningIssuer`, `UpdateSourceRepository`) default to the public Sigstore instance and the signers
-compiled into the server; see the [[Settings Reference]]. **Up to 6.3.3** the default feed is GitHub's
+compiled into the server; see the [[Settings Reference]]. Since 6.3.6 the five are read from the file
+alone and cannot be set over COM, REST, the Control Panel or the Deck. **Up to 6.3.3** the default feed is GitHub's
 API, which has answered 404 since GitHub suspended the project's account on 18 September 2026, so a check
 fails with `The update feed answered HTTP 404.` until `UpdateFeedUrl` names
 `https://updates.progressiverobot.com/releases.json`, and the one signer such a server trusts is this

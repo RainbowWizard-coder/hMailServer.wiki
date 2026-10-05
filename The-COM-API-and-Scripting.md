@@ -312,11 +312,13 @@ $domain  = $app.Domains.ItemByName('example.com')
 $account = $domain.Accounts.ItemByAddress('alice@example.com')
 ```
 
-**Send a message from a script**, without an SMTP client. `Message` is a creatable
-coclass in its own right, and `Save()` on a new one queues it for delivery:
+**Send a message from a script**, without an SMTP client. Sign in, then make the
+message from the `Application` (since 6.3.6), so that it carries your credential:
 
 ```powershell
-$m = New-Object -ComObject 'hMailServer.Message'
+$app = New-Object -ComObject 'hMailServer.Application'
+$null = $app.Authenticate('Administrator', $password)
+$m = $app.CreateMessage()
 $m.FromAddress = 'postmaster@example.com'
 $m.From        = 'Postmaster <postmaster@example.com>'
 $m.AddRecipient('Alice', 'alice@example.com')
@@ -324,6 +326,18 @@ $m.Subject     = 'Scheduled maintenance tonight'
 $m.Body        = 'The server will restart at 22:00.'
 $m.Save()
 ```
+
+With an administrator password set, `Save()` refuses a message that carries no
+credential. A `hMailServer.Message` created directly carries none of its own: it
+takes the credential of an `Application` the same process holds and has signed in
+on, and has none in a program that never signed in. Signed in as an account, the
+message must be from an address that account may send as (its own, an alias, one
+granted or verified); to send as anybody, sign in as the server administrator.
+`Attachments.Add` and `Attachment.SaveAs`, which read and write files on the
+server's disk, are the server administrator's alone. A .NET program keeps its
+`Application` alive until the message is saved (`GC.KeepAlive`). Event scripts
+running in the service need none of this
+([Roles.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Roles.md)).
 
 (`Application.SubmitEMail()` is a different thing despite the name: it is a
 method with no arguments that pushes messages already sitting in the database
@@ -417,7 +431,7 @@ button writes a `.bak` first, then does both. Over REST the same are `PUT
 |---|---|---|---|---|
 | `VBScript` | runs | refused at load | Windows Active Scripting (`vbscript.dll`) | `EventHandlers.vbs` |
 | `JScript` | runs | refused at load | Windows Active Scripting (`jscript.dll`), ECMAScript 3 | `EventHandlers.js` |
-| `JavaScript` | refused at load | runs | QuickJS 2025-04-26, vendored as source and built into the server, ES2023 | `EventHandlers.js` |
+| `JavaScript` | refused at load | runs | QuickJS 2026-06-04 since 6.3.6 (2025-04-26 in 6.3.4 and 6.3.5), vendored as source and built into the server, ES2025 | `EventHandlers.js` |
 
 Up to 6.3.3 a Linux server had no script engine at all and refused any script. From
 6.3.4 the Linux builds run event scripts in JavaScript, in Fabrice Bellard's QuickJS
@@ -555,7 +569,7 @@ is escaped in both. What that means for you:
 
 Reporting a security problem goes through a
 [GitLab confidential issue](https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true)
-or the Service Desk address `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`
+or the Service Desk address `contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com`
 ([[Security Policy]]).
 
 #### The fifteen events
@@ -609,6 +623,10 @@ duration of the dispatch - but a handler that raises a *script* error inside
 | `OnExternalAccountDownload` | `1` | Delete from the remote server immediately |
 | | `2` | Delete after `Result.Parameter` days |
 | | `3` | Never delete from the remote server |
+
+Since 6.3.6 the three answers mean the same for an IMAP external account as for a
+POP3 one. From 6.2.25 to 6.3.5 an IMAP account read `1` as keep and `3` as delete;
+a script written to that reading is to be changed.
 
 Everything else - `OnClientLogon`, `OnRecipientUnknown`,
 `OnTooManyInvalidCommands`, `OnDeliveryFailed`, `OnError`, `OnBackupCompleted`,
@@ -806,6 +824,7 @@ creates no COM object of any kind, so there is nothing for it to allow (23.6).
 | No event ever fires | `Settings.Scripting.Enabled` is off; or the language does not match the file extension; or the file declares no handler by an exact name | Check `Settings.Scripting.CurrentScriptFile` names the file you are editing, then **Check syntax** |
 | One event fires and another does not | Handler names are matched exactly. `OnErrorLog` is not a handler; the name is `OnError` | |
 | Events stopped firing after an edit | The reload failed and the **previous** script is still in force - HM5710 | Read the error log; it quotes the compile error |
+| Nothing is compiled, and no error is reported, while scripting is off *(6.3.6)* | With scripting off the event script is not compiled at start, reinitialise or reload, and no script engine runs; switching scripting on compiles it, and a script that does not compile is reported then | Switch scripting on, then read the error log |
 | Mail is slow, and the slowness scales with volume | Top-level code in the script file, executed once per event | Move it inside a function |
 | HM5019 in the log | A handler hit `ScriptTimeout` | Make the handler faster, or raise `ScriptTimeout`. An interrupt cannot release a handler blocked inside a COM call |
 | `CreateObject` fails with 429 for a class that exists | `ScriptAllowedObjects` does not list it | Add its ProgID, or set `*`, then restart the service |
@@ -824,7 +843,7 @@ creates no COM object of any kind, so there is nothing for it to allow (23.6).
 | Authentication, anonymous administrator, the refusal text | `Server/COM/COMAuthentication.cpp`, `COMAuthenticator.h` |
 | The `LoadSettings` / `GetAccessDenied` pattern | any `Server/COM/Interface*.cpp` |
 | Event dispatch, the per-event re-execution, the watchdog, the all-or-nothing load, the JScript and VBScript escaping helpers, the rule function name check | `Server/Common/Scripting/ScriptServer.cpp` and `.h` |
-| The JavaScript engine on Linux and what each object has there | `Server/quickjs` (QuickJS 2025-04-26), `Server/Common/Scripting/ScriptBinding.cpp`, `hmailserver/docs/EventScripts.md` |
+| The JavaScript engine on Linux and what each object has there | `Server/quickjs` (QuickJS 2026-06-04 since 6.3.6), `Server/Common/Scripting/ScriptBinding.cpp`, `hmailserver/docs/EventScripts.md` |
 | A COM change to a shared configuration object written onto a copy | `Server/COM/COMCollection.h` (`AttachSharedParent`, `Writable_`, `PublishSaved_`), `ARCHITECTURE.md` |
 | Which events exist and what `Result` means | `Server/Common/Scripting/Events.cpp`, `Server/SMTP/SMTPConnection.cpp`, `Server/Common/TCPIP/TCPServer.cpp`, `Server/Common/Util/PasswordValidator.cpp`, `Server/ExternalFetcher/ExternalFetchClientBase.cpp`, `Server/Common/Application/ErrorManager.cpp`, `BackupManager.cpp` |
 | The object-creation policy and how a refusal is produced | `Server/Common/Scripting/ScriptObjectPolicy.cpp`, `ScriptSite.h` |

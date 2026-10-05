@@ -1,6 +1,6 @@
 # The REST API
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. What 6.3.4 added - the credentials, the sign-in methods and the route families - was read again against master `540347500` on 24 September 2026, and against `92b8f9f63` on 26 September 2026, before the last batch the release, 6.3.4 (27 September 2026, schema 6104), carries: the route families of eDiscovery, mail in to a webhook, mailbox encryption at rest, rooms and equipment, the message store's measurement and the webmail's select-all, and the counts in section 5.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then checked and extended against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. What 6.3.4 added - the credentials, the sign-in methods and the route families - was read again against master `540347500` on 24 September 2026, and against `92b8f9f63` on 26 September 2026, before the last batch the release, 6.3.4 (27 September 2026, schema 6104), carries: the route families of eDiscovery, mail in to a webhook, mailbox encryption at rest, rooms and equipment, the message store's measurement and the webmail's select-all, and the counts in section 5. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 A modern alternative to COM for automation, and the only option from a non-Windows
@@ -280,7 +280,7 @@ sequenceDiagram
         P-->>B: 401 authentication failed
     else accepted
         L-->>P: account
-        P->>T: drop expired sessions, then the least recently used if still full
+        P->>T: drop expired sessions; a fifty-first of this holder's ends its least recently used; a full table takes from the largest holder (6.3.6)
         P->>T: store SHA-256 of a fresh 32-byte token with the account id
         P-->>B: 201 plus Set-Cookie hmailsession=... HttpOnly SameSite=Strict Max-Age=43200 [Secure]
     end
@@ -306,7 +306,7 @@ The cookie's rules, all enforced server-side:
 | Token | 32 random bytes as hex; only its SHA-256 is kept, in memory | The table leaks nothing if it is read |
 | Idle ceiling | 30 minutes | |
 | Absolute ceiling | 12 hours from sign-in | A captured cookie is useful for a bounded time, not for as long as the victim keeps clicking |
-| Table size | 1000 sessions; expired go first, then least recently used | A script cannot fill memory with sign-ins |
+| Table size | 1,000 sessions, and since 6.3.6 at most 50 per account or the administrator; a full table takes from the largest holder, and the administrator's sessions do not count towards the thousand | A script cannot fill memory with sign-ins, and one person cannot sign others out (up to 6.3.5 a full table dropped its least recently used session whoever held it) |
 | A session cannot start a session | `POST /api/v1/session` with a cookie → 403 | |
 | Account re-read every request | Deactivated or deleted → refused and its sessions dropped | |
 | Password change | Ends the account's *other* sessions | |
@@ -355,8 +355,8 @@ route — is in [[APIs Reference]] section 4. This is the map.
 | `GET` / `POST` | `/api/v1/ipranges` | admin, key (never domain-restricted); POST needs a full key | List / create IP ranges; `DELETE /api/v1/ipranges/<id>` |
 | `GET` / `POST` | `/api/v1/certificates` | admin, key (never domain-restricted); POST needs a full key | The SSL certificates (never a key password) / add one by name and file paths, with an optional write-only key password; a file that is not there is a 400 |
 | `DELETE` | `/api/v1/certificates/<id>` | admin, full key | Delete a certificate; 409 while a port binds it |
-| `GET` / `POST` | `/api/v1/ports` | admin, key (never domain-restricted); POST needs a full key | The listeners: protocol, address, port, connection_security, certificate_id / add one |
-| `PUT` / `DELETE` | `/api/v1/ports/<id>` | admin, full key | Replace / delete a listener. Port changes take effect on a restart in place (`/api/v1/server/reinitialize`) or a service restart |
+| `GET` / `POST` | `/api/v1/ports` | admin, key (never domain-restricted); POST needs a full key | The listeners: protocol, address, port, connection_security, certificate_id, and since 6.3.6 smtp_authentication (`on`, `off`, `honeypot`; SMTP listeners only) / add one |
+| `PUT` / `DELETE` | `/api/v1/ports/<id>` | admin, full key | Replace / delete a listener (a PUT that leaves smtp_authentication out writes `on`, 6.3.6). Port changes take effect on a restart in place (`/api/v1/server/reinitialize`) or a service restart |
 | `POST` | `/api/v1/server/reinitialize` | admin, full key (never domain-restricted) | Stop every service, reload the configuration and start them again in the same process - what the Control Panel's Reinitialize does. Answers 202 before it happens; poll `/api/v1/status` until it answers again |
 | `GET` / `POST` | `/api/v1/rules` | admin, key (never domain-restricted); POST needs a full key | The global rules with their criteria and actions / create one; a rule acts on the next message delivered |
 | `PUT` / `DELETE` | `/api/v1/rules/<id>` | admin, full key | Replace the whole rule (criteria and actions in array order) / delete it |
@@ -364,7 +364,7 @@ route — is in [[APIs Reference]] section 4. This is the map.
 | `PUT` / `DELETE` | `/api/v1/routes/<id>` | admin, full key | Replace the whole route (the relay password is kept when absent) / delete it |
 | `GET` | `/api/v1/logs`, `/api/v1/logs/<name>?lines=N` | admin, key (never domain-restricted) | Log files and a log's tail |
 | `GET` / `POST` | `/api/v1/backup` | admin, key / full key | Backup status / start a backup |
-| `GET` / `PUT` | `/api/v1/settings`, `/api/v1/settings/antispam`, `/api/v1/settings/logging` | admin, key (never domain-restricted); PUT needs a full key | Each group whole on GET; PUT any subset of its keys, validated as the Control Panel validates them and applied only when every key is accepted. The relay password is write-only; the OpenAPI document names the keys that take effect on restart |
+| `GET` / `PUT` | `/api/v1/settings`, `/api/v1/settings/antispam`, `/api/v1/settings/logging` | admin, key (never domain-restricted); PUT needs a full key | Each group whole on GET; PUT any subset of its keys, validated as the Control Panel validates them and applied only when every key is accepted. The relay password is write-only; the OpenAPI document names the keys that take effect on restart. 6.3.6 adds `auto_ban_widen_by_reverse_name` to `/settings`, and `refuse_helo_not_fqdn`, `refuse_mail_from_domain_not_fqdn` and `surbl_too_many_domains_score` to `/settings/antispam` |
 | `GET` | `/api/v1/tlsa` | admin, key | Publish-ready DANE TLSA records |
 | `GET` | `/api/v1/srv` | admin, key | Publish-ready client-discovery SRV records |
 | `GET` | `/api/v1/metrics/history?metric=&range=24h\|7d\|30d` | admin, key | One metric's history |
@@ -656,7 +656,10 @@ stateDiagram-v2
 ```
 
 Source: `Common/Util/UpdateChecker.h` state enumerators; the same numbers appear on COM
-`Status.UpdateState`. `POST /update/check` reads the feed whether or not
+`Status.UpdateState`; since 6.3.6 two more, 6 while the service prepares an administrator's
+install and 7 when it is ready, and where the service runs as `NT SERVICE\hMailServer`,
+`POST /update/install` answers 409 `update_install_by_administrator` - *Install update* in the
+Control Panel on the server installs it, with one Windows prompt. `POST /update/check` reads the feed whether or not
 `UpdateCheckEnabled` is on. `POST /update/download` fetches the installer and its
 Sigstore bundle into `<DataDirectory>\Updates`, verifies them, and deletes anything that
 fails — nothing is run. Only `POST /update/install` runs it, and the service stops and

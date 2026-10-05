@@ -9,7 +9,7 @@ What each runbook in the repository covers, its procedures and prerequisites, an
 > which do not run on GitLab. In 6.3.4 the project's own CI is defined in `.gitlab-ci.yml`, for GitLab's shared runners
 > and the project's own
 > ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)),
-> and the checks it does not run are run by hand ([[Contributing]]).
+> and the checks it does not run are run by hand ([[Contributing]]). Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 Scope: the thirteen files `hmailserver/docs/` held on 4 September 2026; the documents added since are listed, not digested, under *The documents added since* in section 0, and the figures the page quotes were brought up to master `540347500` on 24 September 2026, and to `92b8f9f63` on 26 September 2026; the release, 6.3.4 (27 September 2026, schema 6104), is the tag v6.3.4 (`51e2dbda0`), which adds a last batch to that tree, and the schema, suite and document counts below are the tag's. Checked against the working tree at branch `server-fixes-wave` (HEAD 4d5da3f) on 2026-09-04; sections 1, 2, 6, 6a, 7, 8, 10, 12a and 13 re-checked against master 40ae9491d (the tree 6.2.28 was cut from later that day) on 2026-09-08. Paths below are relative to the repository root `c:/Users/chris/Documents/projects/hmailserver/`. Where a doc claim disagrees with the code, the code wins and the disagreement is listed under "Stale or wrong in the doc" for that document and again in the summary at the end.
@@ -104,8 +104,9 @@ its own. What a route *does not* keep is the part worth reading before starting.
 
 Two things about the mirror route that surprise people, both deliberate:
 **nothing is delivered**, so no rule, anti-spam or anti-virus check touches a copy and
-`OnExternalAccountDownload` does not fire; and setting *days to keep messages* to 0
-turns the mirror into a **move**. Use a new external account for a mirror rather than
+`OnExternalAccountDownload` does not fire; and setting *days to keep messages* to -1
+turns the mirror into a **move** (0 leaves every message on the remote server; before
+6.3.6 an IMAP account read the two the other way round). Use a new external account for a mirror rather than
 converting an existing fetch account.
 
 
@@ -334,7 +335,7 @@ converting an existing fetch account.
 - Bringing existing mailboxes into this server: from another IMAP server, from mbox files, from a Maildir, from Outlook, and from the upstream hMailServer in place; what each route keeps and what it does not; why PST is not parsed (source: Migration.md:1-8, 129). Points to Upgrading.md for release-to-release moves and MigratingDatabaseBackend.md for a change of database (:9-12)
 
 ### Routes (verified)
-- Another IMAP server: an external account with **Mirror every folder** on — `FetchAccount.ServerType` 1 (IMAP) plus `FetchAccount.MirrorFolders` (schema 6031, `hm_fetchaccounts.famirrorfolders`); `LIST "" "*"`, then per selectable mailbox `SELECT`, `UID SEARCH ALL`, `UID FETCH (FLAGS INTERNALDATE BODY.PEEK[])` for every UID not on record; keeps folders and hierarchy (delimiter mapped), every message byte for byte, `\Seen \Flagged \Answered \Draft \Deleted`, the internal date; does not keep subscriptions, custom keywords, ACLs; nothing is delivered, so no rule, anti-spam or anti-virus touches a copy and `OnExternalAccountDownload` does not fire; *days to keep messages* 0 makes it a move; use a new external account for the mirror (source: Migration.md:26-87; hMailServer.idl:1854,1889; DBScripts/Upgrade6030to6031MSSQL.sql; v6.2.27 body)
+- Another IMAP server: an external account with **Mirror every folder** on — `FetchAccount.ServerType` 1 (IMAP) plus `FetchAccount.MirrorFolders` (schema 6031, `hm_fetchaccounts.famirrorfolders`); `LIST "" "*"`, then per selectable mailbox `SELECT`, `UID SEARCH ALL`, `UID FETCH (FLAGS INTERNALDATE BODY.PEEK[])` for every UID not on record; keeps folders and hierarchy (delimiter mapped), every message byte for byte, `\Seen \Flagged \Answered \Draft \Deleted`, the internal date; does not keep subscriptions, custom keywords, ACLs; nothing is delivered, so no rule, anti-spam or anti-virus touches a copy and `OnExternalAccountDownload` does not fire; *days to keep messages* -1 makes it a move (0 before 6.3.6); use a new external account for the mirror (source: Migration.md:26-87; hMailServer.idl:1854,1889; DBScripts/Upgrade6030to6031MSSQL.sql; v6.2.27 body)
 - mbox: the Import Tool, one IMAP folder per file, via `Utilities.ImportMessageFromFileToIMAPFolder` (IDL id 13); no flags (source: Migration.md:18-20, 88-100; hMailServer.idl:1209)
 - Maildir: the Import Tool's **Select Maildir** button reads `cur`/`new`/`tmp` and every Maildir++ folder beside it, flags from `:2,` / `;2,` / `!2,` file names, line endings made CRLF (source: Migration.md:101-127; Tools/ImportTool/formChooser.Designer.cs:65; v6.2.27 body)
 - Outlook: through IMAP (add this server as an IMAP account, drag folders) — PST is deliberately not parsed (source: Migration.md:129-139)

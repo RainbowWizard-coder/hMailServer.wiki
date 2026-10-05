@@ -81,7 +81,7 @@ that regenerates it must do so between them.
 ```mermaid
 flowchart TB
     subgraph outside["Outside the tree - %hMailServerLibs%"]
-        OSSL["OpenSSL 4.0.2<br/>libraries/build-openssl.ps1"]
+        OSSL["OpenSSL 4.0.3 (6.3.6; 4.0.2 before)<br/>libraries/build-openssl.ps1"]
         BOOST["Boost 1.92.0<br/>libraries/build-boost.ps1"]
         PGL["PostgreSQL 18.3 libpq<br/>libraries/build-pgsql.ps1"]
     end
@@ -458,7 +458,7 @@ check below reads `gpg.ssh.allowedSignersFile=.gitlab/allowed_signers` in a curr
 ## 11. Security policy
 
 - Supported: 6.3.x yes; < 6.3 no (source: SECURITY.md:5-8 at master 540347500; it said 6.2.x when this page was written). From 6.3.6 releases pause, and the 6.3 line receives security fixes until 30 September 2027, the maintainers' decision of 29 September 2026 ([[Security Policy]], *While releases pause*)
-- Report privately through a GitLab confidential issue, <https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+progressiverobot-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded)
+- Report privately through a GitLab confidential issue, <https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded)
 - Targets: acknowledgement 5 working days; initial assessment 10 working days; fix for a confirmed vulnerability 90 days from acknowledgement; single maintainer, not contractual (source: SECURITY.md:26-34)
 - Coordinated disclosure on a 90-day timetable; the vulnerability published at fix or 90 days, whichever first; reporter credited unless they decline; no NDA, no bounties; a CVE ID requested through GitLab, a CVE Numbering Authority for public projects hosted on GitLab.com, from the report's confidential issue (source: SECURITY.md at master 540347500, *Coordinated disclosure*; this page first recorded advisories and CVEs through GitHub)
 - In scope: RCE/memory corruption in protocol handlers; auth/authz bypass; TLS/crypto (DANE, MTA-STS, DKIM/ARC, certificates); SQL injection; privilege escalation via the service or COM API (source: SECURITY.md:49-58)
@@ -535,7 +535,7 @@ Backing, as claimed and as checked in code:
 
 ## 15. Third-party components and committed binaries
 
-- Out-of-tree (built by the developer or by CI's native-dependencies action, referenced via hMailServerLibs): OpenSSL 4.0.2, Boost 1.92.0, PostgreSQL 18.3 libpq (source: hMailServer.vcxproj:76; README.md:287-336; build/Get-LibraryVersions.ps1)
+- Out-of-tree (built by the developer or by CI's native-dependencies action, referenced via hMailServerLibs): OpenSSL 4.0.3, Boost 1.92.0, PostgreSQL 18.6 libpq at the tag v6.3.6 (4.0.2 and 18.3 up to 6.3.5; source: build/Get-LibraryVersions.ps1:23-25; README.md)
 - In-tree vendored source (not a committed binary, so outside the manifest): zlib 1.3.1 under `hmailserver/source/Server/zlib` with its LICENSE, compiled into hMailServer.exe for IMAP COMPRESS=DEFLATE (new in 6.2.28); `build/native-dependencies.ps1` lists only openssl/boost/postgresql, so zlib is not yet named in the SBOM (source: hmailserver/source/Server/zlib/zlib.h:40; hMailServer.vcxproj; build/native-dependencies.ps1, code)
 - Manifest `hmailserver/docs/third-party-binaries.json`: schema `hmailserver-third-party-binaries/1`, 40 artifacts, fields path/sha256/size/component/version/publisher/license/upstream/authenticode/authenticode_signer/disposition/used_by/why (source: JSON parse, code)
 - Dispositions: retain 13, retain-review 13, remove-duplicate 10, remove-unused 3, retain-generated 1 (source: JSON parse, code; matches ThirdPartyBinaries.md "short version" table)

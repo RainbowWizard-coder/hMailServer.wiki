@@ -213,7 +213,7 @@ Server/
 | `TCPIP/` | Boost.Asio networking, TLS, DNS. Also `DnssecResolver` (validating stub resolver), `DaneVerifier` (TLSA matching), `ProxyProtocol` and `DeflateStreams` (IMAP COMPRESS) |
 | `Threading/` | Thread pools and task queues |
 | `Tracking/` | Publish/subscribe bus between components |
-| `Util/` | Utilities, plus the optional listeners: `MetricsServer`, `RestApiServer`, `WebServicesServer` (the last two on `HttpServer`, the shared Boost.Asio HTTP/1.1 listener), `AcmeClient`, `TlsRptStore`, `HttpsClient` (the update feed and its downloads, JWKS, token introspection - the one place `[Settings] HttpProxy` is honoured, and the only one: `AcmeClient` itself, `OutboundOAuth2TokenClient` and the MTA-STS fetch in `SMTP/TlsPolicy` open their own connections and go direct) and the OTLP exporters (`Otel*`), and the live update (`UpdateChecker`, `SigstoreVerifier`, `UpdateDownloader`, `UpdateInstaller`, `UpdateWindow`, `UpdateApplyToken`). `HttpServer`, the `Update*` files and the proxy support are new in 6.2.28; `Application/` holds their tasks `UpdateCheckTask` and `MetricsHistoryTask` |
+| `Util/` | Utilities, plus the optional listeners: `MetricsServer`, `RestApiServer`, `WebServicesServer` (the last two on `HttpServer`, the shared Boost.Asio HTTP/1.1 listener), `AcmeClient`, `TlsRptStore`, `HttpsClient` (the update feed and its downloads, JWKS, token introspection, and since 6.3.6 the ACME client, the outbound OAuth2 token request, the MTA-STS policy fetch, brand logos, Web Key Directory lookups, Web Push, one-click unsubscribe and inbound webhook routes held to public addresses - the place `[Settings] HttpProxy` is honoured; up to 6.3.5 `AcmeClient` itself, `OutboundOAuth2TokenClient` and the MTA-STS fetch in `SMTP/TlsPolicy` opened their own connections and went direct) and the OTLP exporters (`Otel*`), and the live update (`UpdateChecker`, `SigstoreVerifier`, `UpdateDownloader`, `UpdateInstaller`, `UpdateWindow`, `UpdateApplyToken`). `HttpServer`, the `Update*` files and the proxy support are new in 6.2.28; `Application/` holds their tasks `UpdateCheckTask` and `MetricsHistoryTask` |
 
 ### `Server/SMTP/`
 
@@ -825,9 +825,13 @@ flowchart TB
     SITE["ReportError(severity, HM number, source, description)"] --> NORM["Source and description normalised -<br/>control characters out, so a peer's banner<br/>or a FormatMessage string cannot forge a log line"]
     NORM --> LINE["ERROR log line:<br/>Severity: n (name), Code: HMnnnn,<br/>Source: ..., Description: ..."]
     LINE --> EVT["Windows Event Log, when<br/>WindowsEventLogEnabled is on"]
-    LINE --> SCRIPT{"An OnError event<br/>script exists?"}
-    SCRIPT -- yes --> FIRE["OnError(severity, number, source, description)"]
-    SCRIPT -- "already inside OnError<br/>on this thread" --> GUARD["NOT fired again, and a line says so.<br/>Recursing here would exhaust the stack"]
+    LINE --> READING{"Reported while this thread<br/>reads UseScriptServer?"}
+    READING -- "yes (6.3.6)" --> QUIET["Logged; no event.<br/>Until 6.3.6 a missing UseScriptServer row<br/>recursed here until the stack ran out"]
+    READING -- no --> SWITCH{"Scripting on?<br/>(UseScriptServer; a switch it<br/>cannot read answers off)"}
+    SWITCH -- no --> OFF["No event"]
+    SWITCH -- yes --> SCRIPT{"Already inside OnError<br/>on this thread?"}
+    SCRIPT -- no --> FIRE["OnError(severity, number, source, description)"]
+    SCRIPT -- yes --> GUARD["NOT fired again, and a line says so.<br/>Recursing here would exhaust the stack"]
     LINE --> METRIC["Counted; the ERROR log is what the<br/>regression suite's AssertNoReportedError<br/>and AssertReportedError read"]
 ```
 
