@@ -1,6 +1,6 @@
 # Rules and Sieve
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The mail flow rules of **6.3.4, the latest release (27 September 2026, schema 6104)** - a domain's own rules, the attachment and content conditions and the five transport actions - are in §12.1a, and what else 6.3.4 changes for rules and Sieve (the Run function action, a legal hold, mail handed to a webhook) is marked *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The mail flow rules of **6.3.4 (27 September 2026, schema 6104)** - a domain's own rules, the attachment and content conditions and the five transport actions - are in §12.1a, and what else 6.3.4 changes for rules and Sieve (the Run function action, a legal hold, mail handed to a webhook) is marked *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 Two independent systems, both running during delivery.
@@ -691,10 +691,26 @@ For those, `discard` is the honest answer.
 | Vacation replies stop for a sender | The window is per sender and defaults to 7 days; or `vacation.responses` could not be read and the store failed closed | Both are correct behaviour. To reset every window, deactivate and re-activate the script |
 | A `:regex` test stops matching | The breaker suspended that pattern for 300 s - HM6043 | The same fix as a rule criterion: simplify the pattern |
 | `fileinto :copy` is refused | Deliberate. This server stores one local copy, so the second copy has nowhere to go | Use `fileinto` on its own, or `:copy` on `redirect` |
+| The client is disconnected while editing a script, `BYE` after a while | Since 6.3.6 a signed-in ManageSieve session ends after ten idle lines in a row or two minutes of waiting in all (§12.3) | Let the client sign in again; nothing is lost on the server |
 
 ---
 
 ### 12.3 ManageSieve (RFC 5804)
+
+*Since 6.3.6 every wait has a deadline* (items 29 and 37): a command line must arrive whole
+within 30 seconds of the server waiting for it, which is also how long a session may sit idle
+between commands; the TLS handshake after `STARTTLS` has 30 seconds; a literal (a script, a
+SASL response) and the writing of each response 300; and a connection must complete
+`AUTHENTICATE` within 60 seconds of being accepted, or of `UNAUTHENTICATE`. Up to 16
+connections are served at once and up to 64 wait for a thread; before it has signed in an
+address has one connection served at a time, four waiting at most (a fifth is refused with
+`BYE (TRYLATER)`), and a connection that runs out of time before signing in counts as a
+failed logon for the auto-ban - never from this computer's loopback address. A signed-in
+session ends with `BYE` after ten lines in a row that do nothing or once it has waited two
+minutes in all for its commands; an account has at most four sessions, a fifth sign-in
+answered `NO (TRYLATER)`. The figures are constants; there is no setting. A client that keeps a
+session open to edit in signs in again. Until 6.3.6 the service served one connection at a
+time (since 6.2.3). [[Ports Reference]] §4.4 has the whole of it.
 
 The listener that lets a mail client - Roundcube's managesieve plugin, Thunderbird
 with an add-on, `sieve-connect` - upload and manage scripts on its own. It is

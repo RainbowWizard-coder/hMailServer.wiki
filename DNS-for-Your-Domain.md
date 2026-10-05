@@ -1,6 +1,6 @@
 # DNS for Your Domain
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. DKIM rotation, the reports a domain receives, the Web Key Directory's host and brand logos are new in **6.3.4, the latest release (27 September 2026, schema 6104)**, and are marked so; the page was brought up to 6.3.4 on 26 September 2026.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. DKIM rotation, the reports a domain receives, the Web Key Directory's host and brand logos are new in **6.3.4 (27 September 2026, schema 6104)**, and are marked so; the page was brought up to 6.3.4 on 26 September 2026. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 **This is the most important chapter in this document.** A perfectly configured mail
@@ -351,9 +351,17 @@ never after.
 hMailServer is a full DANE **client**: when delivering, it looks up TLSA records for each MX
 host, requires the DNSSEC chain to be sound before trusting them, and refuses to deliver in the
 clear to a host that published them. `DaneEnforcementEnabled` defaults to `1`, and
-`DnssecValidationEnabled` — the validating resolver behind it — also defaults to `1`. A
-delegation that a signed parent does not prove unsigned is treated as **Bogus**, not merely
-insecure.
+`DnssecValidationEnabled` — the validating resolver behind it — also defaults to `1`. Since
+6.3.6 an MX or TLSA lookup that cannot tell - no answer, `SERVFAIL`, a signed zone's answer
+without its signatures or its proof of absence, a delegation that nothing proves unsigned - is
+**indeterminate**: the host is not used, and a delivery with no host left is deferred with
+`4.7.0` and a reason naming the lookup; a name is read as unsigned only when the resolver can
+prove it lies below an unsigned delegation (one more DS query per unsigned domain, remembered
+for five minutes). So the server's resolver must answer DNSSEC queries - one that strips
+signatures, or a firewall that drops DNS answers longer than 512 octets, leaves mail to every
+domain the server cannot prove unsigned deferred, which the application log says once in ten
+minutes - or `DaneEnforcementEnabled` is set to 0 ([[Encryption and Certificates]], *What DANE
+actually does*).
 
 Publishing TLSA for your own server is done at your DNS provider; the Control Panel's DNS
 records page does not generate it, because the value depends on the certificate you are

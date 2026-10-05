@@ -1,6 +1,6 @@
 # Security Hardening
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4, the latest release (27 September 2026, schema 6104), against master 92b8f9f63 (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e).
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4 (27 September 2026, schema 6104), against master 92b8f9f63 (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e). Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 > **Where the `[Settings]` blocks on this page are set.** On 6.3.3 and earlier they are keys
 > of `hMailServer.ini`, changed in the file or on the Control Panel page named beside them, and applied
@@ -288,7 +288,39 @@ running the second line only when the first ended in 0. `/GrantServiceAccess` gi
 account Modify on the program folder's own `Data`, `Logs`, `Temp` and `Database`, Read on its
 other folders and nothing on `hMailServer.INI`; a folder the configuration names elsewhere,
 or a certificate or key file outside those, is only reported until an administrator approves
-it at the question `--confirm` asks. `--service-account localsystem /Register` goes back.
+it at the question `--confirm` asks. Since 6.3.6 the grant goes through a link the
+administrators alone control - owned by `BUILTIN\Administrators`, `SYSTEM` or
+`TrustedInstaller`, and nobody else may change it or remove it - the path it holds held from
+that volume's root, every link on it asked about, on a fixed local drive; the grant is written
+on the folder the link leads to. Any other link is still refused, the message naming who may
+change it or who owns it; `icacls <link> /setowner *S-1-5-32-544 /L` and `icacls <link>
+/inheritance:r /grant:r *S-1-5-32-544:(F) *S-1-5-18:(F) *S-1-5-32-545:(RX) /L` give a link to
+the administrators alone. Up to 6.3.5 the grant refused any junction, symbolic link or mount
+point on the way (exit 1), so an upgrade over a `Data`, `Logs` or `Database` folder an
+administrator had moved behind one failed. `--service-account localsystem /Register` goes back.
+
+**Who else on the computer may read the mail** (6.3.6). Up to 6.3.5 the program folder's
+`Data`, `Logs`, `Temp`, `Database` and `Events` and `Bin\hMailServer.INI` kept the permissions
+`Program Files` hands down, which give `BUILTIN\Users` Read: every account that could sign in
+to the computer could read the messages, the logs, the built-in database while the service was
+stopped, the event scripts and `hMailServer.INI` - the database's password among it, sealed with
+the machine's DPAPI key, which any account on the machine may use. 6.3.6's installer runs
+`hMailServer.exe /ProtectFolders` at every installation and upgrade, whatever account the
+service runs as, and an administrator may run it from an elevated prompt in `Bin` at any time:
+`hMailServer.exe --report-only /ProtectFolders` says what it would make private and who may read
+each now, and changes nothing (`--report-only` comes before the verb; after it, it is not read).
+The six stop inheriting; every deny entry and every entry of their own is kept, SYSTEM and the
+Administrators get full control and the service keeps its grant. A folder the configuration
+names outside the program folder, a folder approved for the service, the backup, archive and PST
+import folders, the key and certificate files the database names, and a key file with
+permissions of its own in `Data\Certificates`, `Data\DKIM` or `Data\ACME` are checked, never
+changed: a `CHECK` line names who may read each and the `icacls` that closes it. Exit codes: 0
+each private, 1 one could not be made so, 2 not in an installation's `Bin`, 3 not run as an
+administrator. A script, a backup program or a monitoring agent that read the logs or the
+message store without running as an administrator needs an entry of its own
+(`icacls "<folder>" /grant "<account>:(OI)(CI)RX"`), which later runs keep. An editor that saves
+`hMailServer.INI` by replacing the file gives it `Bin`'s permissions again: run `/ProtectFolders`
+after it ([[The Service Account]], *What the other users of the computer may read*).
 
 **`ServiceAccountName` and `ServiceAccountPassword` are no longer read** (6.3.4):
 `/Register` takes the account from `--service-account` alone, because those values are
@@ -401,7 +433,7 @@ on **Access & abuse protection → Auto-ban**:
 | `AutoBanOnLogonFailure` | **on** | — |
 | `MaxInvalidLogonAttempts` | **3** | **`0` disables auto-ban entirely, whatever the switch above says** |
 | `MaxInvalidLogonAttemptsWithin` | **30** minutes | Not a sliding window. It is how long a failure *record* survives: a housekeeping pass running every minute deletes older rows, and only while auto-ban is enabled |
-| `AutoBanMinutes` | **60** | **`0` disconnects the client but creates no range at all**, so nothing is actually banned |
+| `AutoBanMinutes` | **60** | **`0` disconnects the client but creates no range at all**, so nothing is actually banned; since 6.3.6 also the length of the ban an `AUTH` on an Off or Honeypot SMTP port earns, and ManageSieve's pre-sign-in timeouts count towards the auto-ban as failed logons (never from the loopback address, from which a wrong password still counts) |
 
 The button **Clear logon-failure list** clears counted failures only. Addresses already
 banned stay banned until their `Auto-ban:` range expires — delete it on the IP ranges page
@@ -678,6 +710,7 @@ Work down it; each row says what it costs when it is wrong.
 | 10 | Turn on `SmtpAuthenticatedSenderCheck` | INI on 6.3.3; stored since 6.3.4 | One compromised account can send as every other |
 | 11 | Enable SRS **and set its secret** if you forward | Transport security | SPF failures on forwarded mail — or, with the secret missing, worse than not enabling it |
 | 12 | Move the service to `NT SERVICE\hMailServer` (a new 6.3.4 installation already is) | §17.3: the installer's page, the Control Panel's button, or `--confirm /GrantServiceAccess` then `--service-account virtual /Register` | `LocalSystem` is more privilege than the server needs: a flaw reachable over SMTP is full control of the machine |
+| 12a | *6.3.6:* check what the computer's other users may read | `hMailServer.exe --report-only /ProtectFolders`, elevated, in `Bin` (§17.3) | Up to 6.3.5 every user of the computer could read the mail, the logs and the database's password; the installer closes the program's own folders, and the `CHECK` lines name the rest |
 | 13 | Read the error log for the codes in §17.5 | Monitoring | Every one of them is a security control that has silently stopped working |
 | 14 | *6.3.4:* turn on the breach check | Administrative access → Password | A password from last year's breach corpus passes every length-and-digits policy |
 | 15 | *6.3.4:* watch compromised-account detection for a few weeks, then set it to `enforce` | the Deck, `compromise_detection_mode` | A stolen password sends until a provider throttles you |

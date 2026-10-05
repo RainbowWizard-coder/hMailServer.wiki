@@ -1,9 +1,9 @@
 # Compliance and eDiscovery
 
 > Written on 26 September 2026 from `hmailserver/docs/Discovery.md` and `PersonalData.md` in
-> **6.3.4, the latest release (27 September 2026, schema 6104)**. **Everything on this page is new
+> **6.3.4 (27 September 2026, schema 6104)**. **Everything on this page is new
 > in 6.3.4**: eDiscovery is schema 6097, and the erasure's reach into the stores beside the mailbox
-> has no schema step. Nothing here does anything until somebody opens a case or asks for an erasure.
+> has no schema step. Nothing here does anything until somebody opens a case or asks for an erasure. 6.3.5 (29 September 2026, schema 6105) and 6.3.6, the latest release (6 October 2026, schema 6108), are not yet reflected here.
 
 A lawyer, a regulator or an internal investigation asks for the mail of some people over some
 months that mentions some words: **found**, **kept from deletion** while the matter lasts, and

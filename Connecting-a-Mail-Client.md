@@ -1,6 +1,6 @@
 # Connecting a Mail Client
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The page was brought up to **6.3.4, the latest release (27 September 2026, schema 6104)**, on 26 September 2026 - with what 6.3.4 changed in IMAP's answers (§7.1.3) and what a new installation now asks of a password (§7.1).
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The page was brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026 - with what 6.3.4 changed in IMAP's answers (§7.1.3) and what a new installation now asks of a password (§7.1). Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 ### 7.1 The settings your users need
@@ -450,6 +450,13 @@ cancellation. An invitation that arrives is filed into the guest's default calen
 yet answered (when it names the account as a guest and was not flagged as spam), a reply
 that arrives is filed into the organiser's event, and a cancellation marks the guest's
 copy - so a phone syncing either calendar sees the answers without anybody opening the mail.
+Since 6.3.6 a stored event is changed only by a sender the server verified - the event's
+organiser for a cancellation or an update, the answering attendee or their delegate for a
+reply (a signed-in session for this server's own domains, a DMARC pass for exactly the
+`From:` address from outside) - and a cancellation of some occurrences takes those out of the
+guest's copy and leaves the rest of the series; anything else is delivered as an ordinary
+message ([Calendar.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Calendar.md),
+*Who may change a stored event*).
 
 **Free-busy** is there: the `free-busy-query` report on a calendar the
 account may read answers a bare `VFREEBUSY` over at most 62 days, and the webmail draws an
@@ -567,6 +574,8 @@ anywhere.
 | "Invalid user name or password" on IMAP, with a hint about the address | `NO Invalid user name or password. Please use full email address as user name.` | Bare user name, no default domain configured | Use the full address, or set **Maintenance → Advanced → Default domain (for unqualified logons)** |
 | "Invalid user name or password", no hint | `NO Invalid user name or password.` | Wrong password, inactive account, inactive domain, or a TOTP-enrolled account being given its account password | Check the account and domain are active; issue an app password |
 | Sending fails with "authentication required" | `530 5.7.0 SMTP authentication is required.` | The client is not logged in for outgoing mail, or is on port 25 | Tick "my server requires authentication"; move to 587 |
+| Sending fails on port 25, and the client is then refused everywhere for an hour *(6.3.6)* | `502 5.5.1 AUTH not permitted on this port.` | Port 25 is Off or a Honeypot (a new 6.3.6 installation's is), and its first `AUTH` banned the address for `AutoBanMinutes` | Move the client to 587 with STARTTLS; lift the ban under *Auto-ban* ([[Ports Reference]]) |
+| An IMAP client's `FETCH` is answered `NO [LIMIT]` *(6.3.6)* | `NO [LIMIT]` | The sections it asked for of one message add up to more than sixteen times the message, each section counted by what it reads or makes; `$` written into an element with anything else (`1:$`) is answered `BAD`, and a `SORT` criterion named again is left out | Fetch the message's parts in fewer, larger sections, or the whole message |
 | Sending fails with "must issue STARTTLS" | `530 5.7.0 Must issue STARTTLS first.` | Client encryption set to none on a *STARTTLS required* port | Set the client to STARTTLS |
 | Sending fails, recipient refused | `550 5.7.1 Delivery is not allowed to this address.` | The IP range does not permit this sender/recipient combination | **Access & abuse protection → IP ranges**, the *Relaying* tab |
 | Client hangs on connect, then times out | *(nothing — no session is created)* | Implicit TLS expected on a STARTTLS port, or the reverse | Match the port's connection security |

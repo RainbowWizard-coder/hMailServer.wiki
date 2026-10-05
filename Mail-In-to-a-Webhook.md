@@ -1,8 +1,7 @@
 # Mail In to a Webhook
 
-> Written on 26 September 2026 from `hmailserver/docs/InboundWebhooks.md` in **6.3.4, the latest
-> release (27 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
-> 6100), and **nothing is on until a route is made**.
+> Written on 26 September 2026 from `hmailserver/docs/InboundWebhooks.md` in **6.3.4 (27 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
+> 6100), and **nothing is on until a route is made**. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 An address - or a whole domain this server hosts - whose mail the server **posts to a URL**:
 parsed, signed, and retried until the endpoint takes it. SendGrid and Mailgun call it *inbound
@@ -147,8 +146,11 @@ The endpoint is reached **from this server**, so where it may be depends on who 
   reserved ranges are refused.
 
 Both are judged when the route is saved and again **at every connection**, by what the name resolves
-to then. **No redirect is followed**, and the request never goes through `HttpProxy`, which would
-resolve the name out of sight of the check. Plain `http` is taken only to this machine.
+to then. **No redirect is followed.** Since 6.3.6 a route held to public addresses - one that
+anybody but the server's administrator made - posts through `HttpProxy` when one is set, asking
+the proxy for a tunnel to the address the server checked and never to the name (over https
+only); a route the server's administrator made, which may reach this server's own network, posts
+directly. Up to 6.3.5 no route went through `HttpProxy`. Plain `http` is taken only to this machine.
 
 Who may
 -------

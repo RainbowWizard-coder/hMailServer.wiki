@@ -1,9 +1,8 @@
 # Mailing Lists
 
 > Written on 24 September 2026 from `hmailserver/docs/MailingLists.md`, `DistributionLists.md`
-> and `BounceSuppression.md`, and brought up to **6.3.4, the latest release (27 September 2026,
-> schema 6104)**, on 26 September 2026. The distribution list itself is in every release; **the
-> membership query (schema 6074) and the list manager (schema 6092) are new in 6.3.4.**
+> and `BounceSuppression.md`, and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026. The distribution list itself is in every release; **the
+> membership query (schema 6074) and the list manager (schema 6092) are new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 A **distribution list** sends one message to its members - `everyone@example.com`, kept by an
 administrator ([[Aliases Lists and Public Folders]] §13.2). A **mailing list** is a distribution
@@ -121,7 +120,9 @@ What a member's copy carries
 
 The list makes one list copy from the posting - the **subject prefix** added once, **Reply-To**
 set to the list when `reply_to` is 1, the **footer** appended to the text and HTML parts (never to
-a signed or encrypted posting, which it would break), the posting's own `List-*` fields taken off -
+a signed or encrypted posting, which it would break), every one of the posting's own `List-*`,
+`Precedence`, `X-hMailServer-List-Member`, `Return-Path` and `DKIM-Signature` fields taken off
+(6.3.6; 6.3.4 and 6.3.5 stopped after 64 of a name and left a 65th in every member's copy) -
 and each member's copy then carries:
 
 ```text

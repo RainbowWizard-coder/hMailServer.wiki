@@ -1,6 +1,6 @@
 # Encryption and Certificates
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4, the latest release (27 September 2026, schema 6104), against master 92b8f9f63 (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e): the secure defaults of a new installation, gateway encryption, apply-on-save, the database connection (§9.11), certificates for IP addresses (§9.12) and encryption at rest (§9.13).
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4 (27 September 2026, schema 6104), against master 92b8f9f63 (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e): the secure defaults of a new installation, gateway encryption, apply-on-save, the database connection (§9.11), certificates for IP addresses (§9.12) and encryption at rest (§9.13). Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 > **This page is mostly about transport** - TLS between servers, between a client and this
 > server, and since 6.3.4 between this server and its database - with what this server keeps
@@ -466,15 +466,19 @@ flowchart TD
     B -- no --> PLAIN["Deliver as usual"]
     B -- yes --> C["DNSSEC-validated MX lookup<br/>for the recipient domain"]
     C --> D{"Chain status of the MX RRset"}
-    D -- insecure --> PLAIN
-    D -- bogus --> SKIP["Skip this host entirely"]
-    D -- secure --> E["Per host: look up the TLSA record at<br/>underscore 25, underscore tcp, the MX host"]
+    D -- "insecure: the resolver proved the name<br/>lies below an unsigned delegation (6.3.6)" --> PLAIN
+    D -- "bogus" --> SKIPALL["No host of the domain is used"]
+    D -- "indeterminate (6.3.6): no answer,<br/>SERVFAIL, signatures missing, nothing provable" --> SKIPALL
+    D -- "secure: the validated RRset<br/>decides the hosts (6.3.6)" --> E["Per host: look up the TLSA record at<br/>underscore 25, underscore tcp, the MX host"]
     E --> F{"TLSA lookup status"}
-    F -- bogus --> SKIP
-    F -- "no records" --> PLAIN
-    F -- validated --> G["Require TLS and pin the<br/>certificate to the TLSA records"]
-    SKIP --> H{"Any host attempted?"}
-    H -- no --> DEFER["Defer the message, 4.7.0"]
+    F -- bogus --> SKIP["Skip this host"]
+    F -- "indeterminate (6.3.6)" --> SKIP
+    F -- "no records, with the NSEC or NSEC3<br/>proof under a signed zone (6.3.6)" --> PLAIN
+    F -- "validated, DANE-EE or DANE-TA (6.3.6)" --> G["Require TLS and hold the<br/>certificate to the TLSA records"]
+    F -- "validated, none usable (6.3.6)" --> TLSONLY["Require TLS to the host;<br/>no STARTTLS or a failed handshake defers"]
+    SKIP --> H{"Any host left?"}
+    SKIPALL --> H
+    H -- no --> DEFER["Defer the message, 4.7.0,<br/>with a reason naming the lookup"]
 ```
 
 Three things are worth stating exactly:
@@ -483,21 +487,62 @@ Three things are worth stating exactly:
   A TLSA record found under a host name learned from a *forged* MX answer proves nothing —
   the attacker chose the host, so its own TLSA record validates perfectly. hMailServer
   therefore validates the MX RRset and checks that the host it is about to contact is one
-  of the names that RRset published.
-- **Only DANE-EE, usage 3, is honoured.** `DaneVerifier` skips any record whose usage is
-  not 3, ignores issuer certificates entirely (depth > 0 always passes), and matches the
-  leaf against selector 0 (whole certificate) or 1 (SubjectPublicKeyInfo) with matching type
-  0 (exact), 1 (SHA-256) or 2 (SHA-512).
-- **The whole thing fails open except for one value.** `Bogus` — a published DNSSEC chain
-  that does not validate — is the only status that can stop a delivery. Every other outcome,
-  including anything a caller produces by accident, lands on the ordinary delivery path.
-  That is designed in: the enum's permissive value is zero, and the value that stops mail is
-  the highest.
+  of the names that RRset published. Since 6.3.6 **the validated MX RRset decides the hosts**:
+  a host the plain lookup found and the validated records do not name is not used, and the
+  domain's own name is the host of a signed domain proven to have no MX records.
+- **DANE-EE (3) and, since 6.3.6, DANE-TA (2) are honoured**, through OpenSSL's own DANE
+  support: a DANE-TA record (selector 0 or 1, matching type 0, 1 or 2) requires the host's
+  certificate to chain to the anchor it names, name the MX host and be in date; a DANE-EE
+  record is matched against the certificate's key or the certificate alone, as before. A
+  validated set none of whose records is usable here (PKIX-TA, PKIX-EE, malformed) requires
+  TLS to the host without judging its certificate: no `STARTTLS` or a failed handshake defers
+  the delivery, never sends it in the clear. Error 5510 (the records could not be given to
+  OpenSSL; deferred) is new. Up to 6.3.5 only DANE-EE was used, and a host with no DANE-EE
+  record was delivered to as if it published none (CVE-2026-104704).
+- **Since 6.3.6 nothing fails open on a lookup that cannot tell** (item 36). An MX or TLSA
+  lookup made with DNSSEC that comes back without signatures, without records, or not at all
+  (no answer, `SERVFAIL`, a reply that does not parse) is read as *unsigned* only when the
+  resolver can prove the name lies below an unsigned delegation, which it now asks for - one
+  more DS query per unsigned domain, remembered for five minutes; under a signed zone, or
+  when nothing can be proven, the lookup is **indeterminate** (RFC 7672 section 2.1.1): an
+  indeterminate MX lookup leaves every host of the domain unused, an indeterminate TLSA
+  lookup that host, and a delivery with no host left is deferred with `4.7.0` and a reason
+  naming the lookup ("could not be completed, ... The message has NOT been sent"). An empty
+  TLSA or MX answer from a signed zone counts as no records only with its NSEC or NSEC3 proof
+  (NODATA, or NXDOMAIN with the wildcard's); an NSEC3 Opt-Out span reads as unsigned. A zone
+  whose validated DS records name only algorithms or digests the resolver does not verify is
+  unsigned (RFC 4035 section 5.2), where it was bogus and its mail held; a domain under a
+  top-level name the root proves it does not have (`company.local`) is unsigned; a private
+  name under a signed public domain, answered by an internal DNS server, is indeterminate -
+  deliver to it through a route. Up to 6.3.5 the whole thing failed open except for one
+  value: `Bogus` was the only status that could stop a delivery, and every other outcome,
+  a lookup that did not complete among them, landed on the ordinary delivery path.
+
+**A server whose resolver cannot answer DNSSEC queries** - it strips signatures, or a firewall
+drops DNS answers longer than 512 octets - defers its mail to every domain it cannot prove
+unsigned from 6.3.6, says so in each deferral, and in the application log once in ten minutes
+with the cause ("DNSSEC: the root zone's keys did not validate", or could not be fetched): make
+the resolver answer DNSSEC queries, or set `DaneEnforcementEnabled` to 0. The validating
+resolver asks `DNSServer`, or else the system's first two IPv4 DNS servers, and, when the
+system lists none, its first two IPv6 ones (passing over Windows' site-local `fec0:0:0:ffff::1`
+to `::3`). TXT lookups (SPF, DKIM, DMARC) are read as before.
 
 Setting `DnssecValidationEnabled=0` reverts to opportunistic, unvalidated TLSA use.
 
 With DANE enforcement, a recipient whose DNSSEC chain is bogus will not receive your mail
 rather than receive it unencrypted — which is the point.
+
+**Deferred, not bounced** (6.3.6, items 28 and 31): a host that TLSA records or an MTA-STS
+policy require TLS of, and that offers no `STARTTLS` (or refuses `EHLO`), is deferred with
+`450 4.7.0` and a sentence naming the records or the policy, where it was refused permanently
+(`500 5.7.0 Server does not support STARTTLS.` / `500 5.5.1`) and bounced; a certificate that
+does not match is deferred the same way. A host that publishes only DANE-TA records and does
+not offer `STARTTLS` is deferred, as a host with DANE-EE records now is too; one whose
+certificate does not meet its DANE-TA records is deferred where until 6.3.6 it was delivered
+to as if no record were published. A route's own *STARTTLS required* still refuses
+permanently ([[Routes and Relays]]). TLS reports count a session as a success only when its
+handshake completed, and a host with a validated set of none this server can use under the
+policy type `tlsa`.
 
 #### What you see in the log
 
@@ -505,16 +550,30 @@ rather than receive it unencrypted — which is the point.
 SMTPDeliverer - Message 4711: MTA-STS policy mode 'enforce' active for example.com. TLS with certificate validation is required.
 SMTPDeliverer - Message 4711: Skipping MX host mx9.example.com - not permitted by the MTA-STS policy of example.com.
 SMTPDeliverer - Message 4711: Delivery to example.com deferred. No MX host matches the domain's MTA-STS policy.
-SMTPDeliverer - Message 4712: DNSSEC-validated DANE-EE TLSA records found for mx1.example.com. TLS with TLSA certificate matching is required.
-SMTPDeliverer - Message 4712: TLSA records for mx1.example.com failed DNSSEC validation. Skipping this host (RFC 7672).
-SMTPDeliverer - Message 4712: Delivery to example.com deferred. TLSA records of all MX hosts failed DNSSEC validation.
+SMTPDeliverer - Message 4712: DNSSEC-validated DANE TLSA records found for mx1.example.com. TLS with TLSA certificate matching is required.
+SMTPDeliverer - Message 4712: DNSSEC-validated TLSA records found for mx2.example.com, none of them usable. TLS is required, without certificate matching.
+SMTPDeliverer - Message 4712: TLSA records for mx3.example.com failed DNSSEC validation. Skipping this host (RFC 7672).
+SMTPDeliverer - Message 4713: the DNSSEC lookup of the TLSA records of mx1.example.net could not be completed, or came without the signatures or the proof its zone owes. Skipping this host (RFC 7672).
 ```
 
-And in the TCP/IP log, per handshake:
+(The texts are 6.3.6's, from `SMTPDeliverer`'s sources at the tag; up to 6.3.5 the first said
+"DANE-EE TLSA records", and the fourth did not exist - such a lookup was read as unsigned.) A
+delivery with no host left is deferred, and the reason reads *Delivery deferred: the DNSSEC
+lookup of the TLSA records of the mail hosts of example.net could not be completed, or came
+without the signatures or the proof their zone publishes, so whether they require DANE
+(RFC 7672) could not be told. The message has NOT been sent; it will be retried.* - or, for a
+set that failed validation, *Delivery blocked: the DANE TLSA records of all MX hosts failed
+DNSSEC validation.* A resolver that cannot validate at all is named once in ten minutes:
+*DNSSEC: the root zone's keys did not validate. Until they validate, no answer can be proven
+unsigned, so every MX or TLSA lookup that comes back without signatures is indeterminate and
+its delivery is deferred (RFC 7672 section 2.1.1).*
+
+And in the TCP/IP log, per handshake (6.3.6, through OpenSSL's DANE support):
 
 ```text
-DANE: Session 812: Certificate matched DANE-EE TLSA record (selector 1, matching type 1).
-DANE: Session 813: Certificate did not match any DANE-EE TLSA record. Failing TLS handshake.
+DANE: Session 812: Certificate authenticated by a DANE-EE TLSA record (usage 3, selector 1, matching type 1) at depth 0.
+DANE: Session 813: Certificate authenticated by a DANE-TA TLSA record (usage 2, selector 0, matching type 1) at depth 1.
+DANE: Session 814: The certificate at depth 0 did not authenticate against the TLSA records: OpenSSL error <n>, <OpenSSL's text>. Failing TLS handshake.
 ```
 
 Both deferral paths use the enhanced status code **4.7.0** — "other or undefined security

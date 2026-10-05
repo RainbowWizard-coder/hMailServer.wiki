@@ -1,8 +1,7 @@
 # Rooms and Equipment
 
-> Written on 26 September 2026 from `hmailserver/docs/RoomsAndEquipment.md` in **6.3.4, the latest
-> release (27 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
-> 6101), and nothing changes until an account is given a kind other than `person`.
+> Written on 26 September 2026 from `hmailserver/docs/RoomsAndEquipment.md` in **6.3.4 (27 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
+> 6101), and nothing changes until an account is given a kind other than `person`. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 A meeting room, or a projector, has a mailbox the way it has in Exchange: it is **invited to a
 meeting like any guest**, and it **answers by itself** - it accepts an invitation for a time it is
@@ -92,9 +91,12 @@ FROM`, which a sender can write as they like:
 
 - **An organiser at this server's own domains** is believed only when the message was submitted by a
   **signed-in session** as that account, or as an account allowed to send as it. A message sent
-  through an API key is no account's session and is not believed.
+  through the send API is no organiser's, whatever address its key may send as - true since 6.3.6,
+  and not of 6.3.4 and 6.3.5, which believed one sent with a key allowed to send as the organiser.
 - **An organiser from outside** is believed only when the policy's `bookers` name that address or its
-  `@domain` **and** the message **passed DMARC** for that domain. SPF on its own is not enough. With
+  `@domain` **and** the message passed DMARC for exactly the domain of a `From:` that is the
+  organiser's address, written as that one mailbox (6.3.6; 6.3.4 and 6.3.5 took a DMARC pass for
+  the domain whichever sender at it had written the message). SPF on its own is not enough. With
   DMARC off, no outside organiser is ever believed.
 - **Anything else is not the organiser**: its request is not filed or answered, its update changes no
   booking and its cancellation frees nothing. The message stays in the room's mailbox, and the

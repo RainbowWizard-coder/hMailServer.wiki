@@ -2,9 +2,9 @@
 
 > Written on 24 September 2026 from `hmailserver/docs/PasskeysAndSingleSignOn.md`, `Scim.md`,
 > `AccountRecovery.md`, `DevicesAndSessions.md`, `Roles.md` and `PasswordBreachCheck.md`, and
-> brought up to **6.3.4, the latest release (27 September 2026, schema 6104)**, on 26 September
+> brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September
 > 2026. Apart from the second factor, the password policy and app passwords (§1), **everything on
-> this page is new in 6.3.4.**
+> this page is new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 How people prove who they are to this server, and how the organisation's directory tells it who
 they are. There are two front doors, and they are not the same door:
@@ -107,6 +107,20 @@ sent that could be captured and replayed.
   again after a restore elsewhere.
 
 ### 3. Single sign-on: OpenID Connect and SAML
+
+*Since 6.3.6* (item 33) an OpenID Connect start, a SAML start and a passkey sign-in's challenge
+leave nothing on the server: the `hmoidc` cookie holds the sign-in's state, PKCE verifier, nonce,
+page and end, `hmsaml` its request's ID, and `hmpasskey` its challenge and end, each sealed with
+AES-256-GCM under a key the server process makes for itself, holds in memory and makes again
+whenever the REST listener stops. 6.3.5 held tables of 200, 200 and 1,000 that dropped their
+oldest whoever held them, so a client asking for sign-in starts a few times a second made every
+other person's sign-in fail; no number of starts can now push anybody's sign-in out. A sign-in
+is spent once it finishes, and a second answer to it is refused; one started before the listener
+stopped is not finished after it ("this sign-in was not started here"); two servers behind one
+name each seal with their own key. `X-Forwarded-For` is not read for any of this. A passkey
+registration's challenge counts against the credential that asked for it, fifty a credential
+([PasskeysAndSingleSignOn.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/PasskeysAndSingleSignOn.md),
+*What a stranger can make the server hold*).
 
 Both point the two pages' sign-in at the organisation's identity provider; the verified address
 names a mailbox here, and a one-use ticket good for two minutes carries it to

@@ -6,10 +6,10 @@
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. What
-> **6.3.4, the latest release (27 September 2026, schema 6104)**, adds - remote domain policies,
+> **6.3.4 (27 September 2026, schema 6104)**, adds - remote domain policies,
 > outbound shaping and IP warm-up, gateway encryption, restricted delivery, journaling, the send
 > API, the two-family bind address and mail in to a webhook - is in §14.2a to §14.2f, labelled
-> *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026.
+> *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 There are four ways this server can decide where an outbound message goes, and they are tried
@@ -63,7 +63,7 @@ Relayer tab holds the smart-host settings described here.*
 |---|---|---|---|---|
 | SMTP relayer | `SMTPRelayer` | empty | The smart host. Empty means "use MX lookup" | A host that does not resolve produces the bounce text *"The host specified as SMTP relay server could not be found"* with enhanced code `4.3.5` — a **temporary** failure, so the message is retried rather than destroyed |
 | Port | `SMTPRelayerPort` | `25` | `0` is treated as 25 | A wrong port looks like a connection timeout in the SMTP log |
-| Connection security | `SMTPRelayerConnectionSecurity` | None | None, SSL/TLS, STARTTLS optional, STARTTLS required | *Required* against a host that does not offer STARTTLS defers every message |
+| Connection security | `SMTPRelayerConnectionSecurity` | None | None, SSL/TLS, STARTTLS optional, STARTTLS required | *Required* against a host that does not offer STARTTLS fails every message permanently - `Server does not support STARTTLS.` (`5.7.0`) - and returns it to its sender; 6.3.6 leaves this as it was (`SMTPClientConnection.cpp` answers `500`/`5.7.0` when the connection security is *STARTTLS (required)* and no TLS policy asked for TLS). Only TLS that a rule, a remote domain policy, or the destination's TLSA records or MTA-STS policy asked for is deferred (`450 4.7.0`, with a sentence naming it; since 6.3.6 for a host that offers no STARTTLS too) |
 | Relayer requires authentication | `SMTPRelayerRequiresAuthentication` | off | | Off against a host that requires it produces `530`/`535` in the SMTP log and the mail stays queued |
 | User name / password | `SMTPRelayerUsername`, `SetSMTPRelayerPassword` | empty | | |
 | Number of delivery retries | `SMTPNoOfTries` | `4` | How many times a temporarily failed message is retried | `0` means one attempt and then a bounce |
@@ -375,7 +375,9 @@ inbound parse; what a helpdesk wants from `support@`.
 - **Where an endpoint may be.** Plain `http` only to this machine; a link-local or cloud metadata
   address never; an API key, or any credential but the server administrator's, names a public
   address only - checked when the route is saved and again at every connection. No redirect is
-  followed and `HttpProxy` is not used.
+  followed; a route held to public addresses goes through `HttpProxy` when it is set (6.3.6),
+  asking the proxy for a tunnel to the address the server checked and never to the name, an
+  administrator's route directly.
 - **When the endpoint never accepts it**, the route keeps the message to be downloaded or retried
   (`on_failure` `keep`, the default), or returns it to its sender (`bounce`).
 - **Off until a route is made**, over REST (`/api/v1/inbound-webhooks`) or on the Control Deck's

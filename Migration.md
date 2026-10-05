@@ -1,11 +1,10 @@
 # Migration
 
-> Written on 24 September 2026 and brought up to **6.3.4, the latest release (27 September 2026,
-> schema 6104)**, on 26 September 2026, from `hmailserver/docs/Migration.md`. The routes from
+> Written on 24 September 2026 and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026, from `hmailserver/docs/Migration.md`. The routes from
 > another IMAP server (a mirroring external account), from mbox files, from a Maildir, from Outlook
 > over IMAP and from the upstream hMailServer are in 6.3.3 and later; **the webmail's own *Other
 > accounts* with Gmail and Outlook.com sign-in, the migration jobs (schema 6090) and PST import are
-> new in 6.3.4.**
+> new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 How to bring existing **mailboxes** into this server. Moving an **installation** of hMailServer is
 elsewhere: [[Upgrading hMailServer]] for a release-to-release upgrade and the move from the
@@ -42,6 +41,16 @@ to leave the mail there, and ticks **Bring the folders over too**. It is an exte
 any other, with the filters on, the host held to **public addresses** unless the administrator turns
 on `reader_fetch_accounts_private_addresses`, an interval of at least fifteen minutes, and at most
 `reader_fetch_accounts_max` of them (3 by default).
+
+**Days to keep messages** is per collected message, and means what it means for any external
+account, POP3 or IMAP: -1 deletes each message from the remote folder once it is safely filed
+here - a move; 0, the default, leaves every message there, so the two servers stay in step for as
+long as the account polls; a number of days N deletes a message N days after it was collected. A
+migration usually runs with the messages left in place until the cut-over, then one last poll and
+the account is disabled. (From 6.2.25 to 6.3.5 an IMAP account read 0 as "delete" and -1 as
+"keep", the other way round from a POP3 account; the upgrade to 6.3.6, schema 6106, translated
+each IMAP account's value so that it goes on doing what it did, and the Control Panel, the Deck,
+the webmail and the REST API now all describe the one meaning.)
 
 **Signing in rather than giving a password.** Outlook.com no longer accepts a password from another
 mail server, and Gmail takes only an app password. Where an administrator has registered this server

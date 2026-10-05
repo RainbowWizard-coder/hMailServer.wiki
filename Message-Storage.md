@@ -1,11 +1,11 @@
 # Message Storage
 
 > Written on 26 September 2026 from `hmailserver/docs/MessageStore.md`, `EncryptionAtRest.md` and
-> `ObjectStorage.md` in **6.3.4, the latest release (27 September 2026, schema 6104)**. **Everything
+> `ObjectStorage.md` in **6.3.4 (27 September 2026, schema 6104)**. **Everything
 > on this page is new in 6.3.4, and all three features are off until an administrator turns them
 > on**: storage compression and attachment de-duplication is schema 6098, mailbox encryption at rest
 > schema 6099, and object storage has no schema step. A server that turns none of them on stores
-> every message exactly as 6.3.3 did.
+> every message exactly as 6.3.3 did. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 Every message in a mailbox is a file under the data directory, with its folder, flags, size and
 UID in the database - and until 6.3.4 that file was always the message exactly as it arrived,
@@ -83,6 +83,26 @@ runs beside a running server. `--compress-store` rewrites the stored files in pl
 beside itself, read back and compared byte for byte before it takes the name, and `--decompress`
 puts them back as plain RFC 822. The rewrite and `--recount-store` need the **service stopped**. On
 Windows `hMailServer.exe` takes the same switches.
+
+**The link rule** (*since 6.3.6*, item 43). Every store command - `--measure-store` included - and
+every copy to or from an object store first walks the data folder, and stops (exit 1), naming it,
+on a junction, a mount point or a symbolic link that the administrators do not alone control. A
+link owned by `BUILTIN\Administrators`, `SYSTEM` or `TrustedInstaller` that no one else may change
+or remove - a junction an administrator made to keep the data, or a domain's folder, on another
+drive - is gone through, and the path it holds is held, every link on it asked about, and checked;
+a folder only the administrators may list, such as `System Volume Information` at a drive's root,
+is skipped. A link made in the data folder inherits the service's write rights, and one made at a
+drive's root those of `Users`: it is refused, naming who may change it, until it is given
+permissions only the administrators may change (`icacls <link> /inheritance:r /grant:r
+*S-1-5-32-544:(F) *S-1-5-18:(F) *S-1-5-32-545:(RX) /L`, and `/setowner *S-1-5-32-544 /L` where its
+owner is an administrator's own account). A store command also stops, before it reads or changes
+a file, when a message row names a file outside the data folder - a full path elsewhere, or a part
+that is `..` - and names the message: a full path below where a junction of the data folder leads
+is in it, a legacy full path elsewhere is moved with the Data Directory Synchronizer; otherwise
+delete the message. On Linux a store command run as root runs as the service's account, or on as
+root over a data directory root owns ([[Installing on Linux]]; [[The Service Account]], *What an
+administrator's command writes*). The commands also write nothing to the error log since 6.3.6:
+what they did, and why one failed, is on their own standard output and standard error.
 
 **How much it saves has not been measured on a real mailbox yet**: the repository's document says so,
 and this wiki claims no figure. Run `--measure-store` on your own store and read the answer.

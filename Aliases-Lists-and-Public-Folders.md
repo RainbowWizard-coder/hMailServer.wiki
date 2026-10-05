@@ -6,10 +6,10 @@
 > on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added
 > since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. What
-> **6.3.4, the latest release (27 September 2026, schema 6104)**, adds - masked addresses,
+> **6.3.4 (27 September 2026, schema 6104)**, adds - masked addresses,
 > verified send-as, the alias a mailbox move leaves, lists that define themselves, the list
 > manager, shared address books and calendars, rooms and equipment, and addresses routed to a
-> webhook - is labelled *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026.
+> webhook - is labelled *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026. 6.3.5 (29 September 2026, schema 6105) and 6.3.6, the latest release (6 October 2026, schema 6108), are not yet reflected here.
 
 
 Three ways of making one address reach somewhere other than a mailbox of the same name, and

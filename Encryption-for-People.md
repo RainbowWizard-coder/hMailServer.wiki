@@ -2,9 +2,8 @@
 
 > Written on 24 September 2026 from `hmailserver/docs/OpenPGP.md`, `ZeroAccess.md`,
 > `SmimeAuthority.md`, `SealedMail.md`, `RemoteDomains.md` (*Gateway encryption*) and
-> `ConfidentialMessages.md`, and brought up to **6.3.4, the latest release (27 September 2026,
-> schema 6104)**, on 26 September 2026. S/MIME in the webmail has been there since 6.3.2, and
-> **everything else on this page is new in 6.3.4.**
+> `ConfidentialMessages.md`, and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026. S/MIME in the webmail has been there since 6.3.2, and
+> **everything else on this page is new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 [[Encryption and Certificates]] is about **transport**: TLS between servers and between a client
 and this server, which protects a message on the wire and ends at the next server. This page is
@@ -30,6 +29,16 @@ recover mail encrypted to a key that was lost.**
 | A stolen disk or backup to hold nothing readable, while the mailbox works as it always has | **Mailbox encryption at rest** - which the server *can* read, and so is not on this page | [[Message Storage]] |
 
 ### 1. S/MIME in the webmail
+
+*Since 6.3.6* a signer's certificate is kept for encrypting replies only when its chain is
+trusted, only under the message's From address, which it must name, and a different one for an
+address that has one only when the reader chooses **Keep this certificate**, shown with its
+fingerprint (a correspondent's renewed certificate takes that one click). A correspondent whose
+certificate is self-signed or from an authority this machine does not trust is imported on the
+Security page once it has been checked with them. Certificates kept before the upgrade stay:
+the Security page lists each with its address and fingerprint, and **Remove** takes one out
+(SmimeAuthority.md). Up to 6.3.5 the webmail kept the certificate of any signed message as a
+correspondent's, without a trust check and under the first address it named.
 
 *In 6.3.2 and 6.3.3.* The webmail signs, verifies, encrypts and decrypts S/MIME with the
 browser's Web Crypto API. The person imports their certificate and key (a PKCS#12 file) on the

@@ -1,6 +1,6 @@
 # Stopping Spam
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. What **6.3.4, the latest release (27 September 2026, schema 6104)**, adds - the RFC 7208 SPF evaluator, hardened greylisting, the SMTP policy switches, the tag and the first-contact note, the allow and block lists and digests, impersonation protection, spam traps, country blocking and complaints - is in §10.4a, §10.7, §10.7a, §10.7b, §10.10a and §10.15, each labelled *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. What **6.3.4 (27 September 2026, schema 6104)**, adds - the RFC 7208 SPF evaluator, hardened greylisting, the SMTP policy switches, the tag and the first-contact note, the allow and block lists and digests, impersonation protection, spam traps, country blocking and complaints - is in §10.4a, §10.7, §10.7a, §10.7b, §10.10a and §10.15, each labelled *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.5's quarantine review - the HELO column and the grouping - is not yet written in.
 
 
 hMailServer filters in layers. Each one is cheap, each catches a different kind of junk,
@@ -146,7 +146,7 @@ runtime; the phase filter simply skips the tests that belong to the other moment
 | 4 | **PTR record** (`SpamTestPTR`) | before body | `AntiSpam.CheckPTR` | **off** | `AntiSpam.CheckPTRScore` | **1** | one PTR lookup plus one forward lookup |
 | 5 | **Sender MX** (`SpamTestMXRecords`) | before body | `AntiSpam.UseMXChecks` | **off** | `AntiSpam.UseMXChecksScore` | **2** | one or two MX lookups |
 | 6 | **SPF** (`SpamTestSPF`) | before body | `AntiSpam.UseSPF` | **off** | `AntiSpam.UseSPFScore` | **3** | up to 10 DNS-querying terms |
-| 7 | **SURBL** (`SpamTestSURBL`) | after body | at least one *active* row on **SURBL servers** | one row seeded, **inactive** | per list | **3** | up to 15 URLs × one lookup each |
+| 7 | **SURBL** (`SpamTestSURBL`) | after body | at least one *active* row on **SURBL servers** | one row seeded, **inactive** | per list | **3** | every registrable domain a message's links name, up to 200, then up to two host names under each, 256 names per list at most, up to sixteen lookups at a time (6.3.6; the first 16 names before) |
 | 8 | **DKIM** (`SpamTestDKIM`) | after body | `AntiSpam.DKIMVerificationEnabled` | **off** | `AntiSpam.DKIMVerificationFailureScore` | **5** | one TXT lookup per signature |
 | 9 | **ARC** (`SpamTestArc`) | after body | `AntiSpam.ArcFilteringEnabled` **and** a non-empty trusted-sealer list **and** DMARC on | **off**, list empty | fixed | **minus** the DMARC failure score | header parse; DNS and crypto only for a trusted chain |
 | 10 | **DMARC** (`SpamTestDMARC`) | after body | `AntiSpam.DMARCEnabled` | **on** | `AntiSpam.DMARCFailureScore` | **5** | policy lookup plus SPF and DKIM evaluation |
@@ -175,9 +175,11 @@ skipped by the early-out in exactly the case the offset exists for.
 | DNSBL | Does `<reversed IP>.<list host>` resolve to an address the row expects? | Any returned A record matching the row's expected-result pattern | An originating IP of `0.0.0.0`/unset; a resolver that answers nothing |
 | HELO host | Do the A/AAAA records of the HELO name include the connecting IP? | The name resolves and none of its addresses match | An empty HELO, a connection from the loopback range, or a **DNS failure — which is read as "not spam"** |
 | PTR | Does the connecting IP have a PTR whose forward lookup comes back to it? | No PTR, or a PTR whose forward lookup does not include this IP | A DNS failure is read as "not spam" |
-| Sender MX | Does the envelope sender's domain publish MX records? | Neither the host nor its organizational domain has any MX | An empty envelope sender; a sender domain that is an IP literal; a failed DNS query |
+| Sender MX | Does the envelope sender's domain publish MX records? | Neither the host nor its registrable domain (by the Public Suffix List compiled in, since 6.3.6; it cut to two labels, or three under a name in SURBL's 2006 list, before) has any MX; a sender at a public suffix with no MX (`github.io`, `co.uk`) fails | An empty envelope sender; a sender domain that is an IP literal; a name of one label; a failed DNS query |
+| HELO is a name *(6.3.6, `RefuseHeloNotFqdn`, off)* | Is the HELO/EHLO name a fully qualified domain name? | `550 5.7.1` at `MAIL FROM` when it is an address, one label or a public suffix - a refusal, not a score | An authenticated session; an IP range without spam tests; a white-listed sender; an incoming relay |
+| Sender's domain is a name *(6.3.6, `RefuseMailFromDomainNotFqdn`, off)* | Is the envelope sender's domain a fully qualified domain name? | `550 5.7.1` at `MAIL FROM` when it is an address literal, one label or a public suffix | `MAIL FROM:<>`; the same sessions as the HELO check |
 | SPF | Does the sender's SPF record authorise this IP? | A hard `Fail` only — `SoftFail`, `Neutral`, `None`, `TempError` and `PermError` score nothing | An originating IP of `0.0.0.0`/unset. **In 6.3.3 also any client in `127.0.0.0/8` or `::1`**, which the old library passed before reading any policy; since 6.3.4 loopback gets no such pass (§10.7) |
-| SURBL | Is any domain in a body URL listed? | A listed domain, checked as `<domain>.<list host>` | No URLs; more than 15 URLs (the rest are skipped); 10 seconds elapsed; a failed lookup abandons the whole list |
+| SURBL | Is any domain in a body URL listed? | A listed domain, checked as `<domain>.<list host>` | No URLs; a message whose links name more than 200 domains has 200 of them asked about, the HTML part's first, and scores `SurblTooManyDomainsScore` (5 by default) once; past 256 names the rest are not asked; 10 seconds elapsed (no lookup begins after it); a host DNS cannot carry is skipped, not the end of the list (6.3.6) |
 | DKIM | Does a signature verify? | `PermFail` only. `TempFail` and `Neutral` score nothing | No signature at all is `None`, not a failure |
 | ARC | Did a chain sealed by a **trusted** domain record a pass at its first hop? | It never fails — it can only subtract | An untrusted sealer, a chain that does not validate, a DNS temp error, more than one `From`, or DMARC not about to fail |
 | DMARC | Is the `From` domain aligned with a passing SPF or DKIM? | A `p=reject` or `p=quarantine` policy the message failed — **or more than one `From` header field**, which is scored on its own | No policy published; `p=none` (logged only); a policy lookup that temp-fails |
@@ -265,6 +267,11 @@ default** except the first:
   retries: a server delivering twenty queued messages to one recipient down one connection
   makes twenty attempts in seconds, so think of the bulk sender before turning it on. A
   triplet that has passed once is never refused.
+- **Every triplet has its key, and a race is never a pass** (*since 6.3.6, schema 6107*). The
+  upgrade to 6107 finishes the greylisting key: every row has one, the key is unique - on MySQL
+  and MariaDB over the stored generated column `glipaddress2key`, on PostgreSQL through two
+  partial indexes - and the lookup asks for it alone. A race of two connections presenting the
+  same new triplet is answered as the triplet that is there, never let through for the refusal.
 - **The greylisting bypass list** (**Spam & virus filtering → Greylisting bypass list**,
   `/api/v1/greylisting-bypass`): a domain or a HELO suffix let past greylisting only when the
   message passes SPF, DKIM or DMARC **for that name** - at least one required, and a pass for
@@ -321,19 +328,39 @@ the sender is told in the `550`.
 SURBL asks a different question from DNSBL: not *who sent this*, but *what is it asking me
 to click*. It runs after the body, and it is a post-transmission test for that reason.
 
-`SURBL::ExtractUrls` pulls candidate host names out of the plain-text body and the HTML
-body with a regular expression, strips soft line breaks, and drops a small allow-list of
-hosts that ordinary mail composers embed on their own — `w3.org`, `w3c.org`,
-`schemas.microsoft.com`, `fonts.googleapis.com`, `fonts.gstatic.com`. For each URL it
-checks both the full host and the host with its top label trimmed.
+*Since 6.3.6* (`Server/Common/AntiSpam/SURBL.cpp` at the tag; CHANGELOG items 4 and 30) the
+test reads a link as a browser does. A link's host is the one after its user name,
+percent-decoded, without its port, with the characters a browser deletes from a host deleted;
+an IPv4 address in any form a browser takes is read as that address (an IPv4-mapped IPv6
+address too); a link with no scheme is read where a browser follows one (`href="//host/"`,
+`?u=//host`). The host is asked about whole and cut to its registrable domain by the Public
+Suffix List compiled in, and under a shared-hosting suffix also as the ICANN section's domain;
+a link to an address is asked about reversed only. The lists' error codes (`127.255.255.x`,
+`127.0.0.1`, `127.0.1.255`, `127.0.2.255`) never tag a message - a list of your own that
+answers `127.0.0.1` for a listing must answer another address, such as `127.0.0.2`.
 
-Bounds, from `Server/Common/AntiSpam/SURBL.cpp`:
+Every link of the text and HTML parts within the anti-spam size limit is read, the hosts of
+one registrable domain taken as one domain (its own names, then at most two host names under
+it), HTML's domains before text-only ones. Bounds:
 
-- collection stops once **more than 15** distinct addresses have been found;
-- the lookup loop for a list stops once **more than 15** have been checked;
-- the whole run for one list aborts after **10 seconds**;
-- the first failed lookup abandons the rest of the list and reports through the
-  diagnostics described in 10.13.
+- every registrable domain and address, up to **200** for a message, then up to two host names
+  under each domain, drawn at random when a domain has more, until **256 names** in all, the
+  domains taken in a random order when their host names do not all fit;
+- a message whose links name more than 200 domains scores **`SurblTooManyDomainsScore`** once
+  (5 by default, the stock mark threshold; 0 scores nothing; nothing while no URI list is
+  active) - a database gets the row at the first start of 6.3.6;
+- each list is asked up to **sixteen names at a time** - on the thread testing the message and
+  on up to fifteen of the 64 threads the whole server has for the URI lists - and stops
+  beginning lookups after **10 seconds**; a host DNS cannot carry is skipped, not the end of
+  the list;
+- a list that refuses queries, or answers `127.0.0.1` to every name, is named in the
+  application log at most every 15 minutes (10.13).
+
+An administrator with a query quota at a list should know that a message with many links now
+makes up to 256 queries per active list, where it made 16. Up to 6.3.5 the test pulled host
+names out with a regular expression, checked each whole and with its top label trimmed,
+stopped collecting after 15 distinct addresses, and abandoned a list at its first failed
+lookup, so links ahead of a listed one kept it from every list.
 
 One row is seeded and arrives inactive: `multi.surbl.org`, reject message
 "Rejected by SURBL.", score 3.
@@ -628,7 +655,11 @@ needs a sender stopped for everyone, whatever anybody's own list says, still has
 
 A block **never deletes**. An entry is an address, a domain (and its subdomains) or a
 **URL** - `https://bad.example/...` is stored as `bad.example/` and
-covers a link in the message to that host, whoever sent it. An entry matches the envelope
+covers a link in the message to that host, whoever sent it. Since 6.3.6 the entry is
+matched against the same host the SURBL test reads (§10.6), against every link of a message
+within the anti-spam size limit, not the first 16, and an address in its own order - an entry
+written reversed, `1.2.0.192` for `192.0.2.1`, no longer matches - and an entry with an `@` or
+a `\` no longer names another host. An entry matches the envelope
 sender or the `From` header, because a mailing service's envelope carries its own address.
 
 The **quarantine digest** is one plain-text message a day to each account of a domain that

@@ -1,6 +1,6 @@
 # Backup and Restore
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4, the latest release (27 September 2026, schema 6104), against master 92b8f9f63 and `hmailserver/docs/Backup.md` (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e).
+> This page began as a chapter of the 6.2.10 manual and has been corrected and extended for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4 (27 September 2026, schema 6104), against master 92b8f9f63 and `hmailserver/docs/Backup.md` (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e). Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
 
 
 ### 15.0 The short version
@@ -41,6 +41,8 @@
 | **Sieve scripts, vacation and duplicate state** | `<data directory>\Sieve\<domain>\<local part>\` | Yes — they live inside the data directory, so they travel with the messages |
 | **ACME certificates and keys** | `<data directory>\ACME` by default (`AcmeCertificateDirectory` overrides it) | Yes when they are under the data directory; **no** if you moved them elsewhere |
 | **Database** | Your database server, or `Database\hMailServer.sdf` for the built-in one | Its *contents* are exported to XML — see §15.3 for what is and is not exported |
+| **The live update's folder** *(6.3.6)* | `<data directory>\Updates` - the waiting installer or package, the rollback image, the apply token and outcome | **No** since 6.3.6, and a restore leaves this machine's own folder as it is |
+| **A destination, the temp directory or the run's staging folder inside the data directory** *(6.3.6)* | Wherever the configuration put them | **No**: left out of the copy, recognised by the directory itself, and the backup log names each. Up to 6.3.5 such a destination failed every backup (`HM5014`), and on Linux every unattended update with it. A destination on another disk is still the better place |
 | **`hMailServer.INI`** | `Bin\hMailServer.INI` | `[Settings]` yes (mirrored into the database since schema 6011; since 6.3.4, schema 6042, the database *is* where those keys are stored and the file is a copy). `[Database]` and `[Directories]` **no**, deliberately. **`PasswordPepper` no**, since 6.3.4: it is kept in the file only, so that a copy of the database or an archive is not enough to attack the password hashes — keep a copy of the file, or of that one value, beside your backups, because a restore onto another machine needs it to sign anybody in |
 | **The stored-secrets key** (since 6.3.4) | `[Security] StoredSecretsKey` in `hMailServer.INI`, and the file you exported it to | **No, never.** The archive does not need it - it carries the second factors and `[Settings]` secrets opened, and a restore seals them under the restoring server's own key - but a dump, a SQL Server backup or a copy of `hMailServer.sdf` does: restored without the key, every second factor and `[Settings]` secret in it is unopenable. Export it once (`hMailServer.exe --export-stored-secrets-key FILE`, elevated, or `sudo hmailserver --export-stored-secrets-key FILE`) and keep the file with the database backups, **stored apart from them** |
 | **Messages in an object store** (since 6.3.4) | An S3-compatible bucket or Azure Blob container, when `MessageStoreBackend` names one | Yes, with **Back up messages** ticked: the run reads every message and blob the database names that is only in the store into the archive, and a store that cannot be read fails the backup. A restore puts the files back on the local disk. The store's own credentials are not carried ([ObjectStorage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ObjectStorage.md)) |
@@ -269,6 +271,12 @@ Every refusal below happens **before** anything in the destination is written, o
 deletes only the archive this run created. The previous backups are never touched
 until the new one is complete and has been read back.
 
+*Since 6.3.6* a message that a POP3 `DELE` or an IMAP `EXPUNGE` removes while a backup
+copies the data directory is counted as gone and the backup goes on, as it was meant to from
+6.2.19; up to 6.3.5 it failed the backup (`HM5014`, *could not be copied: No such file or
+directory*), and with it an update a backup was taken for (`UpdateBackupBeforeApply`). A share
+or a drive that cannot be reached is still a failure.
+
 ```mermaid
 flowchart TD
     A["Backup starts"] --> B{"Messages included, and every message file inside the data directory?"}
@@ -465,12 +473,30 @@ flowchart TD
     subgraph P2["Phase two - act. A failure here leaves a half-restored server."]
         E --> F["Delete every domain"]
         F --> G["Delete every public folder"]
-        G --> H["Empty the data directory and copy the staged store in"]
-        H --> I["Load domains, accounts, aliases and lists"]
+        G --> H1["Copy the staged store in over the data directory (6.3.6):<br/>a file held byte for byte left, one that differs renamed aside,<br/>one the service may not replace left and named (HM5705)"]
+        H1 -->|"fails"| U["The copy undone: the data directory<br/>as it was before the copy, HM5014"]
+        H1 --> H2["Only then remove what the archive does not hold;<br/>at the data directory's root only the delivery queue's message files"]
+        H2 --> I["Load domains, accounts, aliases and lists"]
         I --> J["Load settings"]
         J --> K["Reinitialise the server"]
     end
 ```
+
+The caption of phase two stays true for the domains, which are deleted before the copy, and
+since 6.3.6 no longer for the data directory (item 46; `Backup.md`, *How a restore replaces the
+data directory*). Up to 6.3.5 the restore emptied the data directory first. On Windows every
+full restore with messages then failed on an installation made new with 6.3.4 or 6.3.5, whose
+own self-signed key the service's account may read and not delete: it stopped at
+`Data\Certificates` (`HM5700`), failed the copy (`HM5014`) and ended with no domain on the
+server and the backup's messages only in `Temp\{GUID}\DataBackup`. On Linux, from 6.3.0, it
+deleted the data directory's `.hmailserver-secret-key`, which no archive carries, so no
+`LINUX1:` value of `hMailServer.ini` opened again - from 6.3.4 the stored-secrets key's line
+among them, and with it no account's second factor and no `[Settings]` secret (`HM7495` at
+each start). **If a restore failed that way**, the archive is as it was: upgrade to 6.3.6 and
+restore again from it, then delete the staged copy its `HM5014` line names; on Linux put the
+key file back from a copy of the data directory, or import the stored-secrets key from its
+export. `Backup.md` has the 6.3.4 and 6.3.5 workaround, with its two `icacls` lines, for a
+server that cannot upgrade first.
 
 Phase one exists because each of its four checks used to be reachable from the
 Control Panel's three restore tick-boxes, and each ended in a server with nothing on
@@ -525,7 +551,14 @@ depends on neither, nor on which 7-Zip or p7zip a Linux server has
    DKIM keys placed outside the data directory, and - on the new machine's
    `hMailServer.INI` - `PasswordPepper` if one was set. Since 6.3.4 the server that
    restores needs a stored-secrets key of its own only to *seal*; the archive's secrets come
-   back opened either way.
+   back opened either way. Since 6.3.6 a full restore keeps **this installation's own
+   self-signed certificate and key** whenever the archive's key is not the same byte for byte
+   - an archive taken on another computer, or before this installation made its pair - and
+   says so in the backup log (item 46). A mail client that had accepted the old server's
+   self-signed certificate asks again, and a TLSA record published for the old key no longer
+   matches. To keep the old pair, stop the service and copy `self-signed-key.pem` and
+   `self-signed-certificate.pem` from the archive's `Certificates` folder over this
+   installation's.
 5. Re-enter the per-domain relay settings for any domain that had them (§15.3).
 6. Start the service and check **Monitoring & troubleshooting → Server status**, then
    **Diagnostics**.

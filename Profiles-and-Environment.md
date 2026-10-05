@@ -1,9 +1,8 @@
 # Profiles and Environment
 
 > Written on 24 September 2026 from `hmailserver/docs/SettingsApply.md`, `SettingLevels.md`,
-> `EnvironmentConfiguration.md` and `Profiles.md`, and brought up to **6.3.4, the latest release
-> (27 September 2026, schema 6104)**, on 26 September 2026. **Everything on this page is new in
-> 6.3.4**, on top of the settings store of schema 6042 ([[Settings Overview]]).
+> `EnvironmentConfiguration.md` and `Profiles.md`, and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026. **Everything on this page is new in
+> 6.3.4**, on top of the settings store of schema 6042 ([[Settings Overview]]). 6.3.5 (29 September 2026, schema 6105) and 6.3.6, the latest release (6 October 2026, schema 6108), are not yet reflected here.
 
 Four answers to four questions an administrator asks about a setting:
 
