@@ -1,7 +1,7 @@
 The update feed
 ===============
 
-> Source of truth: [hmailserver/docs/UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([UpdateFeed.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/UpdateFeed.md)): the five trust settings read from `hMailServer.ini` alone, the group's path and the project's id, 6.3.6's routes for each kind of server, the outcome kept, a failed check tried again once, and the verified installer kept. The feed is new in 6.3.4, whose servers read it without being told. [[Upgrading hMailServer]] 18.4c to 18.4e and 18.7 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([UpdateFeed.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/UpdateFeed.md)): the five trust settings read from `hMailServer.ini` alone, the group's path and the project's id, 6.3.6's routes for each kind of server, the outcome kept, a failed check tried again once, and the verified installer kept. Brought up on 17 October 2026, for 6.3.7, in one place, to the document as batch48 (`834d7a3b8`), the batch 6.3.7 is made from, has it ([UpdateFeed.md at 834d7a3b8](https://gitlab.com/hmailserver/hmailserver/-/blob/834d7a3b80d87ed1bbfae5ba9a94c02077ee29bf/hmailserver/docs/UpdateFeed.md)), the rest of this copy staying as it was copied from v6.3.6: a server on 6.3.4 or 6.3.5 whose service runs as `NT SERVICE\hMailServer` reaches 6.3.6 or a later release by hand, once, where this copy named 6.3.6 alone. The feed is new in 6.3.4, whose servers read it without being told. [[Upgrading hMailServer]] 18.4c to 18.4e and 18.7 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 An installed server finds out whether a newer release exists by reading a
 release feed (`UpdateCheckEnabled`, the Control Panel's Status page, `POST
@@ -235,10 +235,10 @@ clean snapshot for each run, against the published 6.3.5 and this feed:
   ([[The Service Account]]): download the installer from the
   release page, check that `Get-AuthenticodeSignature` reports it Valid, and run
   it as an administrator. Nothing was left half-installed. That is still how such
-  a server on 6.3.4 or 6.3.5 reaches 6.3.6, once, since the refusal is compiled
-  into them; from 6.3.6 an administrator installs each release with one click,
-  *Install update* in the Control Panel on the server, which asks Windows once
-  and checks the installer itself (below, and
+  a server on 6.3.4 or 6.3.5 reaches 6.3.6 or a later release, once, since the
+  refusal is compiled into them; from 6.3.6 an administrator installs each
+  release with one click, *Install update* in the Control Panel on the server,
+  which asks Windows once and checks the installer itself (below, and
   [[The Service Account]], "The live update").
 - **On Linux, from the `.deb` and the `.rpm`.** Tried on 29 September 2026 in
   two throwaway systemd containers, each a 6.3.4 server installed from the
