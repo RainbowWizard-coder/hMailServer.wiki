@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([RELEASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/RELEASE.md)): 6.3.6 is the last release for the time being, and *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 sixty-two files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; 6.3.5 was the first release they made, on 29 September 2026; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
+> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([RELEASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/RELEASE.md)): *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 sixty-two files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; 6.3.5 was the first release they made, on 29 September 2026; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. Brought up on 17 October 2026, for 6.3.7, in two paragraphs, to the document as batch48 (`834d7a3b8`), the batch 6.3.7 is made from, has them ([RELEASE.md at 834d7a3b8](https://gitlab.com/hmailserver/hmailserver/-/blob/834d7a3b80d87ed1bbfae5ba9a94c02077ee29bf/RELEASE.md)), the rest of this copy staying as it was copied from v6.3.6: its opening and the first paragraph of *A security release during the pause* say what the owner's decision of 16 October 2026 reworded them to say - no release is planned by date, and each security release is cut from `master` with the finished work `master` holds then; the opening, which this copy had twice from 5 October 2026, is here once, as the document has it. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
 
 
 The order below is not advisory. Each rule exists because violating it has
@@ -36,15 +36,10 @@ one landing (`--land-without-approval "<reason>"`), and every commit it lands is
 signed off (`git commit -s`; CONTRIBUTING.md, "Merge requests"). Before that
 first landing, a tree that had passed the gate was pushed to `master` directly.
 
-**From 6.3.6, releases pause.** 6.3.6 is the last release for the time being.
+**From 6.3.6, releases pause.** No release is planned by date.
 Security releases are still made, until 30 September 2027
-(SECURITY.md, "While releases pause"), in the way
-[A security release during the pause](#a-security-release-during-the-pause)
-describes below.
-
-**From 6.3.6, releases pause.** 6.3.6 is the last release for the time being.
-Security releases are still made, until 30 September 2027
-(SECURITY.md, "While releases pause"), in the way
+(SECURITY.md, "While releases pause"), each cut from `master` with the
+finished work it holds then, in the way
 [A security release during the pause](#a-security-release-during-the-pause)
 describes below.
 
@@ -342,11 +337,12 @@ update feed").
 
 ## A security release during the pause
 
-From 6.3.6 no feature release is made, but a confirmed vulnerability still ships
-in a release: 6.3.6 with fixes, as 6.3.7, 6.3.8 and so on. Which versions are
-supported, until when, and what gets a release is in SECURITY.md, "While
-releases pause" (the maintainers' decision of 29 September 2026). A security
-release is made by the tag's pipeline, as in
+From 6.3.6 no release is planned by date, but a confirmed vulnerability still
+ships in a release - 6.3.7, 6.3.8 and so on - each cut from `master` with its
+fixes and the finished work `master` has taken since the release before. Which
+versions are supported, until when, and what gets a release is in SECURITY.md,
+"While releases pause" (the maintainers' decision of 29 September 2026). A
+security release is made by the tag's pipeline, as in
 [The release on GitLab](#the-release-on-gitlab), with the steps of
 [Order of operations](#order-of-operations) below it. What differs is the
 order in which things become public, and the steps only the owner can take.

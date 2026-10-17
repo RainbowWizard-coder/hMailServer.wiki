@@ -1,6 +1,6 @@
 # Security Policy
 
-> Source of truth: [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([SECURITY.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/SECURITY.md)): *While releases pause* says that 6.3.6 is the last release for the time being, which versions receive security fixes and until when - 30 September 2027, the maintainers' decision - what gets a release, how a report is handled, the five steps of a security release only the owner can take, and what a release depends on that expires; the Azure identity needs no secret on GitLab; and from 6.3.6 each release file carries a `.sigstore.json` copy of its bundle, and the release its SLSA provenance, each checked with cosign and, for the project's id, with OpenSSL. What v6.3.4 brought is still here: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` for 6.3.5 onwards are written and give the identity the releases are to carry, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key (*Verifying a release*); every compiled file has an SBOM of its own; a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. Where the repository document says 6.3.6 was published on 1 October 2026, this copy gives the day it was published, 6 October 2026; and where it counts the 455 findings `.gitlab/security-exceptions.yml` accepted at 6.3.4 by scan, this copy says which were read how, and that 286 of them expire on 26 March 2027. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
+> Source of truth: [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([SECURITY.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/SECURITY.md)): *While releases pause* says which versions receive security fixes and until when - 30 September 2027, the maintainers' decision - what gets a release, how a report is handled, the five steps of a security release only the owner can take, and what a release depends on that expires; the Azure identity needs no secret on GitLab; and from 6.3.6 each release file carries a `.sigstore.json` copy of its bundle, and the release its SLSA provenance, each checked with cosign and, for the project's id, with OpenSSL. What v6.3.4 brought is still here: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` for 6.3.5 onwards are written and give the identity the releases are to carry, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key (*Verifying a release*); every compiled file has an SBOM of its own; a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. Where the repository document says 6.3.6 was published on 1 October 2026, this copy gives the day it was published, 6 October 2026; and where it counts the 455 findings `.gitlab/security-exceptions.yml` accepted at 6.3.4 by scan, this copy says which were read how, and that 286 of them expire on 26 March 2027. Brought up on 17 October 2026, for 6.3.7, in three paragraphs, to the document as batch48 (`834d7a3b8`), the batch 6.3.7 is made from, has them ([SECURITY.md at 834d7a3b8](https://gitlab.com/hmailserver/hmailserver/-/blob/834d7a3b80d87ed1bbfae5ba9a94c02077ee29bf/SECURITY.md)), the rest of this copy staying as it was copied from v6.3.6: *Supported versions*, the opening of *While releases pause* and the first point of its *What is supported, and for how long* say what the owner's decision of 16 October 2026 reworded them to say - no release is planned by date, and each security release is cut from `master` with the finished work `master` holds then - and the last names 6.3.6 beside 6.3.5, 6.2 and older among the installations upgraded in place to the newest release. *Supported versions* still gives 6.3.6, published on 6 October 2026, as the latest release until 6.3.7 is out, where the document already names 6.3.7 of 17 October 2026. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
 
 ## Supported versions
 
@@ -15,8 +15,9 @@ older, because there are no maintenance branches. That is less of a burden than 
 keeps the configuration and the mail, and the database upgrade chain runs from every earlier hMailServer version,
 so the answer to a vulnerability in an older version is to upgrade.
 
-From 6.3.6, releases pause: no feature release follows it until the maintainers say otherwise here. Security
-releases still do, as [While releases pause](#while-releases-pause) says, below.
+From 6.3.6, releases pause: no release is planned by date until the maintainers say otherwise here. A release is
+still made when a confirmed vulnerability needs one, as [While releases pause](#while-releases-pause) says below,
+and it is cut from `master` with whatever finished work `master` holds then.
 
 ## Reporting a vulnerability
 
@@ -150,16 +151,18 @@ notes.
 
 ## While releases pause
 
-6.3.6 is the last release for the time being, the owner's decision of 28 September 2026. What follows is **the
-maintainers' decision of 29 September 2026**, taken under the owner's delegation. The maintainers write here when
-it changes.
+6.3.6 was the last release planned by date, the owner's decision of 28 September 2026; the releases since are
+security releases, each cut from `master`. What follows is **the maintainers' decision of 29 September 2026**,
+taken under the owner's delegation. The maintainers write here when it changes.
 
 ### What is supported, and for how long
 
 - **The 6.3 line, as its newest release:** 6.3.6, and each security release made after it (6.3.7, 6.3.8 and so
-  on). A security release is 6.3.6 with fixes. During the pause `master` takes fixes only, and a security release
-  is cut from `master` like every other release. There is still no maintenance branch, and nothing is
-  back-ported. An installation of 6.3.5, 6.2 or anything older is upgraded in place to the newest release, as
+  on). A security release is the newest release with its fixes and whatever finished work `master` has taken
+  since: `master` goes on taking finished work during the pause (6.3.7 carried the work under way on 13 October
+  2026 and row A1 of Programme A, by the owner's decisions of 13 and 15 October 2026), and a security release is
+  cut from `master` like every other release. There is still no maintenance branch, and nothing is
+  back-ported. An installation of 6.3.6, 6.3.5, 6.2 or anything older is upgraded in place to the newest release, as
   [Supported versions](#supported-versions) says.
 - **Until 30 September 2027.** Before that date, the maintainers write here whether support continues. If nothing
   has been written, the 6.3 line is not supported from 1 October 2027, and the table above is changed to say so.

@@ -14,8 +14,9 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 > ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The jobs have run since
 > 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). A change reaches `master` through a merge request that
 > the other maintainer approves (`build/land-via-mr.py`), and from 6.3.5 a release is made by the
-> tag's pipeline. 6.3.6 is to be the last release for the time being; security releases go on until
-> 30 September 2027 ([[Security Policy]], *While releases pause*). The
+> tag's pipeline. 6.3.6 was the last release planned by date; security releases, each cut from
+> `master` with the finished work it holds then, go on until 30 September 2027 ([[Security Policy]],
+> *While releases pause*). The
 > process now is in [[Contributing]], [[Security Policy]], [[Governance]] and [[Release Process]],
 > which copy the repository's own documents, and sections 7 to 12 below say what has changed.
 
@@ -402,8 +403,9 @@ were made. 6.3.4 was built and Authenticode-signed by hand outside either chain,
 27 September 2026 with no Sigstore bundle. Since 24 September 2026 commits are made as Christopher
 Holloway; up to 6.3.4 a tree that had passed the gate landed on `master` by fast-forward with no
 approval, and from the first landing after 6.3.4 it lands through a merge request the other
-maintainer approves. 6.3.6 is to be the last release for the time being, and [[Release Process]],
-*A security release during the pause*, says how a fix still ships.
+maintainer approves. 6.3.6 was the last release planned by date, and [[Release Process]],
+*A security release during the pause*, says how a fix still ships: in a security release cut from
+`master` with the finished work `master` holds then.
 [[Release Process]] copies RELEASE.md as it is now, status note and all; the outline below is RELEASE.md on
 4 September 2026.
 
