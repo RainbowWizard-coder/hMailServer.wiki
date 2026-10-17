@@ -1,6 +1,6 @@
 # Contributing
 
-> Source of truth: [CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([CONTRIBUTING.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/CONTRIBUTING.md)): `Roadmap3.md`, the plan for bringing back on GitLab everything the project had on GitHub, is in the table of where things are and beside `Roadmap2.md` for a feature, and `check-roadmap2.py` counts both; the AppImage's runtime is the project's own and linuxdeploy is gone; the schema-upgrade gate starts from schema 6029's own create script; *linux-repro* builds the server and the packages a second time and compares them; the package jobs build, install and test every distribution's package; a `v*` tag's pipeline ends in the release jobs and a `batch*` branch's rehearses them; and three checkers are new (`check-cli-packages.py`, `check-db-settings-coverage.py`, `check-idl-case.py`). From v6.3.4: `.github/` is gone from the tree, its three files that are not GitHub's are in `.gitlab/`, the issue board and the forum are in the table of where things are, and no build step downloads from GitHub; a change lands through a merge request, signed off, from the first landing after 6.3.4; and the two git hooks the repository ships refuse a secret before it is committed or pushed. The file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026. Where the repository document says 6.3.6 was published on 1 October 2026, this copy gives the day it was published, 6 October 2026. The repository document still says only a security report can go by email; since 26 September 2026 SUPPORT.md sends any report or question from someone without a GitLab account to the Service Desk address, and this copy says so. The table of rules that are not style preferences, the section on the templates, the Service Desk, the board and the labels, the pointer to the drawings on the [[Architecture]] page, and the note marked *Now* on the first pipelines, are this wiki's own additions.
+> Source of truth: [CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([CONTRIBUTING.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/CONTRIBUTING.md)): `Roadmap3.md`, the plan for bringing back on GitLab everything the project had on GitHub, is in the table of where things are and beside `Roadmap2.md` for a feature, and `check-roadmap2.py` counts both; the AppImage's runtime is the project's own and linuxdeploy is gone; the schema-upgrade gate starts from schema 6029's own create script; *linux-repro* builds the server and the packages a second time and compares them; the package jobs build, install and test every distribution's package; a `v*` tag's pipeline ends in the release jobs and a `batch*` branch's rehearses them; and three checkers are new (`check-cli-packages.py`, `check-db-settings-coverage.py`, `check-idl-case.py`). From v6.3.4: `.github/` is gone from the tree, its three files that are not GitHub's are in `.gitlab/`, the issue board and the forum are in the table of where things are, and no build step downloads from GitHub; a change lands through a merge request, signed off, from the first landing after 6.3.4; and the two git hooks the repository ships refuse a secret before it is committed or pushed. The file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026. Where the repository document says 6.3.6 was published on 1 October 2026, this copy gives the day it was published, 6 October 2026. The repository document still says only a security report can go by email; since 26 September 2026 SUPPORT.md sends any report or question from someone without a GitLab account to the Service Desk address, and this copy says so. Brought up on 17 October 2026, for 6.3.7, in four places, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has them ([CONTRIBUTING.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/CONTRIBUTING.md)), the rest of this copy staying as it was copied from v6.3.6: the opening's paragraph on what runs where says the project's own runners, where it said its two machines; *On the project's own runners*, under *The checkers*, names them - linix, server2 and s1-linux, and the two Windows benches, bench150 and S1-WINBENCH - with what each runs; and under *Merge requests*, *Review* says that since 13 October 2026 Zain Ul Abidin holds no role in the project, so that the batches land on the owner's override until another person can approve, and *Landing* says what the landing script checks, and that the batch that brings the change checks landed on 9 October 2026 and `master` still let Maintainers push on 14 October 2026. The table of rules that are not style preferences, the section on the templates, the Service Desk, the board and the labels, the pointer to the drawings on the [[Architecture]] page, and the note marked *Now* on the first pipelines, are this wiki's own additions.
 
 hMailServer is a free, open-source mail server: SMTP, IMAP and POP3, with a webmail, a REST API, the desktop
 Control Panel and the browser Control Deck. It runs on Windows and, since 6.3.0, on Linux for x86-64 and
@@ -19,9 +19,9 @@ documents - answers 404. **GitLab CI runs the platform-neutral checks** (`.gitla
 every merge request: the Python checkers, the generators' check modes, the Deck's and the webmail's harnesses,
 editorconfig, the packaging and package-manager checks when their files change, and the sign-off of every
 commit a merge request or a `batch*` branch adds. **The builds, both regression suites, the .NET build and tests, the packages, the
-schema-upgrade gate and the rest of what the old GitHub workflows ran happen on the project's own two machines,
+schema-upgrade gate and the rest of what the old GitHub workflows ran happen on the project's own runners,
 for `master`, `batch*` branches and `v*` tags only** - never for a merge request, and never for a fork
-([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md)). So for your branch
+([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). So for your branch
 they are still run by hand, by you before you open a merge request, and so are two PowerShell checks
 everywhere. [The checkers](#the-checkers) says which is which.
 
@@ -428,32 +428,36 @@ CI files made to break it). Each script is started as `python3 build/...`, `node
 `pwsh -File build/...`, never by its shebang, because the tree checks out CRLF.
 
 **On the project's own runners**, for a push to `master`, to a `batch*` branch or of a `v*` tag, and for
-nothing else. On the Linux lab machine: *linux-build* (the server with clang, its tester programs, the OpenPGP
+nothing else. On the Linux runners, linix, server2 and s1-linux, which share the tag `linix`: *linux-build* (the server with clang, its tester programs, the OpenPGP
 writer against GnuPG, and the `.deb` and the `.rpm`), *linux-suite* (the whole Linux suite against it on
-PostgreSQL), *linux-cross* (every core file compiled for AArch64), *linux-sanitize* (`snmp-tests` under
-AddressSanitizer, once the option exists), *linux-db-upgrade-pgsql* and *-mysql* (`build/db-upgrade-gate.sh`),
+PostgreSQL), *linux-cross* (every core file compiled for AArch64), *linux-sanitize* (`snmp-tests` and
+`workqueue-teardown-tests` under AddressSanitizer, once the option exists), *linux-db-upgrade-pgsql* and *-mysql* (`build/db-upgrade-gate.sh`),
 *linux-package-deb* and *-rpm* (the packages installed in clean containers, the `.deb` started and asked for
 the Deck), *linux-image* (the container image built, not pushed), *linux-sbom*, *linux-repro* (the server and
-the packages built a second time from another path and compared byte for byte), and five
-security-scanning jobs, which do not stop a push's pipeline: *static-analysis* (cppcheck and clang-tidy),
-*semgrep*, *dependency-scan* (Trivy and OSV, fed by *ci-image-packages*) and *repo-hygiene*. Three of them,
-with GitLab's *semgrep-sast*, hold a release instead: the release job reads their reports and refuses while a
+the packages built a second time from another path and compared byte for byte), and six
+security-scanning jobs: *static-analysis* (cppcheck and clang-tidy) and *semgrep*, which fail the pipeline on a
+finding new to their baselines that `master`'s `.gitlab/security-exceptions.yml` does not accept, and
+*dependency-scan* (Trivy and OSV, fed by *ci-image-packages*, its finding failing *dependency-scan-verdict*) and
+*repo-hygiene*, which do not stop it; on a `batch*`
+branch the scans judge everything the batch changes from `master`, not its last push. Three of them,
+with GitLab's *semgrep-sast*, hold a release as well: the release job reads their reports and refuses while a
 scan did not finish or found something `SECURITY.md`'s policy counts that no baseline and no entry of
-`.gitlab/security-exceptions.yml` accepts ([Before a release](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md#before-a-release-the-scans-hold-it)). On the second Windows bench:
-*windows-gate* (the whole Windows suite, in the bench's own checkout) and *windows-dotnet* (the Control Panel and
+`.gitlab/security-exceptions.yml` accepts ([Before a release](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#before-a-release-the-scans-hold-it)). On the Windows benches:
+*windows-gate* on bench150 and *windows-gate-s1vm* on S1-WINBENCH, the two halves of the Windows suite, run at once,
+each in its bench's own checkout; and on bench150 *windows-dotnet* (the Control Panel and
 the tools built with warnings as errors and tested, `generate-settings-index.ps1` held to its file, and
 `dotnet format --verify-no-changes`). The package jobs of `.gitlab/ci/packages-deb.yml`, `-rpm.yml` and
-`-appimage.yml` build, install and test each distribution's package and the AppImages on the Linux lab machine. A `v*` tag's pipeline ends in the release jobs, for 6.3.5 onwards, which the owner starts
+`-appimage.yml` build, install and test each distribution's package and the AppImages on the same Linux runners. A `v*` tag's pipeline ends in the release jobs, for 6.3.5 onwards, which the owner starts
 ([[Release Process]], "The release on GitLab"), and a `batch*` branch's rehearses them and publishes
 nothing (`.gitlab/ci/release-rehearsal.yml`). A pipeline schedule runs *linux-fuzz*, the MIME harnesses under
-libFuzzer, every night. The two machines never take a job for a merge request, above all not one from a fork, nor for a push
+libFuzzer, every night. The project's runners never take a job for a merge request, above all not one from a fork, nor for a push
 that changes nothing but Markdown files at the root or under `.gitlab/`;
-[hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md) says why, what each old
+[hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md) says why, what each old
 GitHub workflow became, where every tool comes from, and how the runners, their image and the bench's gate
-lock work. *Now:* the jobs have run since 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The pipeline of the schedule described `renovate` runs *renovate* on the lab machine and nothing else:
+lock work. *Now:* the jobs have run since 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The pipeline of the schedule described `renovate` runs *renovate* on a Linux runner and nothing else:
 Renovate opens a merge request a week per ecosystem, and one at once for a dependency with a published advisory,
 from a `renovate/*` branch. Such a merge request is reviewed and landed like yours, after the step its
-description names ([Dependency updates](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md#dependency-updates)).
+description names ([Dependency updates](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md#dependency-updates)).
 
 **What stays by hand:** for any branch that is not protected, everything the project's own runners run - the
 builds, both regression suites, the .NET build and tests with `dotnet format`, and the Linux jobs that apply to
@@ -898,35 +902,54 @@ rewrites. To sign off without remembering the flag, `git config alias.cs "commit
 3. **Keep it to one logical change.** Add or update regression tests for a change of behaviour. Say in the
    description which checks you ran and on what; the merge-request template asks.
 4. **Open the merge request against `master`** of `hmailserver/hmailserver`, and sign off every commit.
-5. **Review.** Zain Ul Abidin, the second maintainer, reviews the change - or, for a merge request of his own,
-   the owner does - asks for changes in threads on the merge request, and presses **Approve** when it is right.
-   GitLab will not merge a merge request with an unresolved thread or a pipeline that has not passed (both are
-   project settings). From the first change after 6.3.4 no change lands without that approval, the maintainers'
-   own included ([GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md), "Review"). On GitLab's Free tier anyone with the Developer role
-   can approve, but no rule can require an approval, and whether an author may approve their own is a setting of
-   the paid tiers; so the landing script below holds the rule, and it never counts an author's approval.
+5. **Review.** A maintainer other than the author reviews the change - by the rule Zain Ul Abidin, the second
+   maintainer, or, for a merge request of his own, the owner - asks for changes in threads on the merge request,
+   and presses **Approve** when it is right. GitLab will not merge a merge request with an unresolved thread or a
+   pipeline that has not passed (both are project settings). From the first change after 6.3.4 no change lands
+   without that approval, the maintainers' own included, unless the owner overrides it for one landing
+   ([GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md), "Review"). Since 13 October 2026 Zain Ul Abidin holds no role in the project,
+   so the owner reviews a contributor's merge request, and the batches land on his override until another person
+   can approve. No approval rule is configured on the project, so the landing script below holds the rule, and it
+   never counts an author's approval.
 6. **The gate.** A merge request's own pipeline runs the shared runners' checks only. The builds and both suites
    run on the project's machines for a `batch*` branch, which only a Maintainer can push: the maintainer puts
    your commits on one - rebased onto the current `master`, your authorship and your `Signed-off-by` kept, or
    squashed into one commit of yours that keeps them - with other changes ready to land.
 7. **Landing.** A `batch*` branch lands through a merge request of its own, by fast-forward, so history stays
-   linear: `python3 build/land-via-mr.py batchN` checks that the batch is on top of `master`, adds no merge
-   commit, is signed off throughout and holds no possible secret (`build/scan-secrets.py` over every commit it
-   adds, which must run: see [Secrets](#secrets)), pushes it, opens the merge request, waits for the branch's
-   pipeline,
-   and merges only when it passed and GitLab calls the merge request mergeable. It never squashes. It records on
-   the merge request, and in `land-via-mr.log` in the git directory, the pipeline, the sign-off and whether
-   somebody other than the author approved the tip it lands (an approval given before a later push does not
-   count), and without such an approval it refuses to merge (exit 7). The owner alone may override that for
-   one landing that cannot wait - a security fix inside its disclosure window, a broken `master` - with
+   linear: `python3 build/land-via-mr.py batchN`, run from a checkout of `master`, checks that the batch is on top
+   of `master`, adds no merge commit, is signed off throughout and holds no possible secret (`build/scan-secrets.py`
+   over every commit it adds, which must run: see [Secrets](#secrets); the checkout's own copy of it and of its
+   rules script, in the analyzer image the checkout's `secret_detection` names, so that the batch chooses neither
+   what scans it nor how - and it refuses to run from a checkout whose copies of those files, of itself or of
+   `build/sign-off.py` are not the remote `master`'s, working tree and all, but for a batch that repairs them, which
+   a maintainer lands from its own worktree with `--own-copies "<who, why>"`, recorded), pushes it, opens the merge
+   request, waits for the branch's pipeline, and
+   merges only when it passed, with each of its gate jobs - *semgrep-sast*, *semgrep-sast-gate*,
+   *mr-dependency-check* and *checkers*, and *static-analysis* and *semgrep* unless the batch changes only Markdown
+   at the root or under a dot-directory - succeeding itself, in a pipeline of this project whose gates each say in
+   their log that
+   they judged the batch against `master`'s tip, and GitLab calls the merge request mergeable; a batch that changes
+   the gates' code also needs each gate's log to say that `master`'s copy of its script passed it. A batch that
+   changes the gates' own files (their scripts; `.gitlab-ci.yml` and the CI files their jobs are in or take a part
+   from; the landing script, `build/check-release-chain.py`, `build/sign-off.py` and `build/scan-secrets.py`,
+   which the landing runs, and `build/ci/secret-detection-rules.sh`, which makes both secret scans' rules; and the
+   source scans' scripts, `build/ci/static-analysis.sh` and `build/ci/semgrep.sh`)
+   lands only with `--gates-read "<who read it, and what>"`, a person's word that the change
+   was read whole, which is recorded (exit 9 without it). It never squashes. It
+   records on the merge request, and in `land-via-mr.log` in the git directory, the pipeline and its gate jobs, the
+   sign-off and whether somebody other than the author approved the tip it lands (an approval given before a later
+   push does not count), and without such an approval it refuses to merge (exit 7). The owner alone may override
+   that for one landing that cannot wait - a security fix inside its disclosure window, a broken `master` - with
    `--land-without-approval "<reason>"`: the script refuses the override unless it runs as one of the owner's
-   accounts, records the reason on the merge request and in its log, and the change is reviewed afterwards. Run
-   with `--dry-run` it checks and changes nothing, with `--no-wait` it stops once the merge request is open, and
-   run again it finds the open merge request and carries on. Your merge request is then merged or closed with a
-   link to the batch's. `master` is protected: only the owner can merge to it, and once the pipeline on
-   `master` is green it is to be closed to direct pushes, so that a merge request is the only way in. (On
-   GitHub, until 14 September 2026, a pull request was merged by rebase once the other maintainer had approved
-   it, as the master ruleset required; from then until 6.3.4 no approval was required.)
+   accounts, records the reason on the merge request and in its log, and the change is reviewed afterwards. Run with
+   `--dry-run` it checks and changes nothing, with `--no-wait` it stops once the merge request is open, and run
+   again it finds the open merge request and carries on. Your merge request is then merged or closed with a link to
+   the batch's. `master` is protected: only the owner can merge to it, and once the batch that brings the change
+   checks has landed through them it is to take no direct push ([SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), "Every change"), so
+   that a merge request is the only way in; that batch landed on 9 October 2026, and on 14 October 2026 `master`
+   still let Maintainers push. (On GitHub, until 14 September 2026, a pull request was merged by rebase once
+   the other maintainer had approved it, as the master ruleset required; from then until 6.3.4 no approval was
+   required.)
 
 If a change spans more than about three rows of ARCHITECTURE.md's *Where to start* table, or touches the schema,
 the COM interface or the release path, open an issue to discuss it before writing it.

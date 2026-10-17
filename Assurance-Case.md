@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ASSURANCE-CASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ASSURANCE-CASE.md)): the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` have made the releases since 6.3.5, and the live update trusts the group's path, which the project moved to on 29 September 2026, with the project's id. 6.3.4 carries an Authenticode signature and no Sigstore bundle, so no server's live update installed it: it was installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*).
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ASSURANCE-CASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ASSURANCE-CASE.md)): the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` have made the releases since 6.3.5, and the live update trusts the group's path, which the project moved to on 29 September 2026, with the project's id. 6.3.4 carries an Authenticode signature and no Sigstore bundle, so no server's live update installed it: it was installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*). Brought up on 17 October 2026, for 6.3.7, in one place, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has it ([ASSURANCE-CASE.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/ASSURANCE-CASE.md)), the rest of this copy staying as it was copied from v6.3.6: the residual risk *Bus factor is still effectively 1* says that a second maintainer's approval of every merge request is the rule, that of the nine batches landed by 14 October 2026 one had it and eight landed on the owner's override, and that since 13 October 2026 the second maintainer holds no role in the GitLab project.
 
 
 Assurance case
@@ -503,12 +503,14 @@ credible.
   than a pointer is unaffected.
 - **Bus factor is still effectively 1.** Since September 2026 the project has
   two maintainers, one from Progressive Robot Ltd and one independent of it,
-  and from the first change after 6.3.4 every merge request is approved by
-  one before the other merges it, but release tagging is the
-  owner's alone (the only member with GitLab's Maintainer role, and the one
-  key `.gitlab/allowed_signers` may hold), security triage rests on him until
-  the second takes that duty on, and so far only one person has a record of
-  changes to the codebase —
+  and from the first change after 6.3.4 the rule is that every merge request
+  is approved by one before the other merges it; but of the nine batches
+  landed by 14 October 2026 one had that approval and eight landed on the
+  owner's override, and since 13 October 2026 the second holds no role in the
+  GitLab project. Release tagging is the owner's alone (the only person with
+  GitLab's Maintainer role, and the one key `.gitlab/allowed_signers` may
+  hold), security triage rests on him, and so far only one person has a record
+  of changes to the codebase —
   see [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md#continuity). A slow security response
   remains a realistic failure mode.
 - **Administrators are inside the boundary.** Anyone who can administer the

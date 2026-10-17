@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([RELEASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/RELEASE.md)): *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 sixty-two files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; 6.3.5 was the first release they made, on 29 September 2026; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. Brought up on 17 October 2026, for 6.3.7, in two paragraphs, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has them ([RELEASE.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/RELEASE.md)), the rest of this copy staying as it was copied from v6.3.6: its opening and the first paragraph of *A security release during the pause* say what the owner's decision of 16 October 2026 reworded them to say - no release is planned by date, and each security release is cut from `master` with the finished work `master` holds then; the opening, which this copy had twice from 5 October 2026, is here once, as the document has it. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
+> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([RELEASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/RELEASE.md)): *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 sixty-two files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; 6.3.5 was the first release they made, on 29 September 2026; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. Brought up on 17 October 2026, for 6.3.7, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has it ([RELEASE.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/RELEASE.md)), in the places named here, the rest of this copy staying as it was copied from v6.3.6. Its opening and the first paragraph of *A security release during the pause* say what the owner's decision of 16 October 2026 reworded them to say - no release is planned by date, and each security release is cut from `master` with the finished work `master` holds then; the opening, which this copy had twice from 5 October 2026, is here once, as the document has it. Who can approve a batch, how the batches have landed, what the revoked project access token `laptop-git` can do, which runners and licences a release needs and which jobs `release` waits for are said as the document says them: in the status note; in the paragraph of *The release on GitLab* on who creates release tags, and in its step 2's last paragraph and step 3's first; and in *Before starting* and steps 2, 3 and 6 of *A security release during the pause*. Step 7 of *Order of operations* has the document's paragraph on the release's notes, written with the stamp. *A security release during the pause* leaves out the document's paragraph on 6.3.7, which comes with the copy from v6.3.7, after the release. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)).
 
 
 The order below is not advisory. Each rule exists because violating it has
@@ -26,15 +26,18 @@ Holloway, the identity of the GitLab account `Progressiverobot`; from 14
 September 2026 up to and including 6.3.4 no approval was required, so a tree that
 had passed the gate landed on `master` by fast-forward, with no pull request;
 and from the first change after 6.3.4 every change, a release's included, lands
-through a merge request that the other maintainer approves before the owner
-merges it by fast-forward, its pipeline green (GOVERNANCE.md, Review). A batch
-lands that way with `python3 build/land-via-mr.py batchN` (written on 26
+through a merge request that, by the rule, the other maintainer approves before
+the owner merges it by fast-forward, its pipeline green (GOVERNANCE.md, Review).
+A batch lands that way with `python3 build/land-via-mr.py batchN` (written on 26
 September 2026; the first, batch41, landed through merge request !1 on 29
-September 2026, with the owner's override, and is reviewed afterwards), which
-refuses a merge request without that approval unless the owner overrides it for
-one landing (`--land-without-approval "<reason>"`), and every commit it lands is
-signed off (`git commit -s`; CONTRIBUTING.md, "Merge requests"). Before that
-first landing, a tree that had passed the gate was pushed to `master` directly.
+September 2026, with the owner's override), which refuses a merge request without
+that approval unless the owner overrides it for one landing
+(`--land-without-approval "<reason>"`), and every commit it lands is signed off
+(`git commit -s`; CONTRIBUTING.md, "Merge requests"). Before that first landing,
+a tree that had passed the gate was pushed to `master` directly. Since 13
+October 2026 nobody in the project can approve a batch, which is the owner's own
+work, so every batch lands on that override until somebody can (GOVERNANCE.md,
+Review).
 
 **From 6.3.6, releases pause.** No release is planned by date.
 Security releases are still made, until 30 September 2027
@@ -62,8 +65,8 @@ can sign a release the servers accept. Nothing in the pipeline can check this.
 
 Release tags are created by Christopher Holloway, as `Progressiverobot`, alone
 (the owner's decision of 26 September 2026, GOVERNANCE.md). The protected tag
-rule cannot say so on GitLab's free tier - it names a role, and Maintainers
-include others - so the `release` job holds what it can: it reads
+rule does not say so - it names a role, Maintainers, and anyone given that role
+holds it - so the `release` job holds what it can: it reads
 `.gitlab/allowed_signers` as `master` has it, fetched by name, never as the
 tag's own tree has it; it refuses every tag while that list holds any number of
 keys but one; it requires the tag's signature to be that key's, by its
@@ -78,9 +81,11 @@ for one tag at a time ([Authenticode](#on-gitlab-from-635)) holds the
 installer's Authenticode signature alone, which a server checks only where
 `UpdateRequireAuthenticode=1` is set, and never on Linux. `master`'s list is
 itself only as safe as `master`, which Maintainers may push to until its push
-rule becomes *No one*; after that a change to it reaches `master` only through a
-merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`,
-"Landing on master").
+rule becomes *No one*, once the batch that brings the change checks has landed
+(it landed on 9 October 2026, and on 14 October 2026 the rule still let
+Maintainers push); after that a change to it reaches `master` only through a
+merge request whose pipeline passed, the change checks in it (SECURITY.md, "Every change";
+`hmailserver/docs/ContinuousIntegration.md`, "Landing on master").
 
 1. **Steps 1 to 10 below, as written**, with one change: the release notes are
    the version's section of `CHANGELOG.md`, headed `## [X.Y.Z](...) - <date>`,
@@ -109,16 +114,22 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
 
    A pre-release's tag carries a suffix, `vX.Y.Z-rc1` (step 12 says why).
    The tag's pipeline runs every gate - the checks, both suites, the package
-   jobs, the SBOMs - and `windows-installer`, which builds the installer on
-   bench150 after `windows-gate` and signs nothing.
+   jobs, the SBOMs - and `windows-installer`, which signs nothing and builds
+   the installer on bench150 after both halves of the Windows suite,
+   `windows-gate` and `windows-gate-s1vm`, and after
+   `build-inputs-authenticode`, which holds each third-party file the
+   installer takes to the Authenticode record `third-party-binaries.json`
+   keeps for it.
 3. **Start `release`** once every job before it has passed, within three days of
    the tag's pipeline (`linux-build`'s artifact is kept three days; retry
    `linux-build` otherwise). GitLab offers the button only when every job of
    `.gitlab-ci.yml` that can fail the pipeline has passed - `static-analysis`
-   and `semgrep` among them, which fail on a finding new to their baselines -
-   and `dependency-scan` and `semgrep-sast` have finished, whatever they
-   found; it does not wait for `ci-image-packages` or `repo-hygiene`, which are
-   `allow_failure`, or for the manual `db-matrix`. Of the package jobs of
+   and `semgrep` among them, which fail on a finding new to their baselines,
+   and `semgrep-sast`, which passes whatever it found and fails only when its
+   scan does - and `dependency-scan` has finished, whatever it found; it does
+   not wait for `ci-image-packages`, `dependency-scan-verdict` or
+   `repo-hygiene`, which are `allow_failure`, or for the manual `db-matrix`. Of
+   the package jobs of
    `.gitlab/ci/packages-*.yml` it waits for the two whose generic files the
    release carries - `deb-ubuntu26.04-arm64`, the generic arm64 `.deb`, and
    `rpm-fedora44-aarch64`, the generic aarch64 `.rpm` - with their SBOM jobs and
@@ -132,16 +143,21 @@ merge request whose pipeline passed (`hmailserver/docs/ContinuousIntegration.md`
    gathers those files, each but the two sources files with an SBOM; and for
    `helm-chart-package`, the chart. (Release may need fifty jobs at most,
    GitLab's `ci_needs_size_limit`; `release-packages` waits for forty-three,
-   forty-one of them jobs `release` does not need itself.) It does not wait for the Windows packages, whose installers no
-   release carries: the release's installer is `windows-installer`'s. It reads
+   forty-one of them jobs `release` does not need itself.) Of the Windows
+   package jobs it waits for `windows-packages-arm64`, whose ARM64 installer the
+   release carries (step 4); a tag's pipeline has no `windows-packages-x64`, since
+   the release's x64 installer is `windows-installer`'s
+   (`.gitlab/ci/packages-windows.yml`). It reads
    the four scans'
    reports first (`build/ci/security-gate.py`) and refuses while one did not
    finish, or found something `SECURITY.md`'s policy counts ("Before a
    release") that no baseline and no entry of `.gitlab/security-exceptions.yml`
-   accepts. Fix the finding, which takes a new tag on the fixed commit, or have
-   the owner accept it in that file on `master`, with a reason and an expiry,
-   and retry `release`: the job reads `master`'s copy of the file, never the
-   tagged tree's. It refuses, naming why, a tag that is lightweight, moved to
+   accepts. Fix the finding, which takes a new tag on the fixed commit, or, when
+   it is not exploitable, have the owner accept it in that file, with the reason,
+   a reviewer and an expiry, by a merge request of its own landed on `master`
+   (SECURITY.md, "Declaring a finding not exploitable"), and retry `release`: the
+   job reads `master`'s copy of the file, never the tagged tree's. It refuses,
+   naming why, a tag that is lightweight, moved to
    another commit since the pipeline started, on a commit `master` does not
    have, or not signed by the one key `master`'s `.gitlab/allowed_signers`
    lists (and every tag while that list holds more than one); a `Version.h` that
@@ -349,14 +365,29 @@ order in which things become public, and the steps only the owner can take.
 
 **Before starting**, check what the release depends on is still valid: the
 table in SECURITY.md, "What must stay valid for a security release". In
-particular, check four things:
+particular, check five things:
 
 - the findings of `.gitlab/security-exceptions.yml` that expire before the
-  release (298 of them on 26 and 27 March 2027) have been read again, or the
+  release (290 of them on 26 and 27 March 2027) have been read again, or the
   release job refuses;
+- the last pipeline of the batch the release is made from has, in its
+  `dependency-scan` job, no Critical or High record with a fixed version that
+  the VEX document (`.gitlab/hmailserver.openvex.json`) does not dismiss and
+  `master`'s `.gitlab/security-exceptions.yml` does not accept: `release` holds
+  on every such record (`build/ci/security-gate.py`, step 3 of
+  [The release on GitLab](#the-release-on-gitlab)), while `dependency-scan`
+  itself fails no pipeline (`allow_failure`) and no landing gate reads it. Fix
+  such a record, or have the owner accept it on `master` by a merge request of
+  its own. The advisory databases change every day, so read the tag pipeline's
+  own `dependency-scan` again before step 6;
 - the Artifact Signing identity validation has not lapsed (the Azure portal);
-- linix and bench150 are up and online on GitLab
-  (`hmailserver/docs/ContinuousIntegration.md`, "The runners");
+- bench150 and S1-WINBENCH, the two Windows benches, and at least one of linix,
+  server2 and s1-linux (the runners with the tag `linix`), are up and online on
+  GitLab, and for the batch's own pipeline, which runs jobs a tag's does not,
+  linix's second entry, `linix-systemd`, and server2, the one runner with the
+  tag `kvm`, as well (`hmailserver/docs/ContinuousIntegration.md`, "The
+  runners"); and neither bench's Windows licence, an evaluation, ends before
+  the tag's pipeline is done (`slmgr /xpr` on each; the table has the dates);
 - the project's path, which the federated credential's subject names:
   `hmailserver/hmailserver` since the move into the group on 29 September
   2026 (`Progressiverobot/hmailserver` before it, for 6.3.5).
@@ -373,13 +404,17 @@ particular, check four things:
    `## [X.Y.Z](...) - <date>`, committed with the stamp of step 7. The section
    says what was fixed, names the confidential issue, and credits the reporter.
    It does not say how to exploit the flaw, because it is public from the push,
-   about a day before the release.
+   about a day before the release; nor does the fix's commit message, or an
+   entry for the fix in Unreleased.
 3. **Land it**, with `python3 build/land-via-mr.py batchN`: the batch's branch
-   pipeline runs every gate, and Zain Ul Abidin approves the merge request.
+   pipeline runs every gate, and a second person approves the merge request.
    **Owner:** if waiting for that approval would take the fix past its
    disclosure window, land it with
-   `--land-without-approval "<the issue and the date it is due>"`. The change is
-   then reviewed on its merge request afterwards (GOVERNANCE.md, Review).
+   `--land-without-approval "<the issue and the date it is due>"`; since 13
+   October 2026 nobody in the project can approve a batch, which is the owner's
+   own work, so every batch lands that way, with its reason, until somebody can
+   (GOVERNANCE.md, Review). The change is then reviewed on its merge request
+   afterwards, when a reviewer can.
 4. **Owner: the federated credential for the tag**, made before the tag is
    pushed, as [On GitLab, from 6.3.5](#on-gitlab-from-635) step 1 says. Use the
    project's path of that day in the subject.
@@ -388,8 +423,9 @@ particular, check four things:
    No one else holds that key, and `release` refuses a tag signed by any other.
 6. **Owner: start `release`** once the tag's gates have passed. The owner is the
    only person in the project with the Maintainer role, which a manual job on a
-   protected tag needs (the project access token `laptop-git` is an Owner too:
-   SECURITY.md, "What must stay valid for a security release").
+   protected tag needs (the bot user of the project access token `laptop-git`
+   is listed as an Owner too, and nothing can act as it, since the token is
+   revoked: SECURITY.md, "What must stay valid for a security release").
    `release-authenticode`, `release-sbom`, `release-sign`
    and `release-verify` then follow by themselves.
 7. **The installer smoke test**, by hand, on the signed installer (step 5 of
@@ -593,6 +629,19 @@ flowchart TB
    `0`: the build number lives in `Version.h` and the tag, and a build-only
    re-cut (the common case) must not have to touch the installer script or
    the seven `.csproj` files, whose versions are also `<version>.0`.
+
+   The release's notes are written with the stamp: the version's section of
+   `CHANGELOG.md` takes the Unreleased section's place, under the heading step 1
+   of [The release on GitLab](#the-release-on-gitlab) gives, with an empty
+   Unreleased section above it. Besides its Security notes the section carries
+   `### What changes on upgrade without a switch`, a numbered list of every
+   change an upgraded server makes to what it does with no setting turned, each
+   saying what changes and, where something is to be done, what an administrator
+   does before or after upgrading, as the sections of 6.3.4, 6.3.5 and 6.3.6 do.
+   The list is gathered at the stamp from the entries, which say what changed
+   where it changed; Unreleased keeps no such list.
+   `python build/renumber-upgrade-items.py` numbers it 1 to n and rewrites the
+   section's references to its items (`checkers` runs it with `--check`).
 8. **Build everything at the stamped version**: `build.ps1 -Configuration
    Release`, `build-tools.ps1 -Configuration Release`, ControlPanel
    `dotnet publish` to its `publish\` folder (build-tools does not cover it),

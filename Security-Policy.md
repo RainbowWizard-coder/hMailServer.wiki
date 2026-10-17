@@ -1,6 +1,6 @@
 # Security Policy
 
-> Source of truth: [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([SECURITY.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/SECURITY.md)): *While releases pause* says which versions receive security fixes and until when - 30 September 2027, the maintainers' decision - what gets a release, how a report is handled, the five steps of a security release only the owner can take, and what a release depends on that expires; the Azure identity needs no secret on GitLab; and from 6.3.6 each release file carries a `.sigstore.json` copy of its bundle, and the release its SLSA provenance, each checked with cosign and, for the project's id, with OpenSSL. What v6.3.4 brought is still here: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` for 6.3.5 onwards are written and give the identity the releases are to carry, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key (*Verifying a release*); every compiled file has an SBOM of its own; a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. Where the repository document says 6.3.6 was published on 1 October 2026, this copy gives the day it was published, 6 October 2026; and where it counts the 455 findings `.gitlab/security-exceptions.yml` accepted at 6.3.4 by scan, this copy says which were read how, and that 286 of them expire on 26 March 2027. Brought up on 17 October 2026, for 6.3.7, in three paragraphs, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has them ([SECURITY.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/SECURITY.md)), the rest of this copy staying as it was copied from v6.3.6: *Supported versions*, the opening of *While releases pause* and the first point of its *What is supported, and for how long* say what the owner's decision of 16 October 2026 reworded them to say - no release is planned by date, and each security release is cut from `master` with the finished work `master` holds then - and the last names 6.3.6 beside 6.3.5, 6.2 and older among the installations upgraded in place to the newest release. *Supported versions* still gives 6.3.6, published on 6 October 2026, as the latest release until 6.3.7 is out, where the document already names 6.3.7 of 17 October 2026. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
+> Source of truth: [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([SECURITY.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/SECURITY.md)): *While releases pause* says which versions receive security fixes and until when - 30 September 2027, the maintainers' decision - what gets a release, how a report is handled, the five steps of a security release only the owner can take, and what a release depends on that expires; the Azure identity needs no secret on GitLab; and from 6.3.6 each release file carries a `.sigstore.json` copy of its bundle, and the release its SLSA provenance, each checked with cosign and, for the project's id, with OpenSSL. What v6.3.4 brought is still here: the tag-signing keys and the VEX document are in `.gitlab/`, the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` for 6.3.5 onwards are written and give the identity the releases are to carry, at the project's path and at the group's it is to move to, where no update setting relaxes the project's id; 6.3.4's sums file is signed with the release tags' SSH key (*Verifying a release*); every compiled file has an SBOM of its own; a release is held by its security scans (*Before a release*); and a secret is refused before it is pushed. It moved from `.github/` to the root on 24 September 2026, when its reporting routes moved to GitLab. Where the repository document says 6.3.6 was published on 1 October 2026, this copy gives the day it was published, 6 October 2026; and where it counts the 455 findings `.gitlab/security-exceptions.yml` accepted at 6.3.4 by scan, this copy says which were read how, and that 286 of them expire on 26 March 2027. Brought up on 17 October 2026, for 6.3.7, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has it ([SECURITY.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/SECURITY.md)), in the places named here, the rest of this copy staying as it was copied from v6.3.6. *Supported versions*, the opening of *While releases pause* and the first point of its *What is supported, and for how long* say what the owner's decision of 16 October 2026 reworded them to say - no release is planned by date, and each security release is cut from `master` with the finished work `master` holds then - and the last names 6.3.6 beside 6.3.5, 6.2 and older among the installations upgraded in place to the newest release. Who sees a report, who can approve a batch, what the revoked project access token `laptop-git` can do, which runners a release needs and what expires when are said as the document says them: in the confidential issue under *Reporting a vulnerability*; in *Why that date*, with bench150's Windows licence, and *One date comes first*, with the findings as counted on 17 October 2026; in the opening and step 3 of *How a report is handled*; in the opening, steps 1 and 4 and the runners of *How a security release is made*; and in the opening of *What must stay valid for a security release* and its rows for the exceptions file, the two Windows benches' licences, `laptop-git` and the release channels' credentials. Step 3 leaves out the document's pointer to *What gets a release* for 6.3.7, and *What gets a release* the document's paragraph on 6.3.7: both come with the copy from v6.3.7, after the release. *Supported versions* still gives 6.3.6, published on 6 October 2026, as the latest release until 6.3.7 is out, where the document already names 6.3.7 of 17 October 2026. The decision chart, the timeline after a report and the two tables are this wiki's own additions.
 
 ## Supported versions
 
@@ -26,7 +26,9 @@ Report it privately, by either route:
 - **A confidential issue on GitLab:**
   <https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true>. The link ticks
   *This issue is confidential* for you; check that it is still ticked before you submit, and choose the
-  **Security** template. A confidential issue is visible only to you and the project's maintainers.
+  **Security** template. A confidential issue is visible only to you and the project's members with the Planner
+  role or above, which today means the maintainer who handles reports
+  ([How a report is handled](#how-a-report-is-handled)).
 - **Email** to the project's Service Desk address:
   [contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com](mailto:contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com).
   GitLab files the message as a confidential issue, and the maintainers' replies reach you by email, so no
@@ -166,19 +168,30 @@ taken under the owner's delegation. The maintainers write here when it changes.
   [Supported versions](#supported-versions) says.
 - **Until 30 September 2027.** Before that date, the maintainers write here whether support continues. If nothing
   has been written, the 6.3 line is not supported from 1 October 2027, and the table above is changed to say so.
-- **Why that date.** It is as far as the project's own record reaches:
-  - the last of the findings that `.gitlab/security-exceptions.yml` accepts expire on 25 and 27 September 2027.
-    After its expiry, a finding holds every release again until it has been read again;
+- **Why that date.** It was as far as the project's own record reached when it was set, and the tokens still hold
+  it there:
   - the GitLab tokens used by the maintainers' machine, Renovate and SonarQube Cloud expire on 26 and
-    27 September 2027 ([What must stay valid](#what-must-stay-valid-for-a-security-release), below).
+    27 September 2027 ([What must stay valid](#what-must-stay-valid-for-a-security-release), below);
+  - of the findings that `.gitlab/security-exceptions.yml` accepts, those accepted by 29 September 2026 expire by
+    27 September 2027, the last 160 of them on 25 and 27 September 2027, and the 43 accepted after that day expire
+    from 1 to 15 October 2027 (counted on 17 October 2026). After its expiry, a finding holds every release again
+    until it has been read again.
 
   A later date would be a promise that rests on renewals nobody has made yet. A year is also long enough for
-  several reports to run through the 90-day timetable one after another.
-- **One date comes first.** 298 of the accepted findings (263 of *static-analysis*, 31 of *semgrep-sast* and 4 of
-  *semgrep*) expire on 26 and 27 March 2027. From the day after, the release job refuses a release while any of
-  them is still found and has not been read again (`build/ci/security-gate.py`). So the maintainers read them again
-  before 26 March 2027, and give each a new expiry. Otherwise, a
-  report that arrives after that date waits on that reading as well as on its fix.
+  several reports to run through the 90-day timetable one after another. One thing a release needs does not reach
+  the date: the Windows licence of bench150, the bench that builds and signs each release's installer, is an
+  evaluation, which ends in March 2027 and, rearmed, before 30 September 2027. So the date rests on bench150 being
+  licensed or rebuilt before then, as well; S1-WINBENCH, the other Windows bench, reaches it with its one rearm,
+  taken from 4 April 2027 ([What must stay valid](#what-must-stay-valid-for-a-security-release), below).
+- **One date comes first.** bench150's Windows licence, an evaluation, ends in March 2027, on 15 March at the
+  earliest ([What must stay valid](#what-must-stay-valid-for-a-security-release), below). From that day Windows shuts
+  the bench down every hour, and without it no release is made and no batch lands but one of documents alone; so
+  before then the maintainers rearm it, if a rearm is left, license it or rebuild it. Then 290 of the accepted
+  findings (263 of *static-analysis*, 23 of *semgrep-sast* and 4 of *semgrep*) expire on 26 and 27 March 2027
+  (counted on 17 October 2026). From the day after, the release job refuses a release while any of them is still
+  found and has not been read again (`build/ci/security-gate.py`). So the maintainers read them again before
+  26 March 2027, and give each a new expiry. Otherwise, a report that arrives after either date waits on the bench
+  or on that reading as well as on its fix.
 
 ### What gets a release
 
@@ -195,8 +208,11 @@ taken under the owner's delegation. The maintainers write here when it changes.
 ### How a report is handled
 
 The routes, the targets and the 90-day disclosure timetable above are unchanged. Security response rests on
-Christopher Holloway ([Governance](Governance#maintainers)). Zain Ul Abidin can see every report, and
-taking the duty on is the maintainers' decision.
+Christopher Holloway ([Governance](Governance#maintainers)), and he is the only person who sees a report:
+GitLab shows a confidential issue to its author, its assignees and the project's members with the Planner role or
+above, and since 13 October 2026 he is the only person who is a member of the project. Zain Ul Abidin, a
+Developer from 26 September 2026, could see every report until that day, and is not a member since; whether he
+takes the duty on, should he be a member again, is the maintainers' decision.
 
 1. **Acknowledge** within 5 working days, and **assess** within 10: reproduce it, or ask for what is missing.
 2. **Fix** with a regression test that fails against the build before the fix. The fix is built and tested by
@@ -204,8 +220,9 @@ taking the duty on is the maintainers' decision.
    suite on linix ([[Release Process]], "A security release during the pause").
 3. **Push only when that has passed.** The project's pipelines run only for what is on GitLab, and its
    repository is public. So from the push of the fix until the release is published, the fix can be seen and the
-   advisory cannot. That is about a day: the batch's pipeline, then the tag's. Keep that window short. The
-   commit message and the version's `CHANGELOG.md` section, which are public from the push, say what was fixed
+   advisory cannot. That is about a day: the batch's pipeline, then the tag's. Keep that window short: the fix is
+   pushed with the batch the release is made from, not before. The commit message and the fix's entry in
+   `CHANGELOG.md`, in the version's section or in Unreleased, which are public from the push, say what was fixed
    and credit the reporter. They do not say how to exploit it.
 4. **Release** it ([How a security release is made](#how-a-security-release-is-made), below).
 5. **Disclose** once the release is on the update feed: make the issue public, request the CVE ID from it if that
@@ -214,14 +231,16 @@ taking the duty on is the maintainers' decision.
 ### How a security release is made
 
 A security release is a release like any other, made by the tag's pipeline ([[Release Process]], "A security
-release during the pause", has the steps). Five of the steps are the owner's, and no other person can take them.
-The project access token `laptop-git` holds the Owner role as well ([What must stay
-valid](#what-must-stay-valid-for-a-security-release), below), so GitLab would let steps 1 and 4 be taken with it:
+release during the pause", has the steps). Five of the steps are the owner's, and nobody else can take them: no
+other person, and, since the project access token `laptop-git`, which held the Owner role, was revoked, no token
+but the owner's own ([What must stay valid](#what-must-stay-valid-for-a-security-release), below).
 
-1. **Landing the fix.** Zain Ul Abidin approves the batch's merge request and the owner lands it
-   (`build/land-via-mr.py`). When waiting would take a fix past its disclosure window, the owner may land it
-   without that approval, giving the reason (`--land-without-approval`, [[Governance]], Review).
-   The change is then reviewed afterwards.
+1. **Landing the fix.** The owner lands the batch's merge request (`build/land-via-mr.py`) once a second person
+   has approved it. When waiting would take a fix past its disclosure window, he may land it without that
+   approval, giving the reason (`--land-without-approval`, [[Governance]], Review), and the
+   change is then reviewed afterwards. Since 13 October 2026 nobody in the project can approve a batch, which is
+   the owner's own work, so every landing is made that way until somebody can ([[Governance]],
+   Review).
 2. **The Azure federated credential for that one tag**, made before the tag is pushed. Its subject names the
    project's path at that moment, `hmailserver/hmailserver` since the project moved into the group on 29 September
    2026 ([[Release Process]], "On GitLab, from 6.3.5"). Without it, `release-authenticode` cannot sign the
@@ -229,14 +248,17 @@ valid](#what-must-stay-valid-for-a-security-release), below), so GitLab would le
 3. **The release tag, signed with the one key in `.gitlab/allowed_signers`.** That is the owner's key, on his own
    machine. `release` refuses a tag signed by any other key.
 4. **Starting `release`, and later `release-publish`, as the owner.** He is the only person among the project's
-   members with the Maintainer role or above; the one other member with such a role is the project access token
-   `laptop-git`, an Owner. The package protection rules let only an Owner upload a release's files.
+   members with the Maintainer role or above; the one other member listed with such a role is the bot user of
+   the project access token `laptop-git`, an Owner, and the token is revoked, so nothing can act as it. The
+   package protection rules let only an Owner upload a release's files.
 5. **Removing the federated credential** once the release is published.
 
 Two more things are needed besides:
 
-- the project's two runners, linix and bench150, must be up
-  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md), "The runners");
+- the project's runners must be up: bench150 and S1-WINBENCH, the two Windows benches, which share the Windows
+  suite between them, and linix, server2 or s1-linux, which share the tag `linix`, and for the batch's own
+  pipeline linix's entry `linix-systemd` and server2, the one runner with the tag `kvm`, as well
+  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "The runners");
 - the installer smoke test is run by hand between `release-sign` and `release-publish`.
 
 If the Azure side cannot sign, the pipeline cannot publish a release. This could happen if the identity
@@ -245,8 +267,11 @@ Sigstore bundle. No server installs such a release by live update. Each installa
 
 ### What must stay valid for a security release
 
-What a release depends on that expires, as recorded on 29 September 2026. The GitLab tokens' dates were read
-through GitLab's API that day. No value of any of them is in the repository, and none is written here.
+What a release depends on that expires, as recorded on 29 September 2026, when the GitLab tokens' dates were read
+through GitLab's API, and read again on 14 October 2026, when the tokens, the project's CI/CD variables (by name)
+and its members were read through the API and the exceptions file was counted; the Azure rows are as recorded on
+the first day, S1-WINBENCH's licence as read on that bench on 15 October 2026, and bench150's from the day it was
+installed. No value of any of them is in the repository, and none is written here.
 
 | What | Used for | Expires |
 |---|---|---|
@@ -255,15 +280,17 @@ through GitLab's API that day. No value of any of them is in the repository, and
 | Azure Artifact Signing's identity validation | Every Authenticode signature | It must be renewed, and signing stops if it lapses. **The date is not recorded here**: it is read in the Azure portal (the Artifact Signing account, *Identity validations*), which has no API for it |
 | The Azure subscription (pay-as-you-go) | The Artifact Signing account | It does not expire, but it must be kept paid |
 | The app registration's client secret, made for the GitHub workflow on 10 September 2026 | Nothing since the move to GitLab: the pipeline needs no secret | 10 September 2028. It should be deleted (`az ad app credential delete`), not left to run out |
-| `.gitlab/security-exceptions.yml`, 469 accepted findings | The release job's security gate | Each finding has its own date: 286 expire on 26 March 2027, 12 on 27 March 2027, 169 on 25 September 2027 and 2 on 27 September 2027. After its date, a finding holds every release until it has been read again and given a new expiry |
+| `.gitlab/security-exceptions.yml`, 493 accepted findings | The release job's security gate | Each finding has its own date: 278 expire on 26 March 2027, 12 on 27 March 2027, 158 on 25 September 2027, 2 on 27 September 2027, 21 on 1 October 2027, 6 on 2 October 2027, 10 on 4 October 2027, 4 on 12 October 2027 and 2 on 15 October 2027. After its date, a finding holds every release until it has been read again and given a new expiry |
+| bench150's Windows licence: Windows Server 2025 Standard Evaluation, installed on 16 September 2026 | The Windows bench of every release: half of the Windows suite (`windows-gate`), `windows-dotnet`, and the jobs no other machine of the project's can run - `windows-installer`, `release-authenticode` and the Windows package jobs | 180 days from its activation: 15 March 2027 at the earliest (`slmgr /xpr` on the bench gives the day, and `slmgr /dlv` the rearms left). A rearm, if one is left, gives 180 days from the day it is taken, so that taken before the licence ends it ends before 30 September 2027. Before then, a licensed key (`DISM /Online /Set-Edition`) or a rebuild ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "bench150") |
+| S1-WINBENCH's Windows licence: Windows Server 2025 Standard Evaluation, activated on 14 October 2026 | The other half of the Windows suite (`windows-gate-s1vm`), which `windows-installer`, the Windows package jobs and `release` wait for | 12 April 2027. One rearm is left: taken between 4 and 11 April 2027, it carries the bench past 30 September 2027. After that, a licensed key or a rebuild. While S1-WINBENCH is down, bench150 can take its half, by a runner tag and no commit ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), "S1-WINBENCH") |
 | `RENOVATE_TOKEN`, the owner's personal access token `renovate` | Renovate's merge requests | 27 September 2027 |
 | `sonarcloud-hmailserver`, the owner's personal access token | SonarQube Cloud's binding to the GitLab group | 27 September 2027 |
-| `laptop-git`, a project access token with the Owner role and the `api` scope | Work from the maintainers' machine. No CI job uses it: the jobs use their own `CI_JOB_TOKEN`. As an Owner it can do in the project what the owner's account can, landing a change and starting the release jobs included | 27 September 2027 |
+| `laptop-git`, a project access token with the Owner role and the `api` scope | Nothing: it is revoked, and was last used on 29 September 2026. It was made for work from the maintainers' machine, and no CI job used it: the jobs use their own `CI_JOB_TOKEN`. Its bot user is still listed among the project's members with the Owner role, and nothing can act as it | Revoked. It would have expired on 27 September 2027 |
 | `glab-laptop`, the owner's personal access token | `glab` on the maintainers' machine, which `build/land-via-mr.py` needs | 26 September 2027 |
 | `GITLAB_AUTH_TOKEN`, the owner's personal access token for Scorecard | The weekly Scorecard job | Not made yet (the variable does not exist). A year from when it is made ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md), "OpenSSF Scorecard") |
 | `HM_EXPORT_TOKEN`, and `HM_EXPORT_FULL_TOKEN` if set | The weekly export ([Mirroring.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Mirroring.md)) | Not made yet. The date is chosen when a token is made. The job names it from 30 days before |
 | `HM_REPO_SIGNING_KEY`, the apt and dnf repositories' signing subkey | `package-repos` | Not made yet. Five years from when it is made. The job warns from 180 days before ([PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/PackageManagers.md)) |
-| The release channels' credentials (`PSGALLERY_API_KEY`, `SNAPCRAFT_STORE_CREDENTIALS`, `DOCKERHUB_TOKEN`, `QUAY_ROBOT_TOKEN`, `AUR_SSH_KEY`, `OBS_RUNSERVICE_TOKEN`, `LAUNCHPAD_SIGNING_KEY`, `COPR_WEBHOOK_URL`) | Publishing a release to its channels, not making it ([Channels.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Channels.md)) | None made yet. The PowerShell Gallery's key lasts 365 days at most, and the snap's credentials carry a date. The Copr webhook does not expire. The rest expire as set when made |
+| The release channels' credentials (`PSGALLERY_API_KEY`, `SNAPCRAFT_STORE_CREDENTIALS`, `DOCKERHUB_TOKEN`, `QUAY_ROBOT_TOKEN`, `AUR_SSH_KEY`, `OBS_RUNSERVICE_TOKEN`, `LAUNCHPAD_SIGNING_KEY`, `COPR_WEBHOOK_URL`) | Publishing a release to its channels, not making it ([Channels.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Channels.md)) | `SNAPCRAFT_STORE_CREDENTIALS` alone is made (6 October 2026), and expires on 6 October 2027. The rest are not made yet: the PowerShell Gallery's key lasts 365 days at most, the Copr webhook does not expire, and the others expire as set when made |
 | `CI_JOB_TOKEN` and the jobs' ID tokens (Sigstore's, Azure's, PyPI's) | The release jobs | Each lives for its job. Nothing to renew |
 
 A token is replaced before its date, not on it, and the table is updated when it is. The maintainers keep the

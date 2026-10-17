@@ -9,12 +9,15 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 > <https://gitlab.com/hmailserver/hmailserver>. What this page says about GitHub - its required
 > checks, rulesets, release workflows, `gh` commands and security advisories - is the project as it was
 > on 4 September 2026. None of those workflows runs on GitLab; since 25 September 2026 GitLab CI
-> (`.gitlab-ci.yml`) defines their replacements, the cheap checks on GitLab's shared runners and the
-> builds and suites on the project's own two machines, linix and bench150
+> (`.gitlab-ci.yml`) defines their replacements: the cheap checks, which a merge request's pipeline runs on
+> GitLab's shared runners, and the builds and suites, which only the project's own runners run - bench150 and
+> S1-WINBENCH, the two Windows benches, and linix, server2 and s1-linux, which share the tag `linix`
 > ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The jobs have run since
-> 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). A change reaches `master` through a merge request that
-> the other maintainer approves (`build/land-via-mr.py`), and from 6.3.5 a release is made by the
-> tag's pipeline. 6.3.6 was the last release planned by date; security releases, each cut from
+> 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). A change reaches `master` through a merge request
+> (`build/land-via-mr.py`) that, by the rule, the other maintainer approves; since 13 October 2026 nobody
+> in the project can approve a batch, which is the owner's own work, so every batch lands on the owner's
+> override until somebody can ([[Governance]], *Review*). From 6.3.5 a release is made by the tag's
+> pipeline. 6.3.6 was the last release planned by date; security releases, each cut from
 > `master` with the finished work it holds then, go on until 30 September 2027 ([[Security Policy]],
 > *While releases pause*). The
 > process now is in [[Contributing]], [[Security Policy]], [[Governance]] and [[Release Process]],
@@ -215,8 +218,10 @@ DCO sign-off. The builds and both regression suites run on the project's own mac
 only the refs a maintainer pushes (`master`, `batch*`, `v*`), so the contributor says in the merge
 request which other checks were run. A maintainer puts it on a `batch*` branch, whose pipeline runs
 the full gate, and lands the batch with `build/land-via-mr.py`: a merge request into `master`, merged
-by fast-forward once its pipeline has passed and somebody other than its author has approved it, from
-the first landing after 6.3.4 ([[Governance]], *Review*; the first is !1, batch41's). A defect or a question is an issue with the Bug or Question template
+by fast-forward once its pipeline has passed and somebody other than its author has approved it - the
+rule from the first landing after 6.3.4 - or, without that approval, on the owner's override, giving the
+reason, as every batch has landed since 13 October 2026, when nobody left in the project could approve
+one ([[Governance]], *Review*; the first such landing is !1, batch41's, itself on the owner's override). A defect or a question is an issue with the Bug or Question template
 (GitLab has no Discussions), and a security report goes to a confidential issue or the Service Desk
 address. Since 24 September 2026 the maintainer's commits are made as Christopher Holloway. The
 bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is the current text.
@@ -245,12 +250,13 @@ from the tree: they are in the git history at `v6.3.3`. Since 25 September 2026 
 what they checked to GitLab CI - the checkers listed in [[Contributing]] under *The checkers* on GitLab's
 shared runners, and the Linux build, both regression suites, the packages, the SBOMs and the
 security scans on the project's own runners - and since 26 September 2026 the release chain too, as the `release`
-jobs for 6.3.5 onwards, written and not yet run
+jobs for 6.3.5 onwards, which made 6.3.5 on 29 September 2026 and 6.3.6 on 6 October 2026
 ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
 GitHub repository's. On GitLab `master` is protected and merges by fast-forward only, a merge request
-merges only when its pipeline has passed, and from the first landing after 6.3.4 a batch needs the
-other maintainer's approval, which `build/land-via-mr.py` checks because GitLab's free tier cannot
-require it. The jobs have run since 26 September 2026: the note at the top of this page gives master's
+merges only when its pipeline has passed, and from the first landing after 6.3.4 a batch needs, by the
+rule, the approval of somebody other than its author, which `build/land-via-mr.py` checks because no
+approval rule is configured on the project; the owner may land one without it, giving the reason, and
+since 13 October 2026, with nobody in the project who can approve, every batch lands that way. The jobs have run since 26 September 2026: the note at the top of this page gives master's
 first full pipeline. This section is the GitHub
 repository as it stood on 4 September 2026.
 
@@ -397,13 +403,15 @@ Two structural facts about that table:
 *Now:* the draft release, the Linux packages, the SBOMs, the signing, the installer smoke test and
 the package managers were GitHub Releases and GitHub Actions. Since 26 September 2026 the installer's fetched
 inputs come from the `build-inputs-1` files in the project's package registry on GitLab, and from 6.3.5
-a release is to be made by the tag's GitLab pipeline, whose release jobs are written and have not run
+a release is made by the tag's GitLab pipeline, whose release jobs made 6.3.5 on 29 September 2026 and
+6.3.6 on 6 October 2026
 ([[Release Process]], *The release on GitLab*); steps 11 and 12 below are how the releases up to 6.3.3
 were made. 6.3.4 was built and Authenticode-signed by hand outside either chain, and published as a GitLab release on
 27 September 2026 with no Sigstore bundle. Since 24 September 2026 commits are made as Christopher
 Holloway; up to 6.3.4 a tree that had passed the gate landed on `master` by fast-forward with no
-approval, and from the first landing after 6.3.4 it lands through a merge request the other
-maintainer approves. 6.3.6 was the last release planned by date, and [[Release Process]],
+approval, and from the first landing after 6.3.4 it lands through a merge request that, by the
+rule, the other maintainer approves, or on the owner's override, as every batch has since 13 October
+2026, when nobody left in the project could approve one. 6.3.6 was the last release planned by date, and [[Release Process]],
 *A security release during the pause*, says how a fix still ships: in a security release cut from
 `master` with the finished work `master` holds then.
 [[Release Process]] copies RELEASE.md as it is now, status note and all; the outline below is RELEASE.md on
@@ -475,8 +483,9 @@ Abidin (`zainulabidin1990` on GitLab), and since 26 September 2026 it says relea
 created by Christopher Holloway, as the `Progressiverobot` account, alone. Its status note says that where it describes the GitHub repository - the ruleset and its
 approvals, repository admin, private vulnerability reporting - it describes how the project ran
 there. On GitLab `master` is protected, and from the first change after 6.3.4 every merge request
-needs the other maintainer's approval before the owner lands it by fast-forward, its pipeline green
-(*Review*). [[Governance]] copies it. The bullets below are GOVERNANCE.md on
+is to be approved by a second person before the owner lands it by fast-forward, its pipeline green;
+since 13 October 2026 Christopher Holloway is the only person with a role in the GitLab project, so
+every batch lands on his override until another person can approve (*Review*). [[Governance]] copies it. The bullets below are GOVERNANCE.md on
 4 September 2026.
 
 - Single-maintainer project stewarded by Progressive Robot Ltd; Christopher Holloway (`@chrisholloway5` on GitHub) holds every role; decisions made in the open on the issue tracker (source: GOVERNANCE.md:13-15,29)
