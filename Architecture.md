@@ -1,6 +1,6 @@
 # Architecture
 
-> Source of truth: [ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md), kept in the repository and copied here. This copy was corrected against master 40ae9491d on 8 September 2026 (the optional-listener paragraphs, the `ExternalFetcher/` and `Util/` rows, the scheduled tasks) and extended on the same date with the diagrams, the thread-pool table and the pipeline walk-throughs, all drawn from the code cited beside them; the repository file has not yet had the same corrections. Items marked "new in 6.2.28" ship for the first time in 6.2.28, published on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0) and at the tag v6.3.6 (e3c448aa6), the release, read again on 5 October 2026 ([ARCHITECTURE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ARCHITECTURE.md)); the links point at the documents as that tag has them. What it describes that arrived after 6.3.3 - SPF as an RFC 7208 implementation, the Linux update helper, the settings store in the database and a save that publishes a setting, the rule that a new setting goes in `hm_settings`, the locked copies of shared collections, a COM change to an item of a shared collection written onto a copy until `Save()`, `MessageStore` as the one door to a message's file, and JavaScript event scripts through QuickJS on Linux - is new in 6.3.4.
+> Source of truth: [ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md), kept in the repository and copied here. This copy was corrected against master 40ae9491d on 8 September 2026 (the optional-listener paragraphs, the `ExternalFetcher/` and `Util/` rows, the scheduled tasks) and extended on the same date with the diagrams, the thread-pool table and the pipeline walk-throughs, all drawn from the code cited beside them; the repository file has not yet had the same corrections. Items marked "new in 6.2.28" ship for the first time in 6.2.28, published on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0) and at the tag v6.3.6 (e3c448aa6), read again on 5 October 2026 ([ARCHITECTURE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ARCHITECTURE.md)); it was re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ARCHITECTURE.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/ARCHITECTURE.md)), and the links point at the documents as that tag has them. What it describes that arrived after 6.3.3 - SPF as an RFC 7208 implementation, the Linux update helper, the settings store in the database and a save that publishes a setting, the rule that a new setting goes in `hm_settings`, the locked copies of shared collections, a COM change to an item of a shared collection written onto a copy until `Save()`, `MessageStore` as the one door to a message's file, and JavaScript event scripts through QuickJS on Linux - is new in 6.3.4. What 6.3.7 adds is that a transaction is its thread's: `DatabaseTransaction` is the scope under which every statement the persistence layer makes on the thread that opened it runs on one connection, run again whole on a deadlock, a serialisation failure or a lost connection, and holding SQL Server Compact's one connection while it is open.
 
 
 Architecture
@@ -612,6 +612,25 @@ build SQL by string concatenation. Backend-specific DDL goes through the macro
 expanders in `SQL/Macros/`, which recognise a deliberately small vocabulary; if you
 need something they do not express, that is a design conversation, not a place to
 special-case.
+
+**A transaction is its thread's.** `DatabaseConnectionManager::Execute` and
+`OpenRecordset` borrow a pooled connection for each statement, so a transaction begun
+on one connection covers nothing the persistence layer does. `DatabaseTransaction`
+(`Common/SQL/DatabaseTransaction.h`) is the scope that does: while it is open, every
+`Execute` and `OpenRecordset` made through the same manager on the thread that opened
+it runs on its connection, so an existing save joins it unchanged, and a scope opened
+inside another joins that one. No statement inside it is run again after a reconnect -
+on a new session it would commit outside the transaction - except on a MySQL database
+that is not transactional (a table that is not InnoDB), where a scope runs its
+statements as the pool does; so the first failure fails the scope, and
+`DatabaseTransaction::Run` runs the whole unit of work again on a deadlock, a
+serialisation failure or a lost connection. A failure a caller asks to ignore with
+`DALErrorInSQL` is ignored inside a scope only when it is a duplicate key, never
+another integrity violation such as a foreign key's. On SQL Server Compact the pool
+is the server's one connection, so an open scope holds it and every other thread waits
+for it: keep a unit short. Take any lock of the process
+before opening a scope, never inside one, and keep the unit to database work: it may
+run more than once, and an event script run while it is open (OnError) runs outside it.
 
 **The schema is pinned, one way.** `REQUIRED_DB_VERSION` in
 `Common/Application/Constants.h` (6037 on 12 September 2026) must equal

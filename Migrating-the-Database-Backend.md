@@ -1,7 +1,7 @@
 Migrating to a different database backend
 =========================================
 
-> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, which the tag v6.3.6 (e3c448aa6), the release, leaves unchanged ([MigratingDatabaseBackend.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/MigratingDatabaseBackend.md), read again on 5 October 2026): an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's, and the line under it that points to [[Database TLS]] is this wiki's own.
+> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, which the tag v6.3.6 (e3c448aa6) leaves unchanged ([MigratingDatabaseBackend.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/MigratingDatabaseBackend.md), read again on 5 October 2026): an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([MigratingDatabaseBackend.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/MigratingDatabaseBackend.md)), which names the Control Panel's page *Maintenance → Backup, restore & migration*. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's, and the line under it that points to [[Database TLS]] is this wiki's own.
 
 How to move an existing installation from one of the four supported databases to
 another - in practice, off **SQL Server Compact**, which the installer still
@@ -123,7 +123,7 @@ Encryption in transit, backend by backend, is in full on this wiki's copy of Dat
 
 SQL Server Compact is the default and it is the one real dependency liability in
 this tree; see the SQL Server Compact row in
-[Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/Roadmap.md)
+[Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap.md)
 for the three defects that are specific to it.
 
 The schema is created for you either way - you do not need to run the SQL scripts
@@ -267,7 +267,7 @@ database and will not be in the new one.
 
 ### 2. Take the backup
 
-In the Control Panel, under **Maintenance → Backup & restore**, tick all three of
+In the Control Panel, under **Maintenance → Backup, restore & migration**, tick all three of
 **Back up domains**, **Back up messages** and **Back up settings**, set a destination
 with room for it, and click **Start backup now**. Or from a script:
 

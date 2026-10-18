@@ -1,7 +1,7 @@
 Upgrading
 =========
 
-> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. Re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([Upgrading.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Upgrading.md)): the schema steps 6106, 6107 and 6108 and what an upgrade from 6.3.5 needs; the installer's exit codes 10 and 11, and the rule that the earlier version is put back only onto a database as it left it, on Windows and on Linux (`hmailserver --schema-version`); the token the live update hands a 6.3.6 installer in its environment; and the live update's five trust settings, read from the file alone. Brought up on 17 October 2026, for 6.3.7, in three places, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has them ([Upgrading.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/hmailserver/docs/Upgrading.md)), the rest of this copy staying as it was copied from v6.3.6: a server on 6.3.4 or 6.3.5 under `NT SERVICE\hMailServer` is brought to the newest release from the release page, once, where this copy named 6.3.6; and, on Windows and on Linux, an update from 6.3.5 or earlier, to 6.3.6 or a later release, is made as before, the rules for an update holding for one from 6.3.6 on, where it named the update to 6.3.6. Where the repository document says there is no first-class route from one database backend to another, this copy points at [[Migrating the Database Backend]], the repository's own document on it. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
+> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. Re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([Upgrading.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Upgrading.md)): the schema steps 6106, 6107 and 6108 and what an upgrade from 6.3.5 needs; the installer's exit codes 10 and 11, and the rule that the earlier version is put back only onto a database as it left it, on Windows and on Linux (`hmailserver --schema-version`); the token the live update hands a 6.3.6 installer in its environment; and the live update's five trust settings, read from the file alone. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([Upgrading.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Upgrading.md)): a server on 6.3.4 or 6.3.5 under `NT SERVICE\hMailServer` is brought to the newest release from the release page, once, and on Windows and on Linux an update from 6.3.5 or earlier, to 6.3.6 or a later release, is made as before, the rules for an update holding for one from 6.3.6 on, as this copy said in those three places from 17 October 2026; the route from one database backend to another is a backup, a new database on the new backend and a restore into it, as [[Migrating the Database Backend]] describes, where v6.3.6's text said there was no first-class tool for it and this copy pointed there; and setup does not update a .NET 10 Desktop Runtime the machine already has, which Microsoft Update services. The flowchart of one run, the exit codes, the backends table, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions.
 
 How to move an existing hMailServer installation to this fork, or from one release
 of it to the next, and what the database upgrade actually does. Written because the
@@ -368,7 +368,7 @@ ends maintenance mode**: SIGHUP, the Control Panel's Reinitialize, `POST
 and restart the servers in place, and the restarted servers accept again; the
 server records the `left` event itself (actor `server`), so the trail pairs your
 `entered` with what ended it. **Apply now**, on the Control Panel's pending bar
-and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SettingsApply.md)), is a
+and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SettingsApply.md)), is a
 reinitialise too: while the server is draining its question says the drain ends,
 and `POST /api/v1/server/reinitialize` answers `drained: true` when it did.
 
@@ -430,7 +430,7 @@ or PostgreSQL that fails moves nothing, since DBUpdater runs the whole chain in 
 transaction there, which takes the schema's changes back with the rest on all three -
 except a chain from a database older than 6072 that crosses 6107 on SQL Server Compact,
 where DBUpdater commits the steps before 6107 so that 6107's greylisting keying runs
-outside the transaction, whose temporary file Compact limits in size ([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Greylisting.md#the-triplet-key-281),
+outside the transaction, whose temporary file Compact limits in size ([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Greylisting.md#the-triplet-key-281),
 "The triplet key"), so that a failure from 6107 on leaves the database at 6106 and setup ends
 with 11; on MySQL and
 MariaDB each step's DDL commits as it goes, so a chain of steps can stop part-way, and
@@ -614,9 +614,9 @@ Special cases
 -------------
 
 **Moving to a different database backend** is not an upgrade and the chain does not
-do it. There is no supported in-place conversion between backends. The route is a
-backup, a repoint and a restore, which is written up in
-[[Migrating the Database Backend]].
+do it. There is no in-place conversion between backends: the route is a backup, a new
+database on the new backend, and a restore into it, as
+[[Migrating the Database Backend]] describes step by step.
 
 **Moving to a new machine**: install the same version on the new machine, restore the
 database and the data directory, and confirm the data-directory path in the settings
@@ -625,7 +625,7 @@ something goes wrong you know which of the two changes caused it.
 
 Two values that are not in the database go with it by hand, before the new machine's
 service first starts on the restored database: `PasswordPepper`, whose value is copied
-into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Backup.md)), and - from schema
+into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Backup.md)), and - from schema
 6103, where the installation has one - the **stored-secrets key** every account's second
 factor and the `[Settings]` secrets are sealed under. Export it on the old machine
 (`hMailServer.exe --export-stored-secrets-key FILE`, elevated, or `sudo hmailserver
@@ -662,7 +662,7 @@ still needs the pepper.
 > server re-protect it - rather than expecting a copied ini to work. The same is true
 > of every other secret the server stores in that envelope.
 
-**Upgrading silently** — see the [unattended install](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/README.md#unattended-install)
+**Upgrading silently** — see the [unattended install](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/README.md#unattended-install)
 notes. Until 6.2.23 a silent upgrade of an installation with an administrator password
 set hung: `DBSetupQuick.exe` forwarded only `/SilentIfOk` and `/silent` to
 `DBUpdater.exe`, not the password, and DBUpdater then opened a modal password dialog
@@ -703,6 +703,17 @@ without the Control Panel. The runtime is bundled as
 `windowsdesktop-runtime-10.0-win-x64.exe` and installed `/quiet /norestart`, only
 when it is missing, and the setup tools (`DBSetup`, `DBSetupQuick`, `DBUpdater`)
 need it as well as the Control Panel does.
+
+Setup does not update a .NET 10 Desktop Runtime the machine already has, of any
+10.0 release: it installs the one it carries only where none is there. The
+runtime is Microsoft's product, and Microsoft Update services it - on Windows
+Server through WSUS and the Microsoft Update Catalog, and through Automatic
+Updates only where the server has been opted in (Microsoft's [Install .NET on
+Windows](https://learn.microsoft.com/dotnet/core/install/windows), "Microsoft
+Update"). So keep it current there, or install Microsoft's newer release
+yourself: `dotnet --list-runtimes` lists the releases a machine has, and the one
+the installer carries is the release
+[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/third-party-binaries.json) pins.
 
 If you are changing an upgrade script
 -------------------------------------
@@ -818,7 +829,7 @@ says why each of the three. What it means for the upgrade:
 written before schema 6072 its key - in the server, since no database can compute it -
 deletes the ones in which an address had been cut to the old columns' 200 characters and
 the second row of any triplet, and then makes the key `NOT NULL` and unique
-([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Greylisting.md#the-triplet-key-281) says why each). A sender whose row
+([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Greylisting.md#the-triplet-key-281) says why each). A sender whose row
 was deleted is greylisted once more; the output of `--upgrade-database`, or with
 DBUpdater and `UpgradeOnStart` the application log when application logging is on, says how
 many rows were keyed and deleted. What it means for the upgrade:

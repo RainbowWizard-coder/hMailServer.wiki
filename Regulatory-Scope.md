@@ -1,7 +1,7 @@
 Regulatory scope determination
 ==============================
 
-> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it, which has caught up with the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries, what runs on GitLab and, last, what the release half of its list depends on; and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([RegulatoryScope.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/RegulatoryScope.md)): the GitLab release jobs that replace the GitHub workflows made 6.3.5 on 29 September 2026, and the live update trusts the path the project began at and the group's it moved to that day. The GitHub workflows it names are in the git history at `v6.3.3`. The update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions.
+> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it, which has caught up with the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries, what runs on GitLab and, last, what the release half of its list depends on; re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([RegulatoryScope.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/RegulatoryScope.md)): the GitLab release jobs that replace the GitHub workflows made 6.3.5 on 29 September 2026, and the live update trusts the path the project began at and the group's it moved to that day; and re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([RegulatoryScope.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/RegulatoryScope.md)): the installer's fetched inputs come from the project's `build-inputs-1` and `build-inputs-2` releases, or from the publisher. The GitHub workflows it names are in the git history at `v6.3.3`. The update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions.
 
 **Status: out of scope as a manufacturer. Reviewed 12 August 2026.**
 
@@ -227,11 +227,12 @@ changed:
   release against a CVE feed would have concluded this server does not link OpenSSL.
 * **No executable binary is committed to the repository.** Forty were until 11
   September 2026. The ones the build still needs are fetched at build time from the
-  project's `build-inputs-1` release and checked against a SHA-256, gathered from
+  project's `build-inputs-1` and `build-inputs-2` releases, or from the publisher,
+  and checked against a SHA-256, gathered from
   the build machine's Visual Studio and checked by version, copied from Windows
   itself, or generated from this repository's own IDL, and every one is
   inventoried with an upstream, a version, a licence and the reason the build
-  needs it ([`third-party-binaries.json`](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/third-party-binaries.json),
+  needs it ([`third-party-binaries.json`](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/third-party-binaries.json),
   explained in [[Third-Party Binaries]]). Until 18 September
   2026 every push and pull request ran
   the GitHub workflow `verify-binary-provenance.yml` (in the git history at
@@ -261,13 +262,13 @@ changed:
   `/.well-known/caldav` and `/.well-known/carddav`, and
   `/.well-known/openpgpkey/` - the OpenPGP Web Key Directory, which publishes
   public keys only and is off until an administrator, a domain and an account
-  each say otherwise ([OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/OpenPGP.md)).
+  each say otherwise ([OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/OpenPGP.md)).
 * Static analysis with CodeQL, and OpenSSF Scorecard, on every push to master on
   GitHub until 18 September 2026; neither runs on GitLab. Since 25 September 2026
   GitLab CI runs replacements for `master`, `batch*` branches and release tags,
   not yet blocking: cppcheck, clang-tidy and Semgrep, dependency scanning with
   Trivy and OSV, and a check of the repository settings Scorecard read
-  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md#security-scanning)). A full regression suite
+  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#security-scanning)). A full regression suite
   gating every release.
 * Release notes that name unfixed known issues rather than omitting them.
 * Security-update distribution with integrity verification, shipped in 6.2.28
@@ -293,8 +294,8 @@ signatures; 6.3.4 was built and Authenticode-signed by hand and carries no
 Sigstore bundle or provenance; and the GitLab release jobs that replace the workflows made 6.3.5 on 29
 September 2026, with its SBOMs, its Sigstore bundles and its Authenticode
 signature, the Azure identity reached through a federated credential for the tag
-and no secret ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md#the-release)). Moving the
-chain off a single forge is its own row in [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/Roadmap2.md),
+and no secret ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#the-release)). Moving the
+chain off a single forge is its own row in [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap2.md),
 *The release chain off a single forge*.
 
 What in this document is checkable, and what is not

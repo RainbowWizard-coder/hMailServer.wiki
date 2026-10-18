@@ -1,7 +1,7 @@
 Secrets at rest
 ===============
 
-> Source of truth: [hmailserver/docs/SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([SecretsAtRest.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SecretsAtRest.md)). The document is new in 6.3.4. Under *Who can open it* the repository document still says that `hMailServer.ini` under `Program Files` lets `BUILTIN\Users` read; the note beneath that paragraph, on what 6.3.6's installer changes, is this wiki's own. [[Security Hardening]] §17.2b and [[Encryption and Certificates]] §9.13 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([SecretsAtRest.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SecretsAtRest.md)), and on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([SecretsAtRest.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SecretsAtRest.md)): `--import-stored-secrets-key` takes the key file with LF or CRLF line ends, with or without a UTF-8 byte order mark, or in UTF-16LE with its mark, and refuses one larger than 64 KiB; and neither key verb leaves a copy of the key in the memory it gives back, the key a process holds being written over as the process ends, unless a stop has to end it at once. The document is new in 6.3.4. Under *Who can open it* the repository document still says that `hMailServer.ini` under `Program Files` lets `BUILTIN\Users` read; the note beneath that paragraph, on what 6.3.6's installer changes, is this wiki's own. [[Security Hardening]] §17.2b and [[Encryption and Certificates]] §9.13 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 Every secret this server keeps, where it is kept and how. A secret the server has to
 check a password against is kept as a salted, key-stretched hash. A secret it has to use
@@ -106,7 +106,7 @@ The administrator password
 **Where it lives.** `[Security] AdministratorPassword` in `hMailServer.ini` - beside
 `hMailServer.exe` on Windows (`<install folder>\Bin\hMailServer.ini`), in
 `/etc/hmailserver/hMailServer.ini` on Linux. Not in the database, because it is how an
-administrator gets in when there is none, and not in a backup ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Backup.md)).
+administrator gets in when there is none, and not in a backup ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Backup.md)).
 It stays there; nothing about an existing installation moves.
 
 **How it is written.** As PBKDF2 (`$h1$<iterations>$<salt>$<key>`, the iterations
@@ -231,7 +231,7 @@ made by an elevated step only:
 **An upgrade gets no key by itself.** Without one the server behaves as it did before this
 row: second factors and `[Settings]` secrets are stored as written, one application-log line
 at each start says sealing is off, and the setup checklist's `stored_secrets_key` item
-offers the verb ([SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SetupChecklist.md)). To turn sealing on, make the key
+offers the verb ([SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SetupChecklist.md)). To turn sealing on, make the key
 on one node, export it, import it on every other node that shares the database, and restart
 each; the next start seals what is stored as written.
 
@@ -270,7 +270,7 @@ administrator's command writes") - and a start of the service seals it where the
 
 The key exists on the machines that hold it and in the files exported from them, and
 nowhere else. The product's own backup archive does not need it: it carries these secrets
-opened, and a restore seals them under the restoring server's key ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Backup.md)).
+opened, and a restore seals them under the restoring server's key ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Backup.md)).
 **A database-level backup does** - a MySQL or PostgreSQL dump, a SQL Server backup, a copy
 of the `.sdf`: restored anywhere without the key, it brings back every second factor and
 `[Settings]` secret unopenable. A copy of `hMailServer.ini` is no copy of the key on Windows,
@@ -317,6 +317,32 @@ refuses when the node already holds another key that opens - replacing that is r
 opening there. Importing the key the node already holds changes nothing. Never copy the
 `[Security] StoredSecretsKey` line from one machine's file to another's: it is sealed under
 the first machine's own DPAPI and opens nowhere else.
+
+The import takes the file as the export wrote it or as an editor saved it again: LF or CRLF
+line ends, with or without a UTF-8 byte order mark, or UTF-16LE with its mark, which is what
+Windows PowerShell 5's `Out-File` and `>` write. A file larger than 64 KiB is refused, since
+no key file is that large, and one that cannot be read says so. Until 6.3.7 a file with a
+UTF-8 mark was refused as not a key file, and so was a file that could not be read.
+
+Neither verb leaves a copy of the key in the memory it gives back to the heap. The import
+reads the file with the operating system's own reads into one buffer, and that buffer and
+every copy made of the key on its way to the line under the machine's store - its base64,
+its bytes, its hex, the line, and the line opened again to read the key back - are written
+over (`OPENSSL_cleanse`) before they are freed, an error or an exception on the way included;
+the export does the same with the file's text. The one copy kept, the key a process holds
+once it has read it from its line - the service for as long as it runs, a verb until it
+returns - is written over as the process ends, unless a stop has to end the process at once
+because it gave up waiting for a thread or left a database connection in use
+(`TerminateProcess` on Windows, `std::_Exit` on Linux): that end runs no destructor, and the
+key goes with the rest of the process's memory. Until 6.3.7 the import read the file through
+the C runtime and the server's text-file reader, and their buffers and the copies of the
+whole file made on the way to the one that was written over - the key's line in each - went
+back to the heap as they stood; so did the key the process held, the whole of it, at every
+stop of the service and as each verb returned. And on Windows, and in a build made with
+GCC, the line opened by the machine's store was copied on its way out of `Crypt::DeCrypt`,
+and the copy's source - the key in hex - freed as it stood: at every start, and whenever a
+verb read the key. On Linux the scratch buffer in which a conversion of the line to or from
+UTF-8 is measured, on the stack, is written over as the measure ends too.
 
 A node set up on a new, empty database of its own before it was pointed at the shared one
 holds a key of its own: the shared database refuses it at the next start (`HM7495`). Remove
@@ -406,7 +432,7 @@ key is lost. It still signs in with an app password or a recovery code.
 other stored secrets, and the restore seals it again under the restoring server's key: an
 archive restores onto any server, whatever key it holds. So an archive that is not encrypted
 holds every account's second factor in the clear, beside its password hash: set a backup
-passphrase ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Backup.md)). A secret whose envelope did not open when the backup was
+passphrase ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Backup.md)). A secret whose envelope did not open when the backup was
 taken is carried as its envelope, which is short enough for an older server's column.
 
 
@@ -424,7 +450,7 @@ without anybody remembering to add it, and what the lists mask and what the stor
 cannot drift apart. `IniSettingStore::IsProtectedName`.
 
 **How it is kept.** The row in `hm_inisettings` and the line in the `[Settings]` section -
-which since schema 6042 is the server's copy of the row ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SettingsApply.md))
+which since schema 6042 is the server's copy of the row ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SettingsApply.md))
 - hold the same envelope. Everything that reads a `[Settings]` value reads it opened: the
 settings loader, COM's `GetIniSetting`, `GET /api/v1/settings/ini/{name}`, the pending list,
 and whatever reads the file's copy with no database open - the bootstrap and a server whose
@@ -499,12 +525,12 @@ each stays as it is.
 
 | What | Where | Why |
 |---|---|---|
-| `PasswordPepper` | `[Settings]` in `hMailServer.ini` only | It is never in the database or a backup, which is what sealing would protect it from, and the way a restore onto new hardware gets it back is its value copied into that machine's file ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Backup.md)): a machine-bound envelope there would be a pepper that opens nowhere, and every Argon2id and scrypt account would stop signing in |
+| `PasswordPepper` | `[Settings]` in `hMailServer.ini` only | It is never in the database or a backup, which is what sealing would protect it from, and the way a restore onto new hardware gets it back is its value copied into that machine's file ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Backup.md)): a machine-bound envelope there would be a pepper that opens nowhere, and every Argon2id and scrypt account would stop signing in |
 | The links in files sent as links, messages that expire, password-protected messages, quarantine digests and a list's member pages | `hm_files.filetoken`, `hm_confidential.cftoken`, `hm_protectedmessages.pmtoken`, `hm_digesttokens.dttoken`, `hm_distributionlistsrecipients.distributionlistrecipienttoken` | Bearer tokens the server finds a row by, so an envelope, which differs every time it is made, cannot be the key; three of them also name a file on disk. Kept as a digest, as a recovery token is (`rttoken`), is a change of its own |
 | An alert rule's signing secret, a managed list's link secret | `hm_alertrules.alertrulesecret`, `hm_distributionlists.distributionlistsecret` | HMAC keys the server reuses, in columns of 255 and 64 characters. The same treatment as the second factor, left for a row of its own |
 | A Web Push subscription's `auth` secret | `hm_pushsubscriptions.pskeyauth` | The browser's key for encrypting to it, in a 32-character column; the same |
 | Private keys a browser wrapped | `hm_pgpring.pgrsecret`, `hm_zeroaccess.zasecret`, `hm_smimekeys.smimekey` | Encrypted in the page under a passphrase this server never sees |
-| A mailbox key's password-wrapped half | `hm_accountkeys.akpassword` | Wrapped by the account's password (Argon2id, AES-256-GCM) - [EncryptionAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/EncryptionAtRest.md) |
+| A mailbox key's password-wrapped half | `hm_accountkeys.akpassword` | Wrapped by the account's password (Argon2id, AES-256-GCM) - [EncryptionAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/EncryptionAtRest.md) |
 | The administrator password given to the installer with `/adminpassword=` | The installer's command line | In transit rather than at rest, on the command line while setup runs. `HM_ADMIN_PASSWORD` keeps it off (*What the Windows installer did, and does*); the installer no longer puts it on the database tools' |
 
 
@@ -556,6 +582,9 @@ fixture makes with `--create-stored-secrets-key` when it has none:
   and refusing every code of a sealed second factor, which stays enrolled; a damaged key file
   and another key refused, the other key by the database's record; and the code verifying
   again once the key is imported;
+* the key file saved again with a UTF-8 byte order mark, and in UTF-16LE with its mark,
+  imported as the key the node holds, which changes nothing, and the same file with blanks
+  after it to more than 64 KiB refused for its size;
 * `--forget-sealed-secrets` refused without a key id, while the service runs, and for the
   key the server holds; and with the lost key's id clearing a second factor and a `[Settings]`
   secret sealed under it - the account enrols again, the setting reads as not set - while one
@@ -566,4 +595,17 @@ fixture makes with `--create-stored-secrets-key` when it has none:
 entry for the password, and to handing it over in the environment only, before the database
 step. `API/RestApiSetupChecklist.cs` holds the checklist to its ten items. The seal itself -
 round trip, another purpose, another account, another key, a changed byte - is in the
-server's self-test (`StoredSecrets::Test`).
+server's self-test (`StoredSecrets::Test`), and so is the import's reading of a key file: one
+saved with LF line ends, with CRLF and a UTF-8 byte order mark, and in UTF-16LE with its mark
+read through to its key, one of 64 KiB read, one a byte larger refused for its size, and one
+that is not there said to be unreadable. On Linux `mailbox-crypto-tests` runs the same
+self-test, and watches every block of memory the key verbs' code gives back to the heap - the
+key file read by `--import-stored-secrets-key` in each of those three forms, the key read from
+its line, exported by `--export-stored-secrets-key` and the exported file read back - for a
+piece of the key in base64 or hex, as narrow text, as a `String` and in UTF-16LE, or of its
+bytes: none may hold one. It goes on watching to the end of the process, through the static
+destructors that free the key the process held, and fails if one gives back a block holding
+a piece of it. The import's last step, the key protected and written into the line, runs
+only with a database open, which that program has not; what it copies - the hex, the line,
+the line's UTF-8 that the machine's store protects - is written over by the same guards, as
+the code shows (`StoredSecrets::StoreKey_`, `Crypt::EnCrypt`).

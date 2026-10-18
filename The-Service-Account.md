@@ -1,7 +1,7 @@
 The service account
 ===================
 
-> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ServiceAccount.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ServiceAccount.md)): the live update under this account and the administrator's install from the Control Panel (`AdminUpdate`, `HM7465` to `HM7469`), the service's login on SQL Server (`hMailServer.exe --grant-database-login`), a new installation whose database step did not complete, what an administrator's command writes and which links it goes through, `/GrantServiceAccess`'s exit code 7, the program folder's folders made private (`hMailServer.exe /ProtectFolders`, with `--report-only` written before the verb), and a command run as root on Linux. One sentence departs from the tag's text, as `master` corrected it after the release: a command run as root on Linux writes no report but the stored-secrets code's `HM7496` and `HM7497`, which go to standard error, where the tag's text says every report goes there. Brought up on 17 October 2026, for 6.3.7, in one more place, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has it ([ServiceAccount.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/hmailserver/docs/ServiceAccount.md)), the rest of this copy staying as it was copied from v6.3.6: a server on 6.3.4 or 6.3.5 under this account cannot install 6.3.6 or a later release by its live update (*From 6.3.4 and 6.3.5*), where this copy named 6.3.6 alone. The document is new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. [[Security Hardening]] §17.3 is the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ServiceAccount.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ServiceAccount.md)): the live update under this account and the administrator's install from the Control Panel (`AdminUpdate`, `HM7465` to `HM7469`), the service's login on SQL Server (`hMailServer.exe --grant-database-login`), a new installation whose database step did not complete, what an administrator's command writes and which links it goes through, `/GrantServiceAccess`'s exit code 7, the program folder's folders made private (`hMailServer.exe /ProtectFolders`, with `--report-only` written before the verb), and a command run as root on Linux. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ServiceAccount.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ServiceAccount.md)): `/ProtectFolders`, which setup runs at every installation and upgrade, hardens the program folder, `Bin` and `ControlPanel` too, which until 6.3.7 took their permissions from the folder they are in, so that on an installation at a drive's root any account that could sign in could change the programs - with the steps to take before upgrading such an installation, and what is left for a `CHECK` line to name; a command run as root on Linux writes no report but the stored-secrets code's `HM7496` and `HM7497`, which go to standard error, where v6.3.6's text says every report goes there and this copy has said so since 5 October 2026; and a server on 6.3.4 or 6.3.5 under this account cannot install 6.3.6 or a later release by its live update (*From 6.3.4 and 6.3.5*), as this copy said from 17 October 2026. The document is new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. [[Security Hardening]] §17.3 is the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
 
 The Windows service reads mail from anybody on the internet, in C++, and for as
 long as this project has existed it has done that as LocalSystem, the most
@@ -13,13 +13,13 @@ no account to create - and which reaches only the folders it is granted. The
 Linux packages of this same server already run as a user of their own
 (`hmailserver.service`: `User=hmailserver`); this is the Windows half.
 
-What this page covers: what the installer asks and does, what the account is
-granted and by what, why nothing the service can write decides that, what the
-service may no longer write - `hMailServer.INI` - and what became of each thing
-that wrote it, what the other users of the computer may read of its folders
+What this page covers: what the installer asks and does, what the account is granted
+and by what, why nothing the service can write decides that, what the service may no
+longer write - `hMailServer.INI` - and what became of each thing that wrote it, what
+the other users of the computer may read of its folders, and change of its programs
 (`/ProtectFolders`), the table of everything LocalSystem could do that the virtual
-account cannot, the live update's answer, where the Control Panel, the Control
-Deck and the checklist say which account the service runs as, and how to go back.
+account cannot, the live update's answer, where the Control Panel, the Control Deck
+and the checklist say which account the service runs as, and how to go back.
 
 What it does not cover, because it stays declined: an installation under an
 ordinary account for shared hosting (discussion #267). The secret store is
@@ -137,7 +137,7 @@ installation:
   after it, so the message after a new installation's failed step names setup.
 * **Run `DBSetup.exe` as an administrator** from the `Bin` folder - its wizard, or
   `/unattended` with the settings in its environment
-  ([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/WindowsOnArm.md)). With the mark there, once the database is
+  ([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/WindowsOnArm.md)). With the mark there, once the database is
   set up it runs the installer's steps itself, in the installer's order, with
   hMailServer.exe's verbs: the service stopped, `--apply-new-install-defaults`,
   the profile (`--apply-profile NAME --once --if-new --confirm`),
@@ -304,9 +304,13 @@ after that.
 
 **What it checks, and only says.** When `Everyone`, `Authenticated Users`,
 `Users`, `SERVICE` or the service itself may write the program folder, `Bin` or
-`hMailServer.INI` - an installation outside Program Files can inherit that from a
-drive's root - a `CHECK` line names the entry and the `icacls` that takes it away.
-The grant removes nobody's entry.
+`hMailServer.INI` - add, change or delete what is in it, or change who may - a
+`CHECK` line names the entry. The grant removes nobody's entry. An installation
+outside Program Files could inherit such an entry from a drive's root until 6.3.7;
+`hMailServer.exe /ProtectFolders`, which setup runs at every installation and
+upgrade before the grant, now takes away an entry any of the three inherits (below),
+so what is left for the line to name is an entry of its own, which an administrator
+gave, and the `icacls ... /remove:g` that takes it away.
 
 `--report-only` says all of this - what would be approved and granted, and what
 is not reached - and changes nothing.
@@ -404,12 +408,287 @@ takes no path to change from the configuration.
 holds each REST API key's label and the SHA-256 of its 32 random bytes, which tells
 nobody the key, and the Control Panel lists the keys from it.
 
-Exit codes: 0 each made private or private already (`CHECK` lines do not change it); 1
-one could not be, and its line says why - a link somebody else controls, permissions
-that could not be written; 2 not in an installation's `Bin` folder; 3 not run as an
-administrator. `--report-only` says what it would make private and who may read each
-now, and changes nothing; it comes before the verb, as the mode of the other commands
-does: `hMailServer.exe --report-only /ProtectFolders` (after the verb it is not read, and
+**The program's own folders: what the other users may change.** Until 6.3.7 the
+program folder itself, `Bin` and `ControlPanel` took their permissions from the folder
+they are in, as the six did. Under `C:\Program Files` that is right: SYSTEM, the
+Administrators and TrustedInstaller may change them and every other account may read
+and run them. In a folder at the root of a drive it is not. On a Windows client the
+root hands every folder made below it `Authenticated Users` Modify, so every account
+that can sign in to the computer could replace `hMailServer.exe`, or put a library in
+`Bin` that Windows loads into it before its own (a program's own folder is searched
+first), and the service - LocalSystem by default and after every upgrade that keeps
+it, or `NT SERVICE\hMailServer` - ran it at its next start, as did the next
+administrator to run `DBSetup`, the Control Panel's elevated steps or the uninstaller.
+On Windows Server the root lets `Users` make files and folders in it, which is enough
+for the library. Every release from 6.0.0 to 6.3.6 installed so at a drive's root
+(work item 78); the default folder, Program Files, was never affected.
+
+Since 6.3.7 `/ProtectFolders` hardens the three, after the six:
+
+| What | Who reaches it afterwards |
+|---|---|
+| The program folder itself - the uninstaller, and what the folders in it inherit (`DBScripts`, `Languages`, `WebAdmin`, `Addons`) | SYSTEM and the Administrators, full control; `BUILTIN\Users` Read & execute where every user could read it before (Program Files, a drive's root), and no entry where no user could; the Administrators its owner |
+| `Bin`, and everything in it | The same; `NT SERVICE\hMailServer` Read & execute, the grant's, and Modify on `Bin\hMailServerApiKeys.ini` alone, the grant's, an entry of the file's own that stays |
+| `ControlPanel`, and everything in it | The same; `NT SERVICE\hMailServer` Read & execute, the grant's |
+
+**How.** Each stops inheriting, as the six do; every deny entry and every entry of
+its own is kept - the grant's Read for the service among them; SYSTEM and the
+Administrators get full control and `BUILTIN\Users` Read & execute, each handed down,
+the Users' a fresh entry whatever the folder above handed them, so that the Control
+Panel and `DBSetup` still run for an administrator whose programs run unelevated -
+but only where `Everyone`, `Authenticated Users` or `Users` could read the folder
+before, as under Program Files and at a drive's root: in a folder made for the
+purpose that only the administrators may open, the Users get no entry, so that what
+the program folder holds besides the six (a backup, a key file, a data folder of
+another name) does not become every user's to read; and every inherited allow entry
+is dropped, the line naming those that gave a right to change it: `Authenticated
+Users` from a client's drive root, `Users` and `CREATOR OWNER` from a Windows
+Server's, and under Program Files TrustedInstaller and `CREATOR OWNER`. A folder
+somebody other than SYSTEM, the Administrators or TrustedInstaller owns (one a user
+made at a drive's root before the installation, which any user can) is given to the
+Administrators, and the line names the owner it had: an owner may change the
+permissions whatever they say, and so could have written the folder's own entries
+too - those that let anybody but SYSTEM, the Administrators and TrustedInstaller
+change it go with that owner, and are named. A file in `Bin` or `ControlPanel` with
+permissions of its own keeps them. A second run finds the three `already hardened`
+and changes nothing; under Program Files the first run of 6.3.7 makes the three's
+entries their own, and no account can then do anything there it could not before. The
+program folder is not changed while one of the five folders in it could not be made
+private, since Windows hands its change down through that folder; `Bin` and
+`ControlPanel` are hardened all the same.
+
+**Then the rule of an administrator's install.** After the three, the installation is
+held to the rule an administrator's install of an update holds it to before it runs
+anything from it ("The live update", below): the folders above the program folder,
+the program folder, `Bin` and `ControlPanel` with every folder, program and library in
+them, `hMailServer.INI` and `AdminUpdate`. What the hardening makes passes it, so a
+drive-root installation that the live update refused before 6.3.7 passes once
+`/ProtectFolders` has run. What it leaves - an entry of a file's or a folder's own that
+an administrator gave, an owner that is not SYSTEM, the Administrators or
+TrustedInstaller, or a folder *above* the program folder that others may delete or
+rename (an installation in `C:\Apps\hMailServer`, where `C:\Apps` inherits
+`Authenticated Users` Modify from the drive's root) - is a `CHECK` line with the
+`icacls` that removes it, the first the rule finds, and is never changed here: a folder
+above the program folder may hold other programs that rely on what it allows.
+
+**Setup.** Before it copies anything, setup reads the permissions of the folder chosen
+on its folder page - or, when that is not there yet, of the nearest folder above it
+that is - and when `Everyone`, `Authenticated Users`, `Users`, `INTERACTIVE` or
+another group of every user may change what an installation there would hold, it says
+so, in a box and in the setup log (the log alone for a silent installation, and for an
+upgrade, whose folder page is not shown). It never refuses the folder: one made for
+the purpose off a drive's root is an administrator's choice, and the hardening is what
+closes it. A program folder setup makes is given SYSTEM's and the Administrators' full
+control and - where every user could read it as it was made - the Users' Read &
+execute, inheriting nothing, by `icacls` on the SIDs,
+before any other folder is made in it or any file copied - so the programs are never
+there, even for the seconds before `/ProtectFolders`, with a weaker list.
+
+**The Control Panel alone.** An installation of the Control Panel without the server
+(the remote administration support with it or not) runs no `/ProtectFolders`: it has
+no server. Into a folder setup makes, that changes nothing - the folder is given its
+permissions before the files, as above. Into a folder that was there - one an
+administrator made at a drive's root, or an earlier installation's - setup hardens it
+in place before it copies anything: the program folder, then `ControlPanel` and `Bin`
+where they are there, each as `/ProtectFolders` hardens a server's - SYSTEM and the
+Administrators full control, the Users' Read & execute where every user could read it,
+nothing inherited, the entries of its own kept while SYSTEM, the Administrators or
+TrustedInstaller owns it, and otherwise the Administrators made its owner and no entry
+of its own left. It leaves alone, and says in the setup log, a drive's root; a folder
+that holds a server installation (`Data` or `Bin\hMailServer.INI` there), which that
+installation's own `/ProtectFolders` hardens once its data folders are private; and a
+folder that is a link - a junction, a symbolic link, a mount point - or is in one,
+whose permissions would be written wherever it leads. Every folder from below the
+drive's root down to the one it changes is held open, with nobody else allowed to
+delete or rename it, from before it is looked at until after it is changed, so that no
+user can put a link in its place in between.
+
+**Before upgrading an installation at a drive's root.** From an elevated Command
+Prompt, with the installation's own folder in place of `C:\hMailServer`, first see
+who owns what is there. Of the two listings below, the first names the program
+folder's owner on its line `.`, and the owner of each file and folder directly in
+it - `Bin`, `ControlPanel` and the uninstaller among them - on theirs; the second
+names the owner of everything in the folders that hold the programs and the event
+script, hidden files included, and of nothing in the data folders:
+
+```
+dir /q /a "C:\hMailServer"
+dir /q /s /a "C:\hMailServer\Bin" "C:\hMailServer\ControlPanel" "C:\hMailServer\Events" "C:\hMailServer\WebAdmin" "C:\hMailServer\DBScripts" "C:\hMailServer\Addons" "C:\hMailServer\Languages"
+```
+
+`dir` cuts an owner's name to 23 characters (`NT SERVICE\TrustedInsta`), shows
+`...` for an owner it cannot read, and says `File Not Found` for a folder the
+installation does not have - the Control Panel alone has no `Events`, `WebAdmin`,
+`DBScripts` or `Addons` - and lists the others. Each `icacls` line below must say
+that it processed one file - `Successfully processed 1 files` on an English
+Windows: one that says 0 has changed nothing, and from `/remove:g` that is the only
+sign that it found no account for a SID or a name it was given. Then, as
+`/ProtectFolders` does, for the program folder, then `Bin`, then `ControlPanel`:
+
+1. Make the Administrators its owner - an owner may change the permissions whatever
+   they say. The folder alone: `/T` would reach the message store too.
+
+   ```
+   icacls "C:\hMailServer" /setowner *S-1-5-32-544
+   ```
+
+2. List its entries with `icacls "C:\hMailServer"`; one without `(I)` is the folder's
+   own. Take away each entry of its own but SYSTEM's and the Administrators'. The
+   Users' and the service's go by their SIDs, a line each, whatever they give -
+   steps 3 and 4 give back what they need:
+
+   ```
+   icacls "C:\hMailServer" /remove:g *S-1-5-32-545
+   icacls "C:\hMailServer" /remove:g *S-1-5-80-3504853920-2627644491-1723263464-2546768561-1700046809
+   ```
+
+   On an installation without the server - the Control Panel alone - leave out the
+   second line, and step 4: there is no service, so its SID names no account, and
+   `icacls` refuses a SID that names no account, and the rest of its line with it
+   (exit 1332). Anybody else's goes by the name the list gives, in quotes - but the
+   two application package groups by their SIDs, `*S-1-15-2-1` and `*S-1-15-2-2`,
+   since `icacls` does not take them by the names it gives them,
+   `APPLICATION PACKAGE AUTHORITY\ALL APPLICATION PACKAGES` and
+   `APPLICATION PACKAGE AUTHORITY\ALL RESTRICTED APPLICATION PACKAGES`. A `(DENY)`
+   entry only takes away, and stays.
+
+   ```
+   icacls "C:\hMailServer" /remove:g "<name>"
+   ```
+
+   Where the list gives a SID and no name, Windows found no account for it - one
+   deleted, one of a domain it cannot reach, the service's where there is no
+   service - and `icacls` cannot take the entry away. PowerShell can, with the SID in
+   place of `<SID>`; the line takes away that SID's allow entries of the folder's
+   own, and nothing else:
+
+   ```
+   powershell -NoProfile -Command "$d = Get-Item -LiteralPath 'C:\hMailServer'; $a = $d.GetAccessControl('Access'); $a.RemoveAccessRuleAll((New-Object Security.AccessControl.FileSystemAccessRule ([Security.Principal.SecurityIdentifier]'<SID>'), 'FullControl', 'Allow')); $d.SetAccessControl($a)"
+   ```
+
+3. Replace what it inherits, and give SYSTEM and the Administrators full control and
+   the Users Read & execute:
+
+   ```
+   icacls "C:\hMailServer" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX
+   ```
+
+4. On `Bin` and `ControlPanel`, where the server is installed, give the service back
+   its Read & execute, the grant's:
+
+   ```
+   icacls "C:\hMailServer\Bin" /grant *S-1-5-80-3504853920-2627644491-1723263464-2546768561-1700046809:(OI)(CI)RX
+   ```
+
+`icacls` on each of the three then lists SYSTEM's and the Administrators'
+`(OI)(CI)(F)`, the Users' `(OI)(CI)(RX)`, on `Bin` and `ControlPanel` the service's
+`(OI)(CI)(RX)` where the server is installed, and any deny entry, which stays -
+nothing marked `(I)` and nobody else's. The SIDs are SYSTEM's, the Administrators',
+the Users', the service's and the two application package groups', the same in
+every language of Windows; where the folder above lets no user read the
+installation, leave out the Users' grant at the end of step 3, as `/ProtectFolders`
+does. On the program folder each change of its entries reaches everything in it,
+the message store included where 6.3.5 or earlier left `Data` inheriting - minutes
+there, and `Data` then readable by Users until the upgrade's `/ProtectFolders` makes
+it private. The service's Modify on `Bin\hMailServerApiKeys.ini` is the file's own,
+and stays.
+
+The steps keep anybody else from changing the three folders themselves from then
+on; they undo nothing changed before, and a file or folder in them keeps its owner
+and any entry of its own. Where accounts that are not administrators could sign in
+to the computer while the three took the root's permissions; where the listings
+named an owner other than `BUILTIN\Administrators`, `NT AUTHORITY\SYSTEM` or
+`NT SERVICE\TrustedInstaller` - `...` among them - for the program folder, a file
+directly in it, or `Bin`, `ControlPanel`, `Events`, `WebAdmin`, `DBScripts`,
+`Addons` or `Languages` or anything in them; or where step 2 took away an entry that
+gave anybody more than `(RX)`, the Users' and the service's included, or could not
+take one away: a program in them may have been changed already, and so may the
+event script in `Events`, which the service runs. Reinstall the programs from the
+release into a new folder that only the administrators may change - under Program
+Files, say - not over this installation, rather than rely on the steps: setup leaves
+in place every file it does not ship, a library put in `Bin` among them, and puts the
+event script and the scripts in `Addons` only where none is there.
+
+**Reinstalling into a new folder.** Run nothing from the old folder, its uninstaller
+included, which runs the old `Bin\hMailServer.exe` as an administrator. Setup run
+over an installation shows no folder page and installs into the folder it finds, so
+it is given the new one with `/DIR`; and setup run into a folder without a settings
+file sets up a new server there - an empty one, without this installation's mail,
+accounts or settings - so the settings file and the data go into the new folder
+first. Bring nothing else from the old folder, and read what you bring, as you would
+read a program. From the elevated prompt, with the new folder in place of
+`C:\Program Files\hMailServer` (the Control Panel alone brings nothing: step 3 is all
+of it):
+
+1. Stop the service. Make the new folder's `Bin`, `Data`, `Database` and `Events` -
+   the last three private to SYSTEM and the Administrators before anything is in
+   them - and copy the mail, the built-in database's folder and the settings file,
+   which is made private too. Copy, not move: a file moved within a drive keeps its
+   owner and its permissions.
+
+   ```
+   net stop hMailServer
+   mkdir "C:\Program Files\hMailServer\Bin" "C:\Program Files\hMailServer\Data" "C:\Program Files\hMailServer\Database" "C:\Program Files\hMailServer\Events"
+   icacls "C:\Program Files\hMailServer\Data" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F
+   icacls "C:\Program Files\hMailServer\Database" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F
+   icacls "C:\Program Files\hMailServer\Events" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F
+   robocopy "C:\hMailServer\Data" "C:\Program Files\hMailServer\Data" /E
+   robocopy "C:\hMailServer\Database" "C:\Program Files\hMailServer\Database" /E
+   copy "C:\hMailServer\Bin\hMailServer.INI" "C:\Program Files\hMailServer\Bin"
+   icacls "C:\Program Files\hMailServer\Bin\hMailServer.INI" /inheritance:r /grant:r *S-1-5-18:F *S-1-5-32-544:F
+   ```
+
+2. Read the copy of the settings file - in Notepad, say. It took `Bin`'s permissions
+   until 6.3.6, and it decides what the service runs and who may administer it:
+
+   - `[Directories]` names the folders the service takes the database scripts and
+     `7za.exe` from (`ProgramFolder`) and the event scripts from (`EventFolder`),
+     and those of its data, logs and temporary files. Delete each of its lines that
+     names a folder in the old installation; setup writes the new folder's instead.
+   - `AdministratorPassword`, in `[Security]`, is the administrator password's
+     hash. Delete it, and setup asks for a new password; a silent setup takes it
+     from `HM_ADMIN_PASSWORD`.
+   - `[Database]` names the database the server opens, and `AutoBanCommand`, in
+     `[Settings]` or `[SettingsOverride]`, a program it runs.
+
+   Read what is in the old `Events` - the event script - as well, and only then
+   copy it:
+
+   ```
+   robocopy "C:\hMailServer\Events" "C:\Program Files\hMailServer\Events" /E
+   ```
+
+3. Where the first line below finds an entry - a 32-bit installation's - setup
+   installs into the folder that entry names, whatever `/DIR` says: take it away with
+   the second. Then run the release's setup with the new folder. For the server, it
+   finds the settings file there and goes on as an upgrade of this installation, the
+   service's account kept, with the programs its own; `sc qc hMailServer` then names
+   the new `Bin`.
+
+   ```
+   reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\hMailServer_is1" /reg:32
+   reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\hMailServer_is1" /reg:32 /f
+   hMailServer-<version>-x64.exe /DIR="C:\Program Files\hMailServer"
+   ```
+
+4. The database comes across as it was - on the built-in database in a file that
+   took the program folder's permissions until 6.3.6. In the new Control Panel,
+   read the programs its settings name: ClamWin's and the custom scanner's under
+   *Anti-virus settings*, and `AutoBanCommand` under *Auto-ban*. Make the REST API's
+   keys again rather than copy `Bin\hMailServerApiKeys.ini`, to which anybody who
+   could change `Bin` could have added one. A path the database holds into the old
+   folder - a certificate's, a DKIM key's, the backup folder - still names it: step
+   9 of [[Relocating an Installation]] moves each. Then,
+   once nothing names it, delete the old folder - by hand, never with its
+   uninstaller.
+
+Exit codes: 0 each made private or hardened, or so already (`CHECK` lines do not change
+it); 1 one could not be, and its line says why - a link somebody else controls,
+permissions that could not be written; 2 not in an installation's `Bin` folder; 3 not
+run as an administrator. `--report-only` says what it would make private and who may
+read each now, and what it would harden and who may change each now, and changes
+nothing; it comes before the verb, as the mode of the other commands does:
+`hMailServer.exe --report-only /ProtectFolders` (after the verb it is not read, and
 nothing is changed or reported). A run that does not end in 0 does not fail the installation:
 setup says so, with the command to run again, and what could not be changed is as it
 was.
@@ -640,7 +919,7 @@ So, since 6.3.6:
   names, run the Data Directory Synchronizer there (`Addons\DataDirectorySynchronizer`;
   the diagnostic *Test message file locations* says whether any are left), which
   turns each into a name below the data folder, and move the data as
-  [RelocatingAnInstallation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/RelocatingAnInstallation.md) says; or delete the
+  [RelocatingAnInstallation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/RelocatingAnInstallation.md) says; or delete the
   message.
 
 What is left: a program that still runs as the service's account after the service
@@ -729,8 +1008,9 @@ and so can put a symbolic link anywhere in them. Since the re-check of 6.3.6:
   `--verify-update` and the rest need root for the configuration or say only what
   they read; each says what it did, and why it failed, on its own output. What
   would have gone to the error log is not written, but for the stored-secrets
-  code's `HM7496` and `HM7497`, which go to standard error ([[Secrets at Rest]]).
-  The server itself, and a command run as the service's account, log as before.
+  code's `HM7496` and `HM7497`, which go to standard error
+  ([[Secrets at Rest]]). The server itself, and a command run as
+  the service's account, log as before.
 * **`--create-database` makes `.new-installation` new.** Anything at that name in
   the data directory is removed first - a symbolic link itself, not what it names -
   and the file is then created exclusively, never through a link
@@ -778,8 +1058,9 @@ the update window or when *Install update* is clicked, as
 
 Under an account that is not an administrator the service still checks for the
 update, downloads it and verifies it, and from 6.3.6 **an administrator installs
-it with one click**: *Install update* on the Status page of the Control Panel on
-the server. Windows asks for permission once; everything after that happens by
+it with one click**: *Install update* on the Updates page of the Control Panel on
+the server (on Server status in 6.3.6). Windows asks for permission once;
+everything after that happens by
 itself, and the Control Panel comes back signed in, on the new version, when the
 service is running. The service never runs anything as an administrator, and
 nothing it can write decides what the administrator's side runs.
@@ -794,21 +1075,22 @@ nothing it can write decides what the administrator's side runs.
    `update_install_by_administrator`). A Control Panel that is not the
    installation's own - a copy run from elsewhere - says to open the installation's.
    If the prompt is declined, nothing has changed anywhere.
-2. **The elevated stage checks the installation.** It finds the installation from
-   the service's registration and `hMailServer.INI`, which only administrators can
-   write, never from what the service says, and checks that nobody but SYSTEM, the
+2. **The elevated stage checks the installation.** It finds the installation from the
+   service's registration and `hMailServer.INI`, which only administrators can write,
+   never from what the service says, and checks that nobody but SYSTEM, the
    Administrators and TrustedInstaller can change what an administrator's process
    will run or read there: the folders above the program folder and the program
    folder itself (deleting in them, deleting them, or changing their permissions or
    owner), and `Bin` and `ControlPanel` with every folder, program and library in
-   them, `hMailServer.INI`, `AdminUpdate` and the trust files `hMailServer.INI`
-   names (any write). Something others can change stops the install before
-   anything has changed, and the Control Panel
-   names the folder, the account, the right and the `icacls` command that removes
-   it: a program run from there as an administrator could be one that account put
-   there. The same rule is checked by the Control Panel before the prompt, from a
-   table of cases both sides are tested against
-   (`build/testdata/install-permissions-cases.json`).
+   them, `hMailServer.INI`, `AdminUpdate` and the trust files `hMailServer.INI` names
+   (any write). Something others can change stops the install before anything has
+   changed, and the Control Panel names the folder, the account, the right and the
+   `icacls` command that removes it: a program run from there as an administrator
+   could be one that account put there. `hMailServer.exe /ProtectFolders` gives the
+   program folder, `Bin` and `ControlPanel` the permissions this passes, and says the
+   rest of what it finds ("The program's own folders", above). The same rule is
+   checked by the Control Panel before the prompt, from a table of cases both sides
+   are tested against (`build/testdata/install-permissions-cases.json`).
 3. **It copies the installer out of the service's reach.** `AdminUpdate\<id>` in the
    program folder - owned by the Administrators, SYSTEM and Administrators alone may
    change it, the administrator who clicked may read it - is made new for each
@@ -872,7 +1154,7 @@ nothing it can write decides what the administrator's side runs.
 5. **The service prepares, on the administrator's request** (COM
    `Status.PrepareUpdateForAdministrator`, asked from this computer only): it
    checks its own download again, takes the backup (`UpdateBackupBeforeApply`, to
-   the destination *Backup & restore* sets) and fetches the running version's
+   the destination *Backup, restore & migration* sets) and fetches the running version's
    installer as the rollback image. The stage copies the rollback image out and
    checks it as it checked the installer, held to the running version. A backup
    that fails asks the administrator whether to install without one; with no
@@ -905,7 +1187,7 @@ nothing it can write decides what the administrator's side runs.
    password has a second factor it asks for the sign-in instead. The service
    reports the outcome at its start, in the application log and the audit trail
    (object type `update`, interface `Windows`, the Windows account that approved
-   it; [AlertsAndAuditTrail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/AlertsAndAuditTrail.md)).
+   it; [AlertsAndAuditTrail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/AlertsAndAuditTrail.md)).
 
 The whole of the elevated side writes only into the work folder, never into
 `Data`, `Logs` or anything else the service can change, and `hMailServer.exe` loads
@@ -971,7 +1253,7 @@ administrator installs it with *Install update* in the Control Panel on this ser
 
 ## Where you see it
 
-* **The checklist** (`GET /api/v1/setup/checklist`, [SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SetupChecklist.md)):
+* **The checklist** (`GET /api/v1/setup/checklist`, [SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SetupChecklist.md)):
   the tenth item, `service_account`. `service_account_local_system` (on Linux
   `service_account_root`) is *action needed* while the server runs as the most
   privileged account - a recommendation, as the missing profile is, never an
@@ -1077,7 +1359,30 @@ puts back, as HM5481 ([[Upgrading Guide]], "If the upgrade fails").
   SYSTEM and the Administrators given full control handed down; a file keeping the
   service's Read as its own, or given it where it had none; a second run changing
   nothing; a file with two names refused; and an entry of the folder's own for
-  Users, given after, kept and still seen.
+  Users, given after, kept and still seen. And the program's own folders it
+  hardens: in memory (`TestHardenedShape_`, which needs no administrator), the
+  permissions built from what a Windows client's drive root, a Windows Server's,
+  Program Files, an inherited Modify or Read for the service, a deny entry beside an
+  administrator's entry, no list at all and a folder only the administrators may
+  open hand a folder down, each held to the rule of an administrator's install of an
+  update and passing it, nobody but SYSTEM, the Administrators and TrustedInstaller
+  left to write, the Users' Read & execute given where every user could read before
+  and no entry for them where none could, the dropped entries that gave a right to
+  write named and the Users' Read not, the grant's Read, the deny (first) and the
+  administrator's entry kept, and taken for hardened only when protected and the
+  Administrators' to own; a folder a user made with entries of its own for itself
+  and Everyone keeping them while the Administrators own it and losing them, named,
+  when its owner is not trusted; and on the disk (`TestHarden_`), an
+  installation of the tester's own under a folder that hands down what a client's
+  drive root does - the program folder with the uninstaller, `Bin` with the server, a
+  library, `hMailServer.INI` private and the key store, `ControlPanel` - which
+  Authenticated Users may change and the rule refuses before, hardened: nobody but
+  SYSTEM and the Administrators may change a folder, a file in it or one made after,
+  Users still read and run them, the grant's entries and the key store's Modify kept,
+  the rule passing every folder, program and library, a second run changing nothing,
+  an entry an administrator gives Users afterwards kept and named by the rule, and a
+  `Bin` a user owns given to the Administrators, the Modify that user gave itself
+  taken away (where the tester runs as an administrator's own account).
 * `Installation/InstallerPackaging.cs`: the page's three forms and its defaults,
   `/serviceaccount=`, the word `/Register` is given and that `hMailServer.exe`
   knows it, that nothing reads `ServiceAccountName` any more, the registration
@@ -1087,39 +1392,47 @@ puts back, as HM5481 ([[Upgrading Guide]], "If the upgrade fails").
   condition, after the registration and before the grant and the database step,
   its output in the setup log and its message suppressible, the verb taking the
   program folder's own six from where it is, holding each from the drive's root,
-  and giving the service Read on `hMailServer.INI`.
+  and giving the service Read on `hMailServer.INI`; and the verb hardening the
+  program folder, `Bin` and `ControlPanel` after the six, through the pin, the program
+  folder not while one of the six failed, with a fresh Read & execute for Users
+  where every user could read before, nothing inherited and the Administrators as
+  owner, then holding the installation to
+  the rule of an administrator's install; setup's message naming them, the program
+  folder the first `[Dirs]` makes and given its permissions by SID before anything
+  else, and the folder page saying, in a suppressible box and the log, and never
+  refusing, when the chosen folder lets every user change what is in it.
 * `API/RestApiSetupChecklist.cs`: the tenth item, judged from the server's own
   token and, beside a running service, checked against the account `sc.exe qc`
   reports.
-* The administrator's install: `AdminUpdateTester` (`Common/Util/AdminUpdateTester.cpp`)
-  holds every check of the elevated stage to its negative - the permission rule
-  against the table of cases the Control Panel's `InstallationPermissionsTests`
-  reads too; the work folder made new and an old one, one with others' rights and
-  a junction refused; the copy through a junction, a link and a stream refused;
-  the architecture marker; the pin alone, a subject with an attribute more or
-  less, another chain, no code-signing use; and the real signed installers of
+* The administrator's install: `AdminUpdateTester`
+  (`Common/Util/AdminUpdateTester.cpp`) holds every check of the elevated stage to
+  its negative - the permission rule against the table of cases the Control Panel's
+  `InstallationPermissionsTests` reads too, `Bin` at a client's and at a Windows
+  Server's drive root refused and `Bin` and a program in it as `/ProtectFolders`
+  hardens them passing among them; the work folder made new and an old one, one with
+  others' rights and a junction refused; the copy through a junction, a link and a
+  stream refused; the architecture marker; the pin alone, a subject with an attribute
+  more or less, another chain, no code-signing use; and the real signed installers of
   6.3.1 to 6.3.5 (fetched onto the bench by `build/fetch-installer-fixtures.ps1`,
   checked by their SHA-256) passing, with 6.3.0 (unsigned), a byte changed, a file
-  cut short or grown, the .NET runtime's installer (another publisher, trusted
-  by Windows) and a catalogue-signed system file refused, the site-signer path
-  held to the installed signer's name and root (the same name through another
-  root refused), a name with a NUL in it refused, a revocation check with no
-  time to run refused as not reachable, and a chain whose revocation status is
-  unknown or offline below its root refused while one with only its root
-  unchecked passes; and the lowered child's token read back -
-  the Administrators and every group UAC filters deny-only, no privilege but
-  change-notify, low integrity - its job's limit, its timeout and its output cap. `AdminUpdateStageTester`
-  holds the stage's request to its child (a round trip, and every malformed
-  frame refused), the child's answers, the Updater's outcome file, and the real
-  6.3.5 bundle verified through the child as the stage runs it. The Control
-  Panel's `AdministratorUpdateTests`, `AfterUpdateHandoffTests` (a handoff
-  without its key, another user's, an old one and a second read refused) and
-  `UpdateStatusTextTests`; `API/UpdateApply.cs`, which on the bench's LocalSystem
+  cut short or grown, the .NET runtime's installer (another publisher, trusted by
+  Windows) and a catalogue-signed system file refused, the site-signer path held to
+  the installed signer's name and root (the same name through another root refused),
+  a name with a NUL in it refused, a revocation check with no time to run refused as
+  not reachable, and a chain whose revocation status is unknown or offline below its
+  root refused while one with only its root unchecked passes; and the lowered child's
+  token read back - the Administrators and every group UAC filters deny-only, no
+  privilege but change-notify, low integrity - its job's limit, its timeout and its
+  output cap. `AdminUpdateStageTester` holds the stage's request to its child (a
+  round trip, and every malformed frame refused), the child's answers, the Updater's
+  outcome file, and the real 6.3.5 bundle verified through the child as the stage
+  runs it. The Control Panel's `AdministratorUpdateTests`, `AfterUpdateHandoffTests`
+  (a handoff without its key, another user's, an old one and a second read refused)
+  and `UpdateStatusTextTests`; `API/UpdateApply.cs`, which on the bench's LocalSystem
   service holds the administrator's path shut, and where the service is another
-  account holds the 409 and the state; and `build/check-elevated-verbs.py`,
-  which fails when a verb that runs elevated reaches the log or the crash
-  handler. The whole install, with Windows' prompt, is run by hand on the
-  installer smoke VM.
+  account holds the 409 and the state; and `build/check-elevated-verbs.py`, which
+  fails when a verb that runs elevated reaches the log or the crash handler. The
+  whole install, with Windows' prompt, is run by hand on the installer smoke VM.
 * The live registration - a new installation under the virtual account, an upgrade
   that keeps LocalSystem, a move each way, the question the grant asks - is
   exercised by hand on a throwaway machine; nothing here registers a service on

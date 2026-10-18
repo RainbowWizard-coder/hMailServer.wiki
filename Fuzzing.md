@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`; brought up the same day to the repository document as batch40 changes it (the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history) and to the tag v6.3.4 (51e2dbda0), the release, which names CalDAV as 6.3.4's; brought up on 29 September 2026 to the document as it then stood for 6.3.6, which names the commit the old workflow is in the history at, `faca023d4`, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([Fuzzing.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Fuzzing.md)), which changes nothing else. The note marked *Now* under *The nightly job* is this wiki's, saying what starts it and when it has run.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`; brought up the same day to the repository document as batch40 changes it (the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history) and to the tag v6.3.4 (51e2dbda0), the release, which names CalDAV as 6.3.4's; brought up on 29 September 2026 to the document as it then stood for 6.3.6, which names the commit the old workflow is in the history at, `faca023d4`, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([Fuzzing.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Fuzzing.md)), which changes nothing else. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([Fuzzing.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Fuzzing.md)), which adds *UTS 46 against ada*: a differential fuzz, run by hand on server2 and not a CI job, of the server's reading of a link's host - UTS 46, from 6.3.7 - against that of ada, the URL parser of Node.js, with the departures of ada's it sets aside and what it found. The note marked *Now* under *The nightly job* is this wiki's, saying what starts it and when it has run.
 
 
 Fuzzing the parsers
@@ -15,9 +15,11 @@ the whole reason this harness exists.
 This document covers the MIME parser, which is done. HTML, iCalendar and vCard
 are the same shape of problem and are **not** done; see [What is not covered
 yet](#what-is-not-covered-yet) so nobody mistakes a clean MIME run for a clean
-parser story.
+parser story. It also covers a differential fuzz of another kind: the server's
+reading of a link's host against a browser's ([UTS 46 against
+ada](#uts-46-against-ada)).
 
-The harness lives in [`fuzz\`](https://gitlab.com/hmailserver/hmailserver/-/tree/v6.3.6/fuzz) at the repository root.
+The harness lives in [`fuzz\`](https://gitlab.com/hmailserver/hmailserver/-/tree/v6.3.7/fuzz) at the repository root.
 
 Why this waited on the crash oracle
 -----------------------------------
@@ -339,7 +341,7 @@ the fuzzer does not.
 **5. Keep the input forever.** Move the artifact into
 `fuzz\regression\<target>\` with a name that says what it was, and commit it.
 Every run — including the seconds-long `-Replay` — re-executes it from then on.
-The rules are in [`fuzz\regression\README.md`](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/fuzz/regression/README.md);
+The rules are in [`fuzz\regression\README.md`](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/fuzz/regression/README.md);
 the important one is that these files are byte-exact and marked binary in
 `fuzz\.gitattributes`, because a reproducer whose line endings got normalised
 still looks like a reproducer and no longer reproduces anything.
@@ -401,7 +403,7 @@ and reproducer replayed first, then twenty minutes a harness with two workers,
 on a corpus the runner's cache carries from night to night. A finding fails the
 job and its input is the job's artifact for thirty days; reproduce it with one
 execution of `fuzz/bin/<target> <file>` on Linux, or `run-fuzz.ps1 -Reproduce` on
-Windows. A GitLab pipeline schedule starts it; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md),
+Windows. A GitLab pipeline schedule starts it; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md),
 "The fuzz schedule", says how the owner creates it. `run-fuzz.ps1` by hand and
 the release checklist's timed run on the release tree stay as they were.
 
@@ -420,6 +422,217 @@ made on 27 September 2026 (4461177, `10 2 * * *` in UTC, on `master`), and its f
 `linux-fuzz` alone and passed: pipeline 2887914840 on 28 September 2026 and 2891652158 on 29 September,
 each about an hour on linix (read from GitLab's API on 29 September 2026). The release checklist's timed
 run on the release source (step 8c) and any run by hand go on as before.
+
+UTS 46 against ada
+------------------
+
+A second kind of harness, which looks for a different answer rather than a
+crash. The SURBL test and the sender lists' URL entries read a link's host as a
+browser does - the WHATWG URL standard's host parser, whose domain parser is
+Unicode's UTS 46 (`Common/Idna`, from 6.3.7) - and a host read otherwise than a
+browser reads it is a listed name nobody asks the lists about. So
+`fuzz/harness/idna_ada_fuzzer.cpp` puts every input to the server's code and to
+[ada](https://www.ada-url.com/), the URL parser of Node.js, and stops at the
+first input on which they differ, printing both answers:
+
+1. **The domain parser**: `Idna::DomainToAscii` and ada's `to_ascii` with the
+   URL standard's two checks after it both fail, or give one name.
+2. **The host of a link's authority**: where the input holds nothing that ends
+   an authority, `SURBL::HostOfAuthority` of it is what `HostOfAuthority` makes
+   of the host ada's URL parser gives for `http://<input>/`, and empty where ada
+   fails the URL.
+3. **The link reader in running text**: when that host is one a list can be
+   asked about, `SURBL::FindLinkHosts` hands it over for
+   `see http://<input>/ now` - unless the input holds white space or an angle
+   bracket, where a mail program ends the link before any browser is given it.
+4. **The link reader in HTML**: the same for `<a href="http://<input>/">`,
+   unless the input holds the `"` that ends the value or the `&` that begins a
+   character reference; and again for that link with the input written in
+   character references, which a browser reads before its URL parser - `&` and
+   `"` as `&amp;` and `&quot;`, and each code point past ASCII that HTML has a
+   named reference for as one of its names, picked by its place in the input,
+   without its `;` where HTML reads it so and nothing after it would carry the
+   name on - so that no input is left out of it, and HTML's whole list of names
+   is put to the reader. The names are the harness's own, not the server's
+   table: the script writes them from Python's copy of the HTML standard's list
+   (`html.entities.html5`), held to the `entities.json` the server's table is
+   generated from, so that a name the table lost is a difference.
+5. **What 6.3.6 handed over**: every host 6.3.6's reading of the input as a
+   link's host part hands over - the name before a character a mail program
+   ends a link at, the labels after the last label holding one, an address -
+   `SURBL::FindLinkHosts` hands over too, in the text of 3 and both links of 4,
+   whatever ada makes of the input. The reading is a copy of 6.3.6's, as the
+   `v6.3.6` tag has it (`fuzz/harness/surbl_636_reading.h`), not the server's
+   own, which must not be read to judge itself.
+6. **Where a mail program ends the link**: the host of 3, when the input is
+   followed straight away by a character a mail program ends a link in
+   running text at and UTS 46 would take into the host's last label - a
+   closing quotation mark, in `see http://<input>” now` and as `&rdquo;` in
+   HTML's text, and an ideographic full stop before CJK text - whatever the
+   input is written in, ASCII or not, and whatever symbols it holds. The
+   reader reads a host part as far as the first character of each kind a
+   mail program may end a link at (`LinkEnds_` in `SURBL.cpp`: punctuation
+   and symbols past ASCII, each by what UTS 46 maps it to), as far as where
+   the punctuation it ends with begins, and as far as the first full stop
+   past ASCII before text past ASCII; so the quotation mark is asked of an
+   input that holds no punctuation of its kind or does not end in such a
+   run, and the full stop of one that holds no full stop past ASCII or none
+   before text past ASCII. The kinds are told from the server's own data
+   (`Idna::KindOfMapping`, `Idna::CategoryGroupOf`, `Idna::IsDisallowed`),
+   which `generate-idna-tables.py --check` and `IdnaTester` hold, so this
+   holds the reader to the rule and to reading the part of the host before
+   the character as a browser reads it.
+
+It runs on Linux only, with clang's libFuzzer and AddressSanitizer, in the CI
+image, as a CMake project of its own (`fuzz/idna/`) that builds the server's
+core library and links ada beside it:
+
+```bash
+bash build/ci/idna-differential-fuzz.sh          # what check does, then fuzz 30 minutes
+bash build/ci/idna-differential-fuzz.sh check    # build, check ada, replay the kept findings
+HM_FUZZ_MINUTES=5 HM_FUZZ_JOBS=8 bash build/ci/idna-differential-fuzz.sh
+```
+
+**Nothing comes from GitHub.** ada is the amalgamation (`ada.h`, `ada.cpp`) in
+its Python package's source distribution on PyPI, `ada_url-4.0.0.tar.gz` from
+files.pythonhosted.org, held to the SHA-256 PyPI publishes for it; the Unicode
+17.0.0 data its IDNA tables are of, and Unicode 18.0.0's
+`NormalizationTest.txt`, come from unicode.org, each held to its SHA-256. A file
+that is not the pinned one ends the run before anything is built. ada is only
+ever built into the harness, never into the server or a package. The build
+directory (`HM_BUILD_DIR`, `/tmp/hm-idna-fuzz`) is kept from
+one run to the next: a pinned file already there is not fetched again and only
+what changed is rebuilt. It is not a CI job: it is run by hand, on server2,
+which built it from nothing in five and a half minutes on 12 October 2026.
+
+### What it sets aside, and why each is ada's
+
+ada is not UTS 46 everywhere, and a differential fuzz that stops at ada's own
+departures stops at once, so before it fuzzes the script runs
+`idna_ada_conformance.cpp`, which holds the oracle to Unicode's own files:
+
+* the server's NFC to the whole of `NormalizationTest.txt` 18.0.0 (20,171
+  lines, and every code point it does not list normalising to itself);
+* ada's domain parser to the server's over the source column of every line of
+  `IdnaTestV2.txt` 18.0.0 - the file the server's `IdnaTester` passes whole -
+  where every difference must be one of the classes below, and on a line the
+  file itself fails for that rule; any other difference fails the run.
+
+The classes, each a rule in `fuzz/harness/idna_ada_common.h`:
+
+| Set aside | Why it is ada's | Shown by |
+|---|---|---|
+| A code point, of the input or of a label as UTS 46 decodes it, whose UTS 46 data differ between Unicode 17.0.0 and 18.0.0 (13,010 code points) | ada's mapping table is of 17.0.0, the server's of 18.0.0 | `generate-idna-tables.py --differences` over the two versions' files |
+| A code point whose direction, or whether it is a mark, ada reads otherwise (7,605 code points, 1,441 of them ones a label may hold; most of those - at least 815 - added in Unicode 16.0 or later, 712 in U+1CC00..U+1CEFF alone) | ada's direction and mark data are not of its mapping table's Unicode version: it reads GARAY DIGIT EIGHT (U+10D48, Unicode 16.0, Bidi_Class AN) as left-to-right | six labels put to ada's own `is_label_valid` for every code point, against what they give with the server's data |
+| A domain holding U+200C or U+200D, as written or in a label decoded from Punycode | ada's CONTEXTJ looks for a joining character anywhere before and after a ZERO WIDTH NON-JOINER, from lists of its own, where RFC 5892 allows only Joining_Type T between, and once it has taken a joiner it checks nothing more of the label - its bidi rule neither, nor a second joiner: `xn--10cl1a0b660pa0b660p` is Sinhala with two ZERO WIDTH JOINERs, the second after the first and not after a virama | 3 lines of `IdnaTestV2.txt` that the file fails and ada takes, and the label written `xn--`, kept in `fuzz/regression/idna_ada_fuzzer/` |
+| A domain the server refuses only for RFC 5893's rule on labels with no R, AL or AN | UTS 46 applies the rule to every label of a bidi domain name; ada only to a label that holds such a character itself | 63 lines the file fails by a B code and ada takes |
+| An answer of ada's with a label that is not in NFC | ada skips normalising a name its quick check passes, and the check passes a precomposed character followed by a mark its own decomposition must be reordered with: `U+212B U+0323` comes out `U+00E5 U+0323`, whose NFC is `U+1EA1 U+030A` | the server's NFC held to `NormalizationTest.txt` first |
+| A domain the server refuses only for an `xn--` label whose Punycode begins with its only delimiter (`xn---ssm4ef`) | RFC 3492 (section 6.2 and its sample code) consumes the delimiter only after basic code points, so the `-` is read as a digit, which it is not; ICU and the Rust `idna` crate refuse the label too; ada, like Python's codec, skips it | RFC 3492's text and sample code |
+
+Two more limits of the comparison, which are the server's on purpose: a link in
+running text ends at white space and the angle brackets, as a mail program ends
+it (check 3 leaves those inputs out), and a refused label still hands over the
+name before it and the labels after it, where a browser goes nowhere - the link
+reader looks for every name a list might know.
+
+### What it found
+
+Two readings of the link reader's that no check could see were found by an
+adversarial check of the code on 13 October 2026, before 6.3.7 shipped it, and
+are now checks of their own. A link in running text followed by punctuation
+past ASCII - a closing quotation mark, a guillemet, CJK brackets, commas or full
+stops - named only the host's last label with the character in it, Punycode and
+all, where 6.3.6 named the listed host before the character, as the mail
+programs that make the link end it there: check 3 asks only for the host a
+browser gets from the whole input, which the server did hand over, so check 5
+now holds the reader to every host 6.3.6 handed over. And a host written in
+HTML's named references to characters UTS 46 maps or takes
+(`&eopf;vil.example`, `b&uuml;cher.example`) named nothing, the reader knowing
+70 names: check 4 left out every input holding an `&`, so it now writes the
+input in references as well.
+
+A second adversarial check, of the repaired code, found two more the same
+day. The name before such punctuation was handed over only when the name
+itself was written in ASCII: the reading as it is written, which found it,
+finds no name in fullwidth letters, named references or Unicode, so
+`http://ｅｖｉｌ.example”` named `evil.xn--example-b46c` alone - check 5
+holds the reader only to 6.3.6's hosts, and 6.3.6 handed over none for it, so
+check 6 now asks for the name before the character. Its first run stopped
+after 69 seconds, before the reading to the character was committed, on
+`%C2%A9` before a long name and the quotation mark: that reading looked for
+where a mail program ends a link in the host percent-decoded, where a mail
+program sees `%C2%A9` as three ASCII characters and ends nothing there; it
+looks in the host as it is written, and the input is kept. And a host of many
+short labels of `U+FDFA`, or of empty ones, each mapped whole, cost up to nine
+times the memory and twenty-five times the time of 6.3.6's reading of it; no
+input of this fuzz can show that, its inputs being 256 bytes at most, so
+`SURBLTester` holds the reader to it by how many code points UTS 46 is given.
+
+One defect of the server's, on 12 October 2026, before 6.3.7 shipped the code:
+`0x1.0x000000000000` followed by two parts of over a hundred digits, all zeros
+but a final 1, each after a fullwidth full stop, was `1.0.0.1` to ada and
+nothing to the server, whose limit on a label's length - there for Punycode's
+cost - refused the long ASCII labels of a host that is not ASCII. The limit now
+applies only to a label that needs Punycode, and the input is kept in
+`fuzz/regression/idna_ada_fuzzer/`, which every run replays before it fuzzes.
+Every other stop of the early runs was one of the classes above, found by the
+fuzz and confirmed against Unicode's files or RFC 3492 before a rule was written
+for it, and each of those inputs replays without a difference against the code
+as it is.
+
+That the comparison has teeth was shown the same day by a negative control,
+never committed: with 6.3.6's reading of a host put back in `SURBL.cpp`
+(percent-decoded, the ignored code points deleted, nothing mapped, no Punycode)
+a three-minute run stopped at its first difference, having found 388 inputs
+the old reading read otherwise than ada - 380 of its 6,401 seed inputs and 8 of
+its first mutations. The one it stopped at, `xn--0ca88g.ßxn--4db`, ada sends to
+`xn--0ca88g.xn--xn--4db-zva` and the old reading nowhere; each of the 388
+replays without a difference against the code as it is.
+
+The run after those, from a fresh build of the code as it then was, on
+server2, 30 minutes with eight processes: no difference in 1,819 seconds, about
+47.9 million inputs in 157 jobs, none of them a crash or a timeout under
+AddressSanitizer, and 9,263 inputs in the corpus at the end.
+
+The runs of 13 October 2026, after the repair of the link reader the check
+above found, each from a fresh copy of the code as it is: the first, 30
+minutes from a fresh build, stopped once, at its end, at check 1 -
+`vww.xn--10cl1a0b660pa0b660p.` and more, whose second label is Sinhala with two
+ZERO WIDTH JOINERs, refused by the server as RFC 5892 has it and taken by ada:
+ada's joiner departure, which the rule for it did not yet look for in a label
+written `xn--`. It does now, and the input is kept in
+`fuzz/regression/idna_ada_fuzzer/`. Two negative controls showed that the new
+checks have teeth: with the reading of a host as it is written taken out of the
+reader, a run stopped at once, at the replay of a kept finding, at check 5 (6.3.6
+handed over `1.0.0.0`); and with 6.3.6's 70 named references put back, at check
+4 in references (`--Ä.ututut` named nothing) - once the harness wrote its
+references from a list of its own: written from the server's own table, as at
+first, they found nothing, a table that lost names reading back alike what it
+wrote.
+
+The last run of the first repairs, 30 minutes with eight processes from the
+corpus the runs before it had left: no difference in 1,807 seconds, about 36.4
+million inputs in 159 jobs, none of them a crash or a timeout under
+AddressSanitizer, and 10,228 inputs in the corpus at the end.
+
+The run after the second check's repairs, 30 minutes with eight processes, on
+the tree with check 6 from the build directory of a run from nothing an hour
+before (the files changed since recompiled) and the corpus the runs before it
+had left: the server's NFC held to `NormalizationTest.txt` and ada to
+`IdnaTestV2.txt` as before, the three kept findings replayed without a
+difference, and then no difference in 1,807 seconds, about 39.9 million
+inputs in 160 jobs, none of them a crash or a timeout under AddressSanitizer,
+and 10,319 inputs in the corpus at the end - server2 shared with other builds the
+while. A negative control showed check 6's teeth: with the reading to the
+first punctuation or symbol past ASCII alone, the rule the check proposed, a
+run stopped after 117 seconds at check 6, `xn--4ca.b」c--de.f` before the
+quotation mark handing over `xn--4ca.b` where a mail program that takes the
+punctuation off a link's end gives a browser `xn--4ca.xn--bc--de-wt3e.f`.
+
+A difference a run reports now is
+either a defect of the server's - its UTS 46 or its link reader - or a further
+departure of ada's, and is not to be set aside until it is shown to be ada's
+against Unicode's own data or the RFC it departs from.
 
 What is not covered yet
 -----------------------

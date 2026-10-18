@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ASSURANCE-CASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ASSURANCE-CASE.md)): the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` have made the releases since 6.3.5, and the live update trusts the group's path, which the project moved to on 29 September 2026, with the project's id. 6.3.4 carries an Authenticode signature and no Sigstore bundle, so no server's live update installed it: it was installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*). Brought up on 17 October 2026, for 6.3.7, in one place, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has it ([ASSURANCE-CASE.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/ASSURANCE-CASE.md)), the rest of this copy staying as it was copied from v6.3.6: the residual risk *Bus factor is still effectively 1* says that a second maintainer's approval of every merge request is the rule, that of the nine batches landed by 14 October 2026 one had it and eight landed on the owner's override, and that since 13 October 2026 the second maintainer holds no role in the GitLab project.
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ASSURANCE-CASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ASSURANCE-CASE.md)): the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` have made the releases since 6.3.5, and the live update trusts the group's path, which the project moved to on 29 September 2026, with the project's id. 6.3.4 carries an Authenticode signature and no Sigstore bundle, so no server's live update installed it: it was installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*). Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ASSURANCE-CASE.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/ASSURANCE-CASE.md)), which changes it in one place, brought to the same commit on 17 October 2026 before it was tagged: the residual risk *Bus factor is still effectively 1* says that a second maintainer's approval of every merge request is the rule, that of the nine batches landed by 14 October 2026 one had it and eight landed on the owner's override, and that since 13 October 2026 the second maintainer holds no role in the GitLab project.
 
 
 Assurance case
@@ -23,7 +23,7 @@ since 18 September 2026, and its home has been
 history at `v6.3.3`). It holds for the releases that chain signed, 6.2.19 to
 6.3.3, whose Sigstore bundles verify without GitHub. 6.3.4 was built and signed
 by hand and carries no Sigstore bundle. The chain's replacement, the release jobs of `.gitlab-ci.yml`
-([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContinuousIntegration.md#the-release)),
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#the-release)),
 made 6.3.5 on 29 September 2026: every file of it carries a Sigstore bundle
 signed by the tag's pipeline, which verifies without GitHub, so the claim holds
 for 6.3.5 and for each later release the jobs make.
@@ -344,7 +344,7 @@ not the transport, is still what is trusted.
 | C4 | `Server/Common/TCPIP/TCPConnection.cpp` verify mode and callbacks; `SslContextInitializer.cpp` |
 | C5 | Parameterised-SQL rule in `CONTRIBUTING.md`; persistence layer; SMTP terminator tests |
 | C6 | Account scoping in the BO layer; administrative boundary in `SECURITY.md` |
-| C7 | Up to 6.3.3, the GitHub workflows `sign-release.yml`, `verify-binary-provenance.yml` and `sbom.yml` (git history, `v6.3.3`); from 6.3.5, the release jobs of `.gitlab-ci.yml` (`build/ci/release-chain.py`, `release-sign.sh`, `release-verify.sh`); `SigstoreVerifier.cpp`. That a published binary corresponds to the published source: the reproducible builds, RELEASE.md step 8 and the `linux-repro` job (`build/ci/linux-repro.sh`; [ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ReproducibleBuilds.md)) |
+| C7 | Up to 6.3.3, the GitHub workflows `sign-release.yml`, `verify-binary-provenance.yml` and `sbom.yml` (git history, `v6.3.3`); from 6.3.5, the release jobs of `.gitlab-ci.yml` (`build/ci/release-chain.py`, `release-sign.sh`, `release-verify.sh`); `SigstoreVerifier.cpp`. That a published binary corresponds to the published source: the reproducible builds, RELEASE.md step 8 and the `linux-repro` job (`build/ci/linux-repro.sh`; [ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ReproducibleBuilds.md)) |
 
 Release validation is not a smoke test: the full regression suite runs against
 the exact binary being shipped, with live SpamAssassin and ClamAV (real EICAR
@@ -439,8 +439,8 @@ credible.
   whole Windows regression suite was 73.48% on 15 September 2026 (67,790 of
   92,260 lines under `hmailserver/source/Server`), by OpenCppCoverage 0.9.9
   against the 6.3.3 shipping binary run as a console server
-  ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/CHANGELOG.md), *6.3.4*, *Build and tests*;
-  `test_statement_coverage80` in [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/Roadmap.md)) - lines only, the
+  ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CHANGELOG.md), *6.3.4*, *Build and tests*;
+  `test_statement_coverage80` in [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap.md)) - lines only, the
   tool having no branch mode. Branches are counted on Linux: on 26 September
   2026 the Linux build under clang's source-based coverage, driven by the
   Linux regression suite and the tester programs, reached 49.01% of its lines,
@@ -461,7 +461,7 @@ credible.
   Panel's coverage was collected by CI on GitHub (`ci.yml`) until 18 September
   2026 and is not collected on GitLab yet.
 - **Reproducibility has been shown on the project's own machines only.**
-  ([hmailserver/docs/ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ReproducibleBuilds.md)
+  ([hmailserver/docs/ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ReproducibleBuilds.md)
   has the procedure and the evidence.) Since 22 August 2026 two clean Release
   builds of the same tree produce a byte-identical `hMailServer.exe`
   (`/Brepro`, `/d1trimfile`, `/pdbaltpath`, `OPENSSL_NO_FILENAMES`; RELEASE.md
@@ -511,7 +511,7 @@ credible.
   GitLab's Maintainer role, and the one key `.gitlab/allowed_signers` may
   hold), security triage rests on him, and so far only one person has a record
   of changes to the codebase —
-  see [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md#continuity). A slow security response
+  see [Governance](Governance#continuity). A slow security response
   remains a realistic failure mode.
 - **Administrators are inside the boundary.** Anyone who can administer the
   server can run code on it. Operators must treat administrative credentials

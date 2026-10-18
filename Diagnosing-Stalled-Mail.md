@@ -1,7 +1,7 @@
 Diagnosing slow or stalled mail
 ===============================
 
-> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0) and at the tag v6.3.6 (e3c448aa6), the release, read again on 5 October 2026 ([DiagnosingStalledMail.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/DiagnosingStalledMail.md)); the additions this copy makes are listed at the end.
+> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0) and at the tag v6.3.6 (e3c448aa6), read again on 5 October 2026 ([DiagnosingStalledMail.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/DiagnosingStalledMail.md)). Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([DiagnosingStalledMail.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/DiagnosingStalledMail.md)): what a spam test does when it cannot look a name up - from 6.3.7 an address lookup that found nothing has failed when its A or its AAAA query failed, not only when both did; a deferral that names DNSSEC with no host attempted, the resolver's reason the application log line ends with from 6.3.7, and what each reason means, among them the one every signed domain whose MX answer came compressed was given until 6.3.7; where the Control Panel has the timeouts; and which queries `DNSQueryTimeout` bounds. The additions this copy makes are listed at the end.
 
 This guide covers the case where mail is not moving and the server appears
 healthy: no crash, no error, the service is running, and the logs seem to stop
@@ -134,7 +134,7 @@ Common causes, in the order they actually occur:
 | What the log shows | Cause |
 |---|---|
 | `SpamTestSpamAssassin` with a large `Time:` | spamd is unreachable, overloaded, or accepting connections without answering |
-| `SpamTestDNSBlackLists`, `SpamTestSURBL` or `SpamTestSPF` slow | the resolver is not answering. Look in the TCP/IP log for `DNS - Query timed out` and `DNS - Query failure`. **Do not reach for `DNSServer` as the fix** — see the warning below |
+| `SpamTestDNSBlackLists`, `SpamTestSURBL` or `SpamTestSPF` slow | the resolver is not answering. Look in the TCP/IP log for `DNS - Query timed out` and `DNS - Query failure`. A DNS blacklist or SURBL lookup asks the A record alone, and asks once more when that query fails (below), so one that times out waits for its query timeout twice - `DNSQueryTimeout` on Windows; on Linux, which does not read that setting, five seconds for each DNS server the query is sent to - as long as its A and AAAA queries waited before 6.3.7; and SURBL, which stopped at the first lookup that failed, goes on to the message's other names until its ten seconds for beginning lookups are up, the ones begun then waited for. **Do not reach for `DNSServer` as the fix** — see the warning below |
 | `done spam-protection`, then silence | message modifications: the spam headers, the signature, the List-\* headers, or the write of the modified message back to disk |
 | `script/save` slow | an `OnAcceptMessage` event script, or the database |
 | Nothing between `354` and silence | you are on a version older than 6.2.17; upgrade, because that is the version that added these lines |
@@ -177,6 +177,78 @@ Common causes, in the order they actually occur:
 > cache setting, the query timeout and DNSSEC validation all apply to SPF now as
 > they always did to everything else. If you run 6.3.3 or earlier on Linux, an SPF
 > or DMARC verdict from it is not a verdict.
+
+### When a spam test cannot look a name up
+
+A spam test that cannot complete a DNS lookup lets the message through without
+its verdict: it does not score, refuse or reject for a lookup that failed. From
+6.3.7 an address lookup has failed when it found nothing and its A or its AAAA
+query failed - a SERVFAIL, a timeout, no DNS server answering - and not only
+when both did (upstream PR 640); a record lookup has, as before, when its query
+failed. An address lookup asks A and AAAA (AAAA where IPv6 is available, which
+is everywhere in practice), and the name's CNAME when neither found anything; a
+record lookup - a DKIM key, an SPF record, a DMARC policy, the MX-record test's
+MX - asks the CNAME when it found nothing. Neither asks it of a name that does
+not exist - NXDOMAIN, for an address lookup from A and AAAA both - because such
+a name is no alias, and after NODATA a failure of that query changes nothing:
+the name holds nothing of the type, as before. The CNAME query decides the
+lookup on Windows, where the DNS client answers the query of an alias with the
+CNAME and the records of the name it is an alias of, under that name - or with
+the CNAME alone when that name holds none - which the lookup does not take, so
+that the CNAME query is its way to the records: when that query fails, the
+lookup has failed. A DKIM selector that is a CNAME, as Microsoft 365's are for a
+customer's domain, is such an alias. On Linux the server's resolver follows an
+alias within the answer, so there a CNAME query that fails never fails a lookup.
+The DNS blacklists and SURBL ask the A record alone: a list answers with A
+records, for an IPv6 address as for an IPv4 one (RFC 5782), and until 6.3.7 they
+asked AAAA as well. Before 6.3.7 an A query that failed beside an AAAA query
+answered "no AAAA records" - the answer of every IPv4-only host, and of every
+address a DNS blacklist does not list - was read as "this name has no
+addresses". NXDOMAIN and NODATA are answers, and still mean "no addresses".
+
+| Test | When its lookup fails | Before 6.3.7 |
+|---|---|---|
+| The HELO host (`CheckHostInHelo`) | not scored | scored when one of A and AAAA failed and the other was answered without an address, or, on Windows, when the name is an alias whose CNAME query failed |
+| PTR (`CheckPTR`) | not scored, whether the PTR lookup or the address lookup of the name it gives failed | a failed address lookup of the reverse name was scored |
+| MX records (`UseMXChecks`) | not scored | scored when, on Windows, the domain is an alias whose CNAME query failed |
+| A DNS blacklist | asked for the A record alone, and once more, past the DNS cache, when that query fails; when it fails twice, the client is not checked against that list, and the log says so | asked once, for A and AAAA; a lookup that failed was "not listed", logged as `0 addresses found` like a list's answer |
+| SURBL | asked for the A record alone, and once more, past the DNS cache, when that query fails; when it fails twice, the name is passed over and the message's other names are asked | asked once, for A and AAAA; the first lookup that failed ended the list for the message, so a listed link after it was never asked about |
+| DKIM keys, DMARC policies, SPF records | a temporary error, as for any lookup that fails: DKIM `TempFail`, DMARC and SPF `temperror`. A name that does not exist (NXDOMAIN), or holds nothing of the type (NODATA), has nothing published, as before, whatever its CNAME query meets: for a DKIM key a `PermFail`, no key for signature (RFC 6376 section 6.1.2), and for SPF `none` | on Windows, the lookup of an alias - a DKIM selector that is a CNAME is one - whose CNAME query failed read as "not published": for a DKIM key, a `PermFail` |
+
+The second attempt of a DNS blacklist or SURBL lookup bypasses the Windows DNS
+cache, which would otherwise answer it from the first; on Linux the server keeps
+no cache, and the second attempt is asked of the DNS server again. Setting
+`UseDNSCache=0` or a `DNSServer` bypasses the cache for every query already.
+A lookup that answered - with addresses or without - is not asked again.
+
+Delivery makes the same address lookup of each of a recipient's mail servers,
+and of a route's host or the SMTP relay server, and retries a message whose
+servers it cannot reach either way. When the lookup failed for some of them
+only, the message goes to the others, and an address two of them share is
+tried once, as when every one answered. When none of them has an address
+and the lookup of one of them failed - through a route that names several
+hosts, the lookup of the last of them, which is the one the notice follows -
+the notice to the sender now says
+`Unable to find the recipient's email server. The DNS query has failed.`
+(`4.4.4`); before 6.3.7 a failed A query beside an AAAA query answered without
+an address made it `No mail servers appear to exists for the recipient's
+address` (`4.1.2`), which asks the sender to check the address - or, through a
+route or the relay server, `The host specified as SMTP relay server could not
+be found` (`4.3.5`). The Control Panel's MX query asks the same way, and for
+such a domain now says `The DNS lookup failed, so where mail for this domain
+would go could not be determined.` where it said that the server found no mail
+servers.
+
+What the log says:
+
+| Line | Log | When |
+|---|---|---|
+| `DNS lookup failed: <address reversed>.<list>. The client could not be checked against this blacklist.` | TCP/IP | A DNS blacklist lookup failed twice. In place of the `DNS lookup: ..., 0 addresses found: (none), Match: False` line an answered lookup writes |
+| `DNSBL: The lookup of <name> did not complete, asked twice. The client could not be checked against <list>, and its messages are accepted without that list's verdict.` | application | The same, at most once every 15 minutes |
+| `SURBL: The lookup of <name> did not complete[, nor did <n> other lookups of the same message]. The message's other names were asked about, and it is accepted without the list's verdict on the names whose lookups did not complete.` | application | A SURBL lookup failed twice and no other name of the message was listed, at most once every 15 minutes |
+| `SURBL: The lookup of <name> did not complete[, nor did <n> other lookups of the same message], and the ten seconds a message is given ran out before its other names were all asked about. It is accepted without the list's verdict on the names whose lookups did not complete or that were not asked about.` - or `and a lookup in <list> ended in an error before the message's other names were all asked about` | application | The same, when SURBL's ten seconds for beginning lookups ran out - a list whose every lookup times out does that - or a lookup ended in an error before every name was asked |
+| `DNS - The lookup of <name> did not complete. Asking once more, past the DNS cache.` | debug | A DNS blacklist or SURBL lookup is asked a second time |
+| `SpamTestHeloHost: The lookup of <host> did not complete. The HELO host is not scored.` and `SpamTestPTR: The lookup of <name>, the reverse name of <address>, did not complete. The address is not scored.` | debug | The HELO or PTR test passed over a lookup that failed |
 
 Since 6.2.17 acceptance is also bounded: if it exceeds `FinalizationTimeout`
 (240 seconds by default) the server answers `451` and the sender retries, rather
@@ -336,7 +408,51 @@ thread:
   `held` column of `hmctl queue list`), and in the Deck's queue page under
   *Held for a sandbox*, where it can be delivered without the verdict or
   discarded. The application log says when it was submitted and what the sandbox
-  answered. See [Sandbox.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Sandbox.md).
+  answered. See [Sandbox.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Sandbox.md).
+* **A deferral that names DNSSEC, with no host attempted.** With
+  `DaneEnforcementEnabled` and `DnssecValidationEnabled` on (both are by
+  default), the server validates the recipient domain's MX RRset, and each
+  host's TLSA records, before it connects. A host whose lookup is bogus, or
+  indeterminate - it did not complete, or a signed zone answered without its
+  signatures or its proof of absence - is skipped (RFC 7672), and with every
+  host skipped the delivery is deferred: `Delivery to example.com deferred: ...
+  No host was attempted.` The application log line before it names the lookup,
+  and since 6.3.7 ends with the resolver's reason in brackets:
+
+  ```
+  SMTPDeliverer - Message 123: the MX RRset for example.com failed DNSSEC
+  validation (the MX RRset of example.com does not validate: the RRSIG by
+  example.com with key tag 44331 (algorithm 13) expired at 2026-10-08 04:18:05
+  UTC, and this server's clock says 2026-10-09 09:12:40 UTC). Skipping
+  mx.example.com (RFC 7672 section 2.2).
+  ```
+
+  The debug log has the same reason for every bogus or indeterminate MX, TLSA or
+  TXT lookup - `DNSSEC: the MX lookup for example.com is bogus: ...` - and a line
+  for a zone whose keys do not validate, `DNSSEC: the keys of example.com are
+  bogus: ...`. What the reasons mean:
+  * *does not match the records as received* - the signature is over other
+    records than the ones that came. Either something on the way changed them
+    or the zone is broken; ask a validating resolver (`delv`, or `dig +dnssec`
+    against 1.1.1.1 and look for the `ad` flag) or DNSViz. **Until 6.3.7 this
+    was also what every signed domain whose MX answer came
+    with its exchange compressed got - nearly every signed domain - through no
+    fault of its own (work item 80).** On 6.2.19 to 6.3.6, a signed recipient
+    domain whose mail is deferred this way while a validating resolver says it
+    validates is that defect; `DaneEnforcementEnabled=0` delivers without DANE
+    until the server is updated.
+  * *expired at ... / is not valid until ..., and this server's clock says ...*
+    - check the clock first; if it is right, the zone's signatures have lapsed.
+  * *names no key ... publishes* or *no DNSKEY of ... matches its DS records* -
+    a key rollover gone wrong in the recipient's zone, or at its parent.
+  * *came without its signatures* or *came without an RRSIG: the DNS server did
+    not return the DNSSEC records asked for* - the resolver this server asks
+    (`DNSServer`, or the system's) strips DNSSEC records or does not support
+    them. Point `DNSServer` at one that does; a validating resolver's verdict is
+    not trusted here, its signatures are needed (the server asks with the DO and
+    CD bits).
+  * *did not complete* - no server answered, it answered SERVFAIL, or the reply
+    did not parse: the message is retried, as for any temporary failure.
 * **The database.** Check for errors mentioning the connection pool.
 
 Check the delivery queue in the Control Panel, and the SMTP log for the
@@ -434,19 +550,25 @@ Settings that bound each stage
 On 6.3.3 and earlier all are in `hMailServer.ini` under `[Settings]`, and all are in seconds.
 Since 6.3.4 all are stored in the database: change one in the Control
 Panel, over the REST API at `/api/v1/settings/ini/<name>`, or with `hmctl`; the
-save applies it, because each is read where it is used ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SettingsApply.md)).
+save applies it, because each is read where it is used ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SettingsApply.md)).
 They also appear in the `[Settings]`
 section of `hMailServer.ini`, which since schema 6042 is a copy the server keeps
 current rather than the place they are set — editing one there is named in
 `hMailServer_ERROR.log` and put back at the next start. Defaults are chosen to be
 well inside a typical sending server's timeout.
 
+In the Control Panel, seven of them are the *Timeouts and queue bounds* card of the
+*Server limits & expert settings* page; `SAMaxTimeout` and `ClamMaxTimeout` are on
+the *Anti-spam settings* and *Anti-virus settings* pages. The same Server limits
+page's *Windows service account* card - which account the service logs on as, and
+the folders it is granted - is [[The Service Account]].
+
 | Setting | Default | Bounds | `0` means |
 |---|---|---|---|
 | `FinalizationTimeout` | 240 | The whole accept pipeline, after which the sender gets a `451` | no bound |
 | `SAMaxTimeout` | 90 | SpamAssassin: idle timeout, and a session ceiling of this plus 30s | **not** "no bound" — see below |
 | `ClamMaxTimeout` | 90 | ClamAV: idle timeout per socket operation | **not** "no bound" — see below |
-| `DNSQueryTimeout` | 10 | A single DNS query | no bound |
+| `DNSQueryTimeout` | 10 | A single DNS query made through the Windows DNS client - every query of the DNS blacklist, SURBL, HELO, PTR and MX-record tests and of delivery's MX and address lookups, among others. The server's own resolver does not read it: that resolver makes every query on Linux, and on Windows the DNSSEC-validating ones - the TXT lookups (SPF's, DKIM's, DMARC's and the others but the reputation check's) while `DnssecValidationEnabled` is on, DANE's MX and TLSA lookups (both on by default), and `Diagnostics.DnssecChainStatus` - and each query it makes waits up to five seconds for each DNS server it is sent to, two at most. A TXT lookup it neither proves signed nor finds forged is then asked of the Windows DNS client as well | no bound |
 | `ScriptTimeout` | 60 | One event script invocation | no bound |
 | `ExternalProcessTimeout` | 300 | An external scanner process | no bound |
 | `ClientSessionCeiling` | 1800 | An entire outbound delivery session | no bound |
@@ -478,7 +600,7 @@ If the above does not identify it, open an issue with:
 3. Which scanners and event scripts are enabled.
 4. Whether the message eventually arrives, arrives twice, or never arrives.
 
-See [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/SUPPORT.md).
+See [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/SUPPORT.md).
 
 Verified against the code
 -------------------------
@@ -497,7 +619,35 @@ and its own ten-second escalation); `WorkQueue::ExecuteTask` and
 `DatabaseUnavailableMarker::Scope` blocks (`451 4.3.2` rather than `550`);
 `DNSResolverWinApi::Query` (the `DNSServer` regression and the cache bypass);
 `SPFDnsResolver` and `DNSResolver::GetRecordsOfType` (SPF reaching the configured
-resolver at all); and `Logger`'s `ERROR_hmailserver_%s.log`. If you change one of
+resolver at all); and `Logger`'s `ERROR_hmailserver_%s.log`. The DNSSEC deferral
+lines were checked on 7 October 2026 against `ExternalDelivery::DeliverToSingleDomain_`
+(the application log lines and their bracketed reason) and `DnssecResolver.cpp`
+(`QueryValidatedRrset_`, `ValidateRrset`, `ValidateZoneKeys`, `FetchDsRecords`,
+`WhereUnproven` and `DescribeCheck`, which word every reason). The lookups a spam
+test cannot complete were checked on 12 October 2026, and again on 13 October
+for a name that does not exist, for a name answered NODATA, for an alias on
+Windows and for the timeouts, against `DNSResolver::GetIpAddressesRecursive_`,
+`GetDnsListAnswers`, `GetRecordsOfTypeRecursive_` and `GetMXRecordsRecursive_`
+(what counts as a failed lookup, the CNAME query not made of a name answered
+NXDOMAIN, and the second attempt), `DNSResolverWinApi::RunQuery_` (a record is
+kept only under the name asked, so on Windows every alias goes to the CNAME
+query; what the Windows DNS client answers for an alias was measured with
+`DnsQuery` on 13 October),
+`DNSResolverWinApi::Query` (the cache bypass, and `DNSQueryTimeout`, read on the
+Windows DNS client's path alone), `DnssecResolver.cpp`'s `RunQuery`,
+`DnsTimeoutMilliseconds`, `GetDnsServers` and `ChooseNameServers` (the five
+seconds for each DNS server, at most two, on both platforms),
+`DNSResolver::TryValidatedTxtRecords_`, `ExternalDelivery::DeliverToSingleDomain_`,
+`TlsPolicy::GetTlsaRecords` and `InterfaceDiagnostics::DnssecChainStatus` (the
+queries that resolver makes on Windows), `ReputationWatch::Lookup_` (the
+reputation check's TXT queries, which go to the Windows DNS client),
+`BLCheck::ClientExistsInDNSBL`, `SURBL::Run`, `SpamTestHeloHost::CheckHostInHelo_`,
+`SpamTestPTR::CheckPTR_`, `SpamTestMXRecords::HasAnyMXRecords_`, `DKIM.cpp`'s key
+lookup, `DMARC.cpp` and `SPFEvaluator` (the table and every line quoted),
+`DNSResolver::GetEmailServersRecursive_`, `ExternalDelivery::ResolveRecipientServers_`
+(a route's host and the relay server), `ExternalDelivery::HandleNoRecipientServers_`
+(the delivery notice) and `InterfaceUtilities::ResolveMXRecords` (the MX query), and
+`AntiSpamDiagnostics` (the fifteen minutes). If you change one of
 those, this page is the second place to look.
 
 The queue mechanics, the diagrams and the commands were added to this wiki copy on

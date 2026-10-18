@@ -1,7 +1,7 @@
 Third-party binaries
 ====================
 
-> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its thirty-five inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (51e2dbda0), the release, whose container image installs `7zip` and `python3` with the package; and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([ThirdPartyBinaries.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ThirdPartyBinaries.md)): OpenSSL 4.0.3, PostgreSQL 18.6's libpq and QuickJS 2026-06-04. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
+> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (51e2dbda0), the release, whose container image installs `7zip` and `python3` with the package; and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ThirdPartyBinaries.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ThirdPartyBinaries.md)): OpenSSL 4.0.3, PostgreSQL 18.6's libpq and QuickJS 2026-06-04. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ThirdPartyBinaries.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ThirdPartyBinaries.md)): MariaDB Connector/C 3.4.11, with seven plugins where 3.4.9 had nine, built from MariaDB's source by `libraries/build-mariadb-connector-c.ps1` and fetched from the project's `build-inputs-2` release, with why it is 3.4.11 and how the fix it carries is shown; the manifest's thirty-one entries for the x64 build, and the counts that follow from them; and how the .NET runtime pin moves. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone.
 
 This repository commits no executable binary. Until 11 September 2026 it held
 forty - DLLs, two MSIs, an EXE and two type libraries - and a committed binary
@@ -12,7 +12,7 @@ nothing needed were deleted.
 
 This document is the record of each of those build inputs: what it is, where it
 comes from, how the build gets it and checks it, and why the build needs it. The
-machine-readable half is [third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/third-party-binaries.json),
+machine-readable half is [third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/third-party-binaries.json),
 and `build/get-installer-binaries.ps1` is the script that reads it and puts the
 files in place.
 
@@ -27,13 +27,15 @@ The short version
 | | |
 |---|---|
 | Executable binaries committed to the repository | **0** |
-| Fetched from the project's `build-inputs-1` release, checked against a SHA-256 | 22 |
+| Fetched from the project's `build-inputs-<n>` releases or the publisher, checked against a SHA-256 | 18 |
 | Gathered from the build machine's Visual Studio, checked by version | 10 |
 | Copied from the build machine's own Windows | 2 |
 | Generated from this repository's own IDL | 1 |
 | Deleted on 11 September 2026, because nothing loaded them | 5 |
 
-The thirty-five are the manifest's entries; every one is marked as not in git,
+The thirty-one are the manifest's entries for the x64 build, apart from the .NET
+runtime the installer downloads (see "Moving the .NET runtime pin") and the ARM64
+installer's own (WindowsOnArm.md); every one is marked as not in git,
 and git ignores every path they are placed at. What the tree still carries is
 binary only in the plain sense and is not code: the Fat Cow icon library under
 `libraries/fat_cow_icons` (its images and the archive they came in), the images
@@ -47,13 +49,15 @@ Where the build gets them
 `build/get-installer-binaries.ps1` handles four kinds, named by each entry's
 `disposition`:
 
-* **fetched** - downloaded from the `build-inputs-1` release, which holds the
-  exact bytes that were committed before 11 September 2026, and checked against
-  the manifest's SHA-256 before it is placed. Two release assets: an archive of
-  the MariaDB client and its nine plugins (placed twice, see below), and the SQL
-  Server Compact 4.0 SP1 x64 runtime - a release rather than the vendors' URLs,
-  because neither has a stable first-party download left. 7-Zip is fetched from
-  7-zip.org itself, over https with no redirect followed, since 25 September 2026.
+* **fetched** - downloaded from a `build-inputs-<n>` release and checked against
+  the manifest's SHA-256 before it is placed. Two release assets: from
+  `build-inputs-2`, an archive of the MariaDB client and its seven plugins (placed
+  twice, see below), which `libraries/build-mariadb-connector-c.ps1` builds from
+  MariaDB's source because MariaDB publishes no Windows build of Connector/C
+  3.4.11; and from `build-inputs-1`, which holds the exact bytes that were
+  committed before 11 September 2026, the SQL Server Compact 4.0 SP1 x64 runtime,
+  which has no first-party download left. 7-Zip is fetched from 7-zip.org itself,
+  over https with no redirect followed, since 25 September 2026.
 * **gathered** - the MSVC runtime, copied from the build machine's Visual Studio
   (`%VCToolsRedistDir%\x64\Microsoft.VC145.CRT`) and checked by major and minor
   version against the toolset that built the server, since a runtime pinned to
@@ -70,7 +74,9 @@ generic package registry on GitLab
 (`https://gitlab.com/api/v4/projects/86730559/packages/generic/build-inputs/<n>/<asset>`),
 where `build-inputs-1` was re-published byte for byte after GitHub suspended the
 project's account on 18 September 2026
-(<https://gitlab.com/hmailserver/hmailserver/-/releases/build-inputs-1>).
+(<https://gitlab.com/hmailserver/hmailserver/-/releases/build-inputs-1>), and
+where `build-inputs-2` was published first
+(<https://gitlab.com/hmailserver/hmailserver/-/releases/build-inputs-2>).
 Until 26 September 2026 it downloaded from GitHub's address, which has answered
 404 since. A file already in the script's cache
 (`%LOCALAPPDATA%\hmailserver\build-inputs`, or the folder given to `-Cache`)
@@ -88,7 +94,7 @@ What the build already does right
 The three largest and most security-relevant native dependencies - OpenSSL,
 Boost and PostgreSQL's libpq - have never been in this repository. They live
 outside the tree under `%hMailServerLibs%`, and
-[post-build.bat](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
+[post-build.bat](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
 DLLs into the output directory. Since 11 September 2026 every other binary the
 build uses has followed the same model.
 
@@ -160,17 +166,19 @@ rather than inventing a link.
 Authenticode: what is actually signed
 -------------------------------------
 
-Eleven of the thirty-five carry a valid Authenticode signature. Twenty-four do not.
+Eleven of the thirty-one carry a valid Authenticode signature. Twenty do not.
 
 | Signed by | Files |
 |---|---|
 | `CN=Microsoft Windows Software Compatibility Publisher` | 10 (the MSVC runtime) |
 | `CN=Microsoft Corporation` | 1 (the SQL CE x64 MSI) |
-| *unsigned* | 24 |
+| *unsigned* | 20 |
 
-The twenty MariaDB Connector/C DLLs (ten files, placed twice) are unsigned, which
-is why the recorded hash matters most for exactly those files: there is no other
-way to tell that the `libmysql.dll` the build placed is the one MariaDB shipped.
+The sixteen MariaDB Connector/C DLLs (eight files, placed twice) are unsigned, as
+MariaDB's own builds were, which is why the recorded hash matters most for exactly
+those files: there is no other way to tell that the `libmysql.dll` the build placed
+is the one `libraries/build-mariadb-connector-c.ps1` built from MariaDB's source -
+and the build is reproducible, so anyone can build it again and compare.
 The two `.tlb` files cannot carry an Authenticode signature at all - a type
 library is not a signable image format - and they are Windows' own; the
 generated interop wrapper is this project's and unsigned.
@@ -187,13 +195,13 @@ The inventory
 -------------
 
 Grouped by component. Per-file hashes are in
-[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/third-party-binaries.json).
+[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/third-party-binaries.json).
 
-### Fetched from `build-inputs-1`
+### Fetched from a `build-inputs-<n>` release
 
 | Component | Files | Note |
 |---|---|---|
-| MariaDB Connector/C 3.4.9 (`libmysql.dll` and nine plugins) | 20 | The MySQL/MariaDB client. `MySQLInterface.cpp` builds a path beside the running executable and loads `libmysql.dll` from there at runtime, together with the nine authentication plugins found through `MYSQL_PLUGIN_DIR`. Without the full plugin set, common MySQL 8 and MariaDB account types cannot authenticate. Placed twice from the same archive: under `libraries/mariadb-connector-c-3.4.9/`, which the post-build step copies beside the server, and under `installation/Extras/`, which the installer ships. The second copy is redundant - repointing `section_files_common.iss` at `libraries/` would remove it - and the manifest says so. Provenance: see below. |
+| MariaDB Connector/C 3.4.11 (`libmysql.dll` and seven plugins), from `build-inputs-2` | 16 | The MySQL/MariaDB client. `MySQLInterface.cpp` builds a path beside the running executable and loads `libmysql.dll` from there at runtime, together with the seven authentication plugins found through `MYSQL_PLUGIN_DIR`: `caching_sha2_password` and `sha256_password` (MySQL), `client_ed25519`, `parsec` and `auth_gssapi_client` (MariaDB), `dialog` and `mysql_clear_password`. Without the full plugin set, common MySQL 8 and MariaDB account types cannot authenticate. Placed twice from the same archive: under `libraries/mariadb-connector-c-3.4.11/`, which the post-build step copies beside the server, and under `installation/Extras/`, which the installer ships. The second copy is redundant - repointing `section_files_common.iss` at `libraries/` would remove it - and the manifest says so. Built from MariaDB's source since 3.4.11: see "Connector/C 3.4.11, built from MariaDB's source" below. |
 | SQL Server Compact 4.0 SP1 x64 (`installation/SQLCE/SSCERuntime_x64-ENU.msi`) | 1 | The built-in database backend. Identity read from the MSI itself: "Microsoft SQL Server Compact 4.0 SP1 x64 ENU", Microsoft Corporation, built 2012-04-06, validly signed. **Microsoft has withdrawn the download**, so the release copy is the archive of record - there is no upstream left to fetch it from. |
 | 7-Zip standalone console (`installation/Extras/7za.exe`) | 1 | 7-Zip standalone console **26.03** (3 September 2026), the `x64/7za.exe` of the 7-Zip Extra package, unsigned as 7-Zip's files always are. Run from `{app}\Bin` by `Compression::GetExecutableFullPath_()` to write, list and extract the backup's archives, as the service account. **Moved from 19.00 on 25 September 2026**, which the first security scan named its most serious finding: 19.00 (2019) predated the fixes for CVE-2023-31102 (a crafted 7z archive and the PPMd decoder) and CVE-2025-55188 (symbolic links written during extraction), and a restore extracts whatever archive an administrator points it at. Fetched from `https://www.7-zip.org/a/7z2603-extra.7z` itself - 7-zip.org's download page links a release to a GitHub release (`ip7z/7zip`), and its `/a/` directory serves the same file with no redirect - pinned by the package's SHA-256 and the member's, and taken out of the package with Windows' own `tar.exe`, which reads 7z. Every switch the server passes (`a`, `x`, `l`, `-r`, `-t7z`, `-mmt`, `-mx1`, `-w`, `-p`, `-mhe=on`, `-o`, `-y`, `-scsUTF-8`, `-slt`, `-sccUTF-8`, `@listfile`) is in 26.03's own usage text, and 26.01's new `-spo` only changes what an `*` in `-o` means, which the server never writes. The licence gained BSD 3-clause and 2-clause parts (the ZSTD decoder, XXH64); both texts are in `Licenses/License - 7Zip.rtf` and in the installer's `License.rtf`. |
 
@@ -213,7 +221,7 @@ Grouped by component. Per-file hashes are in
 
 | Component | Files | Note |
 |---|---|---|
-| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL. It stays in the manifest as `generated` so that it is refused if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/source/Tools/Interop/README.md). |
+| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL. It stays in the manifest as `generated` so that it is refused if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/source/Tools/Interop/README.md). |
 
 ### Deleted on 11 September 2026
 
@@ -298,6 +306,22 @@ When you add, update or remove a build input:
 3. Update the relevant row in this document if the reasoning changed.
 4. Run `build/get-installer-binaries.ps1`, then again with `-Verify`.
 
+For a new MariaDB Connector/C, the file of step 1 is the archive
+`libraries/build-mariadb-connector-c.ps1 -Version <version>` writes: add the
+source archive's SHA-256 to the script's digest table first, from MariaDB's
+`sha256sums.txt` for that release after checking its signature, and take step 2's
+hashes and sizes from the `SHA256SUMS` the script writes beside the archive. The
+version is in the directory's name too, `libraries/mariadb-connector-c-<version>`,
+which `post-build.bat`, the VM test runner's `TestEnvironments.cs`, the manifest's
+paths, `CONTRIBUTING.md` and `RegressionEnvironment.md` name; `.gitignore` ignores
+every version's directory and names none. Each Windows bench needs the new
+directory before its first gate of the change, and `build\get-installer-binaries.ps1`
+places only what the manifest of the checkout it runs in names. So, under that
+bench's gate lock, put the bench's checkout at a commit that carries the new
+manifest, run the script, and run it again with `-Verify`. Keep the old directory
+while commits on the old manifest still gate on that bench: their `post-build.bat`
+copies the client from it.
+
 Do not "fix" a failure by copying a hash the script printed into the manifest
 without knowing why it changed. That is the one move that turns this whole
 mechanism into decoration.
@@ -328,9 +352,10 @@ CycloneDX document to the same rule.
 | OpenSSL 4.0.3, Boost 1.92.0 and PostgreSQL 18.6's libpq, as source | `libraries/build-openssl.ps1`, `build-boost.ps1` and `build-pgsql.ps1`, Boost's and PostgreSQL's from each project's own release server; OpenSSL's release archive from Debian's archive (`deb.debian.org`'s pool, or `snapshot.debian.org` once a version has left it), which ships it unchanged as `openssl_<version>.orig.tar.gz` - OpenSSL publishes its archives only on GitHub, which the project does not download from - or from a copy passed with `-Archive` | The archive's SHA-256, in the script; the version, by the include paths in `hMailServer.vcxproj` | Yes, at the include paths' version |
 | zlib 1.3.2 and QuickJS 2026-06-04 | Vendored as source in the tree | git | Yes; zlib since 25 September 2026 |
 | 7-Zip 26.03 | `build/get-installer-binaries.ps1`, from `https://www.7-zip.org/a/7z2603-extra.7z` | SHA-256 in `third-party-binaries.json`, of the package and of the member | Yes, with the package's SHA-256 |
-| MariaDB Connector/C 3.4.9, SQL Server Compact 4.0 SP1 | `build/get-installer-binaries.ps1`, from the `build-inputs-1` release's files in the project's package registry on GitLab (from GitHub until 26 September 2026; the copy is byte for byte) | SHA-256 in `third-party-binaries.json`, of each archive and each file | Yes, with the archive's SHA-256, since 25 September 2026 |
+| MariaDB Connector/C 3.4.11, as source | `libraries/build-mariadb-connector-c.ps1`, from MariaDB's own archive (`archive.mariadb.org`), to build the archive `build-inputs-2` holds | The source archive's SHA-256, in the script - MariaDB's own value, from its signed `sha256sums.txt` | Through the built files, below |
+| MariaDB Connector/C 3.4.11 (built), SQL Server Compact 4.0 SP1 | `build/get-installer-binaries.ps1`, from the `build-inputs-2` and `build-inputs-1` releases' files in the project's package registry on GitLab (`build-inputs-1` from GitHub until 26 September 2026; the copy is byte for byte) | SHA-256 in `third-party-binaries.json`, of each archive and each file | Yes, with the archive's SHA-256, since 25 September 2026 |
 | The MSVC v145 runtime, 14.51.36231.0 | The same script, from the build machine's Visual Studio | Its version (major.minor), against the toolset | Yes, by version, since 25 September 2026 |
-| The .NET Desktop Runtime 10.0.12 | `build/get-dotnet-runtime.ps1`, from builds.dotnet.microsoft.com | The SHA-512 in Microsoft's release metadata, in `third-party-binaries.json`. Until 25 September 2026: whatever aka.ms/dotnet/10.0 served that day, if it was larger than 40 MB | Yes, with the SHA-512, since 25 September 2026 |
+| The .NET Desktop Runtime 10.0.13 | `build/get-dotnet-runtime.ps1`, from builds.dotnet.microsoft.com | The SHA-512 in Microsoft's release metadata, in `third-party-binaries.json`. Until 25 September 2026: whatever aka.ms/dotnet/10.0 served that day, if it was larger than 40 MB | Yes, with the SHA-512, since 25 September 2026 |
 | The Linux packages' libraries: glibc, libstdc++, OpenSSL 3.0 or later, zlib, libpq, OpenLDAP, and Boost 1.83 or later (static) | The distribution, and the build image's Boost | Not pinned: the Linux build's log records the versions it built against (RELEASE.md, step 8) | Yes, by name and with no version, since 25 September 2026 |
 | NuGet packages | `dotnet restore --locked-mode` | The committed `packages.lock.json` files | Yes, by Syft |
 
@@ -346,7 +371,7 @@ Not pinned, and why:
   pinned by digest and linked statically against Alpine's squashfuse, libfuse3
   and decompressor packages; the script packs the AppDir with ldd, patchelf and
   mksquashfs from the Ubuntu 24.04 image's archive
-  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/PackagesAppImage.md)). Those packages are not pinned
+  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/PackagesAppImage.md)). Those packages are not pinned
   by version: `apk add` and `apt-get install` take what the release's archive
   holds that day. `runtime-<arch>.txt`, kept beside each runtime, records each
   Alpine package it was linked from with its version, and the runtime's
@@ -357,7 +382,7 @@ Not pinned, and why:
   from Alpine's distfiles mirror and Alpine's build script and patches from
   aports, each held to the SHA-512 the build script gives - and the release
   carries it, so an unpinned version is still one whose source goes out with it
-  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/PackagesAppImage.md), "Licences"). So with the Ubuntu
+  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/PackagesAppImage.md), "Licences"). So with the Ubuntu
   libraries the image carries in `usr/lib`: each image's `bundled.txt` records
   each one's package, version and source package and version, and the
   `appimage-bundled-sources` job fetches each source package at exactly that
@@ -391,7 +416,7 @@ Not pinned, and why:
   `windows-packages-arm64` runs on bench150: Python 3.14.7 from nuget.org,
   Meson 1.11.1 and Ninja 1.13.2 from PyPI and winflexbison 2.5.24 from
   SourceForge, each held to the SHA-256 the script pins
-  ([PackagesWindows.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/PackagesWindows.md), "The ARM64 libraries"). None of them
+  ([PackagesWindows.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/PackagesWindows.md), "The ARM64 libraries"). None of them
   is in anything the build ships.
 * **What the GitHub workflows fetched.** They have not run since
   18 September 2026, and are in the git history at `faca023d4`. The two inputs they left unpinned were the SLSA generator,
@@ -410,39 +435,168 @@ Not pinned, and why:
 ### The ARM64 installer's entries
 
 The entries marked `"platform": "arm64"` are the ARM64 installer's
-([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/WindowsOnArm.md)): the ARM64 C++ runtime, 7-Zip's ARM64
+([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/WindowsOnArm.md)): the ARM64 C++ runtime, 7-Zip's ARM64
 console (the `arm64/7za.exe` member of the same pinned 7-Zip Extra archive) and
 the `win-arm64` .NET Desktop Runtime of the same release as the x64 one, all
 under `hmailserver/installation/ARM64`. `get-installer-binaries.ps1` and
 `get-dotnet-runtime.ps1` place them only with `-Platform ARM64`, and without it
 they skip them, so the x64 build and its `-Verify` are what they were. Moving
 the .NET pin moves both runtimes: the ARM64 entry's SHA-512 is in the same
-release metadata, under `windowsdesktop-runtime-win-arm64.exe`.
+release metadata, under `windowsdesktop-runtime-win-arm64.exe`, which
+`show-dotnet-runtime-pin.ps1 -Platform ARM64` prints.
 
 ### Moving the .NET runtime pin
 
-The installer's runtime moves when Microsoft ships a servicing release of .NET
+The installers' runtime moves when Microsoft ships a servicing release of .NET
 10 worth taking - a security release above all - and never by itself:
 
 1. `powershell.exe -NoProfile -ExecutionPolicy Bypass -File build\show-dotnet-runtime-pin.ps1 -Version 10.0.N`
    (the channel's latest without `-Version`) reads Microsoft's release metadata
    from builds.dotnet.microsoft.com and dotnetcli.blob.core.windows.net,
    refuses to answer when the two disagree, and prints the release's date, the
-   CVEs it names, its address and its SHA-512.
-2. Copy `version`, `sha512` and `source` into the entry for
-   `hmailserver/installation/DotNet/windowsdesktop-runtime-10.0-win-x64.exe`
-   in `third-party-binaries.json`, and the release into its `upstream`.
-3. `build\get-dotnet-runtime.ps1` downloads it, checks it and replaces the old
-   file; `-Verify` checks the file in place.
+   CVEs it names, its address and its SHA-512 for the x64 installer's runtime;
+   with `-Platform ARM64`, the same for the ARM64 installer's.
+2. Copy each answer's `version`, `sha512` and `source` into its entry in
+   `third-party-binaries.json` -
+   `hmailserver/installation/DotNet/windowsdesktop-runtime-10.0-win-x64.exe` and
+   `hmailserver/installation/ARM64/DotNet/windowsdesktop-runtime-10.0-win-arm64.exe` -
+   and the release into each one's `upstream`. The two move to one release.
+3. `build\get-dotnet-runtime.ps1`, and again with `-Platform ARM64`, downloads
+   each, checks it and replaces the old file; `-Verify` checks the file in place.
 4. `python build/check-sbom-inputs.py` and `build\test-get-dotnet-runtime.ps1`.
-5. Commit the entry by itself, saying which release it is and why.
+5. Commit the two entries by themselves, saying which release it is and why.
 
 A new major version is a different change: the `<TargetFramework>` of the tools,
 `global.json`, `DOTNET_MAJOR` and `DOTNET_CHANNEL` in `hMailServer64.iss`, and
 the file's path in `get-dotnet-runtime.ps1` and here, together.
 
-Provenance established for the Connector/C files
-------------------------------------------------
+Connector/C 3.4.11, built from MariaDB's source
+-----------------------------------------------
+
+**Why.** MariaDB Connector/C 3.4.1 to 3.4.9 have CVE-2026-107819 (Medium): when
+the client checks the server's certificate and the check fails only on the host
+name - a certificate a trusted authority issued, for another name - the
+authentication switch that follows did not refuse a plugin that sends the password
+as it is, so a man in the middle could ask for `mysql_clear_password` and read the
+database password. Fixed in 3.4.10 by MariaDB's CONC-846 (commit e8c0a16d94dd),
+whose change to `plugins/auth/my_auth.c` refuses such a plugin after any failed
+check, where only an untrusted issuer did. hMailServer 6.2.3 to 6.3.6 shipped
+3.4.9, and reach that code only with `TlsMode=verify-full`, no `TlsCaFile` and a
+database on another machine ([[Database TLS]], "CVE-2026-107819").
+
+**Why 3.4.11 and not 3.4.10.** 3.4.10 is a tag in MariaDB's repository that MariaDB
+never released: there is no 3.4.10 on its download site or among its GitHub
+releases, so 3.4.11 is the first release with the fix. The same change, CONC-846,
+also made 3.4.10 check the certificate, its chain and its name, whenever a CA file
+or a revocation list was given, even with checking turned off
+(`libmariadb/ma_tls.c`); 3.4.11 undoes that part (CONC-854, commit be67a4fc1e04)
+and keeps the `my_auth.c` fix. hMailServer would not have met that regression: it
+gives the client `TlsCaFile` for `verify-full` alone, where checking is on
+(`DatabaseTls::FromConfiguration`). 3.4.11 also bounds two reads of what a server
+sends (CONC-842, in the row reader; CONC-850, in the GSSAPI plugin's
+`parse_server_packet`).
+
+MariaDB published 3.4.11 on 6 October 2026 as source only - no Windows package -
+and no MariaDB Server release bundles it yet (the newest on 12 October 2026: 13.1.1
+and 13.0.2 of 15 September, 12.3.3, 11.8.9 and 11.4.13 of 22 August). So the files
+in `build-inputs-2` are this project's build, by
+`libraries/build-mariadb-connector-c.ps1`.
+
+**How the fix is shown.** By the source: the signed 3.4.11 archive's `my_auth.c`
+tests `tls_verify_status` whole where 3.4.9's tested its trust bit alone, and
+refuses with "Failed to verify the server certificate", where 3.4.9 said
+"Certificate verification failure: The certificate is NOT trusted."; and by the
+built file: `libmysql.dll` in `build-inputs-2` carries the new message, which
+3.4.9's does not. The flaw itself needs a certificate that a root in Windows' own
+store trusts, issued for another name, and no test here stages one. What was
+measured, with `hMailServer.exe --check-database` against MariaDB 11.8 and MySQL
+8.4 through both clients on 12 October 2026, is that the swap changes nothing
+else hMailServer relies on ([[Database TLS]], "CVE-2026-107819").
+
+**The source.**
+<https://archive.mariadb.org/connector-c-3.4.11/mariadb-connector-c-3.4.11-src.tar.gz>
+(1,421,044 bytes), SHA-256
+`521c0712e9291fa96558df9e2ff431376a3a79329f13751896b694cae12765b4`: the value in
+MariaDB's `sha256sums.txt` beside it and in MariaDB's download API. Both files'
+`.asc` signatures were good on 12 October 2026, by the MariaDB Signing Key
+(`177F 4010 FE56 CA33 3630 0305 F165 6F24 C74C D1D8`; the copies at mariadb.org and
+supplychain.mariadb.com are the same key). The script pins the SHA-256 and refuses
+any other archive.
+
+**How it is built: as MariaDB built 3.4.9.** The 3.4.9 files' debug records name
+MariaDB's buildbot building `libmariadb` inside the server's tree, RelWithDebInfo,
+and they import the C runtime DLLs and Schannel's libraries. MariaDB Server's own
+build (read from `mariadb-12.3.2.tar.gz`, checked the same way) gives the
+Connector/C it bundles its compiler settings, in `cmake/os/Windows.cmake`, and its
+options, in `cmake/mariadb_connector_c.cmake`. The script writes a small CMake
+project that gives Connector/C the same - the C runtime DLLs (`/MD`), RelWithDebInfo
+with its default inlining restored, `/Gw`, `/utf-8`, the same warnings as errors,
+`/OPT:REF,ICF`; Schannel for TLS, an external zlib, no curl, the MySQL
+compatibility names, the three transports linked in - and adds Connector/C as its
+subproject. Built on its own, Connector/C links the C runtime statically, which is
+what MariaDB's own 3.4.9 MSI is. The external zlib is the tree's,
+`hmailserver/source/Server/zlib`, 1.3.2 - the version MariaDB Server 12.3.2 bundles;
+Connector/C's own copy is 1.3.1. The client calls `compress2`, `uncompress` and
+`crc32` and nothing else of it.
+
+What differs from MariaDB's build, as far as the files show: the compiler (Visual
+Studio 2026, linker 14.51, where MariaDB's was 14.44); whole-program optimisation,
+which this build does not use and MariaDB's builder may (its command line is not
+published); the subsystem in the DLLs' headers (GUI, where MariaDB's says console,
+a field a DLL does not use); the PE time stamp and debug identifier, derived from
+the content; and the server version the client reports as its own
+(`mysql_get_client_info()`): MariaDB's build is given the server's, 12.3.2 for
+3.4.9, and on its own Connector/C reports its default, 10.8.8. hMailServer reads
+only `mysql_get_client_version()`, the connector's own version, 30411.
+`libmysql.dll` imports exactly the DLLs MariaDB's 3.4.9 did, and the script checks
+that it does, that each plugin exports `_mysql_client_plugin_declaration_` and
+imports no client library (the client is renamed beside hMailServer, so one that
+did would not load), and that every file is an x64 image and says it is Connector/C
+3.4.11.
+
+**Reproducible.** What MariaDB's build does not do and this one does: `/Brepro`,
+`/pathmap` for the source and build folders (with `/experimental:deterministic`,
+which it needs) and `/PDBALTPATH`, and an archive written with a fixed order, a
+fixed time stamp and no compression. Built twice on 12 October 2026 in two
+library folders - Visual Studio 18.10 (MSVC 19.51.36260), Windows SDK 10.0.26100.0,
+CMake 4.3.1-msvc1, Ninja 1.13.2 - the archive and every file in it came out
+identical, and the archive's SHA-256 is the manifest's `build_inputs` value. To
+check it: on Windows with Visual Studio 2026 and its "C++ CMake tools for
+Windows", set `hMailServerLibs` to an empty folder, run
+`pwsh -File libraries\build-mariadb-connector-c.ps1 -Version 3.4.11`, and compare
+the first line of the `SHA256SUMS` it writes with that value; it writes the tools
+it used to `build-environment.txt`, and another compiler gives other bytes. The
+PDBs, published beside the archive for reading a crash dump, are not reproducible;
+the DLLs' debug records match either build's.
+
+**Seven plugins, not nine.** The 3.4.9 archive held two files that are not
+Connector/C's and are not in the 3.4.11 one: `auth_named_pipe.dll`, MariaDB
+Server's own `named_pipe` authentication plugin (it exports
+`_maria_plugin_declarations_`, a server plugin's entry; no client ever loads it),
+and `authentication_windows_client.dll`, the client of MySQL Enterprise Edition's
+Windows authentication. Both are built from MariaDB Server's tree (`plugin/auth_pipe`,
+`plugin/win_auth_client`, the latter Oracle's code under the GPL version 2 only),
+carried MariaDB Server's version, 12.3.2.0, and were recorded here as LGPL
+Connector/C files, which they were not. An upgrade removes both from `Bin\plugin`
+(`section_files_common.iss`, `[InstallDelete]`), so a database account that signs
+in with MySQL Enterprise Edition's Windows authentication (`authentication_windows`)
+can no longer sign in, and the server cannot open its database after the upgrade.
+None is known to this project. Such a server can take
+`lib/plugin/authentication_windows_client.dll` from a MariaDB Server Windows
+archive into `Bin\plugin` - but every later upgrade deletes it again, since the
+deletion has no condition, so it has to be put back after each upgrade before the
+server can open its database. An account that signs in another way
+(`caching_sha2_password`, say) needs none of that.
+
+The installer names the seven plugins one by one (`section_files_common.iss`),
+where until 6.3.7 it took `Extras\plugin\*.dll`: `get-installer-binaries.ps1`
+places files and removes none, so a checkout that once fetched the 3.4.9 files
+keeps the two above in `Extras\plugin`, and the wildcard would have shipped them
+again. `build/check-installer-scripts.py` holds the named plugins to this manifest's
+`Extras/plugin` entries, both ways.
+
+Provenance established for the Connector/C 3.4.9 files (until 6.3.7)
+--------------------------------------------------------------------
 
 On 12 September 2026 the ten files in `build-inputs-1/mariadb-connector-c-3.4.9-win64-client.zip`
 were traced to the archive MariaDB published. They are not from the Connector/C
@@ -463,14 +617,16 @@ the client files of **MariaDB Server 12.3.2 for Windows x64**:
   MariaDB Connector/C 3.4.9). It is renamed because `MySQLInterface.cpp` loads
   `libmysql.dll` beside the executable on Windows, as it always has.
 - The nine `plugin/*.dll` are that archive's `lib/plugin/` files of the same
-  names, byte for byte; `authentication_windows_client.dll` carries the server's
-  own version (12.3.2.0), the eight others the connector's (3.4.9).
+  names, byte for byte; `authentication_windows_client.dll` and
+  `auth_named_pipe.dll` carry the server's own version (12.3.2.0), the seven
+  others the connector's (3.4.9). (Until 12 October 2026 this said that only the
+  first did; both are MariaDB Server's, as above.)
 
-So the chain of custody now starts at the archive MariaDB published, checked
-against MariaDB's own checksum file, and every hash in
-`third-party-binaries.json` follows from it. The LGPL-2.1 text the connector's
-licence requires to accompany a distribution is in
-`Licenses/License - MariaDB Connector C.txt`.
+So the chain of custody of the 3.4.9 files started at the archive MariaDB
+published, checked against MariaDB's own checksum file, and every hash in
+`third-party-binaries.json` followed from it; `build-inputs-1` keeps the archive.
+The LGPL-2.1 text the connector's licence requires to accompany a distribution is
+in `Licenses/License - MariaDB Connector C.txt`.
 
 Not yet done
 ------------
@@ -481,6 +637,11 @@ Honest list of what this document does not cover.
   Windows signature job ran on GitHub only.
 - **The Connector/C files are placed twice.** One installer line pointed at
   `libraries/` removes the second copy.
+- **Nothing builds the Connector/C archive again to compare it with
+  `build-inputs-2`.** The build is reproducible, but only someone who runs
+  `libraries/build-mariadb-connector-c.ps1` checks it. When a MariaDB Server
+  release bundles Connector/C 3.4.11 or later, its Windows archive's client files
+  can replace this build, as MariaDB's own bytes did for 3.4.9.
 - **The MSVC runtime's signature is recorded, not checked.** A hosted runner does
   not have the tree's Visual Studio, so the gathered files' signer was checked by
   hand when the manifest was written.

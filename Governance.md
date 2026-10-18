@@ -1,6 +1,6 @@
 # Governance
 
-> Source of truth: [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied on 26 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([GOVERNANCE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/GOVERNANCE.md)): the two maintainers as one from Progressive Robot Ltd and one independent of it, release tags created by the `Progressiverobot` account alone, and review through merge requests from the first change after 6.3.4. Brought up on 17 October 2026, for 6.3.7, to the document as batch48 (`31d656c0c`), the batch 6.3.7 is made from, has it ([GOVERNANCE.md at 31d656c0c](https://gitlab.com/hmailserver/hmailserver/-/blob/31d656c0ce85650202b2c0f70bdd1cffa7243e34/GOVERNANCE.md)), in every paragraph that says who holds a role in the GitLab project, who approves a merge request, what the project access token `laptop-git` can do and how the batches have landed: the status note, the first two paragraphs of *The short version*, the maintainers' accounts, the table of duties with the paragraph and the three notes after it, *Ordinary changes*, *Review* with the record of the landings by 14 October 2026, the opening of the reviewer's steps and the landing script's override, *Security*, the second maintainer's record under *Becoming a maintainer*, and the current status and the first three points of *Continuity*. The rest of this copy, as it was copied from v6.3.6, was the document's already, but for its links. So it gives the members' roles as GitLab listed them on 14 October 2026 - `Progressiverobot` the only person with a role in the project since 13 October 2026, when Zain Ul Abidin and `chrisholloway5` were removed, and the bot user of the revoked token `laptop-git` still listed as an Owner - and says that every batch lands on the owner's override until somebody in the project can approve one. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
+> Source of truth: [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md), kept in the repository and copied here. Re-copied on 26 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([GOVERNANCE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/GOVERNANCE.md)): the two maintainers as one from Progressive Robot Ltd and one independent of it, release tags created by the `Progressiverobot` account alone, and review through merge requests from the first change after 6.3.4. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([GOVERNANCE.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/GOVERNANCE.md)), whose every paragraph that says who holds a role in the GitLab project, who approves a merge request, what the project access token `laptop-git` can do and how the batches have landed had been brought to the same commit on 17 October 2026, before it was tagged - the status note, the first two paragraphs of *The short version*, the maintainers' accounts, the table of duties with the paragraph and the three notes after it, *Ordinary changes*, *Review* with the record of the landings by 14 October 2026, the opening of the reviewer's steps and the landing script's override, *Security*, the second maintainer's record under *Becoming a maintainer*, and the current status and the first three points of *Continuity* - and which changes nothing else. So it gives the members' roles as GitLab listed them on 14 October 2026 - `Progressiverobot` the only person with a role in the project since 13 October 2026, when Zain Ul Abidin and `chrisholloway5` were removed, and the bot user of the revoked token `laptop-git` still listed as an Owner - and says that every batch lands on the owner's override until somebody in the project can approve one. The map of which document governs what, and the note on code-signing material, are this wiki's own additions.
 
 
 Governance
@@ -32,11 +32,11 @@ owner's override. Since 13 October 2026 Zain Ul Abidin holds no role in the
 project, and no other person who could approve is a member of it, so every
 landing is on that override until one is ([Maintainers](#maintainers)). The
 owner takes direct pushes off `master` once the batch that brings the change
-checks has landed through them ([SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), "Every change"); it
+checks has landed through them ([[Security Policy]], "Every change"); it
 landed on 9 October 2026 (`batch44`), and on 14 October 2026 `master` still let
 Maintainers push, so until he does, he can still push a gated tree to `master`
 directly, as he did with 6.3.6's release fixes on 5 October 2026. Security
-reports go by the routes in [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md). The release chain ran on
+reports go by the routes in [[Security Policy]]. The release chain ran on
 GitHub Actions up to 6.3.3; 6.3.4, published on 27 September 2026, was built and
 signed by hand; and the chain's replacement, the release jobs of
 `.gitlab-ci.yml`, made 6.3.5 on 29 September 2026 and 6.3.6 on 6 October 2026.
@@ -100,7 +100,7 @@ The maintainers are accountable for the project. In practice this means:
 - **Security response.** Receiving private vulnerability reports, triaging
   them, and meeting the timetable published in
   [[Security Policy]].
-- **Direction.** Keeping [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/Roadmap.md) current, and deciding what
+- **Direction.** Keeping [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap.md) current, and deciding what
   the project will deliberately *not* do.
 - **Infrastructure.** Holding and protecting the credentials listed under
   [Critical assets](#critical-assets).
@@ -158,7 +158,7 @@ more than GitLab's Developer role gives, or a decision not yet made:
    repository admins, security managers and organisation owners.)
 3. **Accepting changes** on GitLab needs the Maintainer role: `master` is
    protected, and only Maintainers may merge to it (or push to it, until the
-   push rule becomes *No one*; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
+   push rule becomes *No one*; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md),
    "Landing on master"). As a Developer, from 26 September to 13 October 2026,
    Zain Ul Abidin could push branches of his own, open merge requests and
    review others', and from the first change after 6.3.4 he was the second
@@ -182,7 +182,7 @@ Contributors do not need any prior status. There is no CLA to sign.
 ### Reporter
 
 Anyone who files an issue or a security report. Reporters are expected to
-follow [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/SUPPORT.md) for defects, and
+follow [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/SUPPORT.md) for defects, and
 [[Security Policy]] for anything security-relevant — in
 particular, **not** to open a public issue for a security problem.
 
@@ -242,8 +242,8 @@ rather than anywhere private, because that record is what shows that a second
 person has read the change. `master` takes a Maintainer's direct push until the
 owner closes it to direct pushes, which he does once the batch that brings the
 change checks has landed through them
-([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md),
-"Landing on master"; [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), "Every change"), leaving the
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md),
+"Landing on master"; [[Security Policy]], "Every change"), leaving the
 merge request as the only way in; that batch, `batch44`, landed on 9 October
 2026, and on 14 October 2026 `master` still let Maintainers push.
 
@@ -290,7 +290,7 @@ changes. A contributor's merge request is
 approved by a maintainer on the contributor's own merge request before its
 commits are put on a batch; a fork's pipeline runs in the fork, so its result
 is not the gate, and the batch's pipeline is
-([SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), "Every change").
+([[Security Policy]], "Every change").
 
 On GitHub, until 14 September 2026, a pull request authored by one maintainer,
 or opened by an agent on one maintainer's behalf, was approved by the other
@@ -362,7 +362,7 @@ so that a successor knows what to look for:
 
 Everything needed to *build, test, release and verify* the product is
 committed to this repository and documented — in
-[README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/README.md), [[Architecture]],
+[README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/README.md), [[Architecture]],
 [[Release Process]], the scripts under `build/`, and the pipeline in
 `.gitlab-ci.yml`. Deliberately, nothing about producing a release depends
 on knowledge that exists only in one maintainer's head.
@@ -372,7 +372,7 @@ token: GitHub's for the releases up to 6.3.3, GitLab's from 6.3.5), so
 there is no private key behind it to inherit or to lose, which removes the
 single most common continuity failure for a small project. Release *tags* are
 signed with the owner's own SSH key, the one key
-[.gitlab/allowed_signers](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/.gitlab/allowed_signers) may hold, Christopher
+[.gitlab/allowed_signers](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/.gitlab/allowed_signers) may hold, Christopher
 Holloway's; a lost key is replaced by putting a new one in its place on
 `master`, not inherited.
 

@@ -1,6 +1,6 @@
 # High Availability Runbook
 
-> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0), the release; what it now says about stored settings, the stored-secrets key, the drain and `UpgradeOnStart` is new in 6.3.4, and the page says what 6.3.3 does instead. Re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6), the release, has it ([HighAvailabilityRunbook.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/HighAvailabilityRunbook.md)): from 6.3.6 the five settings of the live update's trust live in the file only, as `PasswordPepper` does, and `ActiveActive.md` designs a topology that is not built.
+> Source of truth: [hmailserver/docs/HighAvailabilityRunbook.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/HighAvailabilityRunbook.md), kept in the repository and copied here. This wiki copy adds the diagrams, the probe-lifecycle table, the load-balancer configurations and the worked commands (sections marked *wiki addition*); everything else is the repository document verbatim. Checked against 6.2.28 on 8 September 2026. The repository text was re-copied from master 92b8f9f63 on 26 September 2026, and is the same at the tag v6.3.4 (51e2dbda0), the release; what it now says about stored settings, the stored-secrets key, the drain and `UpgradeOnStart` is new in 6.3.4, and the page says what 6.3.3 does instead. Re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([HighAvailabilityRunbook.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/HighAvailabilityRunbook.md)): from 6.3.6 the five settings of the live update's trust live in the file only, as `PasswordPepper` does, and `ActiveActive.md` designs a topology that is not built. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([HighAvailabilityRunbook.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/HighAvailabilityRunbook.md)): behind a TCP load balancer each of the SMTP, IMAP and POP3 listeners can take the client's address from a PROXY protocol header sent by a peer on its own list, with what that asks of the balancer's checks of the listener, and the `/readyz` check of the metrics listener sends no such header.
 
 
 This runbook describes a supported, operationally simple **active/passive**
@@ -11,7 +11,7 @@ message storage, a floating virtual IP, and a health check). This keeps the mail
 server itself simple and avoids split-brain message corruption.
 
 For an active/active or sharded design you would need a different storage and
-locking model; that is out of scope here. [ActiveActive.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ActiveActive.md)
+locking model; that is out of scope here. [ActiveActive.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ActiveActive.md)
 designs one for two or more nodes on one database. It is not built.
 
 ---
@@ -113,6 +113,33 @@ inside hMailServer.
 * Only ever direct traffic to one node at a time. If you use a load balancer that
   can see both nodes, gate routing strictly on the readiness probe so the passive
   node (service stopped → probe fails/refused) never receives traffic.
+* A TCP load balancer hides each client's address from the node: every
+  connection comes from the balancer, and the IP ranges, the auto-ban and an
+  account's list of devices act on it. Each of the SMTP, IMAP and POP3 listeners
+  can take the client's address from a PROXY protocol header (HAProxy:
+  `send-proxy` or `send-proxy-v2` on the server line) sent by a peer on a list of
+  its own: `SMTPProxyProtocolEnabled` and `SMTPProxyProtocolTrustedIPs`,
+  `IMAPProxyProtocolEnabled` and `IMAPProxyProtocolTrustedIPs`,
+  `POP3ProxyProtocolEnabled` and `POP3ProxyProtocolTrustedIPs` (the Control
+  Panel's Protocols page has the IMAP and POP3 pairs). A listed peer must then
+  send the header on every connection to that listener, its health checks of
+  the listener included. HAProxy sends it on its checks by itself when the
+  server line has `send-proxy` or `send-proxy-v2` and the check names no `port`
+  or `addr` - with `send-proxy` a version 1 header that names the balancer
+  itself, with `send-proxy-v2` a version 2 header with the LOCAL command - and
+  the node takes either as a connection of the balancer's own. A check of the
+  listener itself that names a `port` or an `addr` needs `check-send-proxy`, or
+  it waits for a greeting that never comes and times out: the balancer marks
+  the node down, and the node's error log says nothing. Only a check that sends
+  before the server speaks, with no header, is an invalid header (`HM6280` in
+  the error log). A plain TCP check closes before the header is due and is only
+  noted in the TCP/IP log.
+* The `/readyz` check of section 3 is not a check of those listeners. It names
+  the metrics listener's port, and must not have `check-send-proxy`: that
+  listener reads no PROXY header, and answers a request with one in front
+  `404 Not Found` (with TLS on, the handshake fails and the connection is
+  closed unanswered), which marks the node down. Without `check-send-proxy`, a
+  check that names a port sends no header.
 
 ---
 
@@ -126,7 +153,7 @@ hMailServer exposes Kubernetes-style probes on the metrics listener. Enable it o
 not yet on with `hmailserver --set-setting NAME=VALUE`, then reinitialise the server (the
 Control Panel's or the Deck's **Apply now**, or `POST /api/v1/server/reinitialize`) or restart
 the service: the listener's port and address are bound when it starts, so they wait for one
-of those ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SettingsApply.md)). They are shown
+of those ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SettingsApply.md)). They are shown
 below in the `[Settings]` shape they have always been written in, and that section of
 each node's `hMailServer.ini` still holds a copy — but since schema 6042 it is a copy
 the server maintains, not the place to change them.
@@ -184,6 +211,14 @@ passive node's service is stopped, its `/readyz` connection is refused (unhealth
 and it will never be routed to. During a graceful stop, the active node flips
 `/readyz` to 503 *before* tearing down listeners, so the load balancer drains it
 cleanly.
+
+The check names the metrics listener's port, and sends no PROXY protocol header
+even where the mail listeners take one (section 2.3): this listener reads none,
+and answers a request with one in front `404 Not Found` - or, with
+`MetricsServerCertificateFile` set, fails the TLS handshake and closes the
+connection. In HAProxy, for example,
+`server n1 10.0.0.1:143 send-proxy-v2 check port 8080` with
+`option httpchk GET /readyz`, and no `check-send-proxy` on the line.
 
 ### 3.1 What each probe says at every point in a node's life *(wiki addition)*
 
