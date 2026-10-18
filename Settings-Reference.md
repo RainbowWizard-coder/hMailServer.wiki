@@ -22,8 +22,8 @@ been added since 6.3.3 - and, by a rule adopted on the same day, none will be. T
 says that **a new setting goes in the database**, in `hm_settings` through the COM `Settings`
 object, with a Control Panel editor, and that no new key is added to the `[Settings]` section of
 `hMailServer.ini`; `build/check-ini-coverage.py` fails on one (in GitHub's CI until 18 September 2026, by hand since, and now in the `checkers` job of the project's `.gitlab-ci.yml`). **In 6.3.3
-every key in section 9 is read from the file**, with the database mirror of section 4. **In 6.3.4 - the current release -
-schema 6042 makes the database the store** for those keys: they are
+every key in section 9 is read from the file**, with the database mirror of section 4. **From 6.3.4 - and in 6.3.7, the current
+release - schema 6042 makes the database the store** for those keys: they are
 read from and written to `hm_inisettings`, the `[Settings]` section of the file is a copy the server
 rewrites, and an edit to a key the database holds is undone at the next start and reported as HM5804
 (section 4a). The key names, defaults, validation and consumers below are the same either way; what

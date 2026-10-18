@@ -247,10 +247,12 @@ bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is
 
 *Now:* none of these runs. They were GitHub Actions workflows, and since 26 September 2026 `.github/` is gone
 from the tree: they are in the git history at `v6.3.3`. Since 25 September 2026 `.gitlab-ci.yml` ports
-what they checked to GitLab CI - the checkers listed in [[Contributing]] under *The checkers* on GitLab's
-shared runners, and the Linux build, both regression suites, the packages, the SBOMs and the
+what they checked to GitLab CI - the checkers listed in [[Contributing]] under *The checkers*, on the
+project's own runners for `master`, a `batch*` branch and a `v*` tag and on GitLab's hosted runners for a
+merge request and any other branch ([[Contributing]], *What GitLab CI runs*), and the Linux build, both regression suites, the packages, the SBOMs and the
 security scans on the project's own runners - and since 26 September 2026 the release chain too, as the `release`
-jobs for 6.3.5 onwards, which made 6.3.5 on 29 September 2026 and 6.3.6 on 6 October 2026
+jobs for 6.3.5 onwards, which made 6.3.5 on 29 September 2026, 6.3.6 on 6 October 2026 and 6.3.7 on
+17 October 2026
 ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
 GitHub repository's. On GitLab `master` is protected and merges by fast-forward only, a merge request
 merges only when its pipeline has passed, and from the first landing after 6.3.4 a batch needs, by the

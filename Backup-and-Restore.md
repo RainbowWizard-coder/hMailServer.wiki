@@ -492,8 +492,8 @@ server and the backup's messages only in `Temp\{GUID}\DataBackup`. On Linux, fro
 deleted the data directory's `.hmailserver-secret-key`, which no archive carries, so no
 `LINUX1:` value of `hMailServer.ini` opened again - from 6.3.4 the stored-secrets key's line
 among them, and with it no account's second factor and no `[Settings]` secret (`HM7495` at
-each start). **If a restore failed that way**, the archive is as it was: upgrade to 6.3.6 and
-restore again from it, then delete the staged copy its `HM5014` line names; on Linux put the
+each start). **If a restore failed that way**, the archive is as it was: upgrade to 6.3.6 or a
+later release and restore again from it, then delete the staged copy its `HM5014` line names; on Linux put the
 key file back from a copy of the data directory, or import the stored-secrets key from its
 export. `Backup.md` has the 6.3.4 and 6.3.5 workaround, with its two `icacls` lines, for a
 server that cannot upgrade first.
