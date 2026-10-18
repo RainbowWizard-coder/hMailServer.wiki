@@ -9,7 +9,7 @@
 > **6.3.4 (27 September 2026, schema 6104)**, adds - masked addresses,
 > verified send-as, the alias a mailbox move leaves, lists that define themselves, the list
 > manager, shared address books and calendars, rooms and equipment, and addresses routed to a
-> webhook - is labelled *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026. 6.3.5 (29 September 2026, schema 6105) and 6.3.6, the latest release (6 October 2026, schema 6108), are not yet reflected here.
+> webhook - is labelled *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026. 6.3.5 (29 September 2026, schema 6105), 6.3.6 (6 October 2026, schema 6108) and 6.3.7, the latest release (17 October 2026, schema 6108), are not yet reflected here.
 
 
 Three ways of making one address reach somewhere other than a mailbox of the same name, and

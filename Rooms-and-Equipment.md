@@ -1,7 +1,7 @@
 # Rooms and Equipment
 
 > Written on 26 September 2026 from `hmailserver/docs/RoomsAndEquipment.md` in **6.3.4 (27 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
-> 6101), and nothing changes until an account is given a kind other than `person`. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> 6101), and nothing changes until an account is given a kind other than `person`. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
 
 A meeting room, or a projector, has a mailbox the way it has in Exchange: it is **invited to a
 meeting like any guest**, and it **answers by itself** - it accepts an invitation for a time it is

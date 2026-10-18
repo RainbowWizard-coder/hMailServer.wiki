@@ -1,6 +1,6 @@
 # Settings Reference
 
-Every key of hMailServer.INI as the server reads it today: section, default, what it does, which code consumes it and whether it is read at startup or live. Generated from IniFileSettings.cpp and the other readers of the file, with the source line for each fact. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
+Every key of hMailServer.INI as the server reads it today: section, default, what it does, which code consumes it and whether it is read at startup or live. Generated from IniFileSettings.cpp and the other readers of the file, with the source line for each fact. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here: the keys were last re-checked at v6.3.6 (below).
 
 
 Every fact below was checked against the code on disk today. Paths are relative to
@@ -39,7 +39,7 @@ key, the deepest level it may be set at and its name in the environment; and **1
 added to the file, and it is a bootstrap key: `[Database] UpgradeOnStart` (section 5).
 
 **Re-checked on 26 September 2026 at `92b8f9f63` (schema 6103, `Constants.h:1205`), and at the tag
-v6.3.4 (`51e2dbda0`), at schema 6104, and on 5 October 2026 at v6.3.6 (`e3c448aa6`), the latest release (6 October 2026), at schema 6108: the `[Settings]` keys are the same 241 again**, with `UseLanguage`
+v6.3.4 (`51e2dbda0`), at schema 6104, and on 5 October 2026 at v6.3.6 (`e3c448aa6`, 6 October 2026), at schema 6108: the `[Settings]` keys are the same 241 again**, with `UseLanguage`
 read per call, and `IniSettingsBaseline.h` still lists 241 - 211 applied at once, 28 at a
 reinitialise, 2 at a restart. Three keys were added to the file outside `[Settings]`, each read before
 the database can be: `[Database] TlsMode` and `TlsCaFile` (section 5, database TLS) and `[Security]

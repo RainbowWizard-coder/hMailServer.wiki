@@ -9,7 +9,7 @@
 > **6.3.4 (27 September 2026, schema 6104)**, adds - remote domain policies,
 > outbound shaping and IP warm-up, gateway encryption, restricted delivery, journaling, the send
 > API, the two-family bind address and mail in to a webhook - is in §14.2a to §14.2f, labelled
-> *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> *since 6.3.4*; the page was brought up to 6.3.4 on 26 September 2026. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
 
 
 There are four ways this server can decide where an outbound message goes, and they are tried

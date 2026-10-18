@@ -4,7 +4,7 @@
 > *since 6.3.4* describes the redesigned shell, the first-run tour, the new pages or the settings
 > store, which a reader still running 6.3.3 will not see. What did **not** change in the redesign is
 > the part you have learned or scripted: the navigation map, every page title, every tab header,
-> every setting caption and every automation id are exactly what they were. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.5's own changes - the sidebar's order and two group names, the Webmail page and the 137 settings given editors - are not yet written in.
+> every setting caption and every automation id are exactly what they were. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here. 6.3.5's own changes - the sidebar's order and two group names, the Webmail page and the 137 settings given editors - are not yet written in.
 >
 > **Also in 6.3.4** (brought up to date on 26 September 2026): ten more pages - Suppression list,
 > Journaling and dual delivery, Audit trail, Discovery, Administrator roles, Remote domains, Allow

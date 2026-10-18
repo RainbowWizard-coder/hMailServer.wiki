@@ -1,7 +1,7 @@
 # Mail In to a Webhook
 
 > Written on 26 September 2026 from `hmailserver/docs/InboundWebhooks.md` in **6.3.4 (27 September 2026, schema 6104)**. **Everything on this page is new in 6.3.4** (schema
-> 6100), and **nothing is on until a route is made**. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> 6100), and **nothing is on until a route is made**. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
 
 An address - or a whole domain this server hosts - whose mail the server **posts to a URL**:
 parsed, signed, and retried until the endpoint takes it. SendGrid and Mailgun call it *inbound

@@ -5,7 +5,7 @@
 > on this page is new in 6.3.4, and all three features are off until an administrator turns them
 > on**: storage compression and attachment de-duplication is schema 6098, mailbox encryption at rest
 > schema 6099, and object storage has no schema step. A server that turns none of them on stores
-> every message exactly as 6.3.3 did. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> every message exactly as 6.3.3 did. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
 
 Every message in a mailbox is a file under the data directory, with its folder, flags, size and
 UID in the database - and until 6.3.4 that file was always the message exactly as it arrived,

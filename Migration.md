@@ -4,7 +4,7 @@
 > another IMAP server (a mirroring external account), from mbox files, from a Maildir, from Outlook
 > over IMAP and from the upstream hMailServer are in 6.3.3 and later; **the webmail's own *Other
 > accounts* with Gmail and Outlook.com sign-in, the migration jobs (schema 6090) and PST import are
-> new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
 
 How to bring existing **mailboxes** into this server. Moving an **installation** of hMailServer is
 elsewhere: [[Upgrading hMailServer]] for a release-to-release upgrade and the move from the

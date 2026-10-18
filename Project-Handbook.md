@@ -19,9 +19,12 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 > override until somebody can ([[Governance]], *Review*). From 6.3.5 a release is made by the tag's
 > pipeline. 6.3.6 was the last release planned by date; security releases, each cut from
 > `master` with the finished work it holds then, go on until 30 September 2027 ([[Security Policy]],
-> *While releases pause*). The
+> *While releases pause*), and 6.3.7, published on 17 October 2026, was the first. The
 > process now is in [[Contributing]], [[Security Policy]], [[Governance]] and [[Release Process]],
-> which copy the repository's own documents, and sections 7 to 12 below say what has changed.
+> which copy the repository's own documents, and sections 7 to 12 below say what has changed. This
+> note, and what sections 7, 8, 9 and 11 say of how a change lands, who can approve it, which runners
+> run what and which releases the release jobs have made, are brought up to the tree at 6.3.7, the
+> latest release (17 October 2026, schema 6108); the rest of the page is not yet brought to 6.3.7.
 
 ## 1. Identity and versions
 

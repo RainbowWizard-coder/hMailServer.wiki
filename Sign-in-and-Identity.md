@@ -4,7 +4,7 @@
 > `AccountRecovery.md`, `DevicesAndSessions.md`, `Roles.md` and `PasswordBreachCheck.md`, and
 > brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September
 > 2026. Apart from the second factor, the password policy and app passwords (§1), **everything on
-> this page is new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> this page is new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
 
 How people prove who they are to this server, and how the organisation's directory tells it who
 they are. There are two front doors, and they are not the same door:
