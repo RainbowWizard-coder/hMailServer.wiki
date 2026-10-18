@@ -1116,8 +1116,8 @@ Every release up to 6.3.3 was signed keylessly, through GitHub's OIDC identity, 
 recorded in Rekor; there is no long-lived private key to steal. Only GitHub Actions can
 issue that identity, so no later release can carry it; 6.3.4 carries no bundle - its sums file is
 signed with the release tags' SSH key instead (*A release made by hand*, above, and [[Security Policy]],
-*Verifying a release*, for the two commands) - and [[Security Policy]] gives the identity the releases from 6.3.5 are to carry, from the
-project's GitLab CI, at its present path and at the group's it is to move to. What Sigstore does **not** give you is a SmartScreen-quiet download, because
+*Verifying a release*, for the two commands) - and [[Security Policy]] gives the identities the releases from 6.3.5 carry, from the
+project's GitLab CI: 6.3.5's at the path the project began at, and from 6.3.6 the group's, which the project moved to on 29 September 2026, with the project's id in the certificate. What Sigstore does **not** give you is a SmartScreen-quiet download, because
 Windows does not read Sigstore bundles; that is Authenticode, which the installer has
 carried since 6.3.1 (see *Authenticode* below).
 

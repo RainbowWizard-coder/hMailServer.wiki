@@ -77,14 +77,39 @@ page says how to check that an SBOM describes its file). Then the installer's Au
 signature (below). For the same
 reason **no server's live update installs 6.3.4** - a server offered it says it cannot be
 verified and downloads nothing - so every server is upgraded to it by hand, by running the
-installer ([[Upgrading hMailServer]]). The releases after 6.3.4 are to be signed by the
-project's GitLab CI, and a 6.3.4 server's live update is to install them.
+installer ([[Upgrading hMailServer]]). The releases after it are signed by the project's
+GitLab CI, a signer every server from 6.3.4 on has compiled in; [[Upgrading hMailServer]]
+18.4f says which servers install 6.3.7 by their live update.
 
 ```powershell
 Get-AuthenticodeSignature .\hMailServer-6.3.4-x64.exe | Format-List Status, SignerCertificate
 ```
 
 `Status` must be `Valid`, and the signer's subject names *Progressive Robot Ltd*.
+
+**Checking 6.3.7.** 6.3.7 was made, as every release since 6.3.5 has been, by its tag's GitLab
+pipeline. Each of its sixty-two files - among them the two Windows installers,
+`hMailServer-6.3.7-x64.exe` and the ARM64 preview `hMailServer-6.3.7-arm64.exe`, each with its
+own CycloneDX SBOM (`<installer>.cdx.json`), and the source tree's two SBOMs - is signed with
+Sigstore, its bundle beside it as `<file>.cosign.bundle`, and `hmailserver-6.3.7.intoto.sigstore.json` is the
+release's SLSA build provenance. It carries no `.sig`: the pipeline cannot hold the release
+tags' SSH key. Check the installer against the SHA-256 that the Download table at the head of
+the release's notes gives it - `dcae96bd75d6cae8e5a910d15940567067539ed99db5aeed40a815added4d85f`
+for `hMailServer-6.3.7-x64.exe` - or against its bundle, with the identity the notes'
+*Verification* names:
+
+```bash
+cosign verify-blob \
+  --bundle hMailServer-6.3.7-x64.exe.cosign.bundle \
+  --certificate-identity https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.7 \
+  --certificate-oidc-issuer https://gitlab.com \
+  hMailServer-6.3.7-x64.exe
+```
+
+It must say `Verified OK`, and the certificate must carry the project's id, `86730559`
+([[Security Policy]], *Verifying a release*, reads it with OpenSSL). Then the installer's
+Authenticode signature, as above: `Get-AuthenticodeSignature .\hMailServer-6.3.7-x64.exe` must
+answer `Valid`, signed by *Progressive Robot Ltd*.
 
 **Verifying a release up to 6.3.3.** Signing was keyless Sigstore: the signature is bound
 to this repository's GitHub Actions identity through OIDC and recorded in the public Rekor
@@ -113,10 +138,11 @@ default, which has answered 404 since 18 September 2026: point it at
 https://updates.progressiverobot.com, which GitLab Pages serves from the project's releases,
 without being told, and trusts two signers: the GitHub workflow, for a certificate issued
 before the suspension and a release no later than 6.3.3, and the project's GitLab CI
-pipeline for the `v*` tag of the release being installed, which is to sign the releases
-after 6.3.4 and has signed none yet - at the project's present path, and at the path of
-the group `hmailserver` it is to move to, where the certificate must also carry the
-project's id, `86730559`, so that a server keeps updating after the move.
+pipeline for the `v*` tag of the release being installed, which has signed every release
+since 6.3.5 - at the path the project began at, where it signed 6.3.5, and at the path of
+the group `hmailserver`, which the project moved to on 29 September 2026 and where it has
+signed every release from 6.3.6, there only with the project's id, `86730559`, in the
+certificate - so that a server kept updating after the move.
 
 > **Signed from 6.3.1.** The installer carries an Authenticode signature from Azure Artifact
 > Signing, countersigned with an RFC 3161 timestamp, so the UAC prompt names *Progressive

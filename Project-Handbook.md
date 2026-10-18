@@ -455,12 +455,13 @@ release up to 6.3.3 was first published on GitHub, and GitLab's releases page ca
 byte for byte, with the same signatures and Sigstore bundles, so the checks below verify them exactly
 as they did. The signing identity names GitHub's workflow because that is where those files were
 signed; only GitHub Actions can issue it, so no later release can carry it ([[Security Policy]],
-*Verifying a release*, which gives the identity the releases from 6.3.5 are to carry). 6.3.4 carries
+*Verifying a release*, which gives the identities the releases from 6.3.5 carry). 6.3.4 carries
 an Authenticode signature and no Sigstore bundle; its SHA-256 sums file,
 `hmailserver-6.3.4-SHA256SUMS.txt`, is signed with the release tags' SSH key, and checked with
 `ssh-keygen -Y verify -f .gitlab/allowed_signers -I christopher.j.holloway@outlook.com -n file -s hmailserver-6.3.4-SHA256SUMS.txt.sig < hmailserver-6.3.4-SHA256SUMS.txt`
-then `sha256sum -c hmailserver-6.3.4-SHA256SUMS.txt`; the releases after 6.3.4 are to be signed by the
-project's GitLab CI. Since 26 September 2026 the tag-signing keys are in `.gitlab/allowed_signers`, so the tag
+then `sha256sum -c hmailserver-6.3.4-SHA256SUMS.txt`; the releases after 6.3.4 are signed by the
+project's GitLab CI, 6.3.5 at the path the project began at and every release from 6.3.6 at the group's.
+Since 26 September 2026 the tag-signing keys are in `.gitlab/allowed_signers`, so the tag
 check below reads `gpg.ssh.allowedSignersFile=.gitlab/allowed_signers` in a current clone.
 
 - Tag signature: `git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag v6.2.24` (source: SECURITY.md:86-92; .github/allowed_signers:5)
