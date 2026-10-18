@@ -549,7 +549,7 @@ of the code found ([[Changes-Since-6210|Changes-Since-6210]] 4g has the list) an
   `UpdateLogPublicKeyFile`, never from the database; COM and the REST API refuse a change (409).
   Most servers set none of the five. **Three settings left from 6.3.5's by-hand route**: a server
   whose three GitLab values still name the path the project began at refuses 6.3.6 - clear them
-  first, as 18.5 says, not in the file. **On Windows under `NT SERVICE\hMailServer`** a 6.3.4 or
+  first, as 18.7 says, not in the file. **On Windows under `NT SERVICE\hMailServer`** a 6.3.4 or
   6.3.5 server still says to install 6.3.6 by hand: download `hMailServer-6.3.6-x64.exe`, check that
   `Get-AuthenticodeSignature` reports it `Valid` and signed by `CN=Progressive Robot Ltd`, and run it
   as an administrator, keeping the service account on the installer's *Service account* page; from
@@ -635,7 +635,7 @@ that matters:
   `systemctl disable --now hmailserver-update.path`.
 - **A server whose `UpdateSigningIdentity`, `UpdateSigningIssuer` and `UpdateSourceRepository` still
   name the path the project began at** trusts that path alone and refuses 6.3.7, as it refused 6.3.6.
-  Clear the three first: on 6.3.4 and 6.3.5 as 18.5 says; on 6.3.6, which reads them from
+  Clear the three first: on 6.3.4 and 6.3.5 as 18.7 says; on 6.3.6, which reads them from
   `hMailServer.ini` alone, by deleting their lines from `[Settings]` with an editor run as an
   administrator, or on Linux with `sudo hmailserver --set-setting <name>=`, and restarting the
   service ([[The Update Feed]]).
