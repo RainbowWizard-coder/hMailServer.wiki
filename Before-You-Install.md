@@ -7,10 +7,10 @@
 > since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the
 > [[Settings Reference]], which is generated from the code, the reference is right. The
 > Linux, container, service-account, secure-defaults and first-hour notes describe 6.3.4 (27 September 2026, schema 6104), checked against master 92b8f9f63
-> (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e). Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e). Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page, and on 18 October 2026 to 6.3.7, the latest release (17 October 2026, schema 6108), which carries the same files; what else 6.3.7 changes is not yet reflected here ([[Upgrading hMailServer]] 18.4f).
 
 > **Not Windows?** Since 6.3.0 the server itself also runs on **Linux**, on x86-64 and
-> AArch64, and as a **container** built from the `.deb`. 6.3.6 carries the x64 and
+> AArch64, and as a **container** built from the `.deb`. 6.3.7, as 6.3.6 did, carries the x64 and
 > ARM64 (preview) Windows installers, the `.deb` and `.rpm` for x86-64 and AArch64, each
 > supported distribution release's own package, both AppImages, the source tarball and the
 > Helm chart; 6.3.4 and 6.3.5 carried the x86-64 `.deb` and `.rpm` only
@@ -332,7 +332,7 @@ button that makes a throwaway `example.test` domain to learn on
 ### Pre-flight checklist
 
 - [ ] Windows machine, 64-bit, build 14393 or newer, always on - or a Linux machine on
-      x86-64 or AArch64 (6.3.6 carries both; 6.3.4 and 6.3.5 had x86-64 only) with PostgreSQL or
+      x86-64 or AArch64 (6.3.6 and 6.3.7 carry both; 6.3.4 and 6.3.5 had x86-64 only) with PostgreSQL or
       MariaDB to hand ([[Installing on Linux]])
 - [ ] Administrator access to the machine
 - [ ] Domain name with DNS access

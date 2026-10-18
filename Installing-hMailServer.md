@@ -8,12 +8,16 @@
 > [[Settings Reference]], which is generated from the code, the reference is right. The
 > profile page, the service-account page, the secure defaults of a new installation, the
 > stored-secrets key, the first-hour checklist and the upgrade notes were checked against
-> 6.3.4 (27 September 2026, schema 6104) - and on 5 October 2026 against 6.3.6, the latest
-> release (6 October 2026, schema 6108), for what 6.3.6 changes on this page: the folders made
+> 6.3.4 (27 September 2026, schema 6104) - and on 5 October 2026 against 6.3.6 (6 October 2026,
+> schema 6108), for what 6.3.6 changes on this page: the folders made
 > private, the exit codes, the grant through a junction, the SQL Server login, a new installation
 > with no window - in 6.3.4's installer script at
 > master 92b8f9f63, and the administrator password's hand-off, the download links and the
-> checks of a download against the tag v6.3.4 (51e2dbda0), the release.
+> checks of a download against the tag v6.3.4 (51e2dbda0), the release. Brought up on 18 October
+> 2026 to 6.3.7, the latest release (17 October 2026, schema 6108), from the tag v6.3.7
+> (`31d656c0c`) and its release: the download, its check and the program folder `/ProtectFolders`
+> now hardens as well; what else 6.3.7 changes for an installation is in [[Upgrading hMailServer]]
+> 18.4f.
 
 Everything on this page is drawn from the installer script itself — `hmailserver/installation/`,
 an Inno Setup project whose logic lives in `hMailServerInnoExtension.iss`. Where a claim
@@ -24,9 +28,9 @@ Work through [[Before You Install]] first.
 
 ### 4.1 Download
 
-Get `hMailServer-6.3.4-x64.exe` from the
-[latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest) - 6.3.6, published on
-6 October 2026 - or by the link that always fetches the latest installer:
+Get `hMailServer-6.3.7-x64.exe` from the
+[latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest) - 6.3.7, published on
+17 October 2026 - or by the link that always fetches the latest installer:
 <https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
 GitLab picks that release by date and has no pre-release flag, so the project's own download link,
 <https://updates.progressiverobot.com/download/hMailServer-x64.exe>, always leads to the newest stable
@@ -668,6 +672,19 @@ on a fixed local drive; the grant is written on the folder the link leads to; an
 still refused, the message naming who may change it or who owns it (`icacls <link> /setowner
 *S-1-5-32-544 /L` and `icacls <link> /inheritance:r /grant:r *S-1-5-32-544:(F) *S-1-5-18:(F)
 *S-1-5-32-545:(RX) /L` give a link to the administrators alone).
+
+**Since 6.3.7 the program's own folders too**: `/ProtectFolders` hardens the program folder,
+`Bin` and `ControlPanel` at every installation and upgrade - SYSTEM and the Administrators with
+full control, `BUILTIN\Users` with Read & execute where every user could read them before,
+nothing inherited, and the Administrators as the owner of one somebody else owned. Up to 6.3.6
+they took their permissions from the folder they are in, which under `Program Files` lets only
+SYSTEM, the Administrators and TrustedInstaller change them, but at the root of a drive let any
+account that could sign in to the computer replace the programs the service runs. Setup also
+gives a program folder it makes those permissions before it copies anything into it, and says,
+without refusing it, when the folder chosen lets every user change what is in it. To have an
+installation at a drive's root hardened before an upgrade runs anything from it, follow
+[[The Service Account]], *Before upgrading an installation at a drive's root*, first
+([[Upgrading hMailServer]] 18.4f).
 
 **A new installation, since 6.3.6.** One whose database step did not complete leaves the mark
 `NewInstallationPending` (and `NewInstallationProfile`) under

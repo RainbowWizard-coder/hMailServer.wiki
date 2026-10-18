@@ -8,14 +8,17 @@ Running in a Container
 > the project since 18 September 2026, so this wiki cannot say whether an image can
 > still be pulled from it. The Compose file and the chart in the tree now name
 > `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container
-> registry, which is switched on and **holds no image yet**: GitLab CI's `linux-image` job
-> builds the image without pushing it, and publishing it is the release chain's work still
-> to do. The x86-64 `.deb` the image is made from is on every GitLab release, 6.3.4's included
+> registry, to which a release's own pipeline pushes its image once the release is published,
+> since 6.3.6: 6.3.7's is `registry.gitlab.com/hmailserver/hmailserver:6.3.7`, also tagged `6.3`
+> and `latest`, for linux/amd64 and linux/arm64 (below). To build it yourself instead, from the
+> x86-64 `.deb` on every GitLab release
 > ([latest](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb);
 > `https://updates.progressiverobot.com/download/hmailserver_amd64.deb`, which always leads to
-> the newest stable release's), so until an image is published on GitLab, build it yourself - see
-> [Building the image yourself](#building-the-image-yourself) - and put your own tag
+> the newest stable release's), see
+> [Building the image yourself](#building-the-image-yourself), and put your own tag
 > wherever this page, the Compose file and the chart say `registry.gitlab.com/...` or `ghcr.io/...`.
+> The image's tags and its pull were brought up on 18 October 2026 to 6.3.7, the latest release
+> (17 October 2026, schema 6108); what else 6.3.7 changes is not yet reflected here.
 
 The Linux server ([[Installing on Linux]]) as a container image:
 `registry.gitlab.com/hmailserver/hmailserver:<version>` as the Compose file and the chart
@@ -191,12 +194,12 @@ First start, with Compose
 > starts. Since 6.3.6 the packaging file's database is **PostgreSQL 18**, with the data volume
 > mounted at `/var/lib/postgresql` (not `/var/lib/postgresql/data`), as below; PostgreSQL 18
 > does not open 16's data, so a deployment made from an earlier copy moves it once with a dump
-> and a load ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ContainerImage.md),
+> and a load ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContainerImage.md),
 > *PostgreSQL 16 to 18, in the Compose file*); one that keeps its own copy of the file keeps
-> PostgreSQL 16. The image is published at `registry.gitlab.com/hmailserver/hmailserver:6.3.6`
+> PostgreSQL 16. The image is published at `registry.gitlab.com/hmailserver/hmailserver:6.3.7`
 > (also `6.3` and `latest`), one index over linux/amd64 and linux/arm64, signed with cosign as the
 > tag's pipeline (`cosign verify --certificate-identity
-> https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.6
+> https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.7
 > --certificate-oidc-issuer https://gitlab.com ...`, ContainerImage.md, *Checking an image*). In
 > the container the update check names the image to pull and installs nothing
 > (`HM_INSTALL_KIND=container`); `HM_DB_WAIT_SECONDS` (0 to 999999, default 0) waits for the
@@ -216,7 +219,7 @@ services:
     restart: unless-stopped
 
   mail:
-    image: registry.gitlab.com/hmailserver/hmailserver:6.3.6
+    image: registry.gitlab.com/hmailserver/hmailserver:6.3.7
     depends_on:
       - db
     environment:

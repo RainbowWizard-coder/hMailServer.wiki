@@ -281,6 +281,6 @@ flowchart LR
 
 ---
 
-*hMailServer 6.3.6, the latest release (6 October 2026) — maintained by Christopher Holloway / Progressive Robot Ltd.
+*hMailServer 6.3.7, the latest release (17 October 2026) — maintained by Christopher Holloway / Progressive Robot Ltd.
 Licensed under AGPL-3.0. Source and issue tracker:
 <https://gitlab.com/hmailserver/hmailserver>*

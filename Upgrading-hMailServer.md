@@ -1,6 +1,6 @@
 # Upgrading hMailServer
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4 (27 September 2026, schema 6104), from master 92b8f9f63 and, for what the release's last batch changed - step 6104, the installer's `HM_ADMIN_PASSWORD`, the download links and the checks of a download - from `8adce850a`, the commit the tag v6.3.4 was first made on, with its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`, all of it the same at the tag, `51e2dbda0`; §18.4c is what is particular to upgrading to 6.3.4. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. The schema figures, the upgrade without a window (§18.4b) and the settings notes were brought up to master 540347500 on 24 September 2026, and the whole page to 6.3.4 (27 September 2026, schema 6104), from master 92b8f9f63 and, for what the release's last batch changed - step 6104, the installer's `HM_ADMIN_PASSWORD`, the download links and the checks of a download - from `8adce850a`, the commit the tag v6.3.4 was first made on, with its `hmailserver/docs/Upgrading.md` and `UpdateFeed.md`, all of it the same at the tag, `51e2dbda0`; §18.4c is what is particular to upgrading to 6.3.4. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page, and on 18 October 2026 to 6.3.7, the latest release (17 October 2026, schema 6108), from the tag v6.3.7 (`31d656c0c`) and its release: §18.4f is what is particular to upgrading to 6.3.7, and §18.1, §18.2, §18.4 and §18.7 say what is current.
 
 
 ### 18.1 How upgrades work
@@ -13,8 +13,8 @@ Two things change during an upgrade:
 
 1. **Program files** in `C:\Program Files\hMailServer\Bin` are replaced.
 2. **The database schema** is upgraded by `DBUpdater`, which the installer runs
-   automatically. Schema version of 6.3.4, the current release: **6104** (6.3.3's was
-   **6040**, so an upgrade from 6.3.3 applies 64 steps).
+   automatically. Schema version of 6.3.7, the current release: **6108**, as 6.3.6 has it
+   (6.3.4's was **6104** and 6.3.3's **6040**, so an upgrade from 6.3.3 applies 68 steps).
 
 Your **data directory** (the messages) and **`hMailServer.INI`** are left alone by the
 installer. *Since 6.3.4*, the first **start** of a server at
@@ -80,7 +80,9 @@ flowchart LR
     I --> J["6031<br/>6.2.27 to 6.3.1"]
     J --> K["6032 - 6038<br/>6.3.2"]
     K --> L["6039 - 6040<br/>6.3.3"]
-    L --> M["6041 - 6104<br/>6.3.4, the current release"]
+    L --> M["6041 - 6104<br/>6.3.4"]
+    M --> N["6105<br/>6.3.5"]
+    N --> O["6106 - 6108<br/>6.3.6, and 6.3.7, the current release"]
 ```
 
 DBUpdater walks every intermediate step for you, one at a time, in one
@@ -90,14 +92,17 @@ and refused rather than discovered halfway.
 
 | Coming from | Its schema | Path | Notes |
 |---|---|---|---|
-| **6.3.4** | 6104 | Nothing to do: it is the current release | |
-| **6.3.3** | 6040 | Run the 6.3.4 installer, by hand - see 18.4c | Sixty-four steps, to 6104. 6101 adds two columns to `hm_messages`, and on MySQL and MariaDB 6102 rebuilds every table - see 18.2a |
-| **6.3.2** | 6038 | Run the current installer | Sixty-six steps |
-| **6.2.27 - 6.3.1** | 6031 | Run the current installer | Seventy-three steps. Two of them add columns to `hm_messages` (6036, 6101) - see 18.2a |
-| **6.2.25 / 6.2.26** | 6030 | Run the current installer | Seventy-four steps |
-| **6.2.24** | 6025 | Run the current installer | Seventy-nine steps. One of them reads every child table - see 18.2a |
-| **6.2.19 - 6.2.21** | 6011 | Run the current installer | Ninety-three steps |
-| **6.2.10 - 6.2.18** | 6005 | Run the current installer | Ninety-nine steps |
+| **6.3.7** | 6108 | Nothing to do: it is the current release | |
+| **6.3.6** | 6108 | Its live update installs 6.3.7, or run the 6.3.7 installer - see 18.4f | No step: 6.3.7 adds none |
+| **6.3.5** | 6105 | Run the current installer - see 18.4e and 18.4f | Three steps, to 6108, one-way |
+| **6.3.4** | 6104 | Run the current installer - see 18.4e and 18.4f | Four steps, to 6108 |
+| **6.3.3** | 6040 | Run the current installer, by hand - see 18.4c | Sixty-eight steps, to 6108. 6101 adds two columns to `hm_messages`, and on MySQL and MariaDB 6102 rebuilds every table - see 18.2a |
+| **6.3.2** | 6038 | Run the current installer | Seventy steps |
+| **6.2.27 - 6.3.1** | 6031 | Run the current installer | Seventy-seven steps. Two of them add columns to `hm_messages` (6036, 6101) - see 18.2a |
+| **6.2.25 / 6.2.26** | 6030 | Run the current installer | Seventy-eight steps |
+| **6.2.24** | 6025 | Run the current installer | Eighty-three steps. One of them reads every child table - see 18.2a |
+| **6.2.19 - 6.2.21** | 6011 | Run the current installer | Ninety-seven steps |
+| **6.2.10 - 6.2.18** | 6005 | Run the current installer | A hundred and three steps |
 | **6.0 / 6.1** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically |
 | **5.6 / 5.7** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically. Read 18.5 - the GUI has changed |
 | **5.3 - 5.5** | read `hm_dbversion` | Run the current installer | As above. Very old installs: back up first and test the restore |
@@ -255,19 +260,22 @@ DBUpdater's exit codes, which is what a scripted install reads:
 
 1. Download the installer: `https://updates.progressiverobot.com/download/hMailServer-x64.exe`
    always fetches the newest stable release's installer, never a pre-release's, and
-   `https://updates.progressiverobot.com/download/` leads to that release's page; for 6.3.4 the
-   file is `hMailServer-6.3.4-x64.exe`. GitLab's own
+   `https://updates.progressiverobot.com/download/` leads to that release's page; for 6.3.7 the
+   file is `hMailServer-6.3.7-x64.exe`. GitLab's own
    [latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest)
-   follows the release published last, a pre-release included. Check the download: for 6.3.4,
-   against the release's `hmailserver-6.3.4-SHA256SUMS.txt` and its SSH signature
-   ([[Security Policy]], *Verifying a release*), and `Get-AuthenticodeSignature` on the installer
-   should answer `Valid`, signed by Progressive Robot Ltd.
-2. Run it **as administrator**. For 6.3.4 this is the only way: no server's live update
-   installs it (18.4c).
+   follows the release published last, a pre-release included. Check the download: for 6.3.7,
+   against the SHA-256 the Download table of the release's notes gives it
+   (`dcae96bd75d6cae8e5a910d15940567067539ed99db5aeed40a815added4d85f` for the x64 installer), or
+   against its Sigstore bundle ([[Security Policy]], *Verifying a release*) - 6.3.4's against its
+   `hmailserver-6.3.4-SHA256SUMS.txt` and that file's SSH signature - and `Get-AuthenticodeSignature`
+   on the installer should answer `Valid`, signed by Progressive Robot Ltd.
+2. Run it **as administrator**. A server on 6.3.6 can let its live update install 6.3.7
+   instead, and a 6.3.4 or 6.3.5 one under LocalSystem too (18.4f); 6.3.4 itself no server's
+   live update installs (18.4c).
 3. The installer detects the existing installation and offers to upgrade. Accept.
 4. Keep your existing database settings when asked.
 5. Let it finish, then confirm the service is running.
-6. Open the Control Panel and check **About** shows the version you just installed (**6.3.4** today).
+6. Open the Control Panel and check **About** shows the version you just installed (**6.3.7** today).
 7. Send a test message in and out, and read it back over IMAP or POP3. A service
    that starts is not the same as a server that delivers.
 8. Read the ERROR log for the window around the upgrade. An empty ERROR log is the
@@ -590,6 +598,108 @@ of the code found ([[Changes-Since-6210|Changes-Since-6210]] 4g has the list) an
   the connection, after how many bytes and seconds; `tlds.txt` is removed and the Public Suffix
   List compiled in decides, so a sender at a public suffix with no MX now fails the MX-record test.
 
+#### 18.4f Upgrading to 6.3.7
+
+6.3.7 (17 October 2026, build 46, schema 6108; the tag v6.3.7, `31d656c0c`) is **the first security
+release made while releases pause**, cut from `master` with the finished work `master` held then
+([[Security Policy]], *While releases pause*). It fixes vulnerabilities in every earlier version:
+**upgrade every server running 6.3.6 or earlier** ([[Changes-Since-6210|Changes-Since-6210]] 4h has
+the list). It is signed with Sigstore at the group's path, as 6.3.6 was -
+`https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.7`, issuer
+`https://gitlab.com`, with the project's id, `86730559`, in the certificate - which every server from
+6.3.4 on has compiled in, and the update is applied by the version already installed. In the order
+that matters:
+
+- **Back up first; there is no schema step.** Take the backup [[Upgrading Guide]] describes - the
+  database and the data directory, each with its own tools. 6.3.7 requires schema 6108, as 6.3.6
+  does: an upgrade from 6.3.6 changes no table, and the live update's rollback to 6.3.6, should 6.3.7
+  not start, meets no newer schema. From 6.3.5 or older the upgrade runs 6.3.6's three one-way steps
+  to 6108 (18.4e), and the backup is the only way back.
+- **From 6.3.6 the live update installs 6.3.7**, with 6.3.6's own file as its rollback image. A
+  Windows service running as LocalSystem installs it itself; one running as `NT SERVICE\hMailServer`
+  downloads and verifies it, and an administrator installs it with *Install update* on the Server
+  status page of the Control Panel on the server - one Windows prompt, and the installer is checked
+  again, elevated, before it runs. On Linux 6.3.6's own update helper applies it, for the generic
+  `.deb` and `.rpm` of either architecture and both AppImages, each finding its own file in the feed
+  by name; an ARM64 Windows server finds the ARM64 installer by name. A server installed from one of
+  6.3.6's per-distribution packages is offered the generic package, which apt refuses on Debian 12
+  and dnf on Enterprise Linux 9: upgrade it with its package manager and its own release's package of
+  6.3.7 ([[Installing on Linux]]).
+- **From 6.3.4 or 6.3.5, what 18.4e says still holds.** A Windows service running as LocalSystem
+  installs 6.3.7 by its live update - from 6.3.5 with 6.3.5's file as its rollback image, which is no
+  way back once the schema steps have run, and from 6.3.4 without one. One running as
+  `NT SERVICE\hMailServer` downloads and verifies it, then leaves the install to an administrator
+  (`HM7463`), whose *Install update* on 6.3.4 and 6.3.5 cannot do it: install 6.3.7 by hand, once, as
+  below, and every release after it with one click. On Linux install it with apt, dnf or zypper
+  rather than by the live update, or turn the apply off until then with
+  `systemctl disable --now hmailserver-update.path`.
+- **A server whose `UpdateSigningIdentity`, `UpdateSigningIssuer` and `UpdateSourceRepository` still
+  name the path the project began at** trusts that path alone and refuses 6.3.7, as it refused 6.3.6.
+  Clear the three first: on 6.3.4 and 6.3.5 as 18.5 says; on 6.3.6, which reads them from
+  `hMailServer.ini` alone, by deleting their lines from `[Settings]` with an editor run as an
+  administrator, or on Linux with `sudo hmailserver --set-setting <name>=`, and restarting the
+  service ([[The Update Feed]]).
+- **From 6.2.28 to 6.3.3, and from 6.3.3's AArch64 packages or AppImages**: by hand, once (18.4c).
+  Older than 6.2.28: run the installer, as always.
+- **By hand on Windows**: download `hMailServer-6.3.7-x64.exe`, check that its SHA-256 is
+  `dcae96bd75d6cae8e5a910d15940567067539ed99db5aeed40a815added4d85f`, as the release's Download table
+  gives it, and that `Get-AuthenticodeSignature` reports it `Valid` and signed by
+  `CN=Progressive Robot Ltd`, and run it as an administrator, keeping the service account on the
+  installer's *Service account* page. On a machine that has not seen the file before, SmartScreen
+  may say that it "prevented an unrecognized app from starting": *More info* names the publisher,
+  Progressive Robot Ltd, and with the signature checked, *Run anyway* installs it.
+- **In a container**, `registry.gitlab.com/hmailserver/hmailserver:6.3.7`, also tagged `6.3` and
+  `latest`: the update check names the image to pull and installs nothing ([[Running in a Container]]).
+- **What may need doing before the upgrade** (the release notes' *Before you upgrade*; all
+  thirty-three items are in [[Changes-Since-6210|Changes-Since-6210]] 4h):
+  - an account that sends over authenticated SMTP as an address of another domain hosted here, with
+    no alias or grant that lets it, now has that mail sent unsigned as that domain: give it the alias
+    or the grant first;
+  - a Sieve script stored before the upgrade still runs, without an edit of `From`, `Sender`,
+    `Resent-From`, `Resent-Sender`, `DKIM-Signature`, `Auto-Submitted` or the loop count, and its
+    `notify` goes from the account's own address where its `:from` does not reach the account; a
+    domain's or an account's rule stored before is taken without a *Set header value* of one of the
+    first five or of the loop count, and without a *Reply* from an address its owner may not send as.
+    The application log names each one ([[Rules and Sieve]]);
+  - `RuleLoopLimit` 0 now stops out-of-office replies, as it stopped every other generated message;
+  - an account given the `serveradmin` role with a list of domains is, over COM as over REST,
+    confined to those domains: give the role with no list to an account that is to administer the
+    whole server, a script's or a Control Panel's account among them;
+  - on Windows a program folder at a drive's root, its `Bin` and its `ControlPanel` keep no entry
+    that lets another user change them, a file's own entry aside, which a `CHECK` line names; under
+    Program Files the first run makes the three folders' inherited entries their own
+    ([[The Service Account]]);
+  - the MySQL and MariaDB client, MariaDB Connector/C 3.4.11, ships with seven authentication
+    plugins where 6.3.6's had nine: a database account that signs in with MySQL Enterprise's Windows
+    authentication can no longer sign in, and the server then cannot open its database;
+  - SMTP, POP3 and ManageSieve refuse a SASL PLAIN sign-in that asks to act as another account; and
+    with SRS on, mail to an SRS address this server handed out is held to the relay rules unless it
+    is a bounce;
+  - under *Remove all attachments and deliver the text*, a message that is one attachment arrives as
+    the note alone, and one the server cannot read is deleted, its recipients told;
+  - a forward, a redirect or a rule's forward of mail from outside whose `From` names the forwarding
+    domain's own organisation, and that did not pass DMARC for it when it arrived, keeps the envelope
+    sender it came with; a copy that would still carry an identity of that organisation is not sent
+    to an outside address, and the application log names each recipient;
+  - an event script that goes on in a transaction after `Database.ExecuteSQL` has failed is refused
+    every statement after it once the database has ended the transaction, and
+    `Database.CommitTransaction` then fails: call `Database.RollbackTransaction` and run the whole
+    transaction again, or stop ([[The COM API and Scripting]]).
+- **The .NET 10 Desktop Runtime.** Both installers carry 10.0.13, Microsoft's security release of 13
+  October 2026, where those of 6.3.4 to 6.3.6 carried 10.0.12; setup installs it only on a machine
+  that has no .NET 10 Desktop Runtime at all, so **an upgraded server keeps the runtime it had**.
+  Bring it to 10.0.13 or later through Microsoft Update, or with Microsoft's installer
+  (<https://dotnet.microsoft.com/download/dotnet/10.0>); `dotnet --list-runtimes` lists the releases a
+  machine has ([[Upgrading Guide]], *The .NET 10 runtime*).
+- **What 6.3.7 does not fix**: four narrower cases of the program folder's permissions stay open,
+  none of which reaches an installation in a folder only the administrators may change unless a link
+  another account controls is on its path. To have an installation at a drive's root hardened before
+  the upgrade runs anything from it, follow [[The Service Account]], *Before upgrading an
+  installation at a drive's root*, first ([[Changes-Since-6210|Changes-Since-6210]] 4h).
+- **The Control Panel's pages moved** (item 32): Updates is a page of its own under Maintenance, API &
+  monitoring is Monitoring & alerts, the sidebar has Compliance and Virus scanning groups, and Ctrl+K
+  takes every old title and route to its page ([[Control Panel Reference]]).
+
 ### 18.5 Things that changed, and what to do about them
 
 **Coming from 5.x or early 6.x, the administration GUI is different.**
@@ -707,11 +817,13 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   `hMailServer.INI` the server reads the project's release feed at startup and then every
   `UpdateCheckHours` (default 24), compares the newest release on `UpdateChannel`
   (`stable`, the default, or `prerelease`) with its own version, and reports a newer one
-  in the application log, on the Control Panel's **Server status** page, in
+  in the application log, on the Control Panel's **Updates** page (**Server status** before
+  6.3.7), in
   `Status.UpdateState` / `Status.AvailableVersion` over COM and in `GET /api/v1/update`.
   The check is off by default; `Status.CheckForUpdate` and `POST /api/v1/update/check`
   run one on demand whether or not it is on. Every setting the feature reads has an
-  editor on the **Updates** card of the Control Panel's **API & monitoring** page.
+  editor on the Control Panel's **Updates** page under Maintenance from 6.3.7, and in 6.3.4 to
+  6.3.6 on the **Updates** card of its **API & monitoring** page.
   **The feed.** Up to 6.3.3 the feed a server read by default was GitHub's API, which has
   answered 404 since GitHub suspended the project's account on 18 September 2026, so such
   a server's check reports `The update feed answered HTTP 404.` until `UpdateFeedUrl`
@@ -729,10 +841,11 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   that still has the three GitLab values `UpdateSigningIdentity`, `UpdateSigningIssuer` and
   `UpdateSourceRepository` set to the signer of the project's first path, which let a server
   from 6.2.28 to 6.3.3 install a GitLab-signed release, trusts that path alone and refuses
-  6.3.6, which is signed at the group's path. Clear the three **before** the update - in the
+  6.3.6 and every release after it, 6.3.7 among them, which are signed at the group's path. Clear the three **before** the update - in the
   Control Panel, with `DELETE /api/v1/settings/ini/<name>`, or on Linux with `hmailserver
   --set-setting <name>=` - not in the file, which 6.3.4 and 6.3.5 put back. Once 6.3.6 runs,
-  the five trust keys are read from the file alone (18.4e). No setting relaxes
+  the five trust keys are read from the file alone (18.4e), and the three are cleared by deleting
+  their lines from it (18.4f). No setting relaxes
   the project's id for the group's path. Never point the three at the group's path on a
   server from 6.2.28 to 6.3.3, which checks no project id and would install whatever anyone
   who holds that path signs; once the project has moved, such a server is upgraded by hand

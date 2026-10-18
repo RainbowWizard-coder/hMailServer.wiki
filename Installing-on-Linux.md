@@ -4,15 +4,15 @@ Installing on Linux
 > **Released in 6.3.0, on 10 September 2026** - the first release in this server's history
 > to carry Linux packages, and the reason that number is 6.3 and not 6.2.29. From 6.3.0 to
 > 6.3.3 every release carried a `.deb`, an `.rpm` and an AppImage for x86-64
-> and AArch64, built by the tag's own GitHub workflow. **6.3.6, the
+> and AArch64, built by the tag's own GitHub workflow. **6.3.7, the
 > [latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest)
-> (6 October 2026, schema 6108), carries the generic `.deb` and `.rpm` for x86-64 and AArch64,
+> (17 October 2026, schema 6108), carries, as 6.3.6 did, the generic `.deb` and `.rpm` for x86-64 and AArch64,
 > a `.deb` for Debian 12 and 13 and Ubuntu 24.04 and an `.rpm` for Fedora 44 and 43, EL 10 and
 > 9, openSUSE Leap 16.0 and Tumbleweed, each for both architectures, and both AppImages**,
 > built by the tag's GitLab pipeline; the AArch64 files are cross-compiled and tested under
 > emulation. 6.3.4 and 6.3.5 carried the x86-64 `.deb` and `.rpm` only - built by hand after
 > GitHub's suspension, with no ARM machine to build on - so an AArch64 or AppImage
-> installation's last release before 6.3.6 is 6.3.3, and it upgrades to 6.3.6 by hand. Brought up on 5 October 2026 to 6.3.6, the latest release (6 October 2026, schema 6108), for what 6.3.6 changes on this page.
+> installation's last release before 6.3.6 is 6.3.3, and it upgrades to the newest release by hand, once. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page, and on 18 October 2026 to 6.3.7, the latest release (17 October 2026, schema 6108), for the files it carries, its schema and how a server reaches it.
 >
 > hMailServer runs on Linux, on x86-64 and AArch64, since the work of 8 September 2026.
 > This page says exactly how far that goes: what is packaged, what is proven, what is not
@@ -82,9 +82,9 @@ On 8 September 2026, against a live PostgreSQL 18:
 | IMAP `SELECT INBOX` / `FETCH` | The same message, subject intact |
 
 The schema version in the first row is the one the binary of 8 September carried: 6.3.0
-and 6.3.1 shipped 6031, 6.3.2 6038, 6.3.3 6040, 6.3.4 6104, 6.3.5 6105 and 6.3.6 - the latest
-release - 6108 ([Changes Since 6.2.10](Changes-Since-6210) section 2), so a database created
-by 6.3.6 is stamped 6108.
+and 6.3.1 shipped 6031, 6.3.2 6038, 6.3.3 6040, 6.3.4 6104, 6.3.5 6105, and 6.3.6 and 6.3.7 -
+the latest release, which adds no step - 6108 ([Changes Since 6.2.10](Changes-Since-6210)
+section 2), so a database created by 6.3.6 or 6.3.7 is stamped 6108.
 
 Both architectures compile every one of the 496 core translation units (x86-64
 natively, AArch64 cross-compiled); the `.deb` was installed on a machine, created
@@ -105,14 +105,14 @@ For a tag `vX.Y.Z` the release page holds, beside the Windows installer, the art
 below - every one of them for 6.3.0 to 6.3.3 and from 6.3.6, and **only the two
 x86-64 packages for 6.3.4 and 6.3.5**:
 
-| Artefact | For | Name | In 6.3.6 |
+| Artefact | For | Name | In 6.3.7 (as in 6.3.6) |
 |---|---|---|---|
-| Debian package | Debian, Ubuntu and derivatives, x86-64 | `hmailserver_X.Y.Z_amd64.deb` | Yes: `hmailserver_6.3.6_amd64.deb` (and in 6.3.4 and 6.3.5) |
-| Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | Yes: `hmailserver_6.3.6_arm64.deb` (6.3.4 and 6.3.5 had none; 6.3.3's was the last) |
-| RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` | Yes: `hmailserver-6.3.6-1.x86_64.rpm` (and in 6.3.4 and 6.3.5) |
-| RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | Yes: `hmailserver-6.3.6-1.aarch64.rpm` (6.3.4 and 6.3.5 had none) |
+| Debian package | Debian, Ubuntu and derivatives, x86-64 | `hmailserver_X.Y.Z_amd64.deb` | Yes: `hmailserver_6.3.7_amd64.deb` (and in 6.3.4 and 6.3.5) |
+| Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | Yes: `hmailserver_6.3.7_arm64.deb` (6.3.4 and 6.3.5 had none; 6.3.3's was the last before 6.3.6) |
+| RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` | Yes: `hmailserver-6.3.7-1.x86_64.rpm` (and in 6.3.4 and 6.3.5) |
+| RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | Yes: `hmailserver-6.3.7-1.aarch64.rpm` (6.3.4 and 6.3.5 had none) |
 | Distribution packages *(6.3.6)* | a `.deb` for Debian 12 and 13 and Ubuntu 24.04, an `.rpm` for Fedora 44 and 43, EL 10 and 9, openSUSE Leap 16.0 and Tumbleweed, each for x86-64 and AArch64 | the release page names each | Yes: eighteen, new in 6.3.6 |
-| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | Yes: `hMailServer-6.3.6-x86_64.AppImage` and `hMailServer-6.3.6-aarch64.AppImage` (6.3.4 and 6.3.5 had none; 6.3.3's were the last) |
+| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | Yes: `hMailServer-6.3.7-x86_64.AppImage` and `hMailServer-6.3.7-aarch64.AppImage` (6.3.4 and 6.3.5 had none; 6.3.3's were the last before 6.3.6) |
 
 On GitLab the two x86-64 packages also have a version-less address that always fetches the
 latest release's file, `https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/`
@@ -646,10 +646,15 @@ its log and its outcome, while the server is confirmed stopped, gives them to th
 service account through the open files before it starts the server, writes them
 through those files alone, and renames each into place through the open directory,
 which replaces a symbolic link and never follows it; 6.3.4 and 6.3.5 wrote, `chown`ed
-and renamed them by name after the restart. **The update to 6.3.6 is applied by the
-helper of the version it replaces**, so install 6.3.6 with the package manager, or
-`systemctl disable --now hmailserver-update.path` until then (item 24 of 6.3.6's
-"What changes on upgrade").
+and renamed them by name after the restart. **An update is applied by the helper of the
+version it replaces**, so 6.3.6's own helper applies 6.3.7, for the generic `.deb` and
+`.rpm` of either architecture and both AppImages, each finding its own file in the feed by
+name. On 6.3.4 or 6.3.5 install 6.3.7 with the package manager rather than by the live
+update, whose apply step there is the one 6.3.6 fixed, or `systemctl disable --now
+hmailserver-update.path` until then (item 24 of 6.3.6's "What changes on upgrade"). A
+server installed from one of 6.3.6's per-distribution packages is offered the generic
+package, which apt refuses on Debian 12 and dnf on Enterprise Linux 9: upgrade it with its
+package manager and its own release's package of 6.3.7 ([[Upgrading hMailServer]] 18.4f).
 
 A request the helper refuses before it stops anything - an AppImage under the path
 unit with no `--image`, a line that fails a check - no longer leaves the server
