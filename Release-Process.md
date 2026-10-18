@@ -234,7 +234,7 @@ merge request whose pipeline passed, the change checks in it (SECURITY.md, "Ever
    and the copies to the files. Read `release-verify`'s `verification.md`: the identity must
    be `https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/vX.Y.Z`,
    the group's path the project has been at since 29 September 2026 (6.3.5,
-   before the move, was signed as `https://gitlab.com/hmailserver/hmailserver//...`),
+   before the move, was signed as `https://gitlab.com/Progressiverobot/hmailserver//...`),
    and the repository id `86730559`, which a server requires at the group's path
    (hmailserver/docs/UpdateFeed.md).
 5. **The installer smoke test**, on the signed installer: download

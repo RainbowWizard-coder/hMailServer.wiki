@@ -174,7 +174,7 @@ settings must not name (below):
 [Settings]
 UpdateSigningIdentity=https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/v
 UpdateSigningIssuer=https://gitlab.com
-UpdateSourceRepository=https://gitlab.com/hmailserver/hmailserver
+UpdateSourceRepository=https://gitlab.com/Progressiverobot/hmailserver
 ```
 
 This has costs. While the lines are set, the server refuses every GitHub-signed
@@ -361,7 +361,7 @@ repository id.
 | Signed | Every release from 6.2.19 to 6.3.3 | 6.3.5, by the `release-sign` job, the one release signed before the project moved; 6.3.4 carries no bundle | Every release from 6.3.6, since the project moved to the group `hmailserver` on 29 September 2026 |
 | Identity (the certificate's subject alternative name begins with) | `https://github.com/Progressiverobot/hmailserver/.github/workflows/sign-release.yml@` | `https://gitlab.com/Progressiverobot/hmailserver//.gitlab-ci.yml@refs/tags/v` | `https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v` |
 | Issuer | `https://token.actions.githubusercontent.com` | `https://gitlab.com` | `https://gitlab.com` |
-| Repository | `https://github.com/Progressiverobot/hmailserver` | `https://gitlab.com/hmailserver/hmailserver` | `https://gitlab.com/hmailserver/hmailserver` |
+| Repository | `https://github.com/Progressiverobot/hmailserver` | `https://gitlab.com/Progressiverobot/hmailserver` | `https://gitlab.com/hmailserver/hmailserver` |
 | Repository id (Fulcio's 1.3.6.1.4.1.57264.1.15) | `1267388815`, required | `86730559`, required from 6.3.6 (6.3.4 and 6.3.5 checked it when the certificate carried one) | `86730559`, required |
 | Issued | Before 2026-09-18T00:00:00Z | Any time | Any time |
 | Release | Only a release up to 6.3.3, the last it signed; where the workflow ran for a `v*` tag, that tag | The tag the certificate names | The tag the certificate names |
@@ -497,7 +497,7 @@ drops the GitHub cut-off and its last release; a new identity drops the release
 check, since a site's workflow names its refs its own way. One thing no setting
 drops: a certificate that names one of the project's two GitLab paths - the
 group's (`https://gitlab.com/hmailserver/hmailserver//`) or, from 6.3.6, the one
-it began at (`https://gitlab.com/hmailserver/hmailserver//`), in any case -
+it began at (`https://gitlab.com/Progressiverobot/hmailserver//`), in any case -
 or its repository is refused without the project's id `86730559`, whatever the
 three make of the entries - with `UpdateSourceRepository=-`, and with an identity
 of the site's own that names one of those paths, too. A setting that restates a signer's
