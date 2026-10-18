@@ -407,9 +407,10 @@ Two structural facts about that table:
 
 *Now:* the draft release, the Linux packages, the SBOMs, the signing, the installer smoke test and
 the package managers were GitHub Releases and GitHub Actions. Since 26 September 2026 the installer's fetched
-inputs come from the `build-inputs-1` files in the project's package registry on GitLab, and from 6.3.5
-a release is made by the tag's GitLab pipeline, whose release jobs made 6.3.5 on 29 September 2026 and
-6.3.6 on 6 October 2026
+inputs come from the project's package registry on GitLab - the `build-inputs-1` files, and from 6.3.7 the
+`build-inputs-2` files as well, the MariaDB client the project builds from MariaDB's source - and from 6.3.5
+a release is made by the tag's GitLab pipeline, whose release jobs made 6.3.5 on 29 September 2026,
+6.3.6 on 6 October 2026 and 6.3.7 on 17 October 2026
 ([[Release Process]], *The release on GitLab*); steps 11 and 12 below are how the releases up to 6.3.3
 were made. 6.3.4 was built and Authenticode-signed by hand outside either chain, and published as a GitLab release on
 27 September 2026 with no Sigstore bundle. Since 24 September 2026 commits are made as Christopher
