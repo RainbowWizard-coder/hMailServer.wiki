@@ -93,7 +93,7 @@ and refused rather than discovered halfway.
 | Coming from | Its schema | Path | Notes |
 |---|---|---|---|
 | **6.3.7** | 6108 | Nothing to do: it is the current release | |
-| **6.3.6** | 6108 | Its live update installs 6.3.7, or run the 6.3.7 installer - see 18.4f | No step: 6.3.7 adds none |
+| **6.3.6** | 6108 | Its live update installs 6.3.7, or run the 6.3.7 installer; one installed from a distribution release's own package is upgraded with its package manager - see 18.4f | No step: 6.3.7 adds none |
 | **6.3.5** | 6105 | Run the current installer - see 18.4e and 18.4f | Three steps, to 6108, one-way |
 | **6.3.4** | 6104 | Run the current installer - see 18.4e and 18.4f | Four steps, to 6108 |
 | **6.3.3** | 6040 | Run the current installer, by hand - see 18.4c | Sixty-eight steps, to 6108. 6101 adds two columns to `hm_messages`, and on MySQL and MariaDB 6102 rebuilds every table - see 18.2a |

@@ -10,8 +10,9 @@ Installing on Linux
 > a `.deb` for Debian 12 and 13 and Ubuntu 24.04 and an `.rpm` for Fedora 44 and 43, EL 10 and
 > 9, openSUSE Leap 16.0 and Tumbleweed, each for both architectures, and both AppImages**,
 > built by the tag's GitLab pipeline; the AArch64 files are cross-compiled and tested under
-> emulation. 6.3.4 and 6.3.5 carried the x86-64 `.deb` and `.rpm` only - built by hand after
-> GitHub's suspension, with no ARM machine to build on - so an AArch64 or AppImage
+> emulation. 6.3.4 and 6.3.5 carried the x86-64 `.deb` and `.rpm` only - 6.3.4 built by hand
+> after GitHub's suspension, with no ARM machine to build on, and 6.3.5 by its tag's pipeline,
+> which kept its AArch64 packages and AppImages as CI artifacts, out of the release - so an AArch64 or AppImage
 > installation's last release before 6.3.6 is 6.3.3, and it upgrades to the newest release by hand, once. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page, and on 18 October 2026 to 6.3.7, the latest release (17 October 2026, schema 6108), for the files it carries, its schema and how a server reaches it.
 >
 > hMailServer runs on Linux, on x86-64 and AArch64, since the work of 8 September 2026.
