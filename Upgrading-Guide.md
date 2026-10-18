@@ -39,7 +39,7 @@ Restart-Service hMailServer
 then `--import-stored-secrets-key` the same file on every other server that shares the
 database, and restart each. Keep the exported file with the database backups, stored
 apart from them: from then on a database-level backup restored without it opens none
-of those secrets ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). A new installation's installer
+of those secrets ([[Secrets at Rest]]). A new installation's installer
 makes the key itself and says to export it.
 
 Where you can upgrade from
@@ -187,7 +187,7 @@ checks the installer itself, since the service cannot run an installer - from
 6.3.6; a server on 6.3.4 or 6.3.5 is brought to the newest release from the release
 page, once, as below - and `hMailServer.INI` is read-only to
 the service - the administrator password is then changed with
-`hMailServer.exe /SetAdministratorPassword`. [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)
+`hMailServer.exe /SetAdministratorPassword`. [[The Service Account]]
 has the rest.
 
 How a backend's own behaviour changes the failure mode
@@ -599,7 +599,7 @@ stored settings, and the older server reads the file as the truth, so settings c
 after the upgrade survive. [[Upgrading hMailServer]] 18.6 has the detail.
 
 **Restore `hMailServer.ini` with it, when the version you roll back from sealed the
-stored secrets** (schema 6103 on, [SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). Such a server
+stored secrets** (schema 6103 on, [[Secrets at Rest]]). Such a server
 writes the `[Settings]` secrets into the file as `HMK1:` envelopes, and an older server
 reads the file's lines as they are: its `/Register` - which the older installer runs -
 hands `ServiceAccountPassword`'s envelope to Windows as the service account's password,
@@ -637,7 +637,7 @@ the new machine's `hMailServer.ini` first, or the import is refused. Never copy 
 from the old machine, which is sealed under its own DPAPI. Without the key every second
 factor refuses every code on the new machine and those settings read as not set, and the
 error log says `HM7495` and names this step; with the key lost for good,
-`--forget-sealed-secrets KEYID` clears what it sealed ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)). A
+`--forget-sealed-secrets KEYID` clears what it sealed ([[Secrets at Rest]]). A
 move through a backup archive rather than the database does not need the key: the archive
 carries those secrets opened, and the restore seals them under the new machine's own. It
 still needs the pepper.
@@ -744,7 +744,7 @@ invisible locally.
 **MySQL and MariaDB: schema 6102 rebuilds every table.** The step converts every
 table to `utf8mb4` under `utf8mb4_general_ci`, InnoDB and `ROW_FORMAT=DYNAMIC`, so
 that a character outside the Basic Multilingual Plane - an emoji - is stored instead
-of refused; [MigratingDatabaseBackend.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md#mysql-and-mariadb)
+of refused; [Migrating the Database Backend](Migrating-the-Database-Backend#mysql-and-mariadb)
 says why each of the three. What it means for the upgrade:
 
 * **It takes as long as copying the database.** Each table is rebuilt, one after the
@@ -860,7 +860,7 @@ restart, and now changes nothing; and another object for the same item, read bef
 the `Save()`, used to show the new value, and now keeps the value it read - read the
 item again from its collection after the save. The Control Panel already reads,
 changes and saves each item in turn, and is not affected. The reason is in
-[ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md) ("A COM change to an item of a shared
+[[Architecture]] ("A COM change to an item of a shared
 collection is written onto a copy"): the old behaviour wrote the fields of the very
 object the server's sessions were reading.
 

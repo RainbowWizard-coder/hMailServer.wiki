@@ -100,7 +100,7 @@ What is where
 | DKIM signing keys | **files on disk** — `hm_domains` stores *paths* (`domaindkimprivatekeyfile`); keys the DKIM key rotation generates are in `<DataDirectory>\DKIM` | replicate the files to the same paths — the `DKIM` folder with the rest of the data directory |
 | DKIM key rotation state | the database (`hm_dkimrotations`) | sharing the database |
 | Route / external-fetch / per-domain-relay passwords | the database, **DPAPI-protected** | **they do not travel — see below** |
-| An account's second factor, and the `[Settings]` secrets (`SRSSecret`, `BATVSecret`, `OAuth2HmacSecret`, the metrics listener's credentials and the rest) | the database, **sealed under the installation's stored-secrets key** from schema 6103 ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)), a key that is not the machine's | sharing the database - **once the standby holds the key**: `hMailServer.exe --export-stored-secrets-key FILE` on the primary, `--import-stored-secrets-key FILE` on the standby (setup step 5). Without it every second factor refuses every code on the standby, and those settings read as not set |
+| An account's second factor, and the `[Settings]` secrets (`SRSSecret`, `BATVSecret`, `OAuth2HmacSecret`, the metrics listener's credentials and the rest) | the database, **sealed under the installation's stored-secrets key** from schema 6103 ([[Secrets at Rest]]), a key that is not the machine's | sharing the database - **once the standby holds the key**: `hMailServer.exe --export-stored-secrets-key FILE` on the primary, `--import-stored-secrets-key FILE` on the standby (setup step 5). Without it every second factor refuses every code on the standby, and those settings read as not set |
 
 Two rows in that table do more work than the rest:
 
@@ -179,7 +179,7 @@ standby whose paths differ from the primary's rows serves no TLS the moment it
 matters most.
 
 **A rotated DKIM key is a file the standby must have before the switch.** The
-key rotation ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DkimKeyRotation.md)) writes each new key into
+key rotation ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/DkimKeyRotation.md)) writes each new key into
 `<DataDirectory>\DKIM` and records its path in the shared database. A node whose
 copy of that folder has not caught up reports the next key as unreadable and does
 not switch to it; a standby promoted with an out-of-date copy signs with a key file

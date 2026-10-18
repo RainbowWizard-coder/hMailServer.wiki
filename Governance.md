@@ -74,7 +74,7 @@ Robot Ltd, and Zain Ul Abidin is independent of it (the owner's statement of
 the company, which was wrong). Until September 2026 this document named
 Christopher Holloway as the project's only maintainer.
 That is stated plainly here for the same reason the project's size is stated in
-[SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md): people relying on a mail server are
+[[Security Policy]]: people relying on a mail server are
 entitled to know how much of it rests on how few people, and on which
 organisation. The [Continuity](#continuity) section below says what is and is
 not currently true about that.
@@ -94,7 +94,7 @@ The maintainers are accountable for the project. In practice this means:
 
 - **Accepting changes.** Reviewing and merging merge requests (pull requests,
   on GitHub), and deciding what does and does not belong in the fork.
-- **Releasing.** Producing releases according to [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md),
+- **Releasing.** Producing releases according to [[Release Process]],
   including running the full regression suite against the exact binary being
   shipped, and signing every release asset.
 - **Security response.** Receiving private vulnerability reports, triaging
@@ -138,14 +138,14 @@ more than GitLab's Developer role gives, or a decision not yet made:
    tagged commit on `master` - run as the tagged commit has them, so they stop
    a mistake and a tag pushed without his key, not a hostile commit; the Azure
    federated credential made for one tag at a time holds the installer's
-   Authenticode signature alone ([RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), "The release on
+   Authenticode signature alone ([[Release Process]], "The release on
    GitLab"). Whoever is given the Maintainer role can therefore sign a release
    the servers accept. A release also needs a machine set up to run
-   [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md) steps 4 to 11 — the regression suite, the fuzz runs
+   [[Release Process]] steps 4 to 11 — the regression suite, the fuzz runs
    and the installer build.
 2. **Security response** needs to see every report. Reports arrive as
    confidential issues on GitLab, opened directly or by mail to the Service
-   Desk address ([SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md)), and GitLab shows a confidential
+   Desk address ([[Security Policy]]), and GitLab shows a confidential
    issue only to its author, its assignees and the project's members with the
    Planner role or above. Zain Ul Abidin was a member of the GitLab project
    from 24 September 2026 (`zainulabidin1990`), a Developer from 26 September
@@ -172,7 +172,7 @@ more than GitLab's Developer role gives, or a decision not yet made:
 ### Contributor
 
 Anyone who opens a merge request (a pull request, on GitHub). Contributors are expected to follow
-[CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md): keep changes focused, keep the
+[[Contributing]]: keep changes focused, keep the
 regression suite green, add or update regression tests for behaviour changes,
 use parameterised SQL exclusively, and accept that contributions are licensed
 under the AGPLv3.
@@ -205,7 +205,7 @@ whoever decides, a change lands on `master` through the owner, the one member
 with the Maintainer role (note 3 under [Maintainers](#maintainers)), and, from
 the first batch it lands, through a merge request: the owner's own work as a
 `batch*` branch that `build/land-via-mr.py` lands
-([CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md), "Merge requests").
+([[Contributing]], "Merge requests").
 
 **Review.** From the first change after 6.3.4, every change lands on `master`
 through a merge request, which Christopher Holloway, the owner, merges - by
@@ -319,7 +319,7 @@ Compatibility with existing hMailServer deployments is a standing constraint,
 not a preference — an upgrade must preserve configuration and mail.
 
 **Security.** Security decisions are made under the disclosure timetable in
-[SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md), not by consensus. They are the
+[[Security Policy]], not by consensus. They are the
 maintainers' to make, and either maintainer may decide alone when waiting for
 the other would miss that timetable. Only Christopher Holloway sees a report
 and can publish an advisory (the second note under

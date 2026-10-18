@@ -119,7 +119,7 @@ anything, and there is no function that enumerates them.
 |---|---|
 | `hm_sslcertificates.sslcertificatefile`, `.sslprivatekeyfile` | Certificate and key files |
 | `hm_domains.domaindkimprivatekeyfile`, `.domaindkimsecondaryprivatekeyfile` | DKIM signing keys - by default, those the key rotation generated live under the data directory's `DKIM` folder |
-| `hm_dkimrotations.dkrcurrentkeyfile`, `.dkrnextkeyfile`, `.dkrretiringkeyfile`, `.dkrretiredkeyfile` | The DKIM key rotation's copy of the same paths ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DkimKeyRotation.md)). The rotation follows the domain's own columns at its next pass, so correct those; a retiring key's path is only used to delete it, and a stale one deletes nothing, because the file must be inside the current `DKIM` folder |
+| `hm_dkimrotations.dkrcurrentkeyfile`, `.dkrnextkeyfile`, `.dkrretiringkeyfile`, `.dkrretiredkeyfile` | The DKIM key rotation's copy of the same paths ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/DkimKeyRotation.md)). The rotation follows the domain's own columns at its next pass, so correct those; a retiring key's path is only used to delete it, and a stale one deletes nothing, because the file must be inside the current `DKIM` folder |
 | `hm_tcpipports.portclientcertificatecafile` | The CA bundle for inbound client certificates |
 | `hm_settings` row `backupdestination` | Where backups are written |
 | `hm_settings` rows `avclamwinexec`, `avclamwindb` | ClamWin's scanner and database |
@@ -276,7 +276,7 @@ under the old root:
   and applies it - except the listeners' certificate paths and the ACME
   certificate directory, which are bound when the servers start and wait for a
   reinitialise (**Apply now**, or `POST /api/v1/server/reinitialize`;
-  [SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SettingsApply.md) lists them). Until then the server runs on
+  [SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SettingsApply.md) lists them). Until then the server runs on
   those old paths, which still resolve because step 3 copied the tree rather than
   moving it. Do not make the old tree unreachable (step 12) until that
   reinitialise has picked up the new paths.

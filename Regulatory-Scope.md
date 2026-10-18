@@ -249,13 +249,13 @@ changed:
 * **The Windows installer Authenticode-signed since 6.3.1** (11 September 2026),
   with Azure Artifact Signing against a certificate profile issued to Progressive
   Robot Ltd, by the `authenticode` job of the same workflow
-  ([RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), *Authenticode*). Cosign and Authenticode are
+  ([[Release Process]], *Authenticode*). Cosign and Authenticode are
   complementary rather than alternatives — SmartScreen and the UAC prompt read
   Authenticode and know nothing about Sigstore. The Linux packages carry no
   Authenticode, and the releases before 6.3.1 stay unsigned because a published
   release is immutable.
 * A documented security policy and private disclosure route
-  ([Security Policy](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md)), plus a machine-readable `security.txt`
+  ([[Security Policy]]), plus a machine-readable `security.txt`
   (RFC 9116) served at `/.well-known/security.txt` by the web services listener.
   The same listener serves the other well-known paths this server answers:
   `/.well-known/acme-challenge/`, `/.well-known/mta-sts.txt`,

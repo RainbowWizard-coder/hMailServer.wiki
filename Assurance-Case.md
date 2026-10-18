@@ -30,7 +30,7 @@ for 6.3.5 and for each later release the jobs make.
 Likewise the CodeQL, Dependabot and dependency-review checks cited below ran on
 GitHub and do not run on GitLab. Since 25 September 2026 GitLab CI has
 replacements, not yet blocking - cppcheck, clang-tidy and Semgrep for CodeQL,
-Trivy with OSV for the dependency checks - and [SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md) says
+Trivy with OSV for the dependency checks - and [[Security Policy]] says
 what runs.
 
 Contents:
@@ -75,7 +75,7 @@ These are the properties the project claims and argues for below.
 | **C7** | A user can verify that the software they downloaded is the software the project published. |
 
 What is explicitly **not** claimed is listed in
-[Security Policy](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md) under *Out of scope*, and repeated in
+[[Security Policy]] under *Out of scope*, and repeated in
 [Residual risk](#8-residual-risk).
 
 ---
@@ -96,7 +96,7 @@ What is explicitly **not** claimed is listed in
 Administrators are **not** modelled as adversaries: an administrator can run
 event scripts and change configuration by design, so administrative access is
 equivalent to control of the service. This is stated in
-[Security Policy](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md) and is a deliberate boundary, not an
+[[Security Policy]] and is a deliberate boundary, not an
 oversight.
 
 ### Assets
@@ -185,7 +185,7 @@ flowchart TB
 through one interface — the COM API in `Server/COM/` — used by the Control
 Panel, the regression suite and external scripts alike. There is no second,
 lightly-tested management path to audit. This is the layering documented in
-[Architecture](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md).
+[[Architecture]].
 
 **Complete mediation.** Mail access is mediated per account below B3; the
 persistence layer is reached only through the business objects, not directly
@@ -226,7 +226,7 @@ release.
 ### Injection (CWE-89)
 
 SQL is **exclusively parameterised**, as a stated project rule in
-[Contributing](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md): *"Use parameterised SQL
+[[Contributing]]: *"Use parameterised SQL
 exclusively — never build SQL strings manually."* Message and header content
 therefore never becomes query structure. The rule is enforced at review, and
 the persistence layer offers parameterised interfaces as the path of least
@@ -526,4 +526,4 @@ This assurance case should be revisited whenever the threat model changes — a
 new listener, a new external integration, a new authentication mechanism — and
 at minimum reviewed against the codebase once a year. Corrections are welcome
 through the normal merge-request process described in
-[CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md).
+[[Contributing]].

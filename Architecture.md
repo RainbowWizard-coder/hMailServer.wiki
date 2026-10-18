@@ -11,8 +11,8 @@ change go" rather than "how does mail work", and it records the constraints that
 not obvious from reading any single file — the ones that have actually caused bugs
 here.
 
-Pair it with [Contributing](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md) for process and
-[Release Process](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md) for the release gates.
+Pair it with [[Contributing]] for process and
+[[Release Process]] for the release gates.
 
 The whole server on one page
 ----------------------------
@@ -710,7 +710,7 @@ value when the servers start subscribes and re-latches it
 the block. `docs/SettingsApply.md` has the marks, the inventory and the reasons.
 
 **A new server-wide setting goes in `hm_settings`, not in the file.** That is the
-rule from 15 September 2026, written in [CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md) and held by
+rule from 15 September 2026, written in [[Contributing]] and held by
 `build/check-ini-coverage.py` against the committed baseline
 `build/ini-settings-baseline.txt`: a key that appears in `[Settings]` and is not in
 the baseline fails the check. The existing 241 keep the shape they have - a getter in

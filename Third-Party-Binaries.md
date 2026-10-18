@@ -112,7 +112,7 @@ byte for byte as released, with its LICENSE and VERSION; the licence text is als
 `docs/Licenses/` and is installed by every Linux package as
 `/usr/share/hmailserver/licenses/QuickJS.txt` - the .deb, the .rpm and the PKGBUILD
 through the CMake install rule, the AppImage by its build script. It is the engine the event scripts run
-in on the Linux builds ([EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md)), built by CMake alone: the
+in on the Linux builds ([[Event Scripts]]), built by CMake alone: the
 release has no MSVC support, so it is in no Visual Studio project and not in
 `hMailServer.exe`. `quickjs-libc.c`, where QuickJS's `std` and `os` modules live, was
 left out of the tree. It came from its author's site,

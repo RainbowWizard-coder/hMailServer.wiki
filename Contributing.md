@@ -236,7 +236,7 @@ GitLab link.
 **Do not install a released hMailServer on the machine you build on.** The installer takes over the service
 path, the COM registration and the `InstallLocation` registry value, which is exactly the state a development
 checkout has to control. The regression bench runs the service from the repository's own build
-([hmailserver/docs/RegressionEnvironment.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md), step 1).
+([[Regression Test Environment]], step 1).
 
 **Line endings.** The tree checks out CRLF on purpose (`.gitattributes`: `* text=auto eol=crlf`), except the
 Linux packaging, `build/*.sh` and `hmctl`, which are LF. The database scripts are split on a blank line in
@@ -252,7 +252,7 @@ in the project's package registry on GitLab (the MariaDB client from `build-inpu
 source by `libraries\build-mariadb-connector-c.ps1`; the SQL Server Compact runtime from `build-inputs-1`, the
 same bytes GitHub served until 18 September 2026), and 7-Zip's console from 7-zip.org, and checks each against
 the SHA-256 in `hmailserver/docs/third-party-binaries.json`
-([ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md#where-the-build-gets-them)). The server, the
+([Third-Party Binaries](Third-Party-Binaries#where-the-build-gets-them)). The server, the
 tools, the Control Panel and the test assembly compile without them; a regression bench and the installer need
 them.
 
@@ -307,7 +307,7 @@ component has one correct command:
 | The Linux core | `cmake -S hmailserver/source/Server -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr`, then `cmake --build build/linux -j "$(nproc)"` | POSIX only. The configure line is the one the Linux workflow used before packaging |
 | Linux packages | In `build/linux`: `cpack -G DEB` and `cpack -G RPM`. The AppImage: `bash hmailserver/source/Server/platform/packaging/build-appimage.sh --build-dir build/linux` | |
 | The Linux translation-unit census | `bash build/linux-tu-census.sh -j "$(nproc)"` | Compiles every core source on its own; it must report no failures |
-| The fuzz harnesses | `.\fuzz\build-fuzz.ps1`, then `.\fuzz\run-fuzz.ps1 -Target mime_message_fuzzer -Minutes 5` | clang-cl with libFuzzer and AddressSanitizer. It writes only under `fuzz\` and is safe beside a running suite. Read [hmailserver/docs/Fuzzing.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md) before a long run |
+| The fuzz harnesses | `.\fuzz\build-fuzz.ps1`, then `.\fuzz\run-fuzz.ps1 -Target mime_message_fuzzer -Minutes 5` | clang-cl with libFuzzer and AddressSanitizer. It writes only under `fuzz\` and is safe beside a running suite. Read [[Fuzzing]] before a long run |
 
 The compiler runs with `/WX`: the server must build warning-free. The .NET projects set no
 `TreatWarningsAsErrors` of their own, so build them with `-warnaserror` as the table does. Their NuGet lock
@@ -323,7 +323,7 @@ suite's own zone, `Shared/SuiteDns.cs`). It creates and deletes domains, account
 **Never run it against a production installation**: it authenticates as `Administrator`, binds the live ports
 and wipes data.
 
-[hmailserver/docs/RegressionEnvironment.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegressionEnvironment.md) is how to build the
+[[Regression Test Environment]] is how to build the
 bench: the service running from the repository's Release build, SQL Server Compact 4.0 and the bench database,
 a short data folder (`C:\HMTest\Data`), one domain and the four standard ports, ClamAV's `clamd` on 3310 from
 `C:\clamav`, SpamAssassin as a Windows service named `SpamAssassinJAM`, and the `sc sdset` grant that lets an
@@ -361,7 +361,7 @@ What to know:
 * A second bench can take half of the suite by namespace (`run-tests.ps1 -Where` with a class pattern). The two
   halves together are one run.
 
-The release rule, in [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md): the full suite, zero failures and zero inconclusive, on the exact
+The release rule, in [[Release Process]]: the full suite, zero failures and zero inconclusive, on the exact
 binary that ships.
 
 ### The Linux suite
@@ -892,7 +892,7 @@ into a commit. Three things stand in the way, as GitLab's push protection is not
   what reads a batch's commits before `master` gets them.
 
 A finding that is a real secret is revoked where it was issued, and taken out of the commits before they are
-pushed; once pushed, assume it is known ([SECURITY.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SECURITY.md#secrets-and-credentials)). A finding that is
+pushed; once pushed, assume it is known ([Security Policy](Security-Policy#secrets-and-credentials)). A finding that is
 not a secret - a key made for a test and used for nothing else, an example key from a standard - is named in
 `.gitleaksignore` by the fingerprint the range scan prints (`<commit>:<file>:<rule>:<line>`), in a commit that
 says what it is; a staged finding has no commit yet, so commit it with `--no-verify` after reading it and add the
@@ -997,7 +997,7 @@ the COM interface or the release path, open an issue to discuss it before writin
 
 ## Governance, conduct and licence
 
-* [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md) says who decides what. Decisions are made by the maintainers, in the open, on
+* [[Governance]] says who decides what. Decisions are made by the maintainers, in the open, on
   the issue tracker, with a reason written down.
 * The [Code of Conduct](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CODE_OF_CONDUCT.md) is the Contributor Covenant 2.1. It applies on the GitLab project -
   issues, merge requests, code review, commit messages and the wiki - and names how to report a problem.
@@ -1013,7 +1013,7 @@ The layering is BO → Persistence → SQL, with Cache in front of the hot reads
 goes through the COM API in `Server/COM/` — that is the seam the Control Panel, the test suite and external
 scripts all use; the REST API in `Common/Util/RestApiServer.cpp` is the same administration over HTTP, and the
 Deck, the webmail, `hmctl` and the Linux suite use it. Networking is Boost.Asio, wrapped by
-`Server/Common/TCPIP/`. [ARCHITECTURE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ARCHITECTURE.md) has the full map.
+`Server/Common/TCPIP/`. [[Architecture]] has the full map.
 
 [[Architecture]] has this drawn out: a component diagram of the whole server, the
 life of a message from accept to delivery, the six thread pools and what each looks

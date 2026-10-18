@@ -99,7 +99,7 @@ each line below removes a round trip.
 | Fix released for a confirmed vulnerability | 90 days from the acknowledgement |
 
 This is a small project, not a staffed security team: it has two maintainers, and one of them currently receives
-private reports (see [GOVERNANCE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/GOVERNANCE.md#maintainers)). Those are the targets we hold ourselves to,
+private reports (see [Governance](Governance#maintainers)). Those are the targets we hold ourselves to,
 not a contractual commitment. If a deadline is going to slip, you will be told before it slips rather than after.
 
 A confirmed vulnerability is fixed the way any defect here is: with a regression test that fails against the
@@ -336,7 +336,7 @@ a pointer back here:
   TLS-configuration grades.
 - Vulnerabilities in a third-party dependency with no path from hMailServer to the affected code. Report those
   upstream; tell us as well if we ship a vulnerable version, and see
-  [ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md) for what we ship and where it came from.
+  [[Third-Party Binaries]] for what we ship and where it came from.
 
 ## What the project already does about each class
 

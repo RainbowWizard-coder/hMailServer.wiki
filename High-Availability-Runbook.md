@@ -346,7 +346,7 @@ while ($true) {
   second factor and the `[Settings]` secrets in the shared database are sealed
   under once the installation has one, and which must be the database's key on
   both nodes or every second factor refuses every code on B and SRS, BATV, HS256
-  tokens and `/metrics` stop working there ([SecretsAtRest.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecretsAtRest.md)).
+  tokens and `/metrics` stop working there ([[Secrets at Rest]]).
   It is made once, by an elevated step - `--create-stored-secrets-key`, or the
   installer on a new installation - never by a service's start, and the database
   records which key it is, so B can neither make one of its own beside A's nor
@@ -385,7 +385,7 @@ On 6.3.3, step 1 is a plain stop of A with `ShutdownDrainSeconds` set: A reports
    load balancer stops sending it anything. The sessions and deliveries in
    flight finish at their own pace; A's REST, metrics and web-services listeners
    stay up throughout (the Deck, the webmail, CalDAV and CardDAV keep answering;
-   see [Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window) for what a
+   see [Upgrading Guide](Upgrading-Guide#an-upgrade-without-a-window) for what a
    person sees), so you can watch: `GET /api/v1/server/drain` until `drained` is
    true. Nothing is cut, and nothing is accepted only to be cut, which is what a
    plain stop with `ShutdownDrainSeconds` used to do.
@@ -399,11 +399,11 @@ On 6.3.3, step 1 is a plain stop of A with `ShutdownDrainSeconds` set: A reports
    returns 200. If this is an upgrade and B's binaries are newer than the shared
    schema, B refuses to start (`HM5011`) unless its `hMailServer.ini` says
    `[Database] UpgradeOnStart=1`, in which case B applies the chain at its own
-   start - see [Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md#an-upgrade-without-a-window). Take the
+   start - see [Upgrading Guide](Upgrading-Guide#an-upgrade-without-a-window). Take the
    database backup before this step, not after. An upgrade to a version that
    seals stored secrets makes no stored-secrets key: sealing stays off until you
    make one on one node (`--create-stored-secrets-key`), export it and import it
-   on the other ([Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md)). A node that starts without the
+   on the other ([[Upgrading Guide]]). A node that starts without the
    database's key once there is one says so as `HM7495` at each start, seals
    nothing and makes no key of its own. **One node at a time:** start B
    and let it finish the chain before A's binaries are replaced and A is
