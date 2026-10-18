@@ -601,7 +601,7 @@ of the code found ([[Changes-Since-6210|Changes-Since-6210]] 4g has the list) an
 #### 18.4f Upgrading to 6.3.7
 
 6.3.7 (17 October 2026, build 46, schema 6108; the tag v6.3.7, `31d656c0c`) is **the first security
-release made while releases pause**, cut from `master` with the finished work `master` held then
+release since releases paused**, cut from `master` with the finished work `master` held then
 ([[Security Policy]], *While releases pause*). It fixes vulnerabilities in every earlier version:
 **upgrade every server running 6.3.6 or earlier** ([[Changes-Since-6210|Changes-Since-6210]] 4h has
 the list). It is signed with Sigstore at the group's path, as 6.3.6 was -
