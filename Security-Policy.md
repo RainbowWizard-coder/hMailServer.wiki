@@ -278,7 +278,7 @@ Two more things are needed besides:
 - the installer smoke test is run by hand between `release-sign` and `release-publish`.
 
 If the Azure side cannot sign, the pipeline cannot publish a release. This could happen if the identity
-validation has lapsed and cannot be renewed in time. The fallback is [Release Process](Release-Process#a-release-made-by-hand), as 6.3.4 was: its sums are signed with the tag's key, and it carries no
+validation has lapsed and cannot be renewed in time. The fallback is [a release made by hand](Release-Process#a-release-made-by-hand), as 6.3.4 was: its sums are signed with the tag's key, and it carries no
 Sigstore bundle. No server installs such a release by live update. Each installation is upgraded by hand.
 
 ### What must stay valid for a security release
