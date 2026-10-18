@@ -1,7 +1,7 @@
 Relocating an installation
 ==========================
 
-*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - steps 1, 4 and 9 - and the DKIM key rotation's paths in steps 1 and 9 are new in 6.3.4. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release.*
+*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - steps 1, 4 and 9 - and the DKIM key rotation's paths in steps 1 and 9 are new in 6.3.4. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it, as v6.3.6 left it ([RelocatingAnInstallation.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/RelocatingAnInstallation.md)): from 6.3.6 `UpdateTrustRootsFile` and `UpdateLogPublicKeyFile`, with the other three settings of the live update's trust, are read from the file alone, so the two paths move in step 4.*
 
 Moving a configured installation from one directory to another - `C:\Program
 Files (x86)\hMailServer` to `C:\Program Files\hMailServer`, or onto another
@@ -87,7 +87,8 @@ into the file is named in the error log as `HM5804` and put back at the next sta
 |---|---|
 | `ArchiveDir` | Archiving stops; existing archived copies are not found |
 | `AcmeCertificateDirectory` | ACME state and issued certificates |
-| `OAuth2PublicKeyFile`, `UpdateTrustRootsFile`, `UpdateLogPublicKeyFile` | Token validation and update verification refuse |
+| `OAuth2PublicKeyFile` | Token validation refuses |
+| `UpdateTrustRootsFile`, `UpdateLogPublicKeyFile` | Update verification refuses. From 6.3.6 these two, with the other three settings of the live update's trust, are read from the `[Settings]` section of the file alone and never from this store ([[The Update Feed]], "Where the trust is read from"): change them in the file, in step 4, and restart the service |
 | `RestApiCertificateFile` / `PrivateKeyFile`, `MetricsServerCertificateFile` / `PrivateKeyFile`, `WebServicesCertificateFile` / `PrivateKeyFile` | The listener starts without TLS, or does not start |
 
 On 6.3.3 and earlier, which come before the settings store (schema 6042, since 6.3.4), these are
@@ -170,9 +171,10 @@ reach the database or to let an administrator in without one: `[Directories]`,
 with the language list in `[GUILanguages]`. So are the sections the settings store
 has not taken over - `[LDAP]`, `[SendingLimits]` and `[SendingLimitsOverrides]`,
 none of which holds a path; a `[SettingsOverride]` section, if you have one, which
-is applied over the store at every start (a path in it moves here too); and one
-`[Settings]` key, `PasswordPepper`, which is kept out of the database on purpose
-and is not a path.
+is applied over the store at every start (a path in it moves here too); and six
+`[Settings]` keys kept out of the database on purpose: `PasswordPepper`, which is
+not a path, and from 6.3.6 the live update's trust, of which
+`UpdateTrustRootsFile` and `UpdateLogPublicKeyFile` are paths and move here too.
 
 The file is read from the directory the running `hMailServer.exe` sits in when
 one is there, and otherwise from the registry (`Common/Util/Utilities.cpp:102`),
