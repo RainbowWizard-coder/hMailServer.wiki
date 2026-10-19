@@ -7,11 +7,11 @@ hMailServer does not scan for viruses itself. It hands each message to an engine
 install — ClamAV, ClamWin, or any command-line scanner — and acts on the answer. Nothing
 here is enabled on a fresh install.
 
-Open **Spam & virus filtering → Anti-virus settings**:
+Open **Virus scanning → Anti-virus settings**:
 
-![The Anti-virus settings page, General tab, showing the action for an infected message, the sender and receiver notification switches, the maximum size to scan and the attachment-blocking switch](images/cp-antivirus-settings.png)
+![The Anti-virus settings page, General tab, showing the action for an infected message, the sender and recipient notification switches, the largest message to virus-scan and the attachment-blocking switch; the ClamWin, Custom scanner, ClamAV and Sandbox tabs beside it, and the "When a scanner cannot run" card below](images/cp-antivirus-settings.png)
 
-> **Read this first if you already have it configured.** **Spam & virus filtering → Virus
+> **Read this first if you already have it configured.** **Virus scanning → Virus
 > scanning overview** is a read-only page that answers one question the settings page
 > cannot: *will an infected message actually be caught here?* It exists because the
 > failure mode is a configuration that **looks enabled and is inert** — a scanner switched
@@ -290,11 +290,12 @@ clamd.
 ### 11.6 Blocked attachments
 
 Separate from virus scanning, older than it, and worth using regardless:
-**Spam & virus filtering → Blocked attachments** refuses files by extension. The master
+**Virus scanning → Blocked attachments** replaces an attachment whose file name matches one
+of its patterns with a short note saying so, before the message is delivered. The master
 switch is `AntiVirus.EnableAttachmentBlocking` on the anti-virus page, default **off**; the
 list itself is on its own page.
 
-![The Blocked attachments page, one wildcard pattern per row with a description](images/cp-blocked-attachments.png)
+![The Blocked attachments page, one file-name pattern per row with a description, under a warning that attachment blocking is switched off, so that none of the patterns is applied, and an Open Anti-virus settings button](images/cp-blocked-attachments.png)
 
 A sound starting list — no legitimate correspondent emails you an `.exe`:
 
@@ -338,7 +339,7 @@ mailbox and not in the quarantine - while the sandbox opens each file, and the a
   contract (a submit and a verdict), which you run or subscribe to; verdicts are remembered by
   the file's SHA-256, so a file seen before is not submitted again.
 - The held messages are on `GET /api/v1/sandbox/held` and the Control Deck's queue page, with
-  release and discard on the audit trail; the Control Panel's *External setup* page says
+  release and discard on the audit trail; the Control Panel's *Setup checklist* page says
   whether the configuration is complete.
 - It is **off** until you name a sandbox, and cannot be saved on while either address is empty.
 

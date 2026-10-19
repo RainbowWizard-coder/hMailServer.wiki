@@ -34,19 +34,19 @@
 ### 17.1 The essentials
 
 - **Never become an open relay.** hMailServer's shipped defaults are safe; the danger is a
-  careless IP range. Check **Access & abuse protection → IP ranges** and make sure no
+  careless IP range. Check **Sign-in & access → IP ranges** and make sure no
   external range is allowed to relay without authentication.
 
   ![The IP ranges page, listing each range with its priority, address bounds and permission checkboxes](images/cp-ip-ranges.png)
 
 - **Auto-ban** blocks an IP after repeated failed logins. On by default — leave it on.
-  Tune it under **Access & abuse protection → Auto-ban**.
+  Tune it under **Sign-in & access → Auto-ban**.
 
-  ![A 6.2.10-era capture of the page that then carried auto-ban: headed "SSL / TLS", subtitled "Protocol versions, cipher configuration and brute-force protection", with three tabs - Protocol versions, Ciphers and Auto-ban - and the Protocol versions tab open, showing ticked boxes for TLS 1.0 (legacy), TLS 1.1 (legacy), TLS 1.2 and TLS 1.3](images/cp-autoban-tls.png)
+  ![The Auto-ban page on its Auto-ban tab: the Banned now card, empty here ("No address is banned now.") with Lift ban, then the Auto-ban card with "Enable auto-ban" and "Failed sign-ins before an address is banned (0 = off)"; Countries and Compromised accounts are its other tabs](images/cp-autoban.png)
 
-  *Auto-ban was the third tab of the SSL/TLS page in that build. In 6.2.28 it is a page of
-  its own — **Access & abuse protection → Auto-ban** — with the four settings tabulated in
-  §17.5; the protocol-version half stayed behind on **TLS & certificates → SSL/TLS**.*
+  *Auto-ban was once the third tab of the SSL/TLS page; by 6.2.28 it was a page of its own,
+  now **Sign-in & access → Auto-ban**, with the four settings tabulated in §17.5, and the
+  protocol-version half is **Certificates & encryption → TLS versions & ciphers**.*
 
 - **Require TLS.** Disable plaintext logins on ports reachable from the internet — that is
   §9.5 of [[Encryption and Certificates]], plus the "Require TLS for auth" range option
@@ -136,7 +136,7 @@ the ports you name — for example a port 25 that only takes inbound mail from o
 
 #### Password storage
 
-Configure this under **Access & abuse protection → Authentication**, card **Password
+Configure this under **Sign-in & access → Authentication**, card **Password
 storage**.
 
 | Value | Scheme | Suitable for a new password? |
@@ -345,8 +345,8 @@ how the account was set, and applied at the next `/Register`.
 
 ### 17.4 Two-factor authentication for administrators
 
-There are two, and the Control Panel's **Access & abuse protection → Administrative
-access** page, **Two-factor** tab, carries both.
+There are two, and the Control Panel's **Sign-in & access → Administrative access** page,
+**Two-factor** tab, carries both.
 
 ```mermaid
 flowchart TD
@@ -371,10 +371,11 @@ flowchart TD
 - **Control-Panel-only (older, weaker).** A code the Control Panel itself asks for **after**
   the server has already accepted the password. It does nothing for the REST API or for
   scripts. Its secret is stored under `HKLM`, so turning it on or off needs the Control
-  Panel run **as administrator**; the link **Set up two-factor authentication…** on the
-  Connect screen sets this one up.
+  Panel run **as administrator**; the button **Set up Control-Panel-only two-factor
+  authentication…** on **Sign-in & access → Administrative access → Two-factor** sets this
+  one up (the sign-in card no longer carries a link).
 
-  ![The two-factor setup dialog, showing the QR code and the confirmation field](images/cp-totp-setup.png)
+  ![The "Set up Control-Panel-only two-factor authentication" dialog, showing the QR code, the setup key with a Copy button and the verification code box](images/cp-totp-setup.png)
 
 Scan the QR code with Microsoft Authenticator, Google Authenticator, Authy or 1Password and
 confirm with a code before you leave the dialog — the dialog rolls the enrolment back if you
@@ -426,7 +427,7 @@ stateDiagram-v2
 
 Counted per connecting IP address across every protocol that authenticates — SMTP AUTH,
 POP3, IMAP, ManageSieve and the REST API all feed the same counter. The four settings are
-on **Access & abuse protection → Auto-ban**:
+on **Sign-in & access → Auto-ban**:
 
 | Setting | Default | Trap |
 |---|---|---|
@@ -562,7 +563,7 @@ with nothing set nothing is judged by country.
 
 Forwarding a message keeps the original envelope sender, so the next hop checks SPF for a
 domain that never authorised this server, and the message fails. These are the two answers.
-Both are on **TLS & certificates → Transport security**.
+Both are on **Certificates & encryption → Transport security**.
 
 ```ini
 [Settings]
@@ -668,13 +669,13 @@ Related, on the same page:
 
 **Maintenance → Server limits & expert settings** collects the remaining controls.
 
-![The same page on a 6.2.10-era build, where it was titled "Advanced hardening" and subtitled "Lower-level hMailServer.INI Settings knobs that are not exposed on the other pages. The defaults are safe; change these only with a specific reason. Changes take effect after a service restart." Two cards are in view: Greylisting, with a ticked "Keep greylisting active during the record-expiration window" and a "Record expiration interval (minutes, default 240)" box reading 240; and Scanner timeouts, with SpamAssassin minimum 30, SpamAssassin maximum 90, ClamAV minimum 15 and ClamAV maximum 90. A status line at the foot names the hMailServer.ini being edited](images/cp-hardening.png)
+![The Server limits & expert settings page, subtitled "Server-wide ceilings, durability and abuse controls that belong to no single protocol or feature. The defaults are safe; change these only with a specific reason.", with a note that the settings are stored in the server's settings database and naming the hMailServer.ini that keeps the few a card says are kept there. Its first card, Timeouts and queue bounds, is in view: the message finalisation deadline 240 seconds, the DNS query timeout 10, the absolute lifetime of one client session 1800 and the wait for a free database connection 60](images/cp-hardening.png)
 
-*Renamed to **Server limits & expert settings** since this capture, and considerably
-longer: the cards for front-end proxies, received headers, message-store durability,
-sending limits, stored-secret protection and the service account are all below the two in
-view. The shape is the same — one INI key per row, and a service restart to apply them. Since
-6.3.4 each row is a stored setting rather than a line of the file, still under its INI name, and
+*Considerably longer than the one card in view: the cards for received headers, refused
+connections, message-store durability, sending limits, stored-secret protection and the
+service account are all below it, and the front-end proxies are a card of **Mail flow &
+delivery → Incoming relays**. Since 6.3.4 each row is a stored setting rather than a line of
+the file, still under its INI name, with a line under it saying when a save applies it, and
 the service-account card has buttons of its own (§17.3).*
 
 | Setting | Default | Why you might change it |

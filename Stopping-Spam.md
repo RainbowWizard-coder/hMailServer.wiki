@@ -13,9 +13,9 @@ Open **Spam & virus filtering → Anti-spam settings**:
 
 **SURBL servers** checks the links inside a message body against URL blocklists:
 
-![The SURBL servers page: one row per blocklist, each with a DNS host, a reject message, a score and an active checkbox](images/cp-surbl.png)
+![The SURBL servers page: one row per block list, with Active, DNS host, Expected result, Score and Refusal text columns; the seeded multi.surbl.org arrives inactive, so the pill beside the title reads "Active: 0 of 1"](images/cp-surbl.png)
 
-> **Start here instead if you only want the current state.** **Spam & virus filtering →
+> **Start here instead if you only want the current state.** **Spam filtering →
 > Spam filtering overview** is a read-only page that puts the whole configuration on one
 > screen — which checks are on, what each scores, what the thresholds then do, and which
 > checks are switched on but cannot run. It exists precisely because the answer to "what
@@ -83,7 +83,7 @@ Three things in that picture surprise people, and all three are deliberate:
 ### 10.2 How scoring works
 
 Each test that fails adds a **score**. Two thresholds decide the outcome, and both are on
-**Spam & virus filtering → Anti-spam settings → General**:
+**Spam filtering → Anti-spam settings → General**:
 
 | Threshold | Setting | Default | What it does | What "0" means |
 |---|---|---|---|---|
@@ -141,7 +141,7 @@ runtime; the phase filter simply skips the tests that belong to the other moment
 | # | Test | Phase | Switched on by | Default | Score setting | Default score | Cost per message |
 |---|---|---|---|---|---|---|---|
 | 1 | **Blocked senders** (`SpamTestSenderBlacklist`) | before body | a non-empty list on **Blocked senders** | list empty | per entry | **100** on a new entry | one walk of an in-memory list |
-| 2 | **DNS blacklists** (`SpamTestDNSBlackLists`) | before body | at least one *active* row on **DNS blacklists** | two rows seeded, both **inactive** | per list | **3** for both seeded rows | one DNS lookup per active list |
+| 2 | **DNS blacklists** (`SpamTestDNSBlackLists`) | before body | at least one *active* row on **DNS block lists (DNSBL)** | two rows seeded, both **inactive** | per list | **3** for both seeded rows | one DNS lookup per active list |
 | 3 | **HELO host** (`SpamTestHeloHost`) | before body | `AntiSpam.CheckHostInHelo` | **off** | `AntiSpam.CheckHostInHeloScore` | **2** | one A/AAAA lookup |
 | 4 | **PTR record** (`SpamTestPTR`) | before body | `AntiSpam.CheckPTR` | **off** | `AntiSpam.CheckPTRScore` | **1** | one PTR lookup plus one forward lookup |
 | 5 | **Sender MX** (`SpamTestMXRecords`) | before body | `AntiSpam.UseMXChecks` | **off** | `AntiSpam.UseMXChecksScore` | **2** | one or two MX lookups |
@@ -198,7 +198,7 @@ Greylisting is not a score. It is a temporary refusal of a *triplet* — sender 
 recipient address, connecting IP — that this server has not seen before. A real MTA
 queues the message and retries; most spam engines do not.
 
-Configure it under **Spam & virus filtering → Anti-spam settings → Greylisting**.
+Configure it under **Spam filtering → Anti-spam settings → Greylisting**.
 
 ```mermaid
 stateDiagram-v2
@@ -272,7 +272,7 @@ default** except the first:
   and MariaDB over the stored generated column `glipaddress2key`, on PostgreSQL through two
   partial indexes - and the lookup asks for it alone. A race of two connections presenting the
   same new triplet is answered as the triplet that is there, never let through for the refusal.
-- **The greylisting bypass list** (**Spam & virus filtering → Greylisting bypass list**,
+- **The greylisting bypass list** (**Spam filtering → Greylisting bypass list**,
   `/api/v1/greylisting-bypass`): a domain or a HELO suffix let past greylisting only when the
   message passes SPF, DKIM or DMARC **for that name** - at least one required, and a pass for
   some other identity counts for nothing. It is a privilege granted to named partners,
@@ -284,14 +284,14 @@ default** except the first:
 
 ### 10.5 DNS blacklists (DNSBL)
 
-**Spam & virus filtering → DNS blacklists** is the best effort-to-reward ratio on this
+**Spam filtering → DNS block lists (DNSBL)** is the best effort-to-reward ratio on this
 page. `zen.spamhaus.org` alone removes most spam.
 
-![The DNS blacklists page, listing zen.spamhaus.org and bl.spamcop.net with their expected results and scores](images/cp-dnsbl.png)
+![The DNS block lists (DNSBL) page, with its Active, DNS host, Expected result, Score and Refusal text columns - empty on the server this was captured on, "No block lists, so connecting addresses are not looked up in any.", with an Add the first entry… button; a fresh install has the two rows below, inactive](images/cp-dnsbl.png)
 
 Two rows are seeded by a fresh install and **both arrive inactive** — you must tick them:
 
-| DNS host | Expected result | Reject message | Score |
+| DNS host | Expected result | Refusal text | Score |
 |---|---|---|---|
 | `zen.spamhaus.org` | `127.0.0.2-8\|127.0.0.10-11` | Rejected by Spamhaus. | 3 |
 | `bl.spamcop.net` | `127.0.0.2` | Rejected by SpamCop. | 3 |
@@ -485,8 +485,8 @@ flowchart TD
 | `RejectMultiRcptNullSender` | A null sender (`MAIL FROM:<>`) naming a second recipient is refused `550 5.7.1`, and its `DATA` too: a delivery report has one recipient, so this is backscatter or a probe |
 | `BanMultiRcptNullSender`, `BanMultiRcptNullSenderHours` | Also ban the connecting address through the auto-ban, for 24 hours by default |
 
-And the **domain white and black list** (**Spam & virus filtering → Domain white and black
-list**, `/api/v1/domain-policy-list`), keyed by the **envelope domain or the HELO suffix**
+And the **domain white and black list** (**Spam filtering → Allowed and blocked domains**,
+`/api/v1/domain-policy-list`), keyed by the **envelope domain or the HELO suffix**
 rather than by IP address - for the correspondent whose sending hosts change every week. It
 is consulted at `MAIL FROM` for unauthenticated sessions of an IP range that runs the spam
 tests: **black** is `550 5.7.1 Mail from <name> is refused by this server's policy.` before
@@ -611,18 +611,18 @@ is **rounded**, not truncated: an engine answering 4.6 means something closer to
 
 ### 10.10 The three lists
 
-Three separate lists, for three different jobs. All three are under **Spam & virus
-filtering**.
+Three separate lists, for three different jobs. All three are under **Spam filtering**, in
+its **Lists** section.
 
 | Page | What it does | Matching | Where it is consulted |
 |---|---|---|---|
-| **White list** | Exempts a sender from *every* spam test | IP range plus an optional address wildcard; an empty address or `*` means any sender in the range | `SpamProtection::IsWhiteListed`, before the pipeline and again before greylisting |
+| **Spam exemptions** | Exempts a sender from *every* spam test | IP range plus an optional address wildcard; an empty address or `*` means any sender in the range | `SpamProtection::IsWhiteListed`, before the pipeline and again before greylisting |
 | **Blocked senders** | Scores an envelope sender | Full address: exact only, no wildcards. Domain: the domain itself or any subdomain at a label boundary. `@example.com` is accepted as a spelling of `example.com` | Test 1 of the pipeline |
-| **Greylisting white list** | Exempts an **IP** from greylisting only, still spam-scored | IP address | `GreyListing::GetAllowSend`, first thing |
+| **Greylisting exemptions** | Exempts an **IP** from greylisting only, still spam-scored | IP address | `GreyListing::GetAllowSend`, first thing |
 
-![The anti-spam white list, one row per exempt IP range and sender pattern](images/cp-spam-whitelist.png)
+![The Spam exemptions page, one row per exempt IP range and sender pattern, with Lower IP, Upper IP, Email address and Description columns - empty here](images/cp-spam-whitelist.png)
 
-![The greylisting white list, one row per exempt IP address](images/cp-greylisting-whitelist.png)
+![The Greylisting exemptions page, one row per exempt IP address, with IP address and Description columns - empty here, under a notice that greylisting is switched off and an Open Anti-spam settings button](images/cp-greylisting-whitelist.png)
 
 Three design notes taken straight from the code, because all three surprise people:
 
@@ -641,7 +641,7 @@ Three design notes taken straight from the code, because all three surprise peop
 conversation, there is one per-recipient list at **three levels**: each account's own
 **safe and blocked senders**, kept by the person in the webmail; a **domain's** allow and
 block list (the domain dialog's *Allow and block list* tab); and the **server's**
-(**Spam & virus filtering → Allow and block list**). They are read at local delivery, once
+(**Spam filtering → Allow and block list**). They are read at local delivery, once
 per recipient, after the spam tests, and **the nearest wins**: the account's list, then its
 domain's, then the server's - the reverse of Microsoft 365's order, because the person the
 message is addressed to is the one who can tell whether they wanted it. An administrator who
@@ -678,7 +678,7 @@ an account can also stop its own digest. An empty digest is never sent.
 delete threshold *does*. Without it, a message over the threshold is refused during the
 conversation and the sender is told. With it, a message over the threshold that was judged
 **after the body** is answered `250 Queued for delivery` and held for review on the
-**Spam & virus filtering → Quarantine** page.
+**Spam filtering → Quarantine** page.
 
 That is a different decision, not a tidier one:
 
@@ -798,7 +798,7 @@ There is no single right answer, but this is a defensible starting point for a s
 server, in the order you should turn things on:
 
 1. **Leave the thresholds at 5 and 20** and leave DMARC on. Watch for a fortnight.
-2. **Activate `zen.spamhaus.org`** on the DNS blacklists page. Score 3.
+2. **Activate `zen.spamhaus.org`** on the DNS block lists (DNSBL) page. Score 3.
 3. **Turn on SPF** (score 3) and **DKIM verification** (score 5). Neither refuses anything
    on its own at these scores; together with a DNSBL hit they reach 11, still under the
    delete threshold.

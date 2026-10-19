@@ -81,7 +81,7 @@ other servers, DNS, the virus and spam daemons, the database — is in [section 
 
 Ports are configured under **Connections & protocols → TCP/IP ports**.
 
-![The TCP/IP ports page: one row per listener, showing protocol, IP address, port number and connection security](images/cp-tcpip-ports.png)
+![The TCP/IP ports page: one row per listener, with Protocol, Address, Port, Connection security, AUTH, Listening and Certificate columns, Properties…, Delete selected and Restore defaults above the list, and the Add port form below it](images/cp-tcpip-ports.png)
 
 ## 3. Mail-protocol listeners
 
@@ -124,14 +124,14 @@ API, so they never change meaning between versions.
 | Dialog field | Column | Values |
 |---|---|---|
 | Protocol | `portprotocol` | 1 = SMTP, 3 = POP3, 5 = IMAP |
-| IP address | `portaddress1` / `portaddress2` | `0.0.0.0` (or `::`) means every address on the machine |
-| TCP port | `portnumber` | 1–65535 |
+| Bind address | `portaddress1` / `portaddress2` | `0.0.0.0` (or `::`) means every address on the machine |
+| Port | `portnumber` | 1–65535 |
 | Connection security | `portconnectionsecurity` | 0 = None, 1 = SSL/TLS (implicit), 2 = STARTTLS optional, 3 = STARTTLS required |
-| Certificate | `portsslcertificateid` | The SSL certificate row to present; 0 = none |
-| Client certificates | `portclientcertificatepolicy` | 0 = off, 1 = request, 2 = require |
+| TLS certificate | `portsslcertificateid` | The certificate to present, a row of the TLS certificates page; 0 = none |
+| Client certificate policy (mutual TLS) | `portclientcertificatepolicy` | 0 = off, 1 = request, 2 = require |
 | SMTP authentication *(6.3.6, schema 6108)* | `portsmtpauth` | 0 = On, 1 = Off, 2 = Honeypot, as COM `TCPIPPort.SMTPAuthentication` (hMailServer.idl, id 12) and REST `smtp_authentication`; only On on a POP3 or IMAP port |
 
-![The TCP/IP port dialog: protocol, IP address, port number, connection security and certificate](images/cp-tcpip-port-dialog.png)
+![The TCP/IP port dialog, titled "SMTP port 25": Protocol, Bind address, Port, Connection security, TLS certificate, SMTP authentication and Client certificate policy (mutual TLS)](images/cp-tcpip-port-dialog.png)
 
 ### 3.3 The four connection-security settings, on the wire
 
@@ -222,7 +222,8 @@ listener, *request* only logs.
 | `LogonTarpitSeconds` | `hMailServer.INI` | `0` | Delay added per failed logon on the same connection, multiplied by the failure count and capped. |
 
 `RequireTLSForAuth` is not a port setting at all — it lives on the **IP range**
-(**Access & abuse protection → IP ranges**, the *Require auth* tab), and it changes what SMTP
+(**Sign-in & access → IP ranges**, *Require TLS before authentication* among the range's
+permissions), and it changes what SMTP
 `EHLO`, IMAP `CAPABILITY`, POP3 `CAPA` and the ManageSieve capability response advertise to a
 client from that range. A
 range that requires TLS is offered no authentication mechanism at all on a cleartext
@@ -422,9 +423,9 @@ verified a client certificate; `PLAIN` appears only when plain-text authenticati
 **IMAP** — `* OK IMAPrev1`, or your welcome message.
 **POP3** — `+OK POP3`, or your welcome message.
 
-**Monitoring & troubleshooting → Server status** lists the listeners the service actually brought up, which is the fastest way to tell a firewall problem from a configuration one:
+The **Listening** column of **Connections & protocols → TCP/IP ports** shows which listeners the service actually brought up, and **Monitoring & troubleshooting → Server status** whether the servers are running and who is connected - the fastest way to tell a firewall problem from a configuration one:
 
-![The Server status page: which protocol servers are running, the sessions connected right now, and how long the server has been up](images/cp-server-status.png)
+![The Server status page: whether the servers are running, when they last started and how long they have run, and the SMTP, IMAP and POP3 sessions connected right now](images/cp-server-status.png)
 
 If the port is implicit TLS you will get no banner at all until you speak TLS:
 
@@ -448,8 +449,8 @@ your *outbound* firewall rules have to allow.
 | Smart host / SMTP relayer | `smtprelayerport`, default **25** | **Mail flow & delivery → Delivery of e-mail**, the *SMTP relayer (smart host)* card | Same symptom, one hop earlier. The relayer's own connection security and credentials are set beside the port. |
 | A route's target host | `routetargetsmtport` per route | **Mail flow & delivery → Routes** | Only the domains that route through it are affected. See [[Routes and Relays]]. |
 | DNS resolvers | **53** UDP and TCP | The machine's own resolvers, or the custom server list under **Connections & protocols → DNS resolver** | MX lookups fail, so *nothing* is delivered externally; DNSBL, SPF, DKIM, DMARC, MTA-STS and DANE all stop working at once. Custom server entries must be given port **0** — the Windows DNS client supplies port 53 itself and rejects an entry that specifies one. |
-| SpamAssassin `spamd` | `spamassassinport`, seeded **783** | **Spam & virus filtering → Anti-spam settings** | Messages are still delivered; the SpamAssassin test contributes no score. A slow `spamd` shows up as a long "Spam test: SpamAssassin" time in the log. |
-| ClamAV `clamd` | ClamAV host and port, with no seeded default | **Spam & virus filtering → Anti-virus settings** | Depends on `AVFailAction`: messages are either delivered unscanned or held. `clamd` is PINGed before it is trusted. |
+| SpamAssassin `spamd` | `spamassassinport`, seeded **783** | **Spam filtering → Anti-spam settings** | Messages are still delivered; the SpamAssassin test contributes no score. A slow `spamd` shows up as a long "Spam test: SpamAssassin" time in the log. |
+| ClamAV `clamd` | ClamAV host and port, with no seeded default | **Virus scanning → Anti-virus settings** | Depends on `AVFailAction`: messages are either delivered unscanned or held. `clamd` is PINGed before it is trusted. |
 | Database server | `[Database] Port`, default `0` = the provider's own default | The installer, or **hMailServer.INI** | The server marks the database unavailable and answers `451 4.3.2` rather than losing mail. See [[Migrating the Database Backend]]. Since 6.3.4 the connection to MySQL and MariaDB uses TLS whenever the database server offers it, SQL Server's providers encrypt the whole session, and PostgreSQL is unchanged when nothing is set - all on the same port; `[Database] TlsMode` (empty for `prefer`, `disable`, `require` or `verify-full`) and `TlsCaFile` choose otherwise on every backend that crosses a network ([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)). |
 | ACME directory | 443 | `AcmeDirectoryUrl` | Certificates are not issued or renewed. |
 | MTA-STS policy fetch (of *other* domains) | 443 | `MtaStsEnabled`, default `1` | Delivery to domains publishing an enforcing policy falls back to whatever DANE and your TLS settings allow. |
@@ -481,11 +482,11 @@ and TLS-RPT reports are sent as ordinary mail.
 |---|---|---|
 | No mail arrives; senders report timeouts; **nothing at all** in the SMTP log | Port 25 blocked upstream, or no listener bound | The listener never accepted a connection, so there is nothing to log. Check the firewall, then **Monitoring & troubleshooting → Server status** for the listener list |
 | One protocol dead, the rest fine | Bind failure on that port | Application log, error **HM4316** |
-| A TLS port refuses connections after a certificate change | Certificate row missing or unreadable | Application log, error **HM5113**; **TLS & certificates → SSL certificates** |
+| A TLS port refuses connections after a certificate change | Certificate row missing or unreadable | Application log, error **HM5113**; **Certificates & encryption → TLS certificates** |
 | Clients hang on connect and then time out | Implicit TLS set on a STARTTLS port (or the reverse) | The port's connection-security value |
 | Clients can read mail but not send | No submission port, or `AUTH` disabled on the port they use | `DisableAUTHList`; the port's protocol and security |
 | `530 Must issue STARTTLS first` | The port is *STARTTLS required* and the client has not upgraded | Correct — fix the client, or the range's `RequireTLSForAuth` |
-| `530 5.7.0 SMTP authentication is required` | The client is relaying without authenticating | **Access & abuse protection → IP ranges**, the four relay permissions |
+| `530 5.7.0 SMTP authentication is required` | The client is relaying without authenticating | **Sign-in & access → IP ranges**, the four delivery permissions |
 | Everything works from the LAN, nothing from outside | The listener is bound to a single internal address | The port's IP address; use `0.0.0.0` for every address |
 | MTA-STS or autoconfig URLs return nothing | `WebServicesHttpPort` and `WebServicesHttpsPort` are still `0` | The startup report in the application log names this exact case |
 | `/portal` unreachable from a user's browser | `RestApiBindAddress` is `127.0.0.1`, or no certificate is configured | The `RestApi: Listening on …` line at startup |

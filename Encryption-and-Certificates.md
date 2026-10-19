@@ -33,7 +33,7 @@ on.
 > about a self-signed certificate, so replacing it (§9.1) is still step one.
 > [[Secure Defaults]] is this wiki's copy of SecureDefaults.md.
 
-> **Start with the summary if the server is already running.** **TLS & certificates →
+> **Start with the summary if the server is already running.** **Certificates & encryption →
 > Transport encryption overview** is a read-only page that answers "is anything on this
 > server carrying a password in the clear, and will it still serve a valid certificate next
 > month". It exists because the interesting states only appear in the *combination* of
@@ -51,11 +51,13 @@ hMailServer has an **ACME v2** client built in (RFC 8555, `http-01` challenge). 
 a free certificate, installs it, assigns it to your TLS ports, renews it before expiry and
 reloads it — with no restart and no scheduled task.
 
-Open **TLS & certificates → Certificates (ACME)**:
+Open **Certificates & encryption → Automatic certificates (ACME)**:
 
-![The Automatic certificates page, showing the ACME enable switch, contact address, the comma-separated host name list, directory URL, challenge port, output folder and the key-reuse switch](images/cp-acme.png)
+![The Automatic certificates (ACME) page: "Issue and renew certificates automatically", then the contact email address, the comma-separated host names for the certificate, the ACME directory URL and the port for http-01 challenges - greyed until the switch is on; the output folder and the key-reuse switch follow below the fold](images/cp-acme.png)
 
-Or in `hMailServer.INI`:
+The page says "Stored in the server's settings database": since 6.3.4 these settings are kept
+there under their INI names, shown here as they would read in the file's `[Settings]` section
+([[Settings Overview]]):
 
 ```ini
 [Settings]
@@ -247,16 +249,17 @@ is in one hour. The certificate currently installed has not been changed.
 
 ### 9.2 The manual way
 
-If you have a certificate from another CA, go to **TLS & certificates → SSL certificates**,
-add it, then assign it to your TLS ports under **Connections & protocols → TCP/IP ports**.
+If you have a certificate from another CA, go to **Certificates & encryption → TLS
+certificates**, add it, then assign it to your TLS ports under **Connections & protocols →
+TCP/IP ports**.
 
-![The SSL certificates page, listing each certificate by name with the paths to its certificate and private key files](images/cp-ssl-certificates.png)
+![The TLS certificates page: Name, Certificate file, Private key file, Certificate status, Key status and Used by columns - empty here, with a Set up ACME button - and the Add certificate form below it, taking the certificate file (PEM), the private key file (PEM), a name and a key passphrase for an encrypted key](images/cp-ssl-certificates.png)
 
 - Both files are **PEM**. The certificate file must contain the leaf **and** the issuer
   chain — hMailServer loads it twice, once as the certificate and once as the chain, and
   reports each failure separately.
 - An **encrypted private key is supported**: give the certificate its passphrase in the
-  same dialog. Different certificates may have different passphrases, which is why there is
+  **Key passphrase** box beside the key file. Different certificates may have different passphrases, which is why there is
   no single global one.
 - A certificate is not checked for validity dates when it is *served*, only when it is
   *verified* — so an expired certificate loads without complaint and every client then
@@ -278,16 +281,17 @@ add it, then assign it to your TLS ports under **Connections & protocols → TCP
 
 ### 9.3 TLS versions, ciphers and key exchange
 
-**TLS & certificates → SSL/TLS** controls what is negotiable, for this server's own
-listeners **and** for the connections it makes when delivering.
+**Certificates & encryption → TLS versions & ciphers** controls what is negotiable, for this
+server's own listeners **and** for the connections it makes when delivering.
 
-![The SSL/TLS page on its Protocol versions tab, captured on a 6.2.10-era build: the heading "SSL / TLS", the subtitle "Protocol versions, cipher configuration and brute-force protection", three tabs - Protocol versions, Ciphers, Auto-ban - and four ticked checkboxes for TLS 1.0 (legacy), TLS 1.1 (legacy), TLS 1.2 and TLS 1.3](images/cp-autoban-tls.png)
+![The TLS versions & ciphers page on its Protocol versions tab: the subtitle "Which TLS versions and ciphers this server negotiates, for its own listeners and for the connections it makes when delivering", three tabs - Protocol versions, Ciphers & verification, Session resumption - and four ticked checkboxes for TLS 1.0 (legacy), TLS 1.1 (legacy), TLS 1.2 and TLS 1.3](images/cp-autoban-tls.png)
 
-*Two things about this 6.2.10-era capture. Its **Auto-ban** tab is now a page of its own
-under Access & abuse protection, so today this page carries **Protocol versions**,
-**Ciphers** and the **Session resumption** tab of the next section. And all four protocol
-versions are ticked in the shot because that build was configured that way; the shipped
-default is `SslVersions` 24 — TLS 1.2 and 1.3 only, as the table below says.*
+*Two things about this capture. Auto-ban, once the third tab of this page (then called
+SSL/TLS), is a page of its own under Sign-in & access, as the page's subtitle says, so this
+page carries **Protocol versions**, **Ciphers & verification** and the **Session resumption**
+tab of the next section. And all four protocol versions are ticked in the shot because the
+server it was captured on is configured that way; the shipped default is `SslVersions` 24 —
+TLS 1.2 and 1.3 only, as the table below says.*
 
 | Setting | Storage | Default | What it does |
 |---|---|---|---|
@@ -331,7 +335,7 @@ cipher, and HM5511 names the string.
 
 #### Session resumption
 
-Four settings, all on the SSL/TLS page's **Session resumption** tab. At their defaults the
+Four settings, all on the TLS versions & ciphers page's **Session resumption** tab. At their defaults the
 server makes **no OpenSSL call at all** for three of them, so resumption behaves exactly as
 stock OpenSSL does.
 
@@ -375,7 +379,7 @@ ordinary mail client out of the server.
 
 Nothing above changes a single connection until a listener is configured to use it.
 
-![The TCP/IP ports page, listing protocol, address, port, connection security and assigned certificate for each listener](images/cp-tcpip-ports.png)
+![The TCP/IP ports page, listing for each listener its protocol, address, port, connection security, whether it offers AUTH, whether it is listening, and its certificate](images/cp-tcpip-ports.png)
 
 | Connection security | Value | What it means | Typical ports |
 |---|---|---|---|
@@ -420,7 +424,7 @@ Two related controls live elsewhere and belong in the same decision:
 ### 9.6 Outbound transport security: MTA-STS, DANE and DNSSEC
 
 These protect mail you **send**, and all three are **on by default**. Configure them under
-**TLS & certificates → Transport security**.
+**Certificates & encryption → Transport security**, on its Encryption tab.
 
 ```ini
 [Settings]
@@ -430,7 +434,7 @@ DnssecValidationEnabled=1  ; validate DNSSEC for DANE
 DnssecTrustAnchors=        ; empty = the built-in IANA root anchors
 ```
 
-![The Transport security page, showing the DANE and DNSSEC card, MTA-STS, ARC sealing, DKIM timestamp settings, authentication-results headers and the reporting cards](images/cp-transport-security.png)
+![The Transport security page on its Encryption tab: the DANE & DNSSEC card - "Honour recipient DANE/TLSA records when sending", "Validate DNSSEC for DANE and SPF/DKIM/DMARC lookups" and the trust anchors - and MTA-STS below it; ARC sealing, the DKIM timestamp settings and the authentication-results headers are on the Signing tab, and the reporting cards on Reports](images/cp-transport-security.png)
 
 #### What MTA-STS actually does
 
