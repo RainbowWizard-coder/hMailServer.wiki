@@ -16,9 +16,9 @@ It does three jobs:
 | Let your users read mail | **IMAP** and **POP3** | Outlook, Thunderbird, Apple Mail and phones connect to fetch messages |
 | Let your users send mail | **SMTP submission** | Your users hand you messages and you deliver them onward |
 
-![The Control Panel's Dashboard page in dark theme. Five stat tiles across the top read Uptime 1m, Messages processed 1,176, In queue 0, Spam blocked 41, Viruses removed 1. Below them, two charts - Delivery throughput in messages per minute, and Active sessions - both currently flat and labelled "No delivery activity yet" and "No active sessions". A navigation tree runs down the left: Welcome, Dashboard, Status with Server status, Delivery queue and Live logs, then Domains, Rules and Settings. The status bar reads "Administrator @ localhost" and "hMailServer 6.2.10-B12"](images/cp-dashboard.png)
+![The Control Panel's Dashboard page on 6.3.7. A card at the top, marked Action needed, lists the first steps the Setup checklist still wants, with an Open Setup checklist button. Five stat tiles below it read Servers running for 24 min, Messages processed 8, In queue 0, Spam detected 0, Viruses removed 0; then the chart range - Live, 24 hours, 7 days, 30 days - and two charts, Delivery throughput (messages / minute) and Active sessions, the second reading "No active sessions". A navigation tree runs down the left: Dashboard, then the groups Set up this server, Accounts & domains, Mail flow & delivery and Connections & protocols. The foot reads "hMailServer 6.3.7-B46"](images/cp-dashboard.png)
 
-*What running it looks like: the Control Panel's Dashboard. Note the build stamp in the corner - this capture is from 6.2.10, so the left-hand navigation shows the old grouping. Today the same pages live under Monitoring & troubleshooting, Accounts & domains, Mail flow & delivery and the rest; [[Control Panel Pages]] lists the current set. The tiles and charts are unchanged in shape.*
+*What running it looks like: the Control Panel's Dashboard, captured on 6.3.7; [[Control Panel Pages]] lists the pages.*
 
 ### Where hMailServer sits
 

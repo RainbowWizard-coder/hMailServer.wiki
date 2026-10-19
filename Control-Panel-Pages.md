@@ -1,10 +1,9 @@
 # Control Panel Pages
 
-> **The screenshots on this page predate the redesign of 15 September 2026, which is in 6.3.4 (27 September 2026, schema 6104).** The redesign changed how every page is *drawn* — one page header, one card
+> **The screenshots on this page were captured from 6.3.7, in the default light theme, over the sample domain `example.test`, and the text beside each says what it shows.** The redesign of 15 September 2026, which is in 6.3.4 (27 September 2026, schema 6104), changed how every page is *drawn* — one page header, one card
 > style, one field row, one dialog frame — and changed nothing about what the pages are, what they are
-> called or where they sit. Every page name, key, group and automation id below is still correct after
-> it, which is why this page was not rewritten around it; see [[The Control Panel]] section 5.3 for the
-> shell, and `hmailserver/docs/ControlPanelDesign.md` in the repository for the components themselves. 6.3.5 (29 September 2026, schema 6105), 6.3.6 (6 October 2026, schema 6108) and 6.3.7, the latest release (17 October 2026, schema 6108), are not yet reflected here.
+> called or where they sit; see [[The Control Panel]] section 5.3 for the
+> shell, and `hmailserver/docs/ControlPanelDesign.md` in the repository for the components themselves. The tree and the table of every page below are 6.3.4's: some groups and pages have been renamed since, as the screenshots show, and the old names are search aliases of the pages. 6.3.5 (29 September 2026, schema 6105), 6.3.6 (6 October 2026, schema 6108) and 6.3.7, the latest release (17 October 2026, schema 6108), are not yet reflected in them.
 >
 > This page began as a chapter of the 6.2.10 manual and has been corrected against the 6.2.28 source. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right.
 
@@ -146,17 +145,18 @@ stops them becoming a second place to change the same value.
 
 ### The collection editors
 
-Eight pages are the same editor pointed at a different COM collection: an inline "add"
-row, an editable grid, and Delete.
+Eight pages are the same editor pointed at a different COM collection: a list with
+**Add…**, **Edit…** and **Delete** above it (Server messages has **Edit…** alone), each entry
+added or changed in a small dialog.
 
 | Page | COM collection | Columns | Default worth knowing |
 |---|---|---|---|
-| SURBL servers | `AntiSpam.SURBLServers` | Active, DNS host, Reject message, Score | Score **5** |
-| DNS blacklists | `AntiSpam.DNSBlackLists` | Active, DNS host, Expected result, Reject message, Score | Score **5** |
-| White list | `AntiSpam.WhiteListAddresses` | Lower IP, Upper IP, E-mail address, Description | — |
+| SURBL servers | `AntiSpam.SURBLServers` | Active, DNS host, Expected result, Score, Refusal text | Score **5** |
+| DNS block lists (DNSBL) | `AntiSpam.DNSBlackLists` | Active, DNS host, Expected result, Score, Refusal text | Score **5** |
+| Spam exemptions | `AntiSpam.WhiteListAddresses` | Lower IP, Upper IP, Email address, Description | — |
 | Blocked senders | `AntiSpam.BlockedSenders` | Address or domain, Score, Description | Score **100** — above the delete threshold, so the message is refused during the SMTP conversation |
-| Greylisting white list | `AntiSpam.GreyListingWhiteAddresses` | IP address, Description | — |
-| Blocked attachments | `AntiVirus.BlockedAttachments` | Wildcard, Description | `*.exe`; inert unless attachment blocking is on |
+| Greylisting exemptions | `AntiSpam.GreyListingWhiteAddresses` | IP address, Description | — |
+| Blocked attachments | `AntiVirus.BlockedAttachments` | File-name pattern, Description | `*.exe`; inert unless attachment blocking is on |
 | Groups | `Settings.Groups` | Group name, plus a **Members…** button | — |
 | Server messages | `Settings.ServerMessages` | Name, Text | a fixed set — you may edit the text, not the list |
 
@@ -166,40 +166,40 @@ stops a correspondent who keeps using one address and stops nothing that rotates
 
 ### Pages not pictured above
 
-The remaining pages are shown here for completeness. The screenshots were captured from a
-6.2.10 build: the sidebar they show is the older tree, and the page pictured as "Advanced
-and scripting" is now titled "Advanced". Today's tree is the one in
-[[Control Panel Reference]], section 5.
+The remaining pages are shown here for completeness. The screenshots were captured from
+6.3.7, in the light theme at 1280×800, with the sidebar as it is today;
+[[Control Panel Reference]], section 5, lists the tree.
 
-**Connections & protocols → Protocols** — five tabs (Services, SMTP, IMAP, POP3,
-Timeouts) enabling or disabling the three protocol servers and tuning their behaviour:
+**Connections & protocols → Protocols** — six tabs (Services, SMTP, IMAP, POP3,
+ManageSieve, Timeouts) enabling or disabling the three protocol servers and tuning their behaviour:
 
-![The Protocols page with its Services tab showing SMTP, IMAP and POP3 switches](images/cp-protocols.png)
+![The Protocols page on its Services tab: SMTP server, IMAP server and POP3 server, each ticked, under a note that ManageSieve is switched on by its port on the ManageSieve tab](images/cp-protocols.png)
 
-*6.2.10. Since then the IMAP tab has gained search limits, a change-history size and a "Recalculate folder UID counters" repair button, the POP3 tab a minimum login interval, and the Timeouts tab all eight of the protocol timeouts.*
+*The IMAP tab also holds search limits, a change-history size and a "Recalculate folder UID counters" repair button, the POP3 tab a minimum login interval, and the Timeouts tab the eight protocol timeouts.*
 
-**Maintenance → Performance** — four tabs (Threads, Cache, Indexing, Database):
+**Maintenance → Performance** — five tabs (Threads, Cache, Indexing, Message store, Database):
 
-![The Performance page showing thread and cache tuning](images/cp-performance.png)
+![The Performance page on its Threads tab: Maximum delivery threads, Maximum asynchronous task threads, TCP/IP threads, Maximum parallel external POP3 fetch threads, and "Worker thread priority (stored, but the server does not use it)"](images/cp-performance.png)
 
-*6.2.10. The Cache tab now also shows a live hit-rate and memory read-out, and the Indexing tab the full-text index with "Index now" and "Discard and rebuild" buttons.*
+*The Cache tab also shows a live hit-rate and memory read-out, and the Indexing tab the full-text index with "Index now" and "Discard and rebuild" buttons. "Worker thread priority" is stored but, as its label says, not used by the server.*
 
-**Maintenance → Advanced** — default domain, mirroring and archiving, disk-space limits,
-the scripting engine:
+**Maintenance → Advanced** — three tabs: General (the default domain, the IPv6 preference,
+the wiki the help pane's link points at, the administrator UI language), Copies of mail
+(mirroring, archiving and the disk-space limits) and Scripting (the scripting engine):
 
-![The Advanced page, captioned "Advanced and scripting" in this build](images/cp-advanced-scripting.png)
+![The Advanced page on its General tab: "Default domain (for sign-ins without a domain)", "Prefer IPv6 when delivering", the wiki the "Open on the wiki" link points at, and "Administrator UI language (third-party COM tools only)"](images/cp-advanced-scripting.png)
 
-*6.2.10, when the page was called "Advanced & scripting". It is now "Advanced", the old name survives as a search alias, and the scripting card names Event scripts as the place the script itself is edited.*
+*"Advanced & scripting", the page's old name, survives as a search alias. The administrator password is on Sign-in & access → Administrative access, as the General card's first line says, and the Scripting tab names Event scripts as the place the script itself is edited.*
 
 **Mail flow & delivery → Server messages** — the text of bounces and system messages:
 
-![The Server messages page: a list of named message templates and the text of the selected one](images/cp-server-messages.png)
+![The Server messages page: the 23 named templates in Name and Text columns, with Edit… above the list to open the selected one](images/cp-server-messages.png)
 
 **Accounts & domains → Groups** — account groups, used for public-folder permissions:
 
-![The Groups page listing security groups](images/cp-groups.png)
+![The Groups page listing security groups, with Members…, Edit…, Delete and Add… above the list](images/cp-groups.png)
 
-*6.2.10, before the group member editor existed — at that point a group granted folder rights to nobody. Today each group has a **Members…** button.*
+*A group's permissions cover exactly the accounts on its member list; **Members…** edits that list for the selected group.*
 
 **Mail flow & delivery → Server sendout** — send a message to every account, for
 maintenance notices:
@@ -208,71 +208,76 @@ maintenance notices:
 
 **About** — version, licence and build information:
 
-![The About page showing the Control Panel version, the connected server version and the licence](images/cp-about.png)
+![The About page: a Get help card with the forum, the issue tracker and the source code and a Copy version details button, then the version table - Control Panel, Server, Connected to, Database, .NET, Windows and Licence](images/cp-about.png)
 
-*6.2.10. Today the page reports the .NET runtime version alongside the Control Panel's, and names the connected server as "hMailServer {version} @ {host}".*
+*Copy version details puts the version table on the clipboard, which is what to paste into a question on the forum or an issue.*
 
 ### The dialogs
 
 Several pages open a modal dialog rather than editing in place. These are the ones worth
 recognising.
 
-**Domain properties** — opened with **Properties** on the Domains page. Seven tabs in 6.3.3:
-General, Names, Limits, Signature, Relay, Out of office, DKIM. Fourteen since 6.3.4: General, Names, Limits, Signature, Relay, Out of office, **Tagging
+**Domain properties** — opened with the pencil button on the domain's row of the Domains page
+("Edit domain …"), or by double-clicking the row. Seven tabs in 6.3.3:
+General, Names, Limits, Signature, Relay, Out of office, DKIM. Fourteen in 6.3.4: General, Names, Limits, Signature, Relay, Out of office, **Tagging
 and disclaimer**, **Impersonation protection**, DKIM, **Allow and block list**, **Quarantine
-digest**, **Reports received**, **Restricted delivery** and **Levels**.
+digest**, **Reports received**, **Restricted delivery** and **Levels**. Seventeen in 6.3.7, on a
+strip that scrolls: **Country blocking**, **OpenPGP** and **Webhooks** come before Levels.
 
-![The Domain dialog, General tab: Domain enabled, Postmaster address, and an Active Directory domain box with a Browse button](images/cp-domain-dialog.png)
+![The Domain dialog, General tab: Domain enabled, the Domain name (changing it renames the domain), Postmaster address, and an Active Directory domain box with a Browse… button](images/cp-domain-dialog.png)
 
-*6.2.10, with five tabs. Relay (a per-domain smart host) and Out of office were added later, and the Limits tab now also carries a message-retention policy for the domain's mailboxes.*
+*The Limits tab also carries a message-retention policy for the domain's mailboxes.*
 
 **Domain → DKIM** — generate a key pair, choose the selector, canonicalisation and
 signing algorithm.
 
-![The DKIM tab before signing is enabled: Enable DKIM signing and Sign aliases too unticked, a selector of "dkim", an empty private key file with Browse and Generate key pair buttons, and Relaxed/Relaxed canonicalisation with SHA256](images/cp-domain-dkim.png)
+![The DKIM tab before signing is enabled: Enable DKIM signing and Sign aliases too unticked, an empty selector (Generate key pair… fills in "dkim" when it is empty), an empty private key file with Browse… and Generate key pair… buttons, Relaxed/Relaxed canonicalisation with SHA256, and the Key rotation section beginning below](images/cp-domain-dkim.png)
 
 Once a key exists the tab prints the exact TXT record to publish, with a **Copy DNS
 value** button:
 
-![The same tab with signing enabled, a private key file filled in, and the "Publish this DNS TXT record at your DNS provider" block showing host dkim._domainkey.example.com, type TXT and the v=DKIM1 value](images/cp-domain-dkim-record.png)
+![The same tab with signing enabled, the selector "dkim", a private key file filled in, and the "Publish this DNS TXT record at your DNS provider, then enable DKIM" block showing host dkim._domainkey.example.test, type TXT and the v=DKIM1 value, with the Copy DNS value button below it](images/cp-domain-dkim-record.png)
 
-*The same record, checked against live DNS, is on **Monitoring & troubleshooting → DNS records**, alongside SPF, DMARC, MTA-STS and TLS-RPT.*
+*Generate key pair… first asks where to save the private key. The same record, checked against live DNS, is on **Set up this server → DNS records**, alongside SPF, DMARC, MTA-STS and TLS-RPT.*
 
-**Account properties** — opened with **Edit** on the Domains page, or by double-clicking
-an account. Twelve tabs in 6.3.3: General, Forwarding, Auto-reply, Spam, Signature, Sieve,
-External, App passwords, Two-factor, Rules, Folders, Directory. Fifteen since 6.3.4:
+**Account properties** — opened with the pencil button on the account's row of the Domains
+page ("Edit account …"), or by double-clicking the row. Twelve tabs in 6.3.3: General, Forwarding, Auto-reply, Spam, Signature, Sieve,
+External, App passwords, Two-factor, Rules, Folders, Directory. Fifteen in 6.3.4:
 **Recovery** after Two-factor, the Active Directory tab renamed
 **Windows directory**, and **Directory entry** (the organisation directory's title,
 department, phones and photo) and **Levels** at the end; General gains restricted delivery
-and a read-only line saying whether the person turned zero-access encryption on. An account's
-**kind** (a person, a meeting room or equipment) and its **encryption at rest** are not in the
+and a read-only line saying whether the person turned zero-access encryption on. Sixteen in
+6.3.7, on a strip that scrolls: **Identity**, before Levels, holds the account's **kind** (a
+person, a room or a piece of equipment), its external ID and whether its OpenPGP keys are
+published. A room's booking policy and the account's **encryption at rest** are not in the
 dialog: they are set on the Control Deck and over REST ([[Rooms and Equipment]],
 [[Message Storage]]).
 
-![The Account dialog, General tab: Account enabled, Administration level, Quota, first and last name, a New password box with a "Generate strong password" button, and Last logon](images/cp-account-dialog.png)
+![The Account dialog, General tab: Account enabled, the Address with a Move or rename… button, Administration level, "Quota (MB; 0 = no limit)", "Delete messages older than", Restricted delivery and the first name; the last name, the New password box with "Generate strong password", and Last sign-in follow below the fold](images/cp-account-dialog.png)
 
-*6.2.10, with seven tabs. General has since gained a per-account message-retention box and a password-strength meter, and the Spam, App passwords, Two-factor, Folders and Directory tabs are all new.*
+*General also carries a password-strength meter with the password box.*
 
 ![The Forwarding tab: Forward incoming mail, a Forward to address, Keep original message, and Do not forward messages flagged as spam](images/cp-account-forwarding.png)
 
-![The Auto-reply tab: Send automatic reply, reply subject and message, an expiry date, and Do not reply to messages flagged as spam](images/cp-account-autoreply.png)
+![The Auto-reply tab: Send automatic reply (vacation message), the reply subject and message, a Start date, "Stop sending replies after a date" with its Expiry date, Do not reply to messages flagged as spam, and "Answer the same sender again after (days; 0 = once per absence)" - the fields greyed until the first box is ticked](images/cp-account-autoreply.png)
 
-![The Sieve tab: an explanation that the script runs during local delivery and supports keep, fileinto, discard and redirect, above an empty script box](images/cp-account-sieve.png)
+![The Sieve tab: an empty "Sieve filter script" box, with the explanation below it that the script runs during local delivery and supports keep, fileinto, discard and redirect](images/cp-account-sieve.png)
 
-*The Sieve tab holds the account's **active** script. Several named scripts per account are managed over ManageSieve, which is switched on under API & monitoring.*
+*The Sieve tab holds the account's **active** script. Several named scripts per account are managed over ManageSieve, which is switched on by its port on the ManageSieve tab of Connections & protocols → Protocols.*
 
-**Distribution list properties** — opened with **Properties** in the Distribution lists
-panel.
+**Distribution list properties** — opened with the pencil button on the list's row in the
+Distribution lists panel ("Edit distribution list …").
 
-![The Distribution list dialog: List is active, the list address, "Who may send to this list" set to "Public — anyone can send", Require SMTP authentication, and Require sender address](images/cp-distribution-list.png)
+![The Distribution list dialog: List is active, the list address, "Who may send to this list" set to "Public - anyone can send", Require SMTP authentication, Require sender address, Moderator, Bounce address and, at the foot, the Membership query](images/cp-distribution-list.png)
 
-*6.2.10. Today the dialog also carries a moderator address (empty = no moderation), a bounce address, and a note explaining that "anyone in the domain" only means the sender **claims** a hosted address unless authentication is also required. Since 6.3.4 it also takes a **membership query** (every active account of a domain, a pattern or the server, evaluated when a message is sent) and the **list manager**'s fields - who may join, an archive and how long it is kept, a digest hour, a subject prefix, a footer and an owner ([[Mailing Lists]]).*
+*The moderator address (empty = no moderation), the bounce address, the note explaining that "anyone in the domain" only means the sender **claims** a hosted address unless authentication is also required, and the **membership query** (every active account of a domain, a pattern or the server, evaluated when a message is sent) are in the shot; the **list manager**'s fields follow below - who may join, an archive and how long it is kept, a digest hour, a subject prefix, a footer and an owner ([[Mailing Lists]]).*
 
-**Port binding** — opened with **Edit** on the TCP/IP ports page.
+**TCP/IP port** — opened with **Properties…** on the TCP/IP ports page, and titled for its
+port ("SMTP port 25").
 
-![The TCP/IP port dialog: Protocol, Bind address, Port, Connection security, and an SSL certificate list marked "required for SSL/TLS and STARTTLS"](images/cp-tcpip-port-dialog.png)
+![The TCP/IP port dialog: Protocol, Bind address, Port, Connection security, a TLS certificate list marked "Required for SSL/TLS and STARTTLS.", SMTP authentication (On, Off or Honeypot) and the Client certificate policy (mutual TLS)](images/cp-tcpip-port-dialog.png)
 
-*6.2.10. The dialog now also carries the inbound client-certificate policy and its CA bundle, for mutual TLS.*
+*Request or Require under Client certificate policy shows the field for the CA bundle that client certificates must chain to, for mutual TLS.*
 
 Two more dialogs follow the same shape and have no picture here: **Route** (General,
 Delivery, Addresses, Security, Authentication) and **IP range** (General, Connections,

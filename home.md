@@ -172,12 +172,12 @@ Mail will flow after step F. It will land in **inboxes** rather than spam folder
 steps H and I, which is why the two are in the path and not in an appendix.
 
 Step E is where the installer leaves you: the Control Panel Welcome page, which is built on the
-same idea as this one — a small set of tiles pointing at the job you actually came to do, and a
-search box over every page.
+same idea as this one — a list of tasks named for the job you actually came to do, a tile for
+each area below them, and a search box over every page.
 
-![The Control Panel Welcome page in dark theme, captured on a 6.2.10-era build. The heading reads Welcome, then "Connected to hMailServer 6.2.10-B12 on localhost" and "Jump straight to a task below, or press Ctrl+K to search every page." Six area tiles follow - Domains and accounts, Server settings, Dashboard, Live logs, Transport security, Backup and restore - each with a one-line description. The navigation tree down the left is that build's older grouping: Welcome, Dashboard, Status, Domains, Rules, Settings](images/cp-welcome.png)
+![The Control Panel Welcome page on 6.3.7. The heading reads Welcome, then "Connected to hMailServer 6.3.7-B46 on localhost.", with a Show me around button beside it and, below, a banner - "New to hMailServer? A short walk sets up a domain, a mailbox and a listener that offers TLS, and ends on the dashboard." - with a Start the walk button. Then "Start with what you want to do, browse by area below, or press Ctrl+K to search every page and setting." and, under "What do you want to do?", the first eight of the twelve task rows - Set up this server, Mail is stuck or slow, See what is waiting to go out, Watch the server work, Add a domain or a mailbox, Stop the spam, Someone is guessing passwords, Let a device or printer send mail - each with a one-line description. The navigation tree down the left: Welcome, Dashboard, then the groups Set up this server, Accounts & domains and Mail flow & delivery](images/cp-welcome.png)
 
-*Two things have moved on since this capture: the tree on the left has been regrouped - 6.3.3 registers 55 pages in eight groups, mapped in [[Control Panel Reference]], and 6.3.4 registers 65 - and the page now opens with twelve outcome-shaped task rows above these six area tiles.*
+*The task rows go on below the frame, and under them, headed "Or browse by area", is one tile for each group of the tree; [[Control Panel Reference]] maps the tree.*
 
 Running a server already? [[Upgrading hMailServer]] and [[Changes-Since-6210|Changes-Since-6210]] say what moves between versions; the [[Settings Reference]] is the complete hMailServer.INI reference, generated from the code.
 

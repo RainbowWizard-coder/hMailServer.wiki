@@ -33,9 +33,8 @@ Panel's *own* two-factor secret also needs administrator rights, because that se
 under `HKLM` — but there it asks you to restart the application elevated rather than
 prompting.)
 
-> The screenshots on this page were captured from a 6.2.10 build and still show the older
-> navigation tree and the six-tile Welcome page; the text describes the current Control
-> Panel. Where a picture is now materially wrong the caption says so.
+> The screenshots on this page were captured from 6.3.7, in the default light theme, over the
+> sample domain `example.test` (§5.2).
 
 ### 5.0 What it is, in one picture
 
@@ -119,28 +118,27 @@ actually runs as, and three buttons, each run after the Windows elevation prompt
 said shown afterwards - **Grant access** (`hMailServer.exe --confirm /GrantServiceAccess`, which
 also approves a folder set outside the program folder, such as a backup or archive folder, after
 a question that names it), **Move to NT SERVICE\hMailServer** and **Move to LocalSystem**.
-*External setup* carries the same item, and the first-hour checklist judges the account as a
+The *Setup checklist* (once *External setup*) carries the same item, and the first-hour checklist judges the account as a
 recommendation, never an error. What only LocalSystem can do - the live update's apply, the
 auto-ban's firewall rules - is refused under the virtual account with a sentence. The full account is
 [ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md).
 
 ### 5.1 Connecting
 
-![The sign-in card: an hM badge, the heading "Connect to server", boxes for Server, User name and Password, a Connect button, a "Set up two-factor authentication…" link and a Language list](images/cp-connect.png)
-
-*Captured from 6.2.10. Today's card carries the same three boxes and adds the Language list at the bottom.*
+![The sign-in card: an hM badge, the heading "Sign in", boxes for Server, User name and Password, a Sign in button and a Language list](images/cp-connect.png)
 
 | Field | What to enter | What you see when it is wrong |
 |---|---|---|
 | **Server** | `localhost` for the machine you are sitting at, or the remote server's name/IP. An empty box means `localhost` | A name that does not resolve: *"'x' could not be found. Check the spelling, or enter the server's IP address instead."* A name that resolves but does not answer on TCP 135: *"'x' did not answer on port 135, which Windows needs in order to reach the hMailServer COM API remotely…"* — that check has a four-second budget, so a mistyped host is a pause, not a hang |
 | **User name** | `Administrator` (the server administration credential). A mailbox address also authenticates, but only a server administrator can read the settings | *"Authentication failed. Check the user name and password."* Signed in as an ordinary mailbox, pages load and then report *"you must connect with the hMailServer server-administrator account to view or change these settings."* |
-| **Password** | The administration password you set during installation. Change it later at **Access & abuse protection → Administrative access → Password** | Same message as above — the server never says which of the two was wrong |
+| **Password** | The administration password you set during installation. Change it later at **Sign-in & access → Administrative access → Password** | Same message as above — the server never says which of the two was wrong |
 | **Language** (new in 6.2.28) | One of eighteen entries — English plus the seventeen translations — or leave it on "Windows display language" | Changing it prompts Yes/No and then restarts the Control Panel; declining puts the list back |
 
-*Since 6.3.4:* the sign-in card is unchanged — the same three
-boxes, the same two-factor link and the same language list — but it is drawn on the design system's
-card, and once you are signed in the language and theme buttons are in the command bar at the top of
-the window rather than at the foot of the sidebar (section 5.3).
+*Since 6.3.4:* the sign-in card is drawn on the design system's card, and once you are signed in
+the language and theme buttons are in the command bar at the top of the window rather than at the
+foot of the sidebar (section 5.3). In 6.3.7 the card is headed **Sign in**, its button is
+**Sign in**, and it carries no two-factor link: both second factors are set up after sign-in, on
+**Sign-in & access → Administrative access → Two-factor**.
 
 Two more failures are worth recognising on sight:
 
@@ -158,7 +156,7 @@ sequenceDiagram
     participant CP as Control Panel
     participant EPM as Port 135 on the target
     participant S as hMailServer service
-    U->>CP: Server, user name, password, Connect
+    U->>CP: Server, user name, password, Sign in
     CP->>EPM: TCP connect, 4 second budget, off the UI thread
     Note over CP,EPM: Skipped entirely when the host names this machine
     EPM-->>CP: accepted
@@ -187,14 +185,14 @@ There are two different second factors and they are not the same thing:
 
 | | Secret lives in | Applies to | Set up at |
 |---|---|---|---|
-| **Server-enforced (recommended)** | `hMailServer.ini`, `[Security] AdministratorTotpSecret`, DPAPI-protected | Every client of the administrator credential — this Control Panel, COM scripts, and the REST API (`X-hMailServer-OTP` header) | Access & abuse protection → Administrative access → **Two-factor** |
-| **This Control Panel only** | `HKLM\SOFTWARE\hMailServer`, value `AdminTotpSecret` | This installation of the Control Panel, on this machine. Nothing else is protected | The **Set up two-factor authentication…** link on the sign-in card, or the same tab |
+| **Server-enforced (recommended)** | `hMailServer.ini`, `[Security] AdministratorTotpSecret`, DPAPI-protected | Every client of the administrator credential — this Control Panel, COM scripts, and the REST API (`X-hMailServer-OTP` header) | Sign-in & access → Administrative access → **Two-factor**, **Set up the server-enforced second factor…** |
+| **This Control Panel only** | `HKLM\SOFTWARE\hMailServer`, value `AdminTotpSecret` | This installation of the Control Panel, on this machine. Nothing else is protected | The **Set up Control-Panel-only two-factor authentication…** button on the same tab (the sign-in card no longer carries a link) |
 
 The second one is the weaker option, kept because it is the same secret the retired
 hMailServer Administrator used, so an existing enrolment carries over. Both are RFC 6238
 TOTP: HMAC-SHA1, 30-second period, six digits, one step of tolerance either side.
 
-![The two-factor setup dialog: a QR code, the setup key in eight four-character groups with a Copy button, a six-digit verification box, and an "Enable two-factor authentication" button](images/cp-totp-setup.png)
+![The "Set up Control-Panel-only two-factor authentication" dialog: a QR code, the setup key in eight four-character groups with a Copy button, a six-digit verification box, and an "Enable two-factor authentication" button](images/cp-totp-setup.png)
 
 *The Control Panel-only enrolment. Writing the secret needs local administrator rights, because it goes under `HKLM`; without them the dialog says so and changes nothing.*
 
@@ -204,15 +202,14 @@ the password is on the command line, where anything that can list processes can 
 
 ### 5.2 The Welcome page
 
-![The Welcome page: a greeting, a grid of task tiles, and a row of area tiles](images/cp-welcome.png)
+![The Welcome page: a greeting with a Show me around button, the "Start the walk" banner for a new server, and the first of the "What do you want to do?" task rows; the sample domain's card and the area tiles follow below the frame](images/cp-welcome.png)
 
-*Captured from 6.2.10, which had only the six area tiles. Today the page opens with twelve task rows above them.*
-
-The Welcome page opens with **What do you want to do?** — twelve starting points written
+The Welcome page opens with **What do you want to do?** — thirteen starting points written
 as outcomes, each one click from the page that does it:
 
 | "What do you want to do?" | Goes to | Because |
 |---|---|---|
+| Set up this server | Setup checklist | What the server still needs before anybody can use it, in order, with what is done and what is next |
 | Mail is stuck or slow | Diagnosing stalled mail | Which half has stalled, the logging that names the cause, and the lines that do |
 | See what is waiting to go out | Delivery queue | Every message still queued, its last error, and when it is retried |
 | Watch the server work | Live logs | The log as it is written, filtered by protocol |
@@ -220,14 +217,15 @@ as outcomes, each one click from the page that does it:
 | Stop the spam | Spam filtering overview | What every spam check is doing, in the order the server runs them |
 | Someone is guessing passwords | Auto-ban | Auto-ban by address, per-name lockout, the logon tarpit |
 | Let a device or printer send mail | IP ranges | Who may relay, who must authenticate, who skips spam checks |
-| Renew or install a certificate | SSL certificates | The certificates the listeners present, and ACME renewal |
+| Renew or install a certificate | TLS certificates | The certificates the listeners present, and ACME renewal |
 | Send everything through my provider | Delivery of e-mail | The smart host, its port and credentials, the retry schedule |
 | Check the server is healthy | Diagnostics | The built-in checks, and the last message-store consistency scan |
-| Back up the configuration and the mail | Backup & restore | What a backup holds, the schedule, verification, restore |
-| Protect the administrator credential | Administrative access | The administrator password, and a server-enforced second factor |
+| Back up the configuration and the mail | Backup, restore & migration | What a backup holds, the schedule, verification, restore |
+| Protect the administrator password | Administrative access | The administrator password, and a server-enforced second factor |
 
-Below them, **Or browse by area** — six tiles for the areas you will visit most: Domains &
-accounts, Server settings, Dashboard, Live logs, Transport security, and Backup & restore.
+Below them come the sample domain's card and then **Or browse by area** — one tile for each
+group of the tree the signed-in credential sees, in the sidebar's order, each opening the
+group's first page.
 
 *Since 6.3.4,* the Welcome page also offers a **sample
 domain**: one button makes a throwaway `example.test` - three mailboxes, a list of the
@@ -237,8 +235,8 @@ you learn, then shows what is in it and turns into a **Remove** button
 itself - a setting profile, a domain, an account, TLS on the submission port, passwords only
 over TLS, SPF, DKIM, DMARC, a backup destination, a second factor for the administrator, the
 stored-secrets key and the account the server runs as: thirteen items since 6.3.6 (*No password on port 25* the new one; twelve before) - heads the
-*External setup* page and the Dashboard's "needs attention" card, and the profiles
-themselves are on **Maintenance → Setting profiles** ([[Profiles and Environment]]).
+*Setup checklist* page and the Dashboard's Action needed card, and the profiles
+themselves are on **Set up this server → Setting profiles** ([[Profiles and Environment]]).
 
 The Welcome page is not where you land. Connecting opens the **Dashboard**; Welcome is a
 click away in the sidebar, and is worth the click on a server you have not touched before.
@@ -258,10 +256,10 @@ around one control, and a card beside it with one sentence and **Back**, **Next*
 | 3 | Domains | the accounts of a domain | an account exists |
 | 4 | TCP/IP ports | the listener list — **if it cannot be shown, the tour ends here and says so** | — |
 | 5 | TCP/IP ports | the add-listener control | a listener offers TLS |
-| 6 | SSL certificates | the certificate list | a certificate exists |
+| 6 | TLS certificates | the certificate list | a certificate exists |
 | 7 | Dashboard | the server's own verdict on what has been built | — |
 
-The ways in: a button in the Welcome page's header, with a notice above the twelve task rows
+The ways in: a button in the Welcome page's header, with a notice above the thirteen task rows
 until the walk has been finished once; a row of its own at the top of the **Ctrl+K** palette;
 and a help button in the header of any page the tour visits, which starts the walk at that
 page's first stop.
@@ -381,7 +379,7 @@ ranked list:
 | An old navigation path from a forum post or your own notes | The paths the classic Administrator and the 6.2.18 Control Panel used | "Settings > Security > Auto-ban & SSL/TLS" opens Auto-ban |
 
 Results are grouped **Recently visited**, **Most used**, **Tasks**, **Pages**,
-**Settings**, and every row names where the thing lives ("in Spam & virus filtering >
+**Settings**, and every row names where the thing lives ("in Spam filtering >
 Anti-spam settings"), so the palette teaches the tree instead of replacing it. Keys:
 ↑ ↓ move, Page Up/Page Down jump, Home/End go to the ends, Enter opens, Esc closes.
 Nothing matched? The hint suggests an outcome phrase, a page name, or an INI key rather
@@ -430,7 +428,7 @@ English for anything else.
 
 ### 5.3a Two late additions: Discovery, and the Message store tab
 
-*Since 6.3.4.* **Monitoring & troubleshooting → Discovery** lists the eDiscovery cases - each
+*Since 6.3.4.* **Compliance → eDiscovery** lists the eDiscovery cases - each
 case's searches, holds and exports, and every line the audit trail holds for it - and **changes
 nothing**: a case is opened, searched, held and exported on the Control Deck
 ([[Compliance and eDiscovery]]). Discovery has no COM interface, so the page reads the REST
@@ -450,18 +448,16 @@ page: they are the Control Deck's and REST's.
 
 ### 5.4 The Dashboard
 
-![The Dashboard: KPI cards across the top and two charts below](images/cp-dashboard.png)
-
-*Captured from 6.2.10. Today the same page adds a Live / 24 hours / 7 days / 30 days range selector above the charts and a "needs attention" card below them.*
+![The Dashboard: a card marked Action needed at the top, listing what the Setup checklist still wants; five KPI tiles; the chart range (Live, 24 hours, 7 days, 30 days); and the two charts, each with Show table and Copy](images/cp-dashboard.png)
 
 Live view of the server, refreshed every two seconds.
 
 | Card | Reads | Notes |
 |---|---|---|
-| Uptime | `Status.StartTime` | Of the *engine*, not of Windows |
+| Servers running for | `Status.StartTime` | Of the *engine*, not of Windows |
 | Messages processed | `Status.ProcessedMessages` | Since the engine started; a restart resets it |
 | In queue | rows of `Status.UndeliveredMessages` | Shows a **Backlog** badge above 100 |
-| Spam blocked | `Status.RemovedSpamMessages` | |
+| Spam detected | `Status.RemovedSpamMessages` | |
 | Viruses removed | `Status.RemovedViruses` | |
 | Throughput chart | messages per minute, from the change in the processed counter | |
 | Sessions chart | SMTP, POP3 and IMAP session counts | |
@@ -477,13 +473,13 @@ The range selector above the charts:
 
 The last three need the server to be recording history, which by default it is:
 `MetricsHistoryDays` is **7**, one row per metric per minute kept in the database. Raise
-it on **Monitoring & troubleshooting → API & monitoring** for a longer window, or set it
+it on **Monitoring & troubleshooting → Monitoring & alerts**, on its Metrics tab, for a longer window, or set it
 to `0` to switch the sampler off — and then the three history ranges say so in a note
 rather than drawing an empty chart. Either way the change takes a service restart. Every
 chart also has a **table view** and a High Contrast palette, so nothing on this page is
 carried by colour alone.
 
-The card at the bottom, **needs attention**, runs the same checks as the External setup
+The card at the top, marked **Action needed**, runs the same checks as the Setup checklist
 page — DNS records, key files, trusted lists, the service account — and links each
 outstanding item to the page that owns it. This is the page to leave open on a second
 monitor; the state of the Windows service itself is on **Server status**.
@@ -499,13 +495,13 @@ channel to a remote machine — only the COM one.
 |---|---|---|
 | Domains, accounts, aliases, distribution lists, groups, public folders | **Live logs** | "Log folder not found on this machine (live logs need a local server)."; since 6.3.6 "Could not read the file: {0}" when the Control Panel is not run as administrator, the log folder being the administrators' and the service's alone (`/ProtectFolders`) - run it as administrator |
 | Rules, routes, incoming relays, server messages, server sendout | **REST API keys** | The key store is a file beside `hMailServer.INI`; the page needs it |
-| IP ranges, TCP/IP ports, SSL certificates, all COM settings pages | **The "Listening" badge** on TCP/IP ports | Every port reads "Unknown" — the TCP table it probes is this machine's |
+| IP ranges, TCP/IP ports, TLS certificates, all COM settings pages | **The "Listening" badge** on TCP/IP ports | Every port reads "Unknown" — the TCP table it probes is this machine's |
 | Delivery queue, message trace, quarantine, server status, diagnostics | **Certificate and private-key inspection** | "cannot be checked from here" rather than a confident answer about the wrong disk |
-| MX query, DNS records, external setup (the DNS half) | **Event scripts** | The script is loaded from and saved to local disk |
+| MX query, DNS records, the Setup checklist (the DNS half) | **Event scripts** | The script is loaded from and saved to local disk |
 | Backup and restore *settings* | **Every page whose settings live in `hMailServer.INI`** | "hMailServer.INI was not found on this machine. These settings can only be edited on the server itself." |
 
-That last row is the big one. It covers Transport security, Certificates (ACME), API &
-monitoring, Server limits & expert settings, Authentication, DNS resolver, Web services,
+That last row is the big one. It covers Transport security, Automatic certificates (ACME),
+Monitoring & alerts, Server limits & expert settings, Authentication, DNS resolver, Web services,
 Directory authentication (LDAP) and the LDAP half of Directory synchronisation. It also
 covers the individual INI-backed rows that sit on otherwise-COM pages — the timeout boxes
 on Protocols, `JsonLogging` on Logging, the tarpit on Anti-spam and so on. Those rows do
