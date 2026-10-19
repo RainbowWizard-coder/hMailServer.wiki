@@ -836,7 +836,10 @@ flowchart TB
 
    *Now:* the first pipeline of 26 September 2026, on master `40c7d3e0c`, ran
    *dependency-scan*, *static-analysis* and *semgrep* on the project's own runners, and all three
-   failed, which they may do without failing the pipeline: GitLab refused the reports of two,
+   failed, which they could then do without failing the pipeline (since 6.3.6 *static-analysis*
+   and *semgrep* fail it on a finding new to their baselines that `master`'s exceptions file does
+   not accept, while *dependency-scan* still does not: [[Security Policy]], *Source code (static
+   analysis)*): GitLab refused the reports of two,
    and *static-analysis* and *semgrep* reported findings beyond their baselines
    ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). *semgrep-sast* came in the batch after it. In
    master's first full pipeline, 2886389460 on 27 September 2026, *dependency-scan* and *semgrep-sast*
@@ -1148,7 +1151,7 @@ cosign verify-blob \
   hMailServer-6.2.28-x64.exe
 ```
 
-Every release up to 6.3.3 was signed keylessly, through GitHub's OIDC identity, and
+Every release from 6.2.19 to 6.3.3 was signed keylessly, through GitHub's OIDC identity, and
 recorded in Rekor; there is no long-lived private key to steal. Only GitHub Actions can
 issue that identity, so no later release can carry it; 6.3.4 carries no bundle - its sums file is
 signed with the release tags' SSH key instead (*A release made by hand*, above, and [[Security Policy]],

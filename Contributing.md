@@ -198,14 +198,12 @@ GitLab files the message as a confidential issue, which only the maintainers see
 with the issue's reference; the maintainers' replies arrive by email, and replying to one answers them. It is
 a maintained open-source project, not a support contract: every message is read, and there is no
 response-time guarantee but the targets for a security report in [[Security Policy]] (an acknowledgement
-within 5 working days, an initial assessment within 10). The address contains the project's path, so it may
-change if the project moves to the group `hmailserver`.
+within 5 working days, an initial assessment within 10).
 
 **The board.** <https://gitlab.com/hmailserver/hmailserver/-/boards> has two boards. *Development* has a
 column for each `workflow::` label below, from triage to blocked. *Owner actions* lists the issues labelled
 `owner-action`: the things only the project's owner can do. Dragging a card from one column to another changes
-its `workflow::` label; on GitLab's Free tier a scoped label is not exclusive, so when a label is changed on the
-issue itself, remove the old one by hand.
+its `workflow::` label.
 
 **The labels.** Beside the labels in the table above, the project uses:
 

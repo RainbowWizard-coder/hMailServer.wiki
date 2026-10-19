@@ -116,7 +116,7 @@ answer `Valid`, signed by *Progressive Robot Ltd*.
 
 **Verifying a release up to 6.3.3.** Signing was keyless Sigstore: the signature is bound
 to this repository's GitHub Actions identity through OIDC and recorded in the public Rekor
-transparency log, so there is no key for anyone to leak. Every release up to 6.3.3 was
+transparency log, so there is no key for anyone to leak. Every release from 6.2.19 to 6.3.3 was
 signed there, so the identity and issuer below are facts about those files wherever they
 are hosted, and the check contacts nothing at GitHub. With
 [cosign](https://github.com/sigstore/cosign) installed:
@@ -154,8 +154,9 @@ certificate - so that a server kept updating after the move.
 > Robot Ltd* rather than *Unknown publisher*, and a policy that refuses unsigned binaries no
 > longer refuses this one. **SmartScreen still warns**: it judges a file by reputation, and
 > a new installer every few weeks never accumulates any, so expect *Windows protected your
-> PC* with the publisher's real name on it. Releases before 6.3.1 are unsigned and stay so -
-> a published release is immutable. Up to 6.3.3, Sigstore is the check that proves
+> PC* with the publisher's real name on it. Releases before 6.3.1 are unsigned and stay so:
+> every release up to 6.3.3 is re-published on GitLab, and since 18 October 2026 copied
+> to GitHub, with its original files and signatures, byte for byte. Up to 6.3.3, Sigstore is the check that proves
 > provenance for every asset, Linux packages included: `cosign verify-blob` against the
 > `.cosign.bundle` beside each file (the GitHub workflow `sign-release.yml`, in the git history at `v6.3.3`). 6.3.4 has the
 > Authenticode signature on the Windows installer, and its files - the Linux packages

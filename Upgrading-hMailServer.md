@@ -837,7 +837,7 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   bundle and the signers compiled into the server. 6.3.4 carries no bundle, so no
   server's live update installs it (18.4c); the releases after it are signed by the
   project's GitLab CI, which a 6.3.4 server trusts beside the GitHub workflow that signed
-  every release up to 6.3.3 - 6.3.5 at the path the project began at, and 6.3.6 onwards at
+  the releases from 6.2.19 to 6.3.3 - 6.3.5 at the path the project began at, and 6.3.6 onwards at
   the path of the group `hmailserver`, which the project moved to on 29 September 2026, where
   the certificate must carry the project's id. A server
   that still has the three GitLab values `UpdateSigningIdentity`, `UpdateSigningIssuer` and
