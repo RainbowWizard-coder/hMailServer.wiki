@@ -446,7 +446,7 @@ your *outbound* firewall rules have to allow.
 | Destination | Port | Configured by | What breaks if it is blocked |
 |---|---|---|---|
 | Every recipient domain's MX host | **25** | Nothing — this is how SMTP works | Nothing leaves the server. Messages accumulate in the delivery queue and are retried, by default **4** times at **60**-minute intervals, then bounced. Many consumer ISPs block outbound 25; a smart host is the usual answer. |
-| Smart host / SMTP relayer | `smtprelayerport`, default **25** | **Mail flow & delivery → Delivery of e-mail**, the *SMTP relayer (smart host)* card | Same symptom, one hop earlier. The relayer's own connection security and credentials are set beside the port. |
+| Smart host / SMTP relayer | `smtprelayerport`, default **25** | **Mail flow & delivery → Delivery of e-mail → Smart host**, the *Server-wide smart host* card | Same symptom, one hop earlier. The relayer's own connection security and credentials are set beside the port. |
 | A route's target host | `routetargetsmtport` per route | **Mail flow & delivery → Routes** | Only the domains that route through it are affected. See [[Routes and Relays]]. |
 | DNS resolvers | **53** UDP and TCP | The machine's own resolvers, or the custom server list under **Connections & protocols → DNS resolver** | MX lookups fail, so *nothing* is delivered externally; DNSBL, SPF, DKIM, DMARC, MTA-STS and DANE all stop working at once. Custom server entries must be given port **0** — the Windows DNS client supplies port 53 itself and rejects an entry that specifies one. |
 | SpamAssassin `spamd` | `spamassassinport`, seeded **783** | **Spam filtering → Anti-spam settings** | Messages are still delivered; the SpamAssassin test contributes no score. A slow `spamd` shows up as a long "Spam test: SpamAssassin" time in the log. |
@@ -480,7 +480,7 @@ and TLS-RPT reports are sent as ordinary mail.
 
 | Symptom | Likely cause | Where to look |
 |---|---|---|
-| No mail arrives; senders report timeouts; **nothing at all** in the SMTP log | Port 25 blocked upstream, or no listener bound | The listener never accepted a connection, so there is nothing to log. Check the firewall, then **Monitoring & troubleshooting → Server status** for the listener list |
+| No mail arrives; senders report timeouts; **nothing at all** in the SMTP log | Port 25 blocked upstream, or no listener bound | The listener never accepted a connection, so there is nothing to log. Check the firewall, then the **Listening** column of **Connections & protocols → TCP/IP ports** |
 | One protocol dead, the rest fine | Bind failure on that port | Application log, error **HM4316** |
 | A TLS port refuses connections after a certificate change | Certificate row missing or unreadable | Application log, error **HM5113**; **Certificates & encryption → TLS certificates** |
 | Clients hang on connect and then time out | Implicit TLS set on a STARTTLS port (or the reverse) | The port's connection-security value |

@@ -183,7 +183,7 @@ now buttons, the schedule and retention boxes (new in 6.2.25) and the Restore ca
 |---|---|---|
 | **Back up domains (accounts, aliases, lists)** | — | The domain tree goes into the XML index. **Required** for messages to mean anything: without it the message store is copied but no rows describe it |
 | **Back up messages** | — | Copies the whole data directory into the archive. **Only when *Back up domains* is ticked as well** — the copy sits inside the domains branch of the run, so messages-without-domains stages nothing and then fails when it tries to compress a folder that was never created |
-| **Message metadata only - do not copy the message files** | `BackupMessagesDBOnly=1` | Records which messages exist but not their contents. A restore then expects the files still to be in the data directory. Applies to backup **and** restore, after a service restart |
+| **Message metadata only - do not copy the message files** | `BackupMessagesDBOnly=1` | Records which messages exist but not their contents. A restore then expects the files still to be in the data directory. Applies to backup **and** restore. Since 6.3.4 a save applies it at once, as *Applies on save* under the box says; up to 6.3.3 it applied after a service restart |
 | **Back up settings** | — | Server settings, `[Settings]`, security ranges, rules, TCP/IP ports, SSL certificate rows, blocked attachments, routes, incoming relays, public folders, groups, DNSBL/SURBL/white lists |
 | **Compress destination files (zip)** | — | Compresses the *message files* into the archive too. **Off, and every run overwrites the same `DataBackup` folder** — see the warning below |
 | **Verify each backup by extracting its message store and reconciling it against the rows** | `BackupVerifyRestore=1` (default on) | §15.5 |
@@ -375,8 +375,10 @@ release before 6.2.25 did.
 | `BackupMessagesDBOnly` | `0` | §15.2 |
 | `UpdateBackupBeforeApply` | `1` | The live updater takes a backup and waits for it to succeed before it applies an update |
 
-`ScheduledBackupTime` wins when both schedule modes are set. The service reads all of
-these at start, so restart it after changing them.
+`ScheduledBackupTime` wins when both schedule modes are set. Up to 6.3.3 the service read all
+of these at start, so a change waited for a restart. Since 6.3.4 a save applies each of them at
+once, and the Control Panel marks every one *Applies on save*; a schedule saved on a server that
+started without one is registered by the save, as a start would register it.
 
 > **Since 6.3.4, these are no longer changed by editing the file.** From schema 6042 the `[Settings]` keys are stored in the database and
 > `hMailServer.INI` holds a copy. Set them on the Backup, restore & migration page, with

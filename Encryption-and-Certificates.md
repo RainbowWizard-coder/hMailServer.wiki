@@ -284,14 +284,15 @@ TCP/IP ports**.
 **Certificates & encryption → TLS versions & ciphers** controls what is negotiable, for this
 server's own listeners **and** for the connections it makes when delivering.
 
-![The TLS versions & ciphers page on its Protocol versions tab: the subtitle "Which TLS versions and ciphers this server negotiates, for its own listeners and for the connections it makes when delivering", three tabs - Protocol versions, Ciphers & verification, Session resumption - and four ticked checkboxes for TLS 1.0 (legacy), TLS 1.1 (legacy), TLS 1.2 and TLS 1.3](images/cp-autoban-tls.png)
+![The TLS versions & ciphers page on its Protocol versions tab: the subtitle "Which TLS versions and ciphers this server negotiates, for its own listeners and for the connections it makes when delivering. Certificates are on the TLS certificates page; DANE and MTA-STS are on Transport security; brute-force lockout is on Auto-ban.", three tabs - Protocol versions, Ciphers & verification, Session resumption - and four ticked checkboxes for TLS 1.0 (legacy), TLS 1.1 (legacy), TLS 1.2 and TLS 1.3](images/cp-autoban-tls.png)
 
 *Two things about this capture. Auto-ban, once the third tab of this page (then called
-SSL/TLS), is a page of its own under Sign-in & access, as the page's subtitle says, so this
-page carries **Protocol versions**, **Ciphers & verification** and the **Session resumption**
-tab of the next section. And all four protocol versions are ticked in the shot because the
-server it was captured on is configured that way; the shipped default is `SslVersions` 24 —
-TLS 1.2 and 1.3 only, as the table below says.*
+SSL/TLS), is a page of its own under Sign-in & access, and the last words of the subtitle
+point to it ("brute-force lockout is on Auto-ban"), so this page carries **Protocol versions**,
+**Ciphers & verification** and the **Session resumption** tab of the next section. And all
+four protocol versions are ticked in the shot because the server it was captured on is
+configured that way; the shipped default is `SslVersions` 24 — TLS 1.2 and 1.3 only, as the
+table below says.*
 
 | Setting | Storage | Default | What it does |
 |---|---|---|---|
