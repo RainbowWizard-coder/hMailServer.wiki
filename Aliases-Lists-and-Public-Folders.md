@@ -128,21 +128,22 @@ filtering — and for finding out who sold your address.
 A **distribution list** delivers one message to many recipients — `everyone@yourcompany.com`.
 
 **Accounts & domains → Domains**, select the domain, then the **Distribution lists** panel:
-type the address, press **Add list**, then **Properties** for the settings and **Members** for
+type the address, press **Add list**, then the pencil button on the list's row ("Edit
+distribution list …") for the settings and the people button beside it ("Members of …") for
 the membership.
 
-![The distribution list editor for everyone@example.com: "List is active", the list address, a "Who may send to this list" dropdown reading "Public — anyone can send", a "Require SMTP authentication to send to the list" checkbox and a "Require sender address (empty = any)" box](images/cp-distribution-list.png)
+![The distribution list editor for everyone@example.test: "List is active", the list address, a "Who may send to this list" list reading "Public - anyone can send", a "Require SMTP authentication to send to the list" checkbox, "Require sender address (empty = any)", "Moderator (empty = no moderation)", "Bounce address (empty = bounces go to the poster)" and, at the foot, "Membership query (empty = the recipients alone)"](images/cp-distribution-list.png)
 
-*This 6.2.10-era shot predates two fields the current dialog has: **Moderator** and **Bounce
-address**, both described below. Since 6.3.4 the dialog also has a **membership
-query** (§13.2a) and the **list manager**'s fields (§13.2b).*
+*The **Moderator** and **Bounce address** fields, described below, are in the shot, and the
+**membership query** (§13.2a) begins at its foot; the **list manager**'s fields (§13.2b)
+follow below it, in a dialog that scrolls.*
 
 #### Who may post
 
 | Mode | Stored value | Who may post | Refusal text when they may not |
 |---|---|---|---|
-| **Public — anyone can send** | `0` | Anyone at all | — |
-| **Membership — only list members can send** | `1` | Any address on the member list, after domain aliases are applied to both sides | `550 Not authorized sender.` |
+| **Public - anyone can send** | `0` | Anyone at all | — |
+| **Membership - only list members can send** | `1` | Any address on the member list, after domain aliases are applied to both sides | `550 Not authorized sender.` |
 | **Announcements only** | `2` | Only the single address in **Require sender address** | `550 Not authorized owner.` |
 | **Anyone in the domain can send** | `3` | Any sender whose domain is the list's own domain | `550 Not authorized domain.` |
 | *(plus, on any mode)* **Require SMTP authentication** | flag | An unauthenticated session is refused before the mode is even considered | `550 SMTP authentication required.` |
@@ -309,9 +310,7 @@ users — a shared archive, or a team inbox.
 > Autodiscover answer as delegated mailboxes. None of the three is a public folder, which
 > belongs to no account.
 
-![The Public folders page with Add folder, Permissions, Delete and Refresh buttons over an empty list reading "0 public folders."](images/cp-public-folders.png)
-
-*The left rail in this 6.2.10-era shot predates the current grouped navigation.*
+![The Public folders page: a "0 public folders" count beside the title, Refresh at the top right, and Permissions, Delete and Add folder over an empty list reading "No public folders yet. Add folder creates one that several accounts can open; Permissions then decides who may read and write it."](images/cp-public-folders.png)
 
 Public folders live in their own IMAP namespace, `#Public`, and sub-folders are made by typing
 the whole path with the hierarchy delimiter — `.` by default, from the `IMAPHierarchyDelimiter`

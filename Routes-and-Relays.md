@@ -51,27 +51,27 @@ If your ISP blocks outbound port 25, or your IP has poor reputation, relay outbo
 through a smart host — your ISP's server, or a service such as SendGrid, Mailgun or Amazon
 SES.
 
-Configure it in **Mail flow & delivery → Delivery of e-mail → Relayer**.
+Configure it in **Mail flow & delivery → Delivery of e-mail → Smart host**.
 
-![The "Delivery of e-mail" page on its Delivery tab, showing Number of delivery retries, Minutes between retries 60, "Max MX hosts to try (0 = all)" 15, a bind-to-IP box, "Outbound delivery security (after MX lookup)" set to "STARTTLS (optional)", and an "Add Delivered-To header" checkbox](images/cp-delivery-of-email.png)
+![The "Delivery of e-mail" page on its Delivery tab, subtitled "Outbound delivery, retries and the smart host.", showing Number of delivery retries, Minutes between retries 60, "Maximum MX hosts to try (0 = all)" 15, and the "Use PIPELINING when the receiving server offers it" and "Use CHUNKING (BDAT) when the receiving server offers it" switches; the bind-to-IP box, "Outbound delivery security (after MX lookup)" and "Add Delivered-To header" follow below the fold](images/cp-delivery-of-email.png)
 
-*This 6.2.10-era shot shows three tabs. Current builds add cards for OAuth2 against Microsoft
-365, and editors for outbound `PIPELINING`, `CHUNKING` and hard-linked local copies. The
-Relayer tab holds the smart-host settings described here.*
+*Five tabs: Delivery, Smart host, Feedback, Reputation and Mailing lists. The Smart host tab
+holds the smart-host settings described here and the card for OAuth2 against Microsoft 365;
+the Delivery tab holds the outbound `PIPELINING`, `CHUNKING` and hard-linked local copies.*
 
 | Setting | COM name | Default | What it does | What happens when it is wrong |
 |---|---|---|---|---|
-| SMTP relayer | `SMTPRelayer` | empty | The smart host. Empty means "use MX lookup" | A host that does not resolve produces the bounce text *"The host specified as SMTP relay server could not be found"* with enhanced code `4.3.5` — a **temporary** failure, so the message is retried rather than destroyed |
+| Smart host name (empty = direct delivery) | `SMTPRelayer` | empty | The smart host. Empty means "use MX lookup" | A host that does not resolve produces the bounce text *"The host specified as SMTP relay server could not be found"* with enhanced code `4.3.5` — a **temporary** failure, so the message is retried rather than destroyed |
 | Port | `SMTPRelayerPort` | `25` | `0` is treated as 25 | A wrong port looks like a connection timeout in the SMTP log |
 | Connection security | `SMTPRelayerConnectionSecurity` | None | None, SSL/TLS, STARTTLS optional, STARTTLS required | *Required* against a host that does not offer STARTTLS fails every message permanently - `Server does not support STARTTLS.` (`5.7.0`) - and returns it to its sender; 6.3.6 leaves this as it was (`SMTPClientConnection.cpp` answers `500`/`5.7.0` when the connection security is *STARTTLS (required)* and no TLS policy asked for TLS). Only TLS that a rule, a remote domain policy, or the destination's TLSA records or MTA-STS policy asked for is deferred (`450 4.7.0`, with a sentence naming it; since 6.3.6 for a host that offers no STARTTLS too) |
-| Relayer requires authentication | `SMTPRelayerRequiresAuthentication` | off | | Off against a host that requires it produces `530`/`535` in the SMTP log and the mail stays queued |
+| The smart host requires authentication | `SMTPRelayerRequiresAuthentication` | off | | Off against a host that requires it produces `530`/`535` in the SMTP log and the mail stays queued |
 | User name / password | `SMTPRelayerUsername`, `SetSMTPRelayerPassword` | empty | | |
 | Number of delivery retries | `SMTPNoOfTries` | `4` | How many times a temporarily failed message is retried | `0` means one attempt and then a bounce |
 | Minutes between retries | `SMTPMinutesBetweenTry` | `60` | | |
-| Max MX hosts to try | `MaxNumberOfMXHosts` | `15` | Truncates a long MX list. `0` = all | Set too low against a domain with many MX hosts and delivery gives up early |
+| Maximum MX hosts to try | `MaxNumberOfMXHosts` | `15` | Truncates a long MX list. `0` = all | Set too low against a domain with many MX hosts and delivery gives up early |
 | Outbound delivery security | `SMTPConnectionSecurity` | **STARTTLS (optional)** | Applies to MX-resolved delivery, not to the relayer | *Required* makes every receiver that lacks STARTTLS undeliverable |
 
-The first five rows live on the **Relayer** tab; the last four are on **Delivery**, because
+The first five rows live on the **Smart host** tab; the last four are on **Delivery**, because
 they govern *all* outbound mail rather than the smart host alone.
 
 #### Several smart hosts (failover)
@@ -112,12 +112,12 @@ flowchart LR
 Goal: this server receives its own mail directly, but all outbound mail leaves through
 `smtp.isp.example` on port 587 with STARTTLS and a user name.
 
-1. **Mail flow & delivery → Delivery of e-mail → Relayer**
-2. SMTP relayer: `smtp.isp.example`
+1. **Mail flow & delivery → Delivery of e-mail → Smart host**
+2. Smart host name: `smtp.isp.example`
 3. Port: `587`
 4. Connection security: **STARTTLS (required)** — required, not optional, so a downgrade
    cannot silently send your credentials in clear
-5. Tick **Relayer requires authentication**, fill in the user name and password
+5. Tick **The smart host requires authentication**, fill in the user name and password
 6. **Save changes**
 
 Send one message and read **Monitoring & troubleshooting → Live logs**. The line that proves
@@ -132,7 +132,7 @@ per-domain relay took precedence — check them in the order at the top of this 
 
 #### Per-domain relay: when each domain has its own provider
 
-**Accounts & domains → Domains → Properties → Relay** sets where mail **from** that domain
+The **Relay** tab of the domain's dialog (**Accounts & domains → Domains**, the pencil button on the domain's row) sets where mail **from** that domain
 leaves through. It sits between a route and the server-wide relayer in specificity, and it is
 for one shape of installation: a server hosting several independent domains where each one has
 bought its own delivery provider.
@@ -148,11 +148,9 @@ A **route** overrides delivery for a specific recipient domain — "mail for
 `partner.example.com` goes to this specific server, not wherever DNS says."
 
 **Mail flow & delivery → Routes**: type the domain and target host, press **Add**, then
-**Properties** for everything else.
+**Properties…** for everything else.
 
-![The Routes page: a table with Domain, Target host, Port, Retries and Auth columns reading "No routes defined yet.", and an "Add route" panel with Domain, Target SMTP host and port 25](images/cp-routes.png)
-
-*The left rail in this 6.2.10-era shot predates the current grouped navigation.*
+![The Routes page: a table with Domain, Target host, Port, Retries and Authentication columns, empty - "No routes, so every domain's mail is delivered the usual way: to its MX hosts, or through the smart host set on the Delivery of e-mail page." with an Add a route button - under Properties… and Delete selected, and an "Add route" panel with Domain, Target SMTP host and Port 25](images/cp-routes.png)
 
 Used for internal domains, split delivery during a migration, or a partner with a private
 link.
@@ -342,7 +340,7 @@ delivery**, as the message itself with one header added. Per rule: a domain or o
 mail arriving, mail sent over an authenticated session, or both; and where the copy goes, local
 or anywhere else, through the ordinary queue. It is evaluated once per accepted message, so a
 retry never makes a second copy, and it does not loop. Server administrator only, on
-**Monitoring & troubleshooting → Journaling and dual delivery** or `/api/v1/journal-rules`. It
+**Compliance → Journaling & dual delivery** or `/api/v1/journal-rules`. It
 is not an archive, not a forward and not retention: it sends mail elsewhere and keeps nothing.
 
 ### 14.2e Two more ways out (since 6.3.4)
@@ -392,9 +390,7 @@ inbound parse; what a helpdesk wants from `support@`.
 **Mail flow & delivery → Incoming relays** lists servers that legitimately forward mail to
 you — a front-end spam filter, a load balancer, a hosted gateway.
 
-![The Incoming relays page, subtitled "Upstream gateways (spam filters, load balancers) whose IP addresses should not count as the connecting client in anti-spam host checks", with an "Add relay" panel taking Name, Lower IP and Upper IP](images/cp-incoming-relays.png)
-
-*The left rail in this 6.2.10-era shot predates the current grouped navigation.*
+![The Incoming relays page, subtitled "Upstream gateways (spam filters, load balancers) whose IP addresses should not count as the connecting client in anti-spam host checks", with Edit… and Delete selected above the list, an "Add relay" panel taking Name, Lower IP and Upper IP, and the Front-end proxies (PROXY protocol and XCLIENT) card below it](images/cp-incoming-relays.png)
 
 Each entry is a **name and an IP range** (lower and upper address). Listing a relay changes
 exactly two things, and knowing which two is the whole point of the feature:
@@ -462,8 +458,8 @@ When mail goes somewhere unexpected, answer these in order:
 | Is the address, or its domain, routed to a **webhook**? (since 6.3.4) | The Deck's *Inbound webhooks* view, or `GET /api/v1/inbound-webhooks`; a route that only posts means nothing reached a mailbox (§14.2f) |
 | Did a **rule** force a route? | **Mail flow & delivery → Rules** — an action of *Send using route* overrides every other decision for the whole message |
 | Is there a **route** matching the recipient domain, including by wildcard? | **Mail flow & delivery → Routes** |
-| Does the **sending** domain have a relay host? | **Accounts & domains → Domains → Properties → Relay** |
-| Is a **server-wide relayer** set? | **Mail flow & delivery → Delivery of e-mail → Relayer** |
+| Does the **sending** domain have a relay host? | The domain's dialog (**Accounts & domains → Domains**, the pencil button), **Relay** tab |
+| Is a **server-wide relayer** set? | **Mail flow & delivery → Delivery of e-mail → Smart host** |
 | Did a **remote domain policy** defer, refuse or limit it? (since 6.3.4) | **Mail flow & delivery → Remote domains**, or `GET /api/v1/remote-domains/effective?domain=<domain>`; the deferral text names the policy (§14.2a) |
 | Is the destination in a **back-off window**, a ceiling or a **warm-up** hold? (since 6.3.4) | `GET /api/v1/queue/shaping`, the Deck's queue page; the deferral says *by this server's own shaping* (§14.2b) |
 | Is the sender or the recipient under **restricted delivery**? (since 6.3.4) | The domain's *Restricted delivery* tab; the refusal is `550 5.7.1` naming the address (§14.2c) |

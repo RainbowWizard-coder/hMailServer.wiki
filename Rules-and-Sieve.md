@@ -78,16 +78,17 @@ Five consequences worth reading twice:
 
 ### 12.1 hMailServer rules
 
-**Rules** in the sidebar is the server-wide set: on screen "Global rules",
-subtitle "Server-wide message rules, evaluated top to bottom". Each account has
+**Rules** in the sidebar is the server-wide set: on screen "Rules", subtitle
+"Server-wide message rules, evaluated top to bottom.", with a **Show rules for** list that
+switches between the server's rules and a domain's. Each account has
 its own set on the **Rules** tab of its account dialog (**Domains**, a domain, an
 account).
 
-![The global rules page: the rule list on the left, and the IF criteria and THEN actions of the selected rule on the right](images/cp-rules.png)
+![The Rules page with "Show rules for" set to The server: the rule list (#, Name, Summary, Enabled) with Move up, Move down, Enable and Delete rule above it, the New rule name box with Add rule, and below them the IF and THEN cards for the selected rule's criteria and actions](images/cp-rules.png)
 
 A rule is a **name**, an **enabled** flag, a **match mode**, an ordered list of
-**criteria** and an ordered list of **actions**. The match mode is the combo box
-beside the word IF: *Match ALL criteria (AND)* or *Match ANY criterion (OR)*.
+**criteria** and an ordered list of **actions**. The match mode is the **Match** list at
+the top of the IF card: *Match all criteria (AND)* or *Match any criterion (OR)*.
 
 ```
   Rule "Hold big attachments"                Active   Match ALL
@@ -311,7 +312,7 @@ THEN  Move to IMAP folder                 INBOX.Junk
 ```
 
 That header exists only while **Add X-hMailServer-Reason header** is on
-(**Spam & virus filtering → Anti-spam settings**). If it is off, use an account-level Sieve
+(**Spam filtering → Anti-spam settings**). If it is off, use an account-level Sieve
 `spamtest` instead - it reads the internal flag and needs no header at all.
 
 **2. Refuse anything over 25 MB before it fills a mailbox.** Global rule, match
@@ -440,7 +441,7 @@ Control Deck's read-only **Rules** view renders the same data. See
 Sieve is the standard mail filtering language: portable across mail servers, and
 what a modern client expects to be able to edit for itself.
 
-![The Sieve tab of an account, where the active script is edited and checked](images/cp-account-sieve.png)
+![The Sieve tab of an account, where the active script is edited in the "Sieve filter script" box](images/cp-account-sieve.png)
 
 #### Where a script lives
 
@@ -723,8 +724,9 @@ ManageSieveServerBindAddress=127.0.0.1
 ```
 
 Port `0`, the default, means the listener is never created. There is an editor
-for both keys on the **ManageSieve (RFC 5804)** card of the Control Panel's
-**API & monitoring** page, which also shows live whether STARTTLS is available.
+for both keys on the **ManageSieve (RFC 5804)** card, on the ManageSieve tab of the Control
+Panel's **Connections & protocols → Protocols** page, which also shows live whether STARTTLS is
+available.
 Both apply after a service restart.
 
 #### A session, end to end

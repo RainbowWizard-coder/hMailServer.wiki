@@ -166,7 +166,7 @@ or without TLS as before ([[Connecting a Mail Client]]).
 ### Who may send through you
 
 This is the single decision that separates a mail server from an open relay. hMailServer makes
-it per **IP range** (**Access & abuse protection → IP ranges**), from a two-by-two grid.
+it per **IP range** (**Sign-in & access → IP ranges**), from a two-by-two grid.
 
 ```mermaid
 flowchart TD
@@ -195,7 +195,7 @@ flowchart TD
 - **Local to remote** is your own users sending outward. Allowed, but with authentication
   required — which is why port 587 needs a login.
 
-![The IP ranges page: each range with its address span, priority, and the connection, relaying and authentication rules that apply to clients inside it](images/cp-ip-ranges.png)
+![The IP ranges page: each range with its name, address span and priority, the protocols it may connect with, when it expires and whether it may relay (Without sign-in, After sign-in); the Permissions card below holds the connection, delivery and authentication rules of the selected range](images/cp-ip-ranges.png)
 
 Ranges are matched by priority, highest first, so a narrow range for your own network can sit in front of the broad *Internet* range without editing it.
 

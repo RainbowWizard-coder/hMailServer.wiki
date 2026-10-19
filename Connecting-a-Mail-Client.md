@@ -69,7 +69,7 @@ This is the part that surprises people, and it is worth checking before you blam
 | IMAP | `SASL-IR` | *Allow SASL initial client response* is on, same page | **No** |
 | POP3 | `USER`/`PASS`, `SASL PLAIN`, `SASL SCRAM-SHA-256` | unless authentication is refused on this cleartext connection | **Yes** |
 
-![The Protocols page: per-protocol services, limits and greetings, with a tab each for SMTP, POP3 and IMAP — the authentication switches quoted above live here](images/cp-protocols.png)
+![The Protocols page on its Services tab, where the SMTP, IMAP and POP3 servers are switched on, with a tab each for SMTP, IMAP, POP3 and ManageSieve and one for Timeouts beside it — the authentication switches quoted above live on the SMTP and IMAP tabs](images/cp-protocols.png)
 
 Two consequences follow, and both look like client bugs when they are not:
 
@@ -364,9 +364,9 @@ password is local by definition, which is what makes second-factor policy possib
 directory account at all. They are also unaffected by password expiry, so enabling
 `PasswordPolicyMaximumAgeDays` does not silently break configured clients.
 
-![The account dialog, whose tabs include App passwords and Two-factor](images/cp-account-dialog.png)
+![The account dialog on its General tab; App passwords and Two-factor are further along the tab strip, which the arrow at its right scrolls](images/cp-account-dialog.png)
 
-![Enrolling a second factor: the TOTP secret and its QR code](images/cp-totp-setup.png)
+![The account's Two-factor tab: an Enrol a second factor button, and the warning that enrolling one stops the account's password working in mail clients at once, so an app password should be set up on the App passwords tab first](images/cp-account-twofactor.png)
 
 #### Passkeys and single sign-on do not reach a mail client
 
@@ -577,11 +577,11 @@ anywhere.
 | Sending fails on port 25, and the client is then refused everywhere for an hour *(6.3.6)* | `502 5.5.1 AUTH not permitted on this port.` | Port 25 is Off or a Honeypot (a new 6.3.6 installation's is), and its first `AUTH` banned the address for `AutoBanMinutes` | Move the client to 587 with STARTTLS; lift the ban under *Auto-ban* ([[Ports Reference]]) |
 | An IMAP client's `FETCH` is answered `NO [LIMIT]` *(6.3.6)* | `NO [LIMIT]` | The sections it asked for of one message add up to more than sixteen times the message, each section counted by what it reads or makes; `$` written into an element with anything else (`1:$`) is answered `BAD`, and a `SORT` criterion named again is left out | Fetch the message's parts in fewer, larger sections, or the whole message |
 | Sending fails with "must issue STARTTLS" | `530 5.7.0 Must issue STARTTLS first.` | Client encryption set to none on a *STARTTLS required* port | Set the client to STARTTLS |
-| Sending fails, recipient refused | `550 5.7.1 Delivery is not allowed to this address.` | The IP range does not permit this sender/recipient combination | **Access & abuse protection → IP ranges**, the *Relaying* tab |
+| Sending fails, recipient refused | `550 5.7.1 Delivery is not allowed to this address.` | The IP range does not permit this sender/recipient combination | **Sign-in & access → IP ranges**, the range's *Allow delivery* and *Only after SMTP authentication* boxes |
 | Client hangs on connect, then times out | *(nothing — no session is created)* | Implicit TLS expected on a STARTTLS port, or the reverse | Match the port's connection security |
 | Connection refused on a TLS port | `HM5113 Error initializing SSL. Certificate not set.` in the application log | The port has TLS selected but no certificate | Pick a certificate on the port |
 | Works inside the office, not outside | *(nothing)* | Outbound 25 blocked by the ISP, or the listener bound to an internal address only | Use 587; bind the port to `0.0.0.0` |
-| Repeated logon failures then silence | `NO Too many invalid logon attempts.` and a `BYE` | Ten failures on one connection; or the per-name lockout; or the per-IP auto-ban | **Access & abuse protection → Auto-ban**; check the account lockout |
+| Repeated logon failures then silence | `NO Too many invalid logon attempts.` and a `BYE` | Ten failures on one connection; or the per-name lockout; or the per-IP auto-ban | **Sign-in & access → Auto-ban**; check the account lockout |
 | Sending is slow, then fails after a pause | replies arrive late | The logon or recipient tarpit is on | `LogonTarpitSeconds`, `SmtpTarpitCount`, `SmtpTarpitDelaySeconds` |
 | A new 6.3.4 installation refuses the password from another machine, and takes it on the server itself | `530 A SSL/TLS-connection is required for authentication.` (SMTP), `BAD A SSL/TLS-connection is required for authentication.` (IMAP) | The *Internet* IP range requires TLS for authentication, as a new installation is set up since 6.3.4 | Set the client to STARTTLS (or use 465, 993, 995 once created) |
 | An account that is a meeting room or equipment cannot sign in, whatever the password | `NO Invalid user name or password.` | A room or a piece of equipment is administered, never signed into | Nothing to fix: its delegates answer for it ([[Rooms and Equipment]]) |
@@ -589,10 +589,10 @@ anywhere.
 | Large attachment rejected | `552 5.3.4 Message size exceeds fixed maximum message size` | Domain or server maximum message size, default 20480 KB | **Connections & protocols → Protocols → SMTP**, *Max message size*, or the domain's own limit |
 
 The two Control Panel pages to look at while diagnosing are **Monitoring & troubleshooting →
-Live logs** (watch a client connect in real time) and **Monitoring & troubleshooting →
-Server status** (which listeners are actually up).
+Live logs** (watch a client connect in real time) and **Connections & protocols → TCP/IP
+ports**, whose *Listening* column says which listeners are actually up.
 
-![Live logs, showing an SMTP and IMAP session as it happens](images/cp-live-logs.png)
+![Live logs, streaming the server log as it is written - here the local delivery of the sample domain's mail, with the rule "File the invoices" applied - with the SMTP, IMAP, POP3, Application, Debug and Errors boxes that filter it; a client's session shows as SMTP, IMAP or POP3 lines](images/cp-live-logs.png)
 
 ### Notes per client
 

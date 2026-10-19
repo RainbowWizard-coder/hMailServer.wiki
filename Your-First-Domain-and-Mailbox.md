@@ -25,23 +25,21 @@ This is the chapter where you get working email.
 
 Go to **Accounts & domains → Domains** and click **Add domain**.
 
-![The Control Panel's "Domains & accounts" page: a searchable domain list on the left with example.com selected, its four accounts on the right with Edit and Delete buttons, and Aliases and Distribution lists panels along the bottom](images/cp-domains.png)
+![The Control Panel's Domains page: on the left the domain list, its search box reading "example", with the Domain box and Add domain above the list and example.test selected; on the right that domain's three accounts, each with a pencil (edit) and a bin (delete) button, under the Address and Password boxes, Generate and Create account; and the Aliases and Distribution lists panels below](images/cp-domains.png)
 
-*This 6.2.10-era shot predates the current grouped navigation — today the left rail is
-organised into Monitoring & troubleshooting, Accounts & domains, Mail flow & delivery and so
-on. The page itself works the same way.*
+Type the domain name into the **Domain** box above the domain list and press **Add domain**.
+Then press the pencil button on its row (its tool tip reads "Edit domain …"), or double-click
+the row, to open the domain editor.
 
-Type the domain name into the box at the bottom of the domain list and press **Add domain**.
-Then select it and press **Properties** to open the domain editor.
+![The domain editor for example.test, on its General tab: a ticked "Domain enabled" checkbox, the Domain name, the postmaster address, and an optional Active Directory domain with a Browse… button](images/cp-domain-dialog.png)
 
-![The domain editor for example.com, on its General tab: a ticked "Domain enabled" checkbox, the postmaster address, and an optional Active Directory domain with a Browse button](images/cp-domain-dialog.png)
-
-*Five tabs in this 6.2.10-era shot. Current builds have seven — **Relay** and **Out of
-office** were added since — and the General tab now also carries the domain name itself, so
-renaming a domain is done here. Since 6.3.4 there are
-fourteen: **Tagging and disclaimer**, **Impersonation protection**, **Allow and block
-list**, **Quarantine digest**, **Reports received**, **Restricted delivery** and **Levels**
-are added. Each is off, or empty, on every domain until set.*
+*Seventeen tabs, on a strip that scrolls: General, Names, Limits, Signature, Relay, Out of
+office, Tagging and disclaimer, Impersonation protection, DKIM, Allow and block list,
+Quarantine digest, Reports received, Restricted delivery, Country blocking, OpenPGP, Webhooks
+and Levels. The General tab carries the domain name itself, so renaming a domain is done
+here. The seven added in 6.3.4 - Tagging and disclaimer, Impersonation protection, Allow
+and block list, Quarantine digest, Reports received, Restricted delivery and Levels - are off,
+or empty, on every domain until set.*
 
 #### The domain editor, tab by tab
 
@@ -76,25 +74,27 @@ are added. Each is off, or empty, on every domain until set.*
 
 ### 6.2 Add a mailbox
 
-Select your domain, type the address and a password into the boxes under the account list,
-and press **Create account**. Then press **Edit** to open the full editor.
+Select your domain, type the address and a password into the **Address** and **Password**
+boxes above the account list, and press **Create account**. Then press the pencil button on
+the account's row ("Edit account …"), or double-click the row, to open the full editor.
 
-![The account editor for chris@example.com on its General tab: Account enabled, Administration level "Normal user", Quota 5000 MB, first and last name, a "New password (leave empty to keep current)" box, a "Generate strong password" button, and Last logon](images/cp-account-dialog.png)
+![The account editor for alice@example.test on its General tab: Account enabled, the Address with a Move or rename… button, Administration level "Normal user", "Quota (MB; 0 = no limit)" at 0, "Delete messages older than", Restricted delivery reading "Follows the domain", and the first name; the last name, the "New password (leave empty to keep current)" box with Generate strong password, and Last sign-in follow below the fold](images/cp-account-dialog.png)
 
-*Seven tabs in this 6.2.10-era shot; current builds have twelve — **Spam**, **App
-passwords**, **Two-factor**, **Folders** and **Directory** were added since. Since 6.3.4
-it has fifteen: **Recovery** (whether the person has set a
-recovery address and codes, and buttons to clear them), **Directory entry** (title,
-department, phones and photo for the organisation's directory - the Active Directory tab
-is now **Windows directory**) and **Levels** (this account's own value of a setting that
-has levels) are added, and the General tab gains restricted delivery and shows, read-only,
-whether the person has turned zero-access encryption on.*
+*Sixteen tabs, on a strip that scrolls: General, Forwarding, Auto-reply, Spam, Signature,
+Sieve, External, App passwords, Two-factor, **Recovery** (whether the person has set a
+recovery address and codes, and buttons to clear them), Rules, Folders, **Windows
+directory**, **Directory entry** (title, department, phones and photo for the
+organisation's directory), **Identity** (the account's kind - a person, a room or a piece of
+equipment - its external ID, and whether its OpenPGP keys are published) and **Levels**
+(this account's own value of a setting that has levels). The General tab carries restricted
+delivery and shows, read-only, whether the person has turned zero-access encryption on.*
 
-*Three things about an account are set only on the Control Deck and over REST, since 6.3.4, and
-the Control Panel's account dialog does not show them: its **kind** - a person, a meeting room or
-a piece of equipment, with a booking policy ([[Rooms and Equipment]]); **encryption at rest** of
-its stored messages, which needs the domain's recovery key first ([[Message Storage]]); and the
-**webhook route** that may take its address's mail ([[Mail In to a Webhook]]).*
+*Two things about an account are set only on the Control Deck and over REST, and the
+Control Panel's account dialog does not show them: **encryption at rest** of its stored
+messages, which needs the domain's recovery key first ([[Message Storage]]); and the
+**webhook route** that may take its address's mail ([[Mail In to a Webhook]]). Its **kind**
+is on the Identity tab, but a room's or a piece of equipment's booking policy is set on the
+Control Deck ([[Rooms and Equipment]]).*
 
 | Field | Value to use | Notes |
 |---|---|---|
@@ -253,7 +253,7 @@ direction permitted at all*, then *does this direction need authentication*:
 
 A refused direction is `550 Delivery is not allowed to this address.`; a direction that needs
 authentication from an unauthenticated session is `530 SMTP authentication is required.`
-Edit any of it on **Access & abuse protection → IP ranges**.
+Edit any of it on **Sign-in & access → IP ranges**.
 
 #### The test
 
@@ -318,7 +318,7 @@ QUIT
 Check **Monitoring & troubleshooting → Delivery queue** (it should be empty — local delivery
 is immediate) and **Monitoring & troubleshooting → Live logs**.
 
-![The Live logs page streaming an SMTP conversation, with each line tagged by session id and remote address](images/cp-live-logs.png)
+![The Live logs page streaming the day's server log - here the local delivery of the sample domain's mail, the rule "File the invoices" applied - each line with its time, type and thread, filtered by the SMTP, IMAP, POP3, Application, Debug and Errors boxes; the lines of an SMTP conversation carry the session id and remote address too](images/cp-live-logs.png)
 
 Then look on disk. A delivered message is one file:
 
@@ -389,7 +389,7 @@ A short list, each item with the page that covers it:
 
 - [ ] `postmaster@` exists as a real account — [[Aliases Lists and Public Folders]]
 - [ ] MX, SPF, DKIM and DMARC records published and verified on
-      **Monitoring & troubleshooting → DNS records** — [[DNS for Your Domain]]
+      **Set up this server → DNS records** — [[DNS for Your Domain]]
 - [ ] A certificate installed and 587/993 created — [[Encryption and Certificates]]
 - [ ] The administrator password changed from the installer's MD5 to a PBKDF2 one —
       [[Installing hMailServer]] §4.6

@@ -116,7 +116,7 @@ Three rules worth knowing before you edit this record:
 
 In the other direction, hMailServer can *check* SPF on incoming mail — but it is
 **off by default** as a scored test (`usespf` is seeded 0, with a score of 3 when it fails).
-Turn it on under **Spam & virus filtering → Anti-spam settings**. The record you publish is
+Turn it on under **Spam filtering → Anti-spam settings**. The record you publish is
 for other people's servers; the check you enable is for yours. See [[Stopping Spam]].
 
 The exception is worth knowing: **DMARC checking is on by default**, and the DMARC test
@@ -134,11 +134,11 @@ arriving from outside — never onto a message one of your own authenticated use
 DKIM adds a cryptographic signature proving the message came from you unaltered.
 
 hMailServer generates the key for you. In the Control Panel, open your domain's **DKIM**
-tab and click **Generate key pair…**. It creates an **RSA-2048** key, saves the private key,
-fills in the path, and shows you the exact DNS record to publish — with a **Copy DNS
-value** button.
+tab and click **Generate key pair…**. It asks where to save the private key (a Save dialog
+proposing `<selector>._domainkey.<domain>.pem`), creates an **RSA-2048** key there, fills in
+the path, and shows you the exact DNS record to publish — with a **Copy DNS value** button.
 
-![The domain DKIM tab: selector, private key file, and the generate button](images/cp-domain-dkim.png)
+![The domain DKIM tab before a key exists: Enable DKIM signing, an empty selector, an empty private key file with Browse…, and the Generate key pair… button](images/cp-domain-dkim.png)
 
 You will get something like:
 
@@ -308,7 +308,7 @@ whether every sender can actually reach you over TLS.
 Going the other way, hMailServer **honours** other domains' MTA-STS policies when delivering:
 `MtaStsEnabled` defaults to `1`.
 
-![The Transport security page, which gathers DANE, MTA-STS, ARC and TLS reporting — the settings behind the records in this section](images/cp-transport-security.png)
+![The Transport security page on its Encryption tab - DANE & DNSSEC, and MTA-STS below it; ARC is on its Signing tab and TLS reporting on its Reports tab - the settings behind the records in this section](images/cp-transport-security.png)
 
 ### 8.8 TLS-RPT — finding out when encryption to you fails
 
@@ -402,14 +402,15 @@ This server does not publish a BIMI record for your domains; that is a TXT recor
 Give DNS an hour to propagate, then verify. hMailServer has an **MX query** tool built
 in (**Monitoring & troubleshooting → MX query**):
 
-![The MX query tool, resolving a domain's MX records from the server itself](images/cp-mx-query.png)
+![The MX query tool before a query: a Domain box, Query and Copy results, and a pane saying that the answer lists the servers that receive the domain's mail, most preferred first, as this server's own resolver sees them](images/cp-mx-query.png)
 
-The Control Panel also builds the records for you: **Monitoring & troubleshooting → DNS
+The Control Panel also builds the records for you: **Set up this server → DNS
 records** lists, per domain, the exact SPF, DKIM, DMARC, MTA-STS and TLS-RPT records to
 publish — type, host and value in separate boxes with their own copy buttons — and a
 **Check** button per record that says whether what is actually published matches.
 
-A companion page, **Monitoring & troubleshooting → External setup**, lists everything this
+A companion page, **Set up this server → Setup checklist** (once External setup, still a
+search alias), lists everything this
 server needs done outside it — these DNS records, the key and CA files, the trusted lists —
 and the state of each one, so nothing sits half-finished without saying so.
 
