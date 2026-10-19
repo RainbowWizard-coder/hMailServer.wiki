@@ -295,7 +295,7 @@ of its patterns with a short note saying so, before the message is delivered. Th
 switch is `AntiVirus.EnableAttachmentBlocking` on the anti-virus page, default **off**; the
 list itself is on its own page.
 
-![The Blocked attachments page, one file-name pattern per row with a description, under a warning that attachment blocking is switched off, so that none of the patterns is applied, and an Open Anti-virus settings button](images/cp-blocked-attachments.png)
+![The Blocked attachments page, one file-name pattern per row with a description, under a warning that attachment blocking is switched off, so that none of the patterns is applied, and an Open Anti-virus settings button; the count in the pill is the server's own (a fresh installation seeds fourteen)](images/cp-blocked-attachments.png)
 
 A sound starting list — no legitimate correspondent emails you an `.exe`:
 

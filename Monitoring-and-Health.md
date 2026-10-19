@@ -763,7 +763,7 @@ The whole of Snmp.md - the engine and its boot count, the bounds on a request, e
 **Monitoring & troubleshooting → Diagnostics** runs ten checks against the running
 server and reports each in plain language. **Run this first when something breaks.**
 
-![The Diagnostics page before it has been run: the subtitle "Runs the server's built-in connectivity and configuration checks (outbound port 25, MX resolution, backup directory, IP configuration).", a Hosted domain box reading example.test beside a Remote domain box reading gmail.com, the Run diagnostics and Copy results buttons, a results pane saying nothing has been run yet, and the Message-store consistency card below it](images/cp-diagnostics.png)
+![The Diagnostics page before it has been run: the subtitle, which begins "Runs the server's built-in connectivity and configuration checks (outbound port 25, MX resolution, backup directory, IP configuration)." and goes on to say that the message-store consistency scan below is a separate read-only background task, a Hosted domain box reading example.test beside a Remote domain box reading gmail.com, the Run diagnostics and Copy results buttons, a results pane saying nothing has been run yet, and the Message-store consistency card below it](images/cp-diagnostics.png)
 
 *Two things to take from a capture with nothing in its results pane. The two boxes above
 it are the ones the note under the table is about — three of the ten tests are skipped in

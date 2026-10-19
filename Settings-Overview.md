@@ -466,7 +466,7 @@ AcmeHttpPort=80               ; port for http-01 challenges
 AcmeReuseKey=1                ; keep the same key across renewals (keeps TLSA records valid)
 ```
 
-![The Control Panel's Automatic certificates (ACME) page, where automatic issuance is switched on ("Issue and renew certificates automatically") and the certificate's host names are listed - the switch off and the boxes empty here, as on a fresh installation](images/cp-acme.png)
+![The Control Panel's Automatic certificates (ACME) page, where automatic issuance is switched on ("Issue and renew certificates automatically") and the certificate's host names are listed - the switch off here, and the contact address and host-name boxes empty, as on a fresh installation; the directory URL box is empty on the server it was captured on, where a fresh installation fills it with Let's Encrypt's, as the block above shows, and the port reads 80](images/cp-acme.png)
 
 | Key | Default | What you see when it is wrong |
 |---|---|---|

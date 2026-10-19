@@ -176,8 +176,9 @@ starts a run by hand, and sets the schedule and retention.
 *All six options of the table below are in the shot. Domains and messages are both unticked
 here; a fresh install, where `backupoptions` is seeded `0`, ticks none of the four. The
 combination this section exists to warn about is **Back up messages** unticked while the other
-three are on. Below the frame are the Encryption section, the Save settings and Start backup
-now buttons, the schedule and retention boxes (new in 6.2.25) and the Restore card.*
+three are on. The Encryption section begins at the foot of the frame; below it are the Save
+settings and Start backup now buttons, then the Scheduled backups card with its Retention
+section (new in 6.2.25) and the Restore card.*
 
 | Option | INI equivalent | What it changes |
 |---|---|---|

@@ -187,7 +187,7 @@ ManageSieve, Timeouts) enabling or disabling the three protocol servers and tuni
 the wiki the help pane's link points at, the administrator UI language), Copies of mail
 (mirroring, archiving and the disk-space limits) and Scripting (the scripting engine):
 
-![The Advanced page on its General tab: "Default domain (for sign-ins without a domain)", "Prefer IPv6 when delivering", the wiki the "Open on the wiki" link points at, and "Administrator UI language (third-party COM tools only)"](images/cp-advanced-scripting.png)
+![The Advanced page on its General tab: "Default domain (for sign-ins without a domain)", "Prefer IPv6 when delivering", the wiki the "Open on the wiki" link points at (the server it was captured on still names the project's first path; a fresh installation names https://gitlab.com/hmailserver/hmailserver/-/wikis/), and "Administrator UI language (third-party COM tools only)"](images/cp-advanced-scripting.png)
 
 *"Advanced & scripting", the page's old name, survives as a search alias. The administrator password is on Sign-in & access → Administrative access, as the General card's first line says, and the Scripting tab names Event scripts as the place the script itself is edited.*
 

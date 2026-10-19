@@ -42,7 +42,7 @@
 - **Auto-ban** blocks an IP after repeated failed logins. On by default — leave it on.
   Tune it under **Sign-in & access → Auto-ban**.
 
-  ![The Auto-ban page on its Auto-ban tab: the Banned now card, empty here ("No address is banned now.") with Lift ban, then the Auto-ban card with "Enable auto-ban" and "Failed sign-ins before an address is banned (0 = off)"; Countries and Compromised accounts are its other tabs](images/cp-autoban.png)
+  ![The Auto-ban page on its Auto-ban tab: the Banned now card, empty here ("No address is banned now.") with Lift ban, then the Auto-ban card with "Enable auto-ban" - unticked on the server it was captured on; a fresh installation has it on - and "Failed sign-ins before an address is banned (0 = off)"; Countries and Compromised accounts are its other tabs](images/cp-autoban.png)
 
   *Auto-ban was once the third tab of the SSL/TLS page; by 6.2.28 it was a page of its own,
   now **Sign-in & access → Auto-ban**, with the four settings tabulated in §17.5, and the
