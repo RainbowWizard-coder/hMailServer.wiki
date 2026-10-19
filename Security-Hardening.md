@@ -669,7 +669,7 @@ Related, on the same page:
 
 **Maintenance → Server limits & expert settings** collects the remaining controls.
 
-![The Server limits & expert settings page, subtitled "Server-wide ceilings, durability and abuse controls that belong to no single protocol or feature. The defaults are safe; change these only with a specific reason.", with a note that the settings are stored in the server's settings database and naming the hMailServer.ini that keeps the few a card says are kept there. Its first card, Timeouts and queue bounds, is in view: the message finalisation deadline 240 seconds, the DNS query timeout 10, the absolute lifetime of one client session 1800 and the wait for a free database connection 60](images/cp-hardening.png)
+![The Server limits & expert settings page, under Maintenance, scrolled to its first card, Timeouts and queue bounds - "Server-wide ceilings that keep one slow operation from holding a resource forever. Note that 0 does not mean the same thing for all of them - each label says." In view are the message finalisation deadline 240 seconds, the DNS query timeout 10, the absolute lifetime of one client session 1800, the wait for a free database connection 60 and the event script execution timeout 60, each with Applies on save under it, and the label of the external process timeout at the foot of the frame](images/cp-hardening.png)
 
 *Considerably longer than the one card in view: the cards for received headers, refused
 connections, message-store durability, sending limits, stored-secret protection and the

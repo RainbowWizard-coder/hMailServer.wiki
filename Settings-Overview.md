@@ -649,7 +649,7 @@ ServiceAccountName=               ; up to 6.3.3, the account /Register runs the 
 ServiceAccountPassword=           ; empty for virtual/managed accounts
 ```
 
-![The Control Panel's Server limits & expert settings page, with its Timeouts and queue bounds card in view: message finalisation deadline 240 seconds, DNS query timeout 10, absolute lifetime of one client session 1800, and the wait for a free database connection 60](images/cp-hardening.png)
+![The Control Panel's Server limits & expert settings page, scrolled to its Timeouts and queue bounds card: message finalisation deadline 240 seconds, DNS query timeout 10, absolute lifetime of one client session 1800, the wait for a free database connection 60 and the event script execution timeout 60](images/cp-hardening.png)
 
 *The secret-protection and service-account rows quoted above are further down the page than
 this capture reaches.*
