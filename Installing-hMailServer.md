@@ -134,8 +134,10 @@ Verified OK
 ```
 
 **What a server's own update check trusts.** A server from 6.2.28 to 6.3.3 pins that one
-GitHub identity and issuer (`SigstoreVerifier.cpp`), and reads GitHub's release feed by
-default, which has answered 404 since 18 September 2026: point it at
+GitHub identity and issuer (`SigstoreVerifier.cpp`), and reads by default the Releases API
+of the suspended account's repository, github.com/Progressiverobot/hmailserver, which has
+answered 404 since 18 September 2026 and still does - the releases copied to GitHub since
+18 October 2026 are under another account, where such a server does not look: point it at
 `UpdateFeedUrl=https://updates.progressiverobot.com/releases.json` ([[Upgrading hMailServer]]
 §18.7, [UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)). 6.3.4 reads
 https://updates.progressiverobot.com, which GitLab Pages serves from the project's releases,

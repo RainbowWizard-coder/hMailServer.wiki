@@ -565,7 +565,8 @@ UpdateCheckEnabled=0          ; read the project's release feed every UpdateChec
 UpdateCheckHours=24
 UpdateChannel=stable          ; or prerelease
 UpdateFeedUrl=                ; empty = the project's feed (6.3.4: updates.progressiverobot.com;
-                              ; up to 6.3.3: GitHub's API, which answers 404); set for a mirror
+                              ; up to 6.3.3: the suspended account's Releases API on GitHub,
+                              ; which answers 404); set for a mirror
 HttpProxy=                    ; forward proxy (host:port, or [ipv6]:port) for the web requests this server
                               ; makes as a client; empty = direct; no proxy credentials
 UpdateAutoDownload=0          ; fetch and Sigstore-verify the installer as soon as one is found

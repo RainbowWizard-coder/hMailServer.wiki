@@ -604,8 +604,9 @@ so the new bootstrap key `[Database] UpgradeOnStart` is not needed here
 ([[Upgrading hMailServer]]). The server's update
 checker, when enabled, looks for the package name its own platform would install
 and tells you. A 6.3.4 server reads https://updates.progressiverobot.com, which GitLab
-Pages serves from the project's releases; a server from 6.3.0 to 6.3.3 reads GitHub's
-feed, which answers 404 since 18 September 2026, until
+Pages serves from the project's releases; a server from 6.3.0 to 6.3.3 reads the suspended
+account's Releases API on GitHub, which has answered 404 since 18 September 2026 and still
+does, until
 `UpdateFeedUrl=https://updates.progressiverobot.com/releases.json` points it there
 ([UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)).
 
