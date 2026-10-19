@@ -38,7 +38,10 @@ release, never a pre-release, and `/download/` to that release's page; the site 
 since 26 September 2026.
 The releases up to 6.3.3 were first published on GitHub. Since GitHub suspended the project's account on
 18 September 2026, they are re-published on GitLab under their original dates, each file the same, byte for
-byte; 6.3.4 is the first release published on GitLab alone.
+byte; 6.3.4 is the first release published on GitLab first. Since 18 October 2026 every release from 6.0.0-B1
+to 6.3.7 is also at <https://github.com/RainbowWizard-coder/hMailServer/releases>, copied there from GitLab
+with the same files byte for byte (GitHub writes `.` where a file name has `~`, so the per-distribution
+`.deb` files are renamed there), and each later release is copied there once GitLab has published it.
 
 The releases up to 6.3.3 also carry:
 
@@ -205,7 +208,7 @@ for an answer nobody could give.
 *Screenshots on this page are from a 6.2.11-era build. The wording is current except where a
 caption says otherwise.*
 
-**1. Licence agreement.** hMailServer is AGPL-3.0. In short: you may use it freely,
+**1. Licence agreement.** hMailServer is AGPL-3.0-or-later. In short: you may use it freely,
 including commercially; if you modify it and offer it to others over a network, you must
 publish your changes. `License.rtf` is also copied to `{app}\Bin` so it is on the machine
 afterwards.

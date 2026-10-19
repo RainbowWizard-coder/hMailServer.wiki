@@ -5,8 +5,9 @@ Building each component, running the tests, the contribution rules and required 
 
 Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-wave, v6.2.24-5-gf13ac06fc) and the GitHub repository Progressiverobot/hmailserver via `gh api`. Paths are relative to the repository root unless stated. "(doc)" means the fact is what a document says and was not independently checkable from code; "(code)" means it was grepped/parsed; "(gh)" means it came from the GitHub API.
 
-> GitHub has been unavailable to the project since 18 September 2026, and its home is GitLab:
-> <https://gitlab.com/hmailserver/hmailserver>. What this page says about GitHub - its required
+> The project's home is GitLab, <https://gitlab.com/hmailserver/hmailserver>, the one place it is worked on.
+> GitHub suspended its account `Progressiverobot` on 18 September 2026, and that account stays suspended; since
+> 18 October 2026 <https://github.com/RainbowWizard-coder/hMailServer> is GitLab's mirror, with no Issues. What this page says about GitHub - its required
 > checks, rulesets, release workflows, `gh` commands and security advisories - is the project as it was
 > on 4 September 2026. None of those workflows runs on GitLab; since 25 September 2026 GitLab CI
 > (`.gitlab-ci.yml`) defines their replacements: the cheap checks, which a merge request's pipeline runs on
@@ -29,7 +30,7 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 ## 1. Identity and versions
 
 - Product: hMailServer, a fork of the original Windows mail server (SMTP/IMAP/POP3), maintained by Christopher Holloway / Progressive Robot Ltd (source: README.md:7-9)
-- Repository: <https://gitlab.com/hmailserver/hmailserver>, since 22 September 2026. When this page was written it was the GitHub repository of the same name, whose addresses have answered 404 since GitHub suspended the project's account on 18 September 2026 (source: GOVERNANCE.md:5)
+- Repository: <https://gitlab.com/hmailserver/hmailserver>, since 22 September 2026. When this page was written it was the GitHub repository of the same name, whose addresses have answered 404 since GitHub suspended the project's account on 18 September 2026 (source: GOVERNANCE.md:5); since 18 October 2026 GitLab's mirror is <https://github.com/RainbowWizard-coder/hMailServer>, under the account `RainbowWizard-coder` (source: GOVERNANCE.md, its status note, from batch49)
 - Current version 6.2.28, build 38: `HMAILSERVER_VERSION "6.2.28"`, `HMAILSERVER_VERSION_NUMERIC 6,2,28,38`, `HMAILSERVER_BUILD 38` (source: hmailserver/source/Server/Common/Application/Version.h:5-7, code)
 - The same version is stamped in exactly seven .csproj `<Version>` values: ControlPanel, DataDirectorySynchronizer, DBSetup, DBSetupQuick, DBUpdater, ImportTool, Shared (source: `grep -n "<Version>" hmailserver/source/Tools/*/*.csproj`, code; RELEASE.md:48-49 says "all seven")
 - Installer stamp: `AppVersion=6.2.28`, `OutputBaseFilename=hMailServer-6.2.28-x64`, `VersionInfoVersion=6.2.28.0` (the fourth component stays 0 on purpose) (source: hmailserver/installation/section_setup_64.iss:2,6,10, code)
@@ -224,9 +225,10 @@ the full gate, and lands the batch with `build/land-via-mr.py`: a merge request 
 by fast-forward once its pipeline has passed and somebody other than its author has approved it - the
 rule from the first landing after 6.3.4 - or, without that approval, on the owner's override, giving the
 reason, as every batch has landed since 13 October 2026, when nobody left in the project could approve
-one ([[Governance]], *Review*; the first such landing is !1, batch41's, itself on the owner's override). A defect or a question is an issue with the Bug or Question template
-(GitLab has no Discussions), and a security report goes to a confidential issue or the Service Desk
-address. Since 24 September 2026 the maintainer's commits are made as Christopher Holloway. The
+one ([[Governance]], *Review*; the first such landing is !1, batch41's, itself on the owner's override). A defect or a question is an issue on GitLab with the Bug or Question template
+(the repository on GitHub, GitLab's mirror, has no Issues), and a question may also go to the Q&A of
+GitHub's Discussions (GitLab has none); a security report goes to a confidential issue, the Service Desk
+address or GitHub's private vulnerability reporting, never to a public issue, a discussion or a pull request. Since 24 September 2026 the maintainer's commits are made as Christopher Holloway. The
 bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is the current text.
 
 - Code of Conduct: Contributor Covenant (source: .github/CODE_OF_CONDUCT.md:1; CONTRIBUTING.md:5-6)
@@ -248,8 +250,12 @@ bullets below are the GitHub repository on 4 September 2026; [[Contributing]] is
 
 ## 8. CI workflows and required checks
 
-*Now:* none of these runs. They were GitHub Actions workflows, and since 26 September 2026 `.github/` is gone
-from the tree: they are in the git history at `v6.3.3`. Since 25 September 2026 `.gitlab-ci.yml` ports
+*Now:* none of these runs for the project. They were GitHub Actions workflows, and since 26 September 2026 they
+have been out of the tree: they are in the git history at `v6.3.3`. Two of them, `sbom.yml` and `sign-release.yml`,
+in the trees of the old tags, ran once on 18 October 2026 on the copies of the releases up to 6.2.22-pre6 in the
+project's repository on GitHub, GitLab's mirror since that day, and have been disabled there since
+([[Assurance Case]]); from batch49 `.github/` holds the pull-request template and a new
+`workflows/scorecard.yml`, OpenSSF Scorecard over that copy, the one workflow of the project's that GitHub Actions runs. Since 25 September 2026 `.gitlab-ci.yml` ports
 what they checked to GitLab CI - the checkers listed in [[Contributing]] under *The checkers*, on the
 project's own runners for `master`, a `batch*` branch and a `v*` tag and on GitLab's hosted runners for a
 merge request and any other branch ([[Contributing]], *What GitLab CI runs*), and the Linux build, both regression suites, the packages, the SBOMs and the
@@ -475,7 +481,7 @@ check below reads `gpg.ssh.allowedSignersFile=.gitlab/allowed_signers` in a curr
 ## 11. Security policy
 
 - Supported: 6.3.x yes; < 6.3 no (source: SECURITY.md:5-8 at master 540347500; it said 6.2.x when this page was written). From 6.3.6 releases pause, and the 6.3 line receives security fixes until 30 September 2027, the maintainers' decision of 29 September 2026 ([[Security Policy]], *While releases pause*)
-- Report privately through a GitLab confidential issue, <https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded)
+- Report privately through a GitLab confidential issue, <https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true>, or by email to the project's Service Desk address, `contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com`, which GitLab files as a confidential issue; never a public issue or merge request, the wiki or the forum (source: SECURITY.md:12-31 at master 540347500, which replaced the GitHub Security Advisories route this page first recorded); since 18 October 2026 a third route is GitHub's private vulnerability reporting on <https://github.com/RainbowWizard-coder/hMailServer>, GitLab's mirror, and a report goes in no pull request or GitHub discussion either (source: SECURITY.md, from batch49)
 - Targets: acknowledgement 5 working days; initial assessment 10 working days; fix for a confirmed vulnerability 90 days from acknowledgement; single maintainer, not contractual (source: SECURITY.md:26-34)
 - Coordinated disclosure on a 90-day timetable; the vulnerability published at fix or 90 days, whichever first; reporter credited unless they decline; no NDA, no bounties; a CVE ID requested through GitLab, a CVE Numbering Authority for public projects hosted on GitLab.com, from the report's confidential issue (source: SECURITY.md at master 540347500, *Coordinated disclosure*; this page first recorded advisories and CVEs through GitHub)
 - In scope: RCE/memory corruption in protocol handlers; auth/authz bypass; TLS/crypto (DANE, MTA-STS, DKIM/ARC, certificates); SQL injection; privilege escalation via the service or COM API (source: SECURITY.md:49-58)
@@ -505,7 +511,7 @@ every batch lands on his override until another person can approve (*Review*). [
 - Continuity: knowledge bus factor 1; access continuity arranged (credentials in a managed arrangement a trusted person can reach); mitigations: everything scripted and committed, keyless signing, AGPLv3 permits a fork (source: GOVERNANCE.md:130-151)
 - Changing GOVERNANCE.md: by pull request, maintainer decides with a reason (source: GOVERNANCE.md:156-158)
 - Regulatory position: "out of scope as a manufacturer" under the EU Cyber Resilience Act and revised Product Liability Directive, reviewed 12 August 2026, self-assessment not legal advice; premises: AGPLv3, no paid edition/support/hosting, no telemetry, one individual (source: hmailserver/docs/RegulatoryScope.md:1-26, doc)
-- Scorecard was measured and published to the OpenSSF API (`publish_results: true`, since 5 September 2026) by a GitHub Actions workflow, which has not run since 18 September 2026; Branch-Protection and Code-Review checks were expected to fail on a single-maintainer repo (source: scorecard.yml:9-15,74-86)
+- Scorecard was measured and published to the OpenSSF API (`publish_results: true`, since 5 September 2026) by a GitHub Actions workflow, which did not run after 18 September 2026 (the OpenSSF API accepts a result only from GitHub's Scorecard action: on 19 October 2026 it still served that workflow's last result, of 18 September 2026, for github.com/Progressiverobot/hmailserver, and none for the GitHub copy; from batch49 it is to carry the copy's score, published by the copy's one workflow, `.github/workflows/scorecard.yml`, minutes after its first run on `master`: ContinuousIntegration.md, *OpenSSF Scorecard*, from batch49); Branch-Protection and Code-Review checks were expected to fail on a single-maintainer repo (source: scorecard.yml:9-15,74-86)
 
 ## 13. Assurance case: claims and how each is backed
 

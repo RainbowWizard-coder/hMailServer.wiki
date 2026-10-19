@@ -680,11 +680,15 @@ In a container
 --------------
 
 > In the tree since 11 September 2026; the release workflow on GitHub pushed the image to
-> `ghcr.io/progressiverobot/hmailserver` from 6.3.2, which has answered 404 since GitHub became
-> unavailable on 18 September 2026. The Compose file and the chart now name
-> `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container registry,
-> which is switched on and holds no image yet, so for now the image is built from the release's
-> `.deb` ([[Running in a Container]]).
+> `ghcr.io/progressiverobot/hmailserver` from 6.3.2, which has answered 404 since GitHub suspended
+> the project's account on 18 September 2026. The Compose file and the chart now name
+> `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container registry, where
+> each release's pipeline pushes and signs its image since 6.3.6 - 6.3.7's is
+> `registry.gitlab.com/hmailserver/hmailserver:6.3.7`, also tagged `6.3` and `latest`
+> ([[Running in a Container]]). On 18 October 2026 the image was copied to
+> `ghcr.io/rainbowwizard-coder/hmailserver`, for the project's repository on GitHub, GitLab's mirror;
+> that copy is private on 18 October 2026, and the owner is making it public; until then it cannot be
+> pulled without his GitHub account, and nothing here is to be pulled from it.
 
 The same package as a container image, with the database, the REST listener and the
 administrator password written from the environment on start - and, since 6.3.4,

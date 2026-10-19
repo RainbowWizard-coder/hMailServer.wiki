@@ -569,8 +569,9 @@ is escaped in both. What that means for you:
 
 Reporting a security problem goes through a
 [GitLab confidential issue](https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true)
-or the Service Desk address `contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com`
-([[Security Policy]]).
+or the Service Desk address `contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com`,
+or, since 18 October 2026, GitHub's private vulnerability reporting on the project's repository there,
+<https://github.com/RainbowWizard-coder/hMailServer/security/advisories/new> ([[Security Policy]]).
 
 #### The fifteen events
 

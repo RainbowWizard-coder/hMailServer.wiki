@@ -146,8 +146,9 @@ flowchart TD
 
 ### About this fork
 
-The original hMailServer project stopped being maintained. This fork brings it up to
-current standards:
+The original hMailServer project went quiet for years; Progressive Robot Ltd forked it in
+2026 and released 6.0.0 on 12 June 2026, and the original project has since resumed
+development separately. This fork brings it up to current standards:
 
 - Built with **Visual Studio 2026**, **OpenSSL 4.0**, **Boost 1.92**, 64-bit only - and, since 6.3.0, with clang or GCC on **Linux** for x86-64 and AArch64
 - **TLS 1.2/1.3**, modern password hashing (**PBKDF2-HMAC-SHA256**, optional **Argon2id** or **scrypt**)

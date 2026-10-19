@@ -5,14 +5,15 @@
 
 ### The lineage
 
-This fork does not start at 6.0.0 from nothing: it starts from the original,
-unmaintained hMailServer and brings the toolchain, the crypto and the
+This fork does not start at 6.0.0 from nothing: it starts from the original
+hMailServer, which had gone quiet for years and has since resumed development
+separately, and brings the toolchain, the crypto and the
 administration tool forward. Everything below 6.0.0 is upstream's history, not
 this project's.
 
 ```mermaid
 flowchart LR
-    UP["Original hMailServer<br/>32-bit, unmaintained"] --> V600["6.0.0<br/>the toolchain and crypto rebuild:<br/>VS 2026, OpenSSL 4.0, Boost 1.91,<br/>PostgreSQL 18, 64-bit only"]
+    UP["Original hMailServer<br/>32-bit, quiet for years"] --> V600["6.0.0<br/>the toolchain and crypto rebuild:<br/>VS 2026, OpenSSL 4.0, Boost 1.91,<br/>PostgreSQL 18, 64-bit only"]
     V600 --> V610["6.1.0<br/>the first web Control Deck;<br/>themes and Ctrl+K in the<br/>classic Administrator"]
     V610 --> V620["6.2.0 - 6.2.4<br/>the administration rebuild:<br/>Control Panel replaces the<br/>classic Administrator"]
     V620 --> V625["6.2.5 - 6.2.9<br/>fixing what the rebuild broke,<br/>plus IMAP4rev2 and the first<br/>Control Panel tests"]

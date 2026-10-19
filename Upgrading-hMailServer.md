@@ -106,7 +106,7 @@ and refused rather than discovered halfway.
 | **6.0 / 6.1** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically |
 | **5.6 / 5.7** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically. Read 18.5 - the GUI has changed |
 | **5.3 - 5.5** | read `hm_dbversion` | Run the current installer | As above. Very old installs: back up first and test the restore |
-| **Original hMailServer (unmaintained)** | any | Run the current installer | This fork is a drop-in successor. It did not branch the schema; it extended it |
+| **Original hMailServer** | any | Run the current installer | This fork is a drop-in successor. It did not branch the schema; it extended it |
 
 > **How far back the chain reaches depends on your backend.** The steps are
 > registered once for all four, but the SQL files are per-dialect and they do not
@@ -379,8 +379,10 @@ nothing. So:
   [6.3.3's packages](https://gitlab.com/hmailserver/hmailserver/-/releases/v6.3.3)
   or builds 6.3.4 from source ([[Installing on Linux]]).
 
-**A server from 6.2.28 to 6.3.3 still looks at GitHub for updates**, which has answered
-404 since 18 September 2026. To have its update check work again - and see 6.3.4 - put
+**A server from 6.2.28 to 6.3.3 still looks at GitHub for updates**, at the Releases API
+for the suspended account's repository, github.com/Progressiverobot/hmailserver, which has
+answered 404 since 18 September 2026 and still does - the releases published on GitHub again
+since 18 October 2026 are under another account, where such a server does not look. To have its update check work again - and see 6.3.4 - put
 exactly this line in the `[Settings]` section of its `hMailServer.ini`, then restart the
 service:
 

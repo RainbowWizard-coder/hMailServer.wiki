@@ -91,5 +91,7 @@
 - hMailServer 6.3.7 is the latest release (17 October 2026, schema 6108)
 - Pages say *since 6.3.4* where a feature is new in it
 - AGPL-3.0-or-later
-- [Repository](https://gitlab.com/hmailserver/hmailserver)
+- [Repository](https://gitlab.com/hmailserver/hmailserver), the one place the project is worked on
+- [Its mirror on GitHub](https://github.com/RainbowWizard-coder/hMailServer), since 18 October 2026, with no Issues
+- Questions: a GitLab issue with the Question template, [GitHub Discussions](https://github.com/RainbowWizard-coder/hMailServer/discussions) Q&A, or the [forum](https://www.hmailserver.co.uk/)
 - [Report a documentation error](https://gitlab.com/hmailserver/hmailserver/-/issues/new?issuable_template=Default): a GitLab issue naming the page

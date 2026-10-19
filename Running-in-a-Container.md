@@ -4,9 +4,13 @@ Running in a Container
 > **Where an image comes from now.** The image has been in the tree since 11 September
 > 2026, and the release workflow on GitHub was written to push it to
 > `ghcr.io/progressiverobot/hmailserver:<version>` on every release tag from 6.3.2. That
-> registry belongs to the project's GitHub organisation, which has been unavailable to
-> the project since 18 September 2026, so this wiki cannot say whether an image can
-> still be pulled from it. The Compose file and the chart in the tree now name
+> name is the project's former GitHub account's, `Progressiverobot`, which GitHub suspended
+> on 18 September 2026, and it has answered 404 since. On 18 October 2026 the image was
+> copied to `ghcr.io/rainbowwizard-coder/hmailserver`, for the project's repository on GitHub,
+> GitLab's mirror, with its cosign signatures and attestations: the tags `6.3.7`, `6.3`,
+> `latest` and `6.3.6`, each with the digest GitLab's registry gives it. That copy is private
+> on 18 October 2026, and the owner is making it public; until then it cannot be pulled
+> without his GitHub account, and nothing here is to be pulled from it. The Compose file and the chart in the tree now name
 > `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container
 > registry, to which a release's own pipeline pushes its image once the release is published,
 > since 6.3.6: 6.3.7's is `registry.gitlab.com/hmailserver/hmailserver:6.3.7`, also tagged `6.3`

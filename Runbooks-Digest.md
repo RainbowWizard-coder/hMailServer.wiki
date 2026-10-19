@@ -2,8 +2,9 @@
 
 What each runbook in the repository covers, its procedures and prerequisites, and where its claims were checked against the code. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose.
 
-> GitHub has been unavailable to the project since 18 September 2026, and its home is GitLab:
-> <https://gitlab.com/hmailserver/hmailserver>. Where this page names a file under `.github/` it is
+> The project's home is GitLab, <https://gitlab.com/hmailserver/hmailserver>, the one place it is worked on.
+> GitHub suspended its account `Progressiverobot` on 18 September 2026, and since 18 October 2026
+> <https://github.com/RainbowWizard-coder/hMailServer> is GitLab's mirror. Where this page names a file under `.github/` it is
 > the tree of 4 and 8 September: `CONTRIBUTING.md`, `SECURITY.md` and `SUPPORT.md` have been at the
 > repository root since 24 September 2026, and the workflows it says run are GitHub Actions workflows,
 > which do not run on GitLab. In 6.3.4 the project's own CI is defined in `.gitlab-ci.yml`, for GitLab's shared runners
