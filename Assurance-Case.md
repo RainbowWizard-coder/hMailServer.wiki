@@ -408,7 +408,7 @@ this boundary, in support of this claim, and the evidence is here.*
 | A4 Authenticated user | Everything A2 reaches, plus authenticated IMAP, POP3 and submission | B3, B4, B6 | C2, C6 | Per-account scoping in the BO layer; `ACLManager` as the sole folder-access decider | `Common/BO/`, `build/check-authz-choke-point.py` |
 | A5 Malicious upstream | DNS answers, TLSA records, remote MTA behaviour | B5 | C4, C5 | In-process DNSSEC validation; DANE matching; MTA-STS policy caching; every external call time-bounded | `DnssecResolver.cpp`, `DaneVerifier.cpp`, `SMTP/TlsPolicy.cpp` |
 | A6 Local attacker | Files the service can read; process memory | outside B1–B5 | C3 | PBKDF2 by default, Argon2id and scrypt available; an optional server-wide pepper kept outside the database | `Hashing/HashCreator.cpp`, `IniFileSettings.cpp` |
-| Anyone downloading | The published artefacts | — | C7 | Signed annotated tags; keyless Sigstore signatures recorded in Rekor up to 6.3.3; for 6.3.4, built by hand, a SHA-256 sums file signed with the release tags' SSH key; SPDX and CycloneDX SBOMs, and from 6.3.4 one beside every compiled file; a reproducible binary hash | `sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml` (git history, `v6.3.3`); `SECURITY.md` *Verifying a release*; `build/asset-sbom.py` |
+| Anyone downloading | The published artefacts | — | C7 | Signed annotated tags; keyless Sigstore signatures recorded in Rekor up to 6.3.3; for 6.3.4, built by hand, a SHA-256 sums file signed with the release tags' SSH key; from 6.3.5 a Sigstore bundle on every file, signed by the tag's GitLab pipeline; SPDX and CycloneDX SBOMs, and from 6.3.4 one beside every compiled file; a reproducible binary hash | `sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml` (git history, `v6.3.3`); the release jobs of `.gitlab-ci.yml`; `SECURITY.md` *Verifying a release*; `build/asset-sbom.py` |
 
 ### Which weakness class each claim answers
 
@@ -458,13 +458,13 @@ useful.
 | Residual risk | Who can reduce it | What that would take |
 |---|---|---|
 | Memory safety is mitigated, not guaranteed | The project | More fuzz targets — Sieve, ManageSieve and the SMTP command parser are named as untrusted and unwired in [[Fuzzing]] |
-| Native statement coverage is not measured | The project | A coverage build of the C++ server; the .NET Control Panel is already measured in CI |
+| Coverage is below the bar | The project | Coverage repeated for each release and raised towards 80%: the native server's lines were 73.48% over the Windows suite on 15 September 2026 and 49.01% (38.87% of branches) on Linux on 26 September 2026, neither `build/coverage-windows.ps1` nor the `linux-coverage` job is a release step, and the .NET Control Panel's coverage, collected by CI on GitHub until 18 September 2026, is collected on neither forge since |
 | Reproducibility shown on one toolchain only | A third party | An independent rebuild on a second machine with independently built OpenSSL, Boost and libpq |
 | CFG is a mitigation, not a boundary | Nobody | A defect that overwrites *data* rather than a pointer is unaffected by `/guard:cf`, by design |
 | Bus factor is 1 | The project, and volunteers | [[Governance]] describes how someone becomes a maintainer |
 | Administrators are inside the boundary | The operator | Treat administrative credentials as equivalent to host credentials |
 | Operator-chosen weakening is possible | The operator | Do not run plaintext listeners or legacy hash schemes. The server warns, but it obeys |
-| The installer was not Authenticode-signed before 6.3.1 | The project | **Closed 11 September 2026:** the installer is signed with Azure Artifact Signing (the service formerly called Trusted Signing) from 6.3.1, with an RFC 3161 countersignature, naming Progressive Robot Ltd. Releases are immutable, so 6.3.0 and earlier stay unsigned. SmartScreen still warns until reputation accumulates, which a new installer every few weeks never does; the Sigstore bundle remains the check that proves provenance for every asset |
+| The installer was not Authenticode-signed before 6.3.1 | The project | **Closed 11 September 2026:** the installer is signed with Azure Artifact Signing (the service formerly called Trusted Signing) from 6.3.1, with an RFC 3161 countersignature, naming Progressive Robot Ltd. 6.3.0 and earlier stay unsigned: every release up to 6.3.3 is re-published on GitLab, and since 18 October 2026 copied to GitHub, with its original files and signatures, byte for byte. SmartScreen still warns until reputation accumulates, which a new installer every few weeks never does; the Sigstore bundle remains the check that proves provenance, for every asset that carries one ([[Security Policy]], *Verifying a release*, says which) |
 
 
 ## 8. Residual risk
