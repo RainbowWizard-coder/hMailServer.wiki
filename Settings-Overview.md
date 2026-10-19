@@ -466,7 +466,7 @@ AcmeHttpPort=80               ; port for http-01 challenges
 AcmeReuseKey=1                ; keep the same key across renewals (keeps TLSA records valid)
 ```
 
-![The Control Panel's ACME page, where automatic certificate issuance is switched on and the certificate's host names are listed](images/cp-acme.png)
+![The Control Panel's Automatic certificates (ACME) page, where automatic issuance is switched on ("Issue and renew certificates automatically") and the certificate's host names are listed - the switch off and the boxes empty here, as on a fresh installation](images/cp-acme.png)
 
 | Key | Default | What you see when it is wrong |
 |---|---|---|
@@ -542,7 +542,7 @@ ManageSieveServerBindAddress=127.0.0.1
 JsonLogging=0                 ; write logs as JSON lines
 ```
 
-![The Control Panel's API and monitoring page, which edits the REST listener, the metrics listener, OpenTelemetry, ManageSieve and the Windows event log](images/cp-api-monitoring.png)
+![The Control Panel's Monitoring & alerts page, open on its REST API tab: it edits the REST listener, and on its other tabs the metrics listener and OpenTelemetry, alerts and webhooks, SNMP and shutdown; ManageSieve is on Connections & protocols → Protocols, the Windows event log and JSON logging on Monitoring & troubleshooting → Logging, and the web services listener on Connections & protocols → Web services & autoconfiguration](images/cp-api-monitoring.png)
 
 | Key | Default | When it takes effect | What you see when it is wrong |
 |---|---|---|---|
@@ -649,10 +649,10 @@ ServiceAccountName=               ; up to 6.3.3, the account /Register runs the 
 ServiceAccountPassword=           ; empty for virtual/managed accounts
 ```
 
-![The Control Panel's advanced hardening page on a 6.2.10-era build, subtitled "Lower-level hMailServer.INI Settings knobs that are not exposed on the other pages", with its Greylisting card (record expiration interval 240 minutes) and its Scanner timeouts card (SpamAssassin 30 to 90 seconds, ClamAV 15 to 90) in view](images/cp-hardening.png)
+![The Control Panel's Server limits & expert settings page, with its Timeouts and queue bounds card in view: message finalisation deadline 240 seconds, DNS query timeout 10, absolute lifetime of one client session 1800, and the wait for a free database connection 60](images/cp-hardening.png)
 
-*The page is called **Server limits & expert settings** in 6.2.28, and the secret-protection
-and service-account rows quoted above are further down it than this capture reaches.*
+*The secret-protection and service-account rows quoted above are further down the page than
+this capture reaches.*
 
 | Key | Default | What you see when it is wrong |
 |---|---|---|
@@ -736,7 +736,7 @@ That is 6.3.3. **Since 6.3.4**, typing the `[Settings]` half of
 that block into the file works only while the database holds no value for those keys, which are
 then adopted; once they are stored - after anyone has set them, or a first start has taken them
 in from the file - set `RestApiPort` and `RestApiBindAddress` on
-the Control Panel's **Monitoring & troubleshooting → API & monitoring** page, or over COM with
+the Control Panel's **Monitoring & troubleshooting → Monitoring & alerts** page, or over COM with
 `Settings.SetIniSetting("RestApiPort", "8443")`, because typed into the file they are reported as
 HM5804 and put back to the stored values; on Linux, `hmailserver --set-setting RestApiPort=8443`
 stores it with no listener running. (The REST route and `hmctl` cannot switch on the listener

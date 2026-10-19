@@ -55,19 +55,21 @@ one of these, each with its own place to look:
 | **An IP warm-up ceiling** | A new outbound address has reached today's ceiling for a large provider | The Deck's queue page, `/api/v1/warmup/{id}/history` ([[Outbound Shaping]]) |
 | **A drain** | The server is draining for maintenance or an update: listeners closed, the queue paused | `GET /api/v1/server/drain`; `/readyz` answers `503 not ready: draining` ([[Upgrading hMailServer]]) |
 
-![The Server status page: version, state, uptime, database type and schema version, the live statistics, and the computed warnings list](images/cp-server-status.png)
+![The Server status page: the Configuration checks card first, reading "OK No configuration warnings."; then Server - version, state, when the servers last started and how long they have run - beside Database, with its type, host, name and schema; and the Statistics card, counting since the service started and the sessions connected now](images/cp-server-status.png)
 
-*Server status. The **Warnings** card is computed in the Control Panel from what the
-server reports, and it is the part worth reading first: a missing `HostName`, an IP
-range that allows remote-to-remote delivery without requiring authentication (an open
-relay), a `127.0.0.1` range that has been auto-banned, and the count of currently
-expiring auto-ban ranges.*
+*Server status. The **Configuration checks** card at the top is computed in the Control
+Panel from what the server reports, and it is the part worth reading first: a missing
+`HostName`, an IP range that allows remote-to-remote delivery without requiring
+authentication (an open relay), and a `127.0.0.1` range that has been auto-banned. The
+number of auto-ban ranges in force is a count, not a warning: it is under **Banned now** in
+the Statistics card.*
 
-![The Delivery queue page, listing each queued message with its id, creation time, sender, recipients, next retry time and try count](images/cp-delivery-queue.png)
+![The Delivery queue page, empty here, with ID, Created, From, Recipients, State and Tries columns, and View source, Trace message, Remove, Deliver all now and Deliver now above the list](images/cp-delivery-queue.png)
 
-*The delivery queue. **NextTry** and **Tries** are the two columns that matter: a
-message whose try count is climbing is being deferred by the far end, and one whose
-next try is an hour away is waiting out `Minutes between retries`. Both of those are
+*The delivery queue. **State** and **Tries** are the two columns that matter. State reads
+*Delivering now*, *Due for delivery*, or *Next try in …* (or *at …*): a message whose try
+count is climbing is being deferred by the far end, and one whose next try is an hour away
+is waiting out `Minutes between retries`. Both of those are
 normal. A queue in which every message shares one destination domain is not.*
 
 ### 16.2 Logs on disk
@@ -183,10 +185,11 @@ MetricsServerPort=9100
 MetricsServerBindAddress=127.0.0.1
 ```
 
-Configure it under **Monitoring & troubleshooting → API & monitoring**, or in
-`hMailServer.INI` directly. The service reads these at start, so restart it.
+Configure it under **Monitoring & troubleshooting → Monitoring & alerts**, on its Metrics
+tab; since 6.3.4 these are settings stored in the database under their INI names
+([[Settings Overview]]). The service reads these at start, so restart it.
 
-![The API and monitoring page, where the metrics listener's port, bind address, credential and TLS files are set](images/cp-api-monitoring.png)
+![The Monitoring & alerts page, open on its REST API tab; the metrics listener's port, bind address, credential and TLS files are on the Metrics tab beside it](images/cp-api-monitoring.png)
 
 Four rules decide what the listener will serve — the port, the bind address, the
 credential and the TLS pair — and they are worth understanding before you expose it,
@@ -346,7 +349,7 @@ discover it.
 |---|---|---|
 | `hmailserver_sessions{protocol}` | gauge | Concurrent sessions; `protocol` is `smtp`, `imap` or `pop3` |
 | `hmailserver_auth_success_total` | counter | Successful mailbox authentications |
-| `hmailserver_auth_failures_total` | counter | Failed ones. A rising rate against a flat success rate is a password-guessing run; pair it with **Access & abuse protection → Auto-ban** |
+| `hmailserver_auth_failures_total` | counter | Failed ones. A rising rate against a flat success rate is a password-guessing run; pair it with **Sign-in & access → Auto-ban** |
 | `hmailserver_tls_handshakes_total` | counter | Completed TLS handshakes on the **mail** protocols |
 | `hmailserver_tls_handshake_failures_total` | counter | Failed ones. A step change after a certificate replacement means a client population that cannot chain to the new issuer |
 | `hmailserver_tls_certificate_expiry_seconds{certificate}` | gauge | `notAfter` as a Unix timestamp, per configured certificate, re-read every 5 minutes. Where two certificates share a name the earliest expiry wins; at most 128 series, soonest first. **Absent entirely when no certificate is configured**, so alert on the value, and only alert on `absent()` if you know you have one |
@@ -669,7 +672,7 @@ whoever can write the table can recompute the whole chain.
 
 The Deck's **Audit trail** view reads both, with filters, paging and *Verify the chain*, and
 *Put back* on every row that qualifies. Since 6.3.4 the Control Panel has the
-same page, **Monitoring & troubleshooting → Audit trail**, over `Utilities.GetAuditTrail`,
+same page, **Compliance → Audit trail**, over `Utilities.GetAuditTrail`,
 `VerifyAuditTrail` and `RevertAuditedChange`. When a change was made under a role, the row's
 detail ends `[role: <name>]`.
 `audit_trail_enabled` (on) and `audit_retention_days` (0, keep everything) are in the same
@@ -760,13 +763,13 @@ The whole of Snmp.md - the engine and its boot count, the bounds on a request, e
 **Monitoring & troubleshooting → Diagnostics** runs ten checks against the running
 server and reports each in plain language. **Run this first when something breaks.**
 
-![The Diagnostics page before it has been run, on a 6.2.10-era build: the heading "Diagnostics", the subtitle "Runs the server's built-in connectivity and configuration checks (outbound port 25, MX resolution, backup directory, IP configuration)", a local-domain box reading example.com beside a test-domain box reading gmail.com, a Run diagnostics button and a Copy button, and an empty results pane below them](images/cp-diagnostics.png)
+![The Diagnostics page before it has been run: the subtitle "Runs the server's built-in connectivity and configuration checks (outbound port 25, MX resolution, backup directory, IP configuration).", a Hosted domain box reading example.test beside a Remote domain box reading gmail.com, the Run diagnostics and Copy results buttons, a results pane saying nothing has been run yet, and the Message-store consistency card below it](images/cp-diagnostics.png)
 
 *Two things to take from a capture with nothing in its results pane. The two boxes above
 it are the ones the note under the table is about — three of the ten tests are skipped in
-silence when they are empty — and **Copy** puts the whole result on the clipboard, which is
-what to paste into an issue. The **Message-store consistency** card that 6.2.28 puts below
-the results did not exist in this build.*
+silence when they are empty — and **Copy results** puts the whole result on the clipboard,
+which is what to paste into an issue. The **Message-store consistency** card below the
+results reports the last scan and says whether the periodic check is on.*
 
 | Test | What it actually does | Fails when |
 |---|---|---|

@@ -18,7 +18,7 @@ RestApiBindAddress=127.0.0.1
 
 Restart the service (or call COM `Application.Reinitialize`). Both keys are read once,
 when the listener is constructed at server start, so editing them without a restart
-changes nothing. Their editors are on **Monitoring & troubleshooting → API & monitoring**.
+changes nothing. Their editors are on **Monitoring & troubleshooting → Monitoring & alerts**, on its REST API tab.
 
 > **Since 6.3.4, the file edit above works only once.** From
 > schema 6042 the `[Settings]` keys are stored in the database and `hMailServer.INI` is a
@@ -44,7 +44,7 @@ changes nothing. Their editors are on **Monitoring & troubleshooting → API & m
 > The container image's `HM_REST_PORT` and related variables write `[Settings]` too, so on
 > a container whose database already holds the key, the variable is undone the same way.
 
-![The Control Panel's API and monitoring page, where the REST listener's port, bind address and certificate files are set, alongside the metrics listener and ManageSieve](images/cp-api-monitoring.png)
+![The Control Panel's Monitoring & alerts page on its REST API tab, where the REST listener's port, bind address and certificate files are set, with the Open the Control Deck and Open REST API keys buttons; the metrics listener is on the Metrics tab, and ManageSieve on Connections & protocols → Protocols](images/cp-api-monitoring.png)
 
 The listener does not always start. It refuses in three named ways, and each one says so
 once in the application log:

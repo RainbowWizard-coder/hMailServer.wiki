@@ -158,11 +158,11 @@ What to do until you run a release that carries them:
 
 ### 15.2 The built-in backup
 
-**Maintenance → Backup & restore** configures the destination, chooses what goes in,
+**Maintenance → Backup, restore & migration** configures the destination, chooses what goes in,
 starts a run by hand, and sets the schedule and retention.
 
 > **An encrypted archive** - *since 6.3.4.* Set a passphrase
-> (Control Panel **Backup & restore → Encryption**, the Deck's Backup view,
+> (Control Panel **Backup, restore & migration → Encryption**, the Deck's Backup view,
 > `encryption_passphrase` in `PUT /api/v1/settings/backup`, or `hmctl backup passphrase set`)
 > and every archive is written as **7-Zip AES-256 with its headers encrypted**, so an archive
 > without the passphrase cannot even be listed. The passphrase is kept in the database under
@@ -171,20 +171,19 @@ starts a run by hand, and sets the schedule and retention.
 > characters. **If it is lost, everything in every archive written with it is lost**; keep it
 > somewhere other than beside the backups, because a restore asks for it.
 
-![The Backup & restore page on a 6.2.10-era build, subtitled "Back up domains, messages and settings to a folder; restore from a previous backup." A Backup card holds a "Destination folder (on the server)" box with a browse button, four checkboxes - Back up domains (accounts, aliases, lists) ticked, Back up messages unticked, Back up settings ticked, Compress destination files (zip) ticked - and the buttons Save settings and Start backup now. Below it a Restore card takes a "Backup file — HMBackup .xml on the server" path and offers Restore domains, Restore messages and Restore settings, all unticked](images/cp-backup-restore.png)
+![The Backup, restore & migration page, subtitled "Back up domains, messages and settings to a folder, restore from a previous backup, and set how mailbox migrations and PST imports run." Its Backup card holds a "Destination folder (on the server)" box with Browse…, then Back up domains (accounts, aliases, lists) and Back up messages, both unticked here; under messages, "Message metadata only - do not copy the message files" unticked and "Verify each backup by extracting its message store and reconciling it against the rows" ticked; then Back up settings and Compress destination files (zip), both ticked; and the Encryption section beginning at the foot of the frame](images/cp-backup-restore.png)
 
-*Note **Back up messages** unticked while the other three are on: that is precisely the
-combination this section exists to warn about, and it is already a step further on than a
-fresh install, where `backupoptions` is seeded `0` and nothing at all is ticked. Two of the
-six options in the table below arrived after this shot — **Message metadata only** and **Verify each
-backup** — as did the schedule and retention boxes, which are new in 6.2.25 and sit under
-the Backup card.*
+*All six options of the table below are in the shot. Domains and messages are both unticked
+here; a fresh install, where `backupoptions` is seeded `0`, ticks none of the four. The
+combination this section exists to warn about is **Back up messages** unticked while the other
+three are on. Below the frame are the Encryption section, the Save settings and Start backup
+now buttons, the schedule and retention boxes (new in 6.2.25) and the Restore card.*
 
 | Option | INI equivalent | What it changes |
 |---|---|---|
 | **Back up domains (accounts, aliases, lists)** | — | The domain tree goes into the XML index. **Required** for messages to mean anything: without it the message store is copied but no rows describe it |
 | **Back up messages** | — | Copies the whole data directory into the archive. **Only when *Back up domains* is ticked as well** — the copy sits inside the domains branch of the run, so messages-without-domains stages nothing and then fails when it tries to compress a folder that was never created |
-| **Message metadata only — do not copy the message files** | `BackupMessagesDBOnly=1` | Records which messages exist but not their contents. A restore then expects the files still to be in the data directory. Applies to backup **and** restore, after a service restart |
+| **Message metadata only - do not copy the message files** | `BackupMessagesDBOnly=1` | Records which messages exist but not their contents. A restore then expects the files still to be in the data directory. Applies to backup **and** restore, after a service restart |
 | **Back up settings** | — | Server settings, `[Settings]`, security ranges, rules, TCP/IP ports, SSL certificate rows, blocked attachments, routes, incoming relays, public folders, groups, DNSBL/SURBL/white lists |
 | **Compress destination files (zip)** | — | Compresses the *message files* into the archive too. **Off, and every run overwrites the same `DataBackup` folder** — see the warning below |
 | **Verify each backup by extracting its message store and reconciling it against the rows** | `BackupVerifyRestore=1` (default on) | §15.5 |
@@ -380,7 +379,7 @@ release before 6.2.25 did.
 these at start, so restart it after changing them.
 
 > **Since 6.3.4, these are no longer changed by editing the file.** From schema 6042 the `[Settings]` keys are stored in the database and
-> `hMailServer.INI` holds a copy. Set them on the Backup & restore page, with
+> `hMailServer.INI` holds a copy. Set them on the Backup, restore & migration page, with
 > `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`. A line added to the file for a key
 > the server has never stored is still taken in at the next start; a change to a key it
 > has stored is put back to the stored value and reported as HM5804 in the error log. A
@@ -411,7 +410,7 @@ long as the condition lasts:
 
 | Refusal | What it means |
 |---|---|
-| `no backup destination has been configured` | Set one on the Backup & restore page |
+| `no backup destination has been configured` | Set one on the Backup, restore & migration page |
 | `the backup settings do not include settings, domains or messages` | The run would contain nothing |
 | `the database is not available, and a backup taken now would not contain the domains or accounts` | Wait for the database |
 | `the backup destination is not accessible: <path>` | An unreachable share, or a path that no longer exists |
@@ -545,7 +544,7 @@ depends on neither, nor on which 7-Zip or p7zip a Linux server has
    a newer archive.)
 2. Restore or recreate the `[Database]` connection in `hMailServer.INI` and confirm
    the Control Panel connects. Do **not** copy another machine's INI wholesale.
-3. **Maintenance → Backup & restore → Restore**: choose the `HMBackup … .7z`, tick
+3. **Maintenance → Backup, restore & migration → Restore**: choose the `HMBackup … .7z`, tick
    the categories, press *Start restore*. Watch `hmailserver_backup.log`.
 4. Copy back anything the archive could not hold: certificate and private-key files,
    DKIM keys placed outside the data directory, and - on the new machine's

@@ -408,7 +408,7 @@ Two Control Panel pages, both under **Maintenance**: **Advanced**, whose
 *Scripting* tab turns the engine on and chooses the language, and **Event
 scripts**, which edits the file.
 
-![The Event scripts page, with Save and reload, Check syntax, and the template inserter](images/cp-event-scripts.png)
+![The Event scripts page, with Check syntax, Reload from disk and Save & reload at the top, the "Insert template…" list above the editor, and a warning that scripting is off, with an Open Advanced button](images/cp-event-scripts.png)
 
 | Setting | Where | Default | Notes |
 |---|---|---|---|
