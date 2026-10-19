@@ -1,7 +1,7 @@
 Regulatory scope determination
 ==============================
 
-> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it, which has caught up with the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries, what runs on GitLab and, last, what the release half of its list depends on; re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([RegulatoryScope.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/RegulatoryScope.md)): the GitLab release jobs that replace the GitHub workflows made 6.3.5 on 29 September 2026, and the live update trusts the path the project began at and the group's it moved to that day; and re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([RegulatoryScope.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/RegulatoryScope.md)): the installer's fetched inputs come from the project's `build-inputs-1` and `build-inputs-2` releases, or from the publisher. The GitHub workflows it names are in the git history at `v6.3.3`. The update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions.
+> Source of truth: [hmailserver/docs/RegulatoryScope.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RegulatoryScope.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it, which has caught up with the five things this note called out of date on 24 September - the Authenticode signing, where the releases are, the committed binaries, what runs on GitLab and, last, what the release half of its list depends on; re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([RegulatoryScope.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/RegulatoryScope.md)): the GitLab release jobs that replace the GitHub workflows made 6.3.5 on 29 September 2026, and the live update trusts the path the project began at and the group's it moved to that day; and re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([RegulatoryScope.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/RegulatoryScope.md)): the installer's fetched inputs come from the project's `build-inputs-1` and `build-inputs-2` releases, or from the publisher. The GitHub workflows it names are in the git history at `v6.3.3`. The update feed a server built after 6.3.3 reads is https://updates.progressiverobot.com, served by GitLab Pages. The dates, the decision tree, the Annex I table and the review triggers are this wiki's own additions. Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([RegulatoryScope.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/RegulatoryScope.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: the releases are on GitLab, which is canonical, and copied to <https://github.com/RainbowWizard-coder/hMailServer> with the same files byte for byte; GitHub's own CodeQL default setup analyses the code there, and GitHub Actions runs one workflow of the project's, OpenSSF Scorecard's, which signs and publishes nothing of a release; the old release workflows ran once there on 18 October 2026 and have been disabled since; and the one signer a server up to 6.3.3 trusts is named as the GitHub release workflow of the repository under the project's former account, `Progressiverobot`. The document's links to the repository's other documents point at them as f14412d39 has them, or at this wiki's copy where there is one.
 
 **Status: out of scope as a manufacturer. Reviewed 12 August 2026.**
 
@@ -23,12 +23,18 @@ facts staying true:
 
 * AGPLv3, source public, no paid edition, no paid support, no hosted service.
 * Released as an installer and source on GitLab
-  (<https://gitlab.com/hmailserver/hmailserver>), and on GitHub until GitHub
-  suspended the project's account on 18 September 2026; every release up to 6.3.3
-  is re-published on GitLab, byte for byte, with its original signatures. No
-  charge, no licence key, no mandatory registration, no telemetry. Where the
-  project is hosted is not one of the review triggers below, and the move changed
-  nothing else on this list.
+  (<https://gitlab.com/hmailserver/hmailserver>), which is canonical, and on
+  GitHub, at <https://github.com/RainbowWizard-coder/hMailServer> under the
+  account `RainbowWizard-coder` since 18 October 2026, where every release from
+  6.0.0-B1 to 6.3.7 is a copy of GitLab's, with the same files byte for byte; a
+  release is built, signed and published on GitLab first and then copied there.
+  The project was on GitHub before, under the account
+  `Progressiverobot`, until GitHub suspended that account on 18 September 2026;
+  every release up to 6.3.3 is re-published on GitLab, byte for byte, with its
+  original signatures. No charge, no licence key, no mandatory registration, no
+  telemetry. Where the project is hosted is not one of the review triggers
+  below, and neither the move nor the return changed anything else on this
+  list.
 * Maintained by one individual, not a company or foundation.
 * Donations, sponsorship and paid consulting: **none currently**, and see the
   triggers below before that changes.
@@ -232,7 +238,7 @@ changed:
   the build machine's Visual Studio and checked by version, copied from Windows
   itself, or generated from this repository's own IDL, and every one is
   inventoried with an upstream, a version, a licence and the reason the build
-  needs it ([`third-party-binaries.json`](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/third-party-binaries.json),
+  needs it ([`third-party-binaries.json`](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/third-party-binaries.json),
   explained in [[Third-Party Binaries]]). Until 18 September
   2026 every push and pull request ran
   the GitHub workflow `verify-binary-provenance.yml` (in the git history at
@@ -262,21 +268,29 @@ changed:
   `/.well-known/caldav` and `/.well-known/carddav`, and
   `/.well-known/openpgpkey/` - the OpenPGP Web Key Directory, which publishes
   public keys only and is off until an administrator, a domain and an account
-  each say otherwise ([OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/OpenPGP.md)).
+  each say otherwise ([OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/OpenPGP.md)).
 * Static analysis with CodeQL, and OpenSSF Scorecard, on every push to master on
   GitHub until 18 September 2026; neither runs on GitLab. Since 25 September 2026
   GitLab CI runs replacements for `master`, `batch*` branches and release tags,
   not yet blocking: cppcheck, clang-tidy and Semgrep, dependency scanning with
   Trivy and OSV, and a check of the repository settings Scorecard read
-  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#security-scanning)). A full regression suite
-  gating every release.
+  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#security-scanning)).
+  Since 18 October 2026 GitHub's own CodeQL default setup analyses the code of
+  the project's repository on GitHub,
+  <https://github.com/RainbowWizard-coder/hMailServer>, on each push to `master`,
+  on each pull request and weekly, and the maintainers read its findings, nothing
+  more: it is GitHub's, not a workflow of
+  the project's. GitHub Actions runs one workflow of the project's there,
+  `.github/workflows/scorecard.yml`, OpenSSF Scorecard over that copy.
+  A full regression suite gating every release.
 * Release notes that name unfixed known issues rather than omitting them.
 * Security-update distribution with integrity verification, shipped in 6.2.28
   (8 September 2026): the server can check the release feed,
   fetch a newer installer with its Sigstore bundle, verify the bundle in-process
   against the release signers compiled into it, and apply it inside a
   configured window after a backup. A server up to 6.3.3 trusts one signer, the
-  repository's GitHub release workflow; a server built after 6.3.3 trusts that
+  GitHub release workflow of the repository under the project's former account,
+  `Progressiverobot`; a server built after 6.3.3 trusts that
   workflow for the releases up to 6.3.3 and this project's GitLab CI pipeline
   for the later ones, at the path the project began at and at the group's it
   moved to on 29 September 2026 (`SigstoreVerifier.cpp`,
@@ -289,13 +303,21 @@ made by GitHub Actions workflows, the Azure identity that signs the installer wa
 reached through GitHub Actions' secrets, and a server up to 6.3.3 accepts an
 update only when its Sigstore bundle names that workflow's GitHub identity. None
 of the workflows has run since GitHub suspended the project's account on 18
-September 2026. The releases up to 6.3.3 are on GitLab with their original
+September 2026 but for two: `sbom.yml` and `sign-release.yml`, in the trees of
+the old tags, ran once on 18 October 2026 in the repository the project has had on
+GitHub again since that day, on the copies of the releases up to 6.2.22-pre6,
+what they wrote was undone, and both have been disabled there since
+([[Assurance Case]]). The one workflow of the project's
+that GitHub Actions runs there, OpenSSF Scorecard's, signs and publishes nothing
+of a release: a release there is a copy of the one on GitLab, with the same files
+byte for byte, and a release is built, signed and published on GitLab first and
+then copied there. The releases up to 6.3.3 are on GitLab with their original
 signatures; 6.3.4 was built and Authenticode-signed by hand and carries no
 Sigstore bundle or provenance; and the GitLab release jobs that replace the workflows made 6.3.5 on 29
 September 2026, with its SBOMs, its Sigstore bundles and its Authenticode
 signature, the Azure identity reached through a federated credential for the tag
-and no secret ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#the-release)). Moving the
-chain off a single forge is its own row in [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap2.md),
+and no secret ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#the-release)). Moving the
+chain off a single forge is its own row in [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/Roadmap2.md),
 *The release chain off a single forge*.
 
 What in this document is checkable, and what is not

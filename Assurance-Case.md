@@ -1,6 +1,6 @@
 # Assurance Case
 
-> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ASSURANCE-CASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ASSURANCE-CASE.md)): the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` have made the releases since 6.3.5, and the live update trusts the group's path, which the project moved to on 29 September 2026, with the project's id. 6.3.4 carries an Authenticode signature and no Sigstore bundle, so no server's live update installed it: it was installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*). Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ASSURANCE-CASE.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/ASSURANCE-CASE.md)), which changes it in one place, brought to the same commit on 17 October 2026 before it was tagged: the residual risk *Bus factor is still effectively 1* says that a second maintainer's approval of every merge request is the rule, that of the nine batches landed by 14 October 2026 one had it and eight landed on the owner's override, and that since 13 October 2026 the second maintainer holds no role in the GitLab project.
+> Source of truth: [ASSURANCE-CASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/ASSURANCE-CASE.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ASSURANCE-CASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/ASSURANCE-CASE.md)): the GitHub workflows are in the git history, the release jobs of `.gitlab-ci.yml` have made the releases since 6.3.5, and the live update trusts the group's path, which the project moved to on 29 September 2026, with the project's id. 6.3.4 carries an Authenticode signature and no Sigstore bundle, so no server's live update installed it: it was installed by hand ([Upgrading Guide](Upgrading-Guide)), and its download is checked against its SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*). Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ASSURANCE-CASE.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/ASSURANCE-CASE.md)), which changes it in one place, brought to the same commit on 17 October 2026 before it was tagged: the residual risk *Bus factor is still effectively 1* says that a second maintainer's approval of every merge request is the rule, that of the nine batches landed by 14 October 2026 one had it and eight landed on the owner's override, and that since 13 October 2026 the second maintainer holds no role in the GitLab project. Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([ASSURANCE-CASE.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/ASSURANCE-CASE.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: the status note says that the account `Progressiverobot`, which GitHub suspended on 18 September 2026, stays suspended, and that the project is published on GitHub again, at <https://github.com/RainbowWizard-coder/hMailServer>, as a second home, with GitLab canonical; every release from 6.0.0-B1 to 6.3.7 is copied there with the same files byte for byte, and one published after the copies of 18 October 2026 is immutable there; no pipeline of the project's runs on GitHub, where GitHub Actions runs one workflow of the project's, `.github/workflows/scorecard.yml`, beside GitHub's own CodeQL default setup, whose findings the maintainers read; the old `sbom.yml` and `sign-release.yml` in the trees of the old tags ran once there on 18 October 2026, on the copies of the releases from 6.2.3 to 6.2.22-pre6, what they wrote was undone, and both have been disabled since, the update path not exposed; the Control Panel's coverage is collected on neither forge; and a correction may come as a pull request on GitHub, which a maintainer lands through a GitLab merge request. The chart of the trust boundaries in section 4, drawn in place of the document's text figure, the sentence on a forward proxy that ends section 6's paragraph on the update path, and the three parts that close section 7 - the traceability table, the chart of which claim each weakness class answers and the table of the residual risks, ranked by what an operator can do about them - are this wiki's own additions, made to this copy on 8 September 2026. The document's links to the repository's other documents point at them as f14412d39 has them, or at this wiki's copy where there is one.
 
 
 Assurance case
@@ -15,20 +15,60 @@ It is deliberately *not* a marketing document. Where a claim is limited, the
 limit is stated. Where a risk is accepted rather than eliminated, it is named
 in [Residual risk](#8-residual-risk).
 
-**Status since 18 September 2026.** GitHub has been unavailable to the project
-since 18 September 2026, and its home has been
+**Status since 18 September 2026.** The project's GitHub account,
+`Progressiverobot`, was suspended on 18 September 2026 and stays so, and the
+project's home has been
 [GitLab](https://gitlab.com/hmailserver/hmailserver) since 22 September
-2026 (in the group `hmailserver` since 29 September 2026). Claim C7 rests on the release chain that ran on GitHub Actions
+2026 (in the group `hmailserver` since 29 September 2026). Since 18 October
+2026 the project is published on GitHub again, at
+<https://github.com/RainbowWizard-coder/hMailServer>, as a second home, and
+GitLab is canonical: the project's pipelines run there and nowhere else, and a
+release is built, signed and published there first.
+Claim C7 rests on the release chain that ran on GitHub Actions
 (`sign-release.yml`, `sbom.yml`, `verify-binary-provenance.yml`, in the git
 history at `v6.3.3`). It holds for the releases that chain signed, 6.2.19 to
 6.3.3, whose Sigstore bundles verify without GitHub. 6.3.4 was built and signed
 by hand and carries no Sigstore bundle. The chain's replacement, the release jobs of `.gitlab-ci.yml`
-([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#the-release)),
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#the-release)),
 made 6.3.5 on 29 September 2026: every file of it carries a Sigstore bundle
 signed by the tag's pipeline, which verifies without GitHub, so the claim holds
-for 6.3.5 and for each later release the jobs make.
+for 6.3.5 and for each later release the jobs make. Since 18 October 2026 the
+releases are published on GitHub too - every one from 6.0.0-B1 to 6.3.7 that
+day, and each later one after GitLab has published it - with the same files
+byte for byte, each checked against the SHA-256 that GitLab's package registry
+records for it, under the same names but for the per-distribution `.deb`
+files, whose `~` GitHub writes as `.`. GitHub's immutable-releases setting is on
+there, so a release published after the copies of 18 October 2026 cannot be
+changed; the copies themselves, published before the setting was switched on,
+can.
 Likewise the CodeQL, Dependabot and dependency-review checks cited below ran on
-GitHub and do not run on GitLab. Since 25 September 2026 GitLab CI has
+GitHub until 18 September 2026 and do not run on GitLab. No pipeline of the
+project's runs on GitHub. One workflow of the project's is in the tree,
+`.github/workflows/scorecard.yml`, which scores the GitHub copy with OpenSSF
+Scorecard and publishes the result to scorecard.dev and to that repository's code
+scanning; it builds, signs and publishes nothing of a release, and the job's two
+write permissions are for those two publications alone. GitHub Actions is enabled
+there for it, for GitHub's own CodeQL default setup, which analyses the code on
+each push to `master`, on each pull request and weekly from 18 October 2026, and
+for the jobs GitHub runs itself to build the repository's dependency graph; it
+allows GitHub's own actions and `ossf/scorecard-action` alone, each pinned by a
+full commit. The maintainers read CodeQL's findings, nothing more.
+Old workflows ran there once. The tags from `v6.2.3` to `v6.3.3`, and
+`build-inputs-1`, still carry the chain's `sbom.yml` in their trees, and those
+from `v6.2.19`, and `build-inputs-1`, its `sign-release.yml`, and GitHub ran them
+on the publication of
+the copies of the releases from 6.2.3 to 6.2.22-pre6 on 18 October 2026
+(`sign-release.yml` failed for `v6.2.19`): they wrote SBOMs and signature bundles
+of their own over 62 of the copied files and added three. Each of the 62 was put
+back from the copy checked against GitLab's SHA-256, the three were removed, and
+every release was checked again; the runs are on the repository's Actions page.
+They ran for no later copy - those of 6.2.23 Alpha 1 to 6.3.3 started neither -
+and both have been disabled there since 18 October 2026; a tag after 6.3.3
+carries neither. The update path was not exposed: its feed is GitLab's,
+and `SigstoreVerifier`, below, trusts the GitHub signer only under the old
+repository's path, `Progressiverobot/hmailserver`, and only for certificates
+issued before 18 September 2026, and a bundle those runs made meets neither.
+Since 25 September 2026 GitLab CI has
 replacements, not yet blocking - cppcheck, clang-tidy and Semgrep for CodeQL,
 Trivy with OSV for the dependency checks - and [[Security Policy]] says
 what runs.
@@ -344,7 +384,7 @@ not the transport, is still what is trusted.
 | C4 | `Server/Common/TCPIP/TCPConnection.cpp` verify mode and callbacks; `SslContextInitializer.cpp` |
 | C5 | Parameterised-SQL rule in `CONTRIBUTING.md`; persistence layer; SMTP terminator tests |
 | C6 | Account scoping in the BO layer; administrative boundary in `SECURITY.md` |
-| C7 | Up to 6.3.3, the GitHub workflows `sign-release.yml`, `verify-binary-provenance.yml` and `sbom.yml` (git history, `v6.3.3`); from 6.3.5, the release jobs of `.gitlab-ci.yml` (`build/ci/release-chain.py`, `release-sign.sh`, `release-verify.sh`); `SigstoreVerifier.cpp`. That a published binary corresponds to the published source: the reproducible builds, RELEASE.md step 8 and the `linux-repro` job (`build/ci/linux-repro.sh`; [ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ReproducibleBuilds.md)) |
+| C7 | Up to 6.3.3, the GitHub workflows `sign-release.yml`, `verify-binary-provenance.yml` and `sbom.yml` (git history, `v6.3.3`); from 6.3.5, the release jobs of `.gitlab-ci.yml` (`build/ci/release-chain.py`, `release-sign.sh`, `release-verify.sh`); `SigstoreVerifier.cpp`. That a published binary corresponds to the published source: the reproducible builds, RELEASE.md step 8 and the `linux-repro` job (`build/ci/linux-repro.sh`; [ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ReproducibleBuilds.md)) |
 
 Release validation is not a smoke test: the full regression suite runs against
 the exact binary being shipped, with live SpamAssassin and ClamAV (real EICAR
@@ -439,8 +479,8 @@ credible.
   whole Windows regression suite was 73.48% on 15 September 2026 (67,790 of
   92,260 lines under `hmailserver/source/Server`), by OpenCppCoverage 0.9.9
   against the 6.3.3 shipping binary run as a console server
-  ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CHANGELOG.md), *6.3.4*, *Build and tests*;
-  `test_statement_coverage80` in [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap.md)) - lines only, the
+  ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/CHANGELOG.md), *6.3.4*, *Build and tests*;
+  `test_statement_coverage80` in [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/Roadmap.md)) - lines only, the
   tool having no branch mode. Branches are counted on Linux: on 26 September
   2026 the Linux build under clang's source-based coverage, driven by the
   Linux regression suite and the tester programs, reached 49.01% of its lines,
@@ -459,9 +499,9 @@ credible.
   the job has not run on GitLab and the Windows script has not run from the
   tree, so the figures are not yet repeated for each release. The .NET Control
   Panel's coverage was collected by CI on GitHub (`ci.yml`) until 18 September
-  2026 and is not collected on GitLab yet.
+  2026 and is not collected on GitLab yet, nor on GitHub since then.
 - **Reproducibility has been shown on the project's own machines only.**
-  ([hmailserver/docs/ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ReproducibleBuilds.md)
+  ([hmailserver/docs/ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ReproducibleBuilds.md)
   has the procedure and the evidence.) Since 22 August 2026 two clean Release
   builds of the same tree produce a byte-identical `hMailServer.exe`
   (`/Brepro`, `/d1trimfile`, `/pdbaltpath`, `OPENSSL_NO_FILENAMES`; RELEASE.md
@@ -526,4 +566,6 @@ This assurance case should be revisited whenever the threat model changes — a
 new listener, a new external integration, a new authentication mechanism — and
 at minimum reviewed against the codebase once a year. Corrections are welcome
 through the normal merge-request process described in
-[[Contributing]].
+[[Contributing]], or as a pull request on GitHub, which a
+maintainer lands through GitLab as a `batch*` branch and a merge request,
+keeping its author and sign-off.

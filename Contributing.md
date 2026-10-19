@@ -1,29 +1,40 @@
 # Contributing
 
-> Source of truth: [CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([CONTRIBUTING.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/CONTRIBUTING.md)): `Roadmap3.md`, the plan for bringing back on GitLab everything the project had on GitHub, is in the table of where things are and beside `Roadmap2.md` for a feature, and `check-roadmap2.py` counts both; the AppImage's runtime is the project's own and linuxdeploy is gone; the schema-upgrade gate starts from schema 6029's own create script; *linux-repro* builds the server and the packages a second time and compares them; the package jobs build, install and test every distribution's package; a `v*` tag's pipeline ends in the release jobs and a `batch*` branch's rehearses them; and three checkers are new (`check-cli-packages.py`, `check-db-settings-coverage.py`, `check-idl-case.py`). From v6.3.4: `.github/` is gone from the tree, its three files that are not GitHub's are in `.gitlab/`, the issue board and the forum are in the table of where things are, and no build step downloads from GitHub; a change lands through a merge request, signed off, from the first landing after 6.3.4; and the two git hooks the repository ships refuse a secret before it is committed or pushed. The file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([CONTRIBUTING.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CONTRIBUTING.md)), whose opening paragraph on what runs where, *On the project's own runners*, *Review* and *Landing* had been brought to the same commit on 17 October 2026, before it was tagged: the latest release is 6.3.7, published on 17 October 2026; `master`, a `batch*` branch and a `v*` tag run on the project's own runners - linix, server2 and s1-linux, and the two Windows benches, bench150 and S1-WINBENCH, which run the two halves of the Windows suite at once - and a merge request and any other branch on GitLab's hosted runners, where a merge request's pipeline runs the checks, the change checks *semgrep-sast-gate* and *mr-dependency-check* among them, and one run in a contributor's fork is not the gate; the installer's fetched inputs are eighteen files, the MariaDB client among them as Connector/C 3.4.11 with seven plugins, built from MariaDB's source and fetched from the project's `build-inputs-2` release; the table of checkers gains `check-control-bytes.py`, `check-gitleaksignore.py`, `check-image-pins.py`, `check-package-licenses.py` and `check-spacing.py`, and the generated files the IDNA tables, HTML's named references and the web authorisation matrix; the help leaves out four documents; the secret scans read the build directories GitLab's own rules leave out, and gitleaks' inline allow marker waives nothing; sign-off has been required since `batch41`, the first batch to land through the landing script, on 29 September 2026; since 13 October 2026 Zain Ul Abidin holds no role in the project, so the batches land on the owner's override until another person can approve; and the batch that brings the change checks landed on 9 October 2026, `master` still letting Maintainers push on 14 October 2026. The repository document still says only a security report can go by email; since 26 September 2026 SUPPORT.md sends any report or question from someone without a GitLab account to the Service Desk address, and this copy says so. The table of rules that are not style preferences, the section on the templates, the Service Desk, the board and the labels, the pointer to the drawings on the [[Architecture]] page, and the note marked *Now* on the first pipelines, are this wiki's own additions.
+> Source of truth: [CONTRIBUTING.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CONTRIBUTING.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([CONTRIBUTING.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/CONTRIBUTING.md)): `Roadmap3.md`, the plan for bringing back on GitLab everything the project had on GitHub, is in the table of where things are and beside `Roadmap2.md` for a feature, and `check-roadmap2.py` counts both; the AppImage's runtime is the project's own and linuxdeploy is gone; the schema-upgrade gate starts from schema 6029's own create script; *linux-repro* builds the server and the packages a second time and compares them; the package jobs build, install and test every distribution's package; a `v*` tag's pipeline ends in the release jobs and a `batch*` branch's rehearses them; and three checkers are new (`check-cli-packages.py`, `check-db-settings-coverage.py`, `check-idl-case.py`). From v6.3.4: `.github/` is gone from the tree, its three files that are not GitHub's are in `.gitlab/`, the issue board and the forum are in the table of where things are, and no build step downloads from GitHub; a change lands through a merge request, signed off, from the first landing after 6.3.4; and the two git hooks the repository ships refuse a secret before it is committed or pushed. The file moved from `.github/` to the root and was rewritten for GitLab on 24 September 2026. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([CONTRIBUTING.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CONTRIBUTING.md)), whose opening paragraph on what runs where, *On the project's own runners*, *Review* and *Landing* had been brought to the same commit on 17 October 2026, before it was tagged: the latest release is 6.3.7, published on 17 October 2026; `master`, a `batch*` branch and a `v*` tag run on the project's own runners - linix, server2 and s1-linux, and the two Windows benches, bench150 and S1-WINBENCH, which run the two halves of the Windows suite at once - and a merge request and any other branch on GitLab's hosted runners, where a merge request's pipeline runs the checks, the change checks *semgrep-sast-gate* and *mr-dependency-check* among them, and one run in a contributor's fork is not the gate; the installer's fetched inputs are eighteen files, the MariaDB client among them as Connector/C 3.4.11 with seven plugins, built from MariaDB's source and fetched from the project's `build-inputs-2` release; the table of checkers gains `check-control-bytes.py`, `check-gitleaksignore.py`, `check-image-pins.py`, `check-package-licenses.py` and `check-spacing.py`, and the generated files the IDNA tables, HTML's named references and the web authorisation matrix; the help leaves out four documents; the secret scans read the build directories GitLab's own rules leave out, and gitleaks' inline allow marker waives nothing; sign-off has been required since `batch41`, the first batch to land through the landing script, on 29 September 2026; since 13 October 2026 Zain Ul Abidin holds no role in the project, so the batches land on the owner's override until another person can approve; and the batch that brings the change checks landed on 9 October 2026, `master` still letting Maintainers push on 14 October 2026. The repository document still says only a security report can go by email; SUPPORT.md has sent a report or a question from someone without a GitLab account to the Service Desk address since 26 September 2026, and, from batch49, a question from someone with a GitHub account to the Q&A of GitHub's Discussions, and this copy says so. The table of rules that are not style preferences, the section on the templates, the Service Desk, the board and the labels, the pointer to the drawings on the [[Architecture]] page, and the note marked *Now* on the first pipelines, are this wiki's own additions. Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([CONTRIBUTING.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/CONTRIBUTING.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: the original project went quiet for years and has since resumed development separately; GitLab is canonical and the one place the project is worked on, and GitHub, <https://github.com/RainbowWizard-coder/hMailServer>, is its mirror and second home, with the repository, every release, the wiki's copy, pull requests and Discussions, and no Issues, so an issue is opened on GitLab alone, a question may also go to the Q&A of GitHub's Discussions, and a vulnerability may also go by GitHub's private vulnerability reporting; the table of where things are and the tree's `.github/`, which holds the pull-request template and `workflows/scorecard.yml`; no pipeline of the project's runs on GitHub, where GitHub Actions runs that one workflow and GitHub's own CodeQL default setup analyses the code; a GitHub number of the repository under `RainbowWizard-coder` is written with the account named, and a username is put in backticks; no build step downloads from GitHub, the rule kept since the project's return there; and *Merge requests* says that a pull request on GitHub is accepted and landed through a GitLab merge request, keeping its author and sign-off. The document's links to the repository's other documents point at them as f14412d39 has them, or at this wiki's copy where there is one.
 
 hMailServer is a free, open-source mail server: SMTP, IMAP and POP3, with a webmail, a REST API, the desktop
 Control Panel and the browser Control Deck. It runs on Windows and, since 6.3.0, on Linux for x86-64 and
-AArch64. This repository is a maintained fork of the original project, which is no longer developed upstream.
+AArch64. This repository is a maintained fork of the original project, which went quiet for years: Progressive
+Robot Ltd forked it in 2026 and released 6.0.0 on 12 June 2026, and the original project has since resumed
+development separately.
 It is maintained by Christopher Holloway / [Progressive Robot Ltd](https://www.progressiverobot.com) and
 licensed under the GNU Affero General Public License, version 3 or later.
 
 This file is for anyone who wants to change it: how to report something, how to build and test it, what every
 change is held to, and how a change reaches `master`. By taking part you agree to abide by the
-[Code of Conduct](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CODE_OF_CONDUCT.md).
+[Code of Conduct](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/CODE_OF_CONDUCT.md).
 
 **The project's home is GitLab since 22 September 2026, in the group `hmailserver` since 29 September
-2026: <https://gitlab.com/hmailserver/hmailserver>.** GitHub has been unavailable to the project since
-18 September 2026, so every link to github.com/Progressiverobot - in older notes, commit messages and
-documents - answers 404. **GitLab CI runs the platform-neutral checks** (`.gitlab-ci.yml`) on every push and
+2026: <https://gitlab.com/hmailserver/hmailserver>. Since 18 October 2026 it is published on GitHub again, as
+a second home, under the account `RainbowWizard-coder`: <https://github.com/RainbowWizard-coder/hMailServer>.
+GitLab is canonical:** the pipelines run there and nowhere else, a release is built, signed and published there
+first and then copied to GitHub, and a change lands on `master` only through a GitLab merge request
+([[Governance]]). GitHub was unavailable to the project from 18 September 2026, when it
+suspended the account `Progressiverobot`, until 18 October 2026; that account stays suspended, so every link to
+github.com/Progressiverobot - in older notes, commit messages and documents - still answers 404. **GitLab CI
+runs the platform-neutral checks** (`.gitlab-ci.yml`) on every push and
 every merge request: the Python checkers, the generators' check modes, the Deck's and the webmail's harnesses,
 editorconfig, the packaging and package-manager checks when their files change, and the sign-off of every
 commit a merge request or a `batch*` branch adds. **The builds, both regression suites, the .NET build and tests, the packages, the
 schema-upgrade gate and the rest of what the old GitHub workflows ran happen on the project's own runners,
 for `master`, `batch*` branches and `v*` tags only** - never for a merge request, and never for a fork
-([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md)). So for your branch
-they are still run by hand, by you before you open a merge request, and so are two PowerShell checks
-everywhere. [The checkers](#the-checkers) says which is which.
+([hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md)). So for your branch
+they are still run by hand, by you before you open a merge request or a pull request, and so are two PowerShell
+checks everywhere. [The checkers](#the-checkers) says which is which. No pipeline of the project's runs on
+GitHub. GitHub Actions runs one workflow of the project's there, `.github/workflows/scorecard.yml`, which scores
+the repository with OpenSSF Scorecard and publishes the result, and GitHub's own CodeQL default setup analyses the
+code there on each push to `master`, on each pull request and weekly, and the maintainers read its findings;
+neither builds, tests or releases anything.
 
 Contents:
 
@@ -49,14 +60,16 @@ Contents:
 | What | Where |
 |---|---|
 | The project | <https://gitlab.com/hmailserver/hmailserver> |
-| Issues | <https://gitlab.com/hmailserver/hmailserver/-/issues> |
-| Merge requests | <https://gitlab.com/hmailserver/hmailserver/-/merge_requests> |
-| Releases | <https://gitlab.com/hmailserver/hmailserver/-/releases>; the latest is always at <https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest> |
-| The wiki | <https://gitlab.com/hmailserver/hmailserver/-/wikis/home> |
+| The second home, on GitHub since 18 October 2026 | <https://github.com/RainbowWizard-coder/hMailServer>, under the account `RainbowWizard-coder`, GitLab's mirror: the repository, every release, the labels and milestones, the wiki's copy, pull requests and Discussions, and no Issues. GitLab stays canonical and the one place the project is worked on, and no pipeline of the project's runs on GitHub |
+| Issues | <https://gitlab.com/hmailserver/hmailserver/-/issues>, and nowhere else: the repository on GitHub has no Issues |
+| Merge requests | <https://gitlab.com/hmailserver/hmailserver/-/merge_requests>. A pull request at <https://github.com/RainbowWizard-coder/hMailServer/pulls> is accepted too, and landed through a GitLab merge request ([Merge requests](#merge-requests)) |
+| Releases | <https://gitlab.com/hmailserver/hmailserver/-/releases>; the latest is always at <https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest>. Each is published there first and then copied, file for file, to <https://github.com/RainbowWizard-coder/hMailServer/releases>, where a release published after the copies of 18 October 2026 is immutable |
+| The wiki | <https://gitlab.com/hmailserver/hmailserver/-/wikis/home>; the same pages at <https://github.com/RainbowWizard-coder/hMailServer/wiki> since 18 October 2026, pushed from GitLab's wiki, which is the one that is edited |
 | The issue board | <https://gitlab.com/hmailserver/hmailserver/-/boards> |
 | The forum | <https://www.hmailserver.co.uk/> |
+| Discussions | <https://github.com/RainbowWizard-coder/hMailServer/discussions>: the announcements, and questions in Q&A. GitLab has no equivalent: there a question is an issue with the `question` label |
 | A security problem | [[Security Policy]]. Never a public issue. |
-| Copies off GitLab | The repository by a push mirror to a second forge, and the issues, merge requests, releases and wiki by the weekly `forge-export` job: [hmailserver/docs/Mirroring.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Mirroring.md), which has the owner's checklist for setting both up |
+| Copies off GitLab | The repository on GitHub, above - `master`, the `batch*` branches and every tag - pushed there by GitLab's push mirror after every push since 18 October 2026; and the issues, merge requests, releases and wiki by the weekly `forge-export` job, still to be set up: [hmailserver/docs/Mirroring.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/Mirroring.md), which has the owner's checklist for both |
 
 The latest release is **6.3.7, published on 17 October 2026**. Anything this repository describes that
 arrived after it is in the tree after 6.3.7 and not yet released.
@@ -65,16 +78,16 @@ The documents at the repository root:
 
 | Document | What it is for |
 |---|---|
-| [README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/README.md) | What the server does, installing it, and the library build notes in full |
+| [README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/README.md) | What the server does, installing it, and the library build notes in full |
 | [[Architecture]] | The map of the code: where a change goes, and the constraints that have caused real bugs here |
 | [[Release Process]] | The release gates, in order, and why each one exists |
-| [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap2.md) | The plan: the rows being worked through now |
-| [Roadmap3.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap3.md) | The plan, row by row, for bringing back on GitLab everything the project had on GitHub, and for what it never had there: the ARM64 installer, the apt and dnf repositories, winget, Chocolatey and every other channel people install mail servers from |
-| [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap.md) | The record: what exists, what was deliberately not done, and why |
+| [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/Roadmap2.md) | The plan: the rows being worked through now |
+| [Roadmap3.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/Roadmap3.md) | The plan, row by row, for bringing back on GitLab everything the project had on GitHub, and for what it never had there: the ARM64 installer, the apt and dnf repositories, winget, Chocolatey and every other channel people install mail servers from |
+| [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/Roadmap.md) | The record: what exists, what was deliberately not done, and why |
 | [[Governance]] | Who decides what |
 | [[Assurance Case]] | What the project claims about its own security, and the evidence |
-| [[Security Policy]], [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/SUPPORT.md), [CODE_OF_CONDUCT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CODE_OF_CONDUCT.md) | Reporting a vulnerability, getting help, and how people are expected to behave |
-| [hmailserver/docs/](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/README.md) | Operator documentation, indexed by its README. Every document there but the index, `DeckParity.md`, `WebAuthorisationMatrix.md` and `WebThreatModel.md` is also embedded in the server as a help page |
+| [[Security Policy]], [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/SUPPORT.md), [CODE_OF_CONDUCT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/CODE_OF_CONDUCT.md) | Reporting a vulnerability, getting help, and how people are expected to behave |
+| [hmailserver/docs/](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/README.md) | Operator documentation, indexed by its README. Every document there but the index, `DeckParity.md`, `WebAuthorisationMatrix.md` and `WebThreatModel.md` is also embedded in the server as a help page |
 
 The tree:
 
@@ -90,32 +103,38 @@ The tree:
 | `libraries/` | The scripts that build OpenSSL, Boost and libpq, and vendored third-party code |
 | `fuzz/` | The libFuzzer harnesses |
 | `.gitlab/` | The issue and merge-request templates GitLab offers, and three files that are not GitLab's: `allowed_signers`, the SSH keys release tags are signed with; `hmailserver.openvex.json`, the project's VEX document; and `upstream-sync`, the upstream hMailServer commit this tree was last compared against |
+| `.github/` | The two files GitHub reads for the copy there and GitLab does not: `PULL_REQUEST_TEMPLATE.md`, which fills a new pull request's description with the merge-request template's checklist, and `workflows/scorecard.yml`, the one workflow of the project's that GitHub Actions runs ([OpenSSF Scorecard](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#openssf-scorecard)) |
 | `.gitlab-ci.yml` | The checks GitLab CI runs on a push and a merge request ([the checkers](#the-checkers)) |
-| `renovate.json` | What Renovate, the project's dependency-update bot, keeps current, and how ([Dependency updates](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#dependency-updates)) |
+| `renovate.json` | What Renovate, the project's dependency-update bot, keeps current, and how ([Dependency updates](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#dependency-updates)) |
 
 ## Reporting, asking and proposing
 
-Everything goes through GitLab issues. Without a GitLab account, email the report or the question to the
-project's Service Desk address instead, which GitLab files as a confidential issue
-([SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SUPPORT.md); *Templates, the Service Desk, the board and the labels* below).
-GitLab has no equivalent of GitHub's
-Discussions: a question is an issue with the `question` label. Each kind of issue has a template; choose it
-from the description-template list when you open the issue.
+An issue goes to GitLab, which needs a GitLab account. GitLab is the one place the project is worked on, so an
+issue is opened there and nowhere else: the repository on GitHub, its mirror, has no Issues. Without a GitLab
+account, a question can go to the Q&A of GitHub's Discussions, and a report, or a question from someone with
+neither account, goes by email to the project's Service Desk address instead, which GitLab files as a confidential
+issue ([SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/SUPPORT.md); *Templates, the Service Desk, the board and the labels* below).
+A question is an issue with the `question` label, or a thread in the Q&A
+of GitHub's Discussions; GitLab has no equivalent of Discussions. The templates are GitLab's: each kind of issue
+has one, chosen from the description-template list when you open the issue there.
 
 * **A defect**: the **Bug** template. The log matters more than anything else in the report;
-  [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/SUPPORT.md) says which log and how to get it.
-* **A question**: the **Question** template, or the forum at <https://www.hmailserver.co.uk/>, where this
-  fork's releases are announced. General hMailServer questions that are not about this fork are often better
-  answered on the long-running [hMailServer forum](https://www.hmailserver.com/forum/).
-* **A feature**: the **Feature** template. Read [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap2.md) first, and for a package, an image
-  or a place to install from, [Roadmap3.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap3.md): it may already be a row, and
-  [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap.md) records what was deliberately not done, with the reason. A concrete problem with a
+  [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/SUPPORT.md) says which log and how to get it.
+* **A question**: the **Question** template, GitHub Discussions at
+  <https://github.com/RainbowWizard-coder/hMailServer/discussions>, or the forum at <https://www.hmailserver.co.uk/>,
+  where this fork's releases are announced. General hMailServer questions that are not about this fork are often
+  better answered on the long-running [hMailServer forum](https://www.hmailserver.com/forum/).
+* **A feature**: the **Feature** template. Read [Roadmap2.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/Roadmap2.md) first, and for a package, an image
+  or a place to install from, [Roadmap3.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/Roadmap3.md): it may already be a row, and
+  [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/Roadmap.md) records what was deliberately not done, with the reason. A concrete problem with a
   log beats a list of wishes.
 * **A vulnerability**: never an issue anyone can read. Open a
   [confidential issue](https://gitlab.com/hmailserver/hmailserver/-/issues/new?issue[confidential]=true)
   (the link ticks *This issue is confidential* for you), or email the project's Service Desk address,
   `contact-project+hmailserver-hmailserver-86730559-issue-@incoming.gitlab.com`, which files the mail as a
-  confidential issue. [[Security Policy]] has the rest.
+  confidential issue; or, since 18 October 2026, GitHub's private vulnerability reporting on the repository,
+  <https://github.com/RainbowWizard-coder/hMailServer/security/advisories/new>, which the maintainers read too.
+  [[Security Policy]] has the rest.
 
 The labels:
 
@@ -136,10 +155,11 @@ to do what it does, so if the label does not appear on your issue, the maintaine
 
 **Small tasks.** The issues labelled
 [`good first issue`](https://gitlab.com/hmailserver/hmailserver/-/issues/?label_name%5B%5D=good%20first%20issue)
-are real, bounded pieces of work, each of which closes a gap recorded in the roadmap; none is make-work. Each
+on GitLab are real, bounded pieces of work, each of which closes a gap recorded in the roadmap; none is make-work. Each
 says what it is for, where to look, how to check it, and what "done" means. Comment on one to claim it. If it
 turns out to be larger than it looked, say so on the issue rather than growing the change. The ones filed under
-that label on GitHub are out of reach while GitHub is, so if the list is empty, ask on an issue.
+that label on the former GitHub project, under `Progressiverobot`, are still out of reach - that account's issues
+are gone - so if the list is empty, ask on an issue.
 
 ## Templates, the Service Desk, the board and the labels
 
@@ -205,16 +225,24 @@ issue itself, remove the old one by hand.
 Every issue, pull-request and discussion number written in this repository before 24 September 2026 - in
 commit messages, release notes, `Roadmap.md`, code comments and documents - is a number on the former GitHub
 project, or, where the text says so, on upstream hMailServer's. GitLab numbers its issues from 1 again, and it turns `#6` in a commit message, an issue, a merge
-request or a Markdown file into a link to GitLab issue 6, which is something else. So, in anything you write:
+request or a Markdown file into a link to GitLab issue 6, which is something else. The repository on GitHub since
+18 October 2026, under `RainbowWizard-coder`, numbers its pull requests and discussions from 1 again too, in one
+sequence (it has no Issues), and GitHub turns `#6` in a commit message, a pull request or a discussion it shows
+into a link to that repository's pull request or discussion 6, a third thing. So, in anything you write:
 
-* Write a GitHub number in words: "GitHub issue 158", "GitHub PR 264", "GitHub discussion 18". Upstream
-  hMailServer's numbers are "upstream issue 592" and "upstream PR 441".
+* Write a GitHub number in words: "GitHub issue 158", "GitHub PR 264", "GitHub discussion 18"; written so, it is
+  the former project's. A number of the repository under `RainbowWizard-coder` names the account: "GitHub
+  PR 3 (RainbowWizard-coder)", "GitHub discussion 2 (RainbowWizard-coder)". Upstream hMailServer's numbers are
+  "upstream issue 592" and "upstream PR 441".
 * Write `#N` only for an issue opened on GitLab, and `!N` only for a GitLab merge request.
-* Put a username from GitHub or the forum in backticks. Written bare, `@name` links to whichever GitLab user
-  owns that name, and in an issue, a merge request or a comment it notifies them.
+* Put a username from the forum, or from the other forge, in backticks. Written bare, `@name` links to whichever
+  user of the forge showing it owns that name - GitLab's or GitHub's - and in an issue, a merge request, a pull
+  request or a comment it notifies them; a file of this repository is shown on both, so in one put every
+  username in backticks.
 
 Existing text that writes a GitHub number with a hash is history. Leave it as it is, and do not turn it into a
-GitLab link.
+GitLab link, nor into a link to the repository under `RainbowWizard-coder`, whose pull request or discussion of
+that number is something else.
 
 ## Prerequisites
 
@@ -223,7 +251,7 @@ GitLab link.
 | What | Notes |
 |---|---|
 | 64-bit Windows | Windows 10 or 11, or Windows Server |
-| Visual Studio 2026, or its Build Tools | Platform toolset **v145** (`hMailServer.vcxproj`); the 2022 tools will not do. Workloads: .NET desktop development and Desktop development with C++. Components: C++ ATL for the v145 build tools, and a Windows 10 or 11 SDK. [README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/README.md#installing-visual-studio-2026) has a `winget` line |
+| Visual Studio 2026, or its Build Tools | Platform toolset **v145** (`hMailServer.vcxproj`); the 2022 tools will not do. Workloads: .NET desktop development and Desktop development with C++. Components: C++ ATL for the v145 build tools, and a Windows 10 or 11 SDK. [README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/README.md#installing-visual-studio-2026) has a `winget` line |
 | The .NET 10 SDK | `global.json` pins 10.0.303 and rolls forward within .NET 10 only |
 | The .NET Framework 4.8.1 developer pack | The Windows regression suite targets `net481` |
 | Git, and both PowerShells | PowerShell 7 (`pwsh`) and Windows PowerShell 5.1 (`powershell.exe`). A few scripts work under one and not the other; [the checkers](#the-checkers) say which |
@@ -256,7 +284,10 @@ the SHA-256 in `hmailserver/docs/third-party-binaries.json`
 tools, the Control Panel and the test assembly compile without them; a regression bench and the installer need
 them.
 
-No build step downloads from GitHub, the owner's rule since GitHub suspended the project's account.
+No build step downloads from GitHub - the owner's rule since GitHub suspended the project's account on
+18 September 2026, kept unchanged since the project's return there on 18 October 2026: the project builds from
+GitLab alone, so that no forge's suspension can stop a build again, and `.no-github` keeps GitHub out of every CI
+job (`.gitlab/ci/no-github.yml`).
 OpenSSL publishes its release archives only there, so `libraries\build-openssl.ps1` takes the same archive from
 Debian's archive, which ships it unchanged as `openssl_<version>.orig.tar.gz` - from its pool, or from
 snapshot.debian.org, which the script looks up by itself once a version has left the pool - and holds it to
@@ -411,7 +442,7 @@ Linux `hmailserver` binary and a database server; the script's header lists the 
 
 **What GitLab CI runs.** `.gitlab-ci.yml` runs on every push to a branch and on every merge request: on the
 project's own runners for `master`, a `batch*` branch and a `v*` tag, and on GitLab's hosted runners for a merge
-request and any other branch ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md), "Every job on
+request and any other branch ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md), "Every job on
 the project's own runners"). *checkers* (a Python image with git) runs every Python checker below except
 `check-package-manifests.py`, the `--self-test` modes (the release chain's, the release's security gate's, the
 secret scan's, repo-hygiene's and `build/perf/webmail-timing.py`'s among them), `add-license-headers.py --check`, every
@@ -430,7 +461,7 @@ which holds a change on a Critical or High finding in what it touches, a baselin
 adds, a narrowing of what a scan reads that does not land alone, or a source file it puts out of the scan's reach, and
 *mr-dependency-check*, which holds one that adds a dependency version or moves a library pin with a Critical or High
 advisory or a malicious package, or adds a requirement that pins no version ([[Security Policy]], "Every
-change"; [Change checks](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#change-checks)). A finding that is not fixed passes
+change"; [Change checks](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#change-checks)). A finding that is not fixed passes
 only through a declaration already on `master` that it is not exploitable, landed in a change of its own first - save
 in a change that re-pins *semgrep-sast*'s analyzer, which may carry the exceptions for findings in files it does not
 touch, since no change could land first while the analyzer it needs is gone; and a narrowing of what a scan reads is a
@@ -455,7 +486,7 @@ finding new to their baselines that `master`'s `.gitlab/security-exceptions.yml`
 branch the scans judge everything the batch changes from `master`, not its last push. Three of them,
 with GitLab's *semgrep-sast*, hold a release as well: the release job reads their reports and refuses while a
 scan did not finish or found something `SECURITY.md`'s policy counts that no baseline and no entry of
-`.gitlab/security-exceptions.yml` accepts ([Before a release](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#before-a-release-the-scans-hold-it)). On the Windows benches:
+`.gitlab/security-exceptions.yml` accepts ([Before a release](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#before-a-release-the-scans-hold-it)). On the Windows benches:
 *windows-gate* on bench150 and *windows-gate-s1vm* on S1-WINBENCH, the two halves of the Windows suite, run at once,
 each in its bench's own checkout; and on bench150 *windows-dotnet* (the Control Panel and
 the tools built with warnings as errors and tested, `generate-settings-index.ps1` held to its file, and
@@ -465,12 +496,12 @@ the tools built with warnings as errors and tested, `generate-settings-index.ps1
 nothing (`.gitlab/ci/release-rehearsal.yml`). A pipeline schedule runs *linux-fuzz*, the MIME harnesses under
 libFuzzer, every night. The project's runners never take a job for a merge request, above all not one from a fork, nor for a push
 that changes nothing but Markdown files at the root or under `.gitlab/`;
-[hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md) says why, what each old
+[hmailserver/docs/ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md) says why, what each old
 GitHub workflow became, where every tool comes from, and how the runners, their image and the bench's gate
 lock work. *Now:* the jobs have run since 26 September 2026, and master's first full pipeline, 2886389460 on 27 September 2026 (master `6bc09509d`, 6.3.4 and one harness commit), ran the whole pipeline, its gates on the project's two runners, and passed 25 of its 29 jobs: both regression suites among them - *windows-gate* on bench150, 3,811 tests, 3,736 passed, 0 failed, 74 skipped and 1 inconclusive, and *linux-suite* on linix, 2,020 tests, 1,710 passed, 0 failed, 310 skipped, each in 2 h 23 min. It left *db-matrix* manual and failed *secret_detection*, *semgrep* and *static-analysis*, each on a fault of the tree's that batch41, the branch of 6.3.5, mends (work item #21, [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)). The pipeline of the schedule described `renovate` runs *renovate* on a Linux runner and nothing else:
 Renovate opens a merge request a week per ecosystem, and one at once for a dependency with a published advisory,
 from a `renovate/*` branch. Such a merge request is reviewed and landed like yours, after the step its
-description names ([Dependency updates](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#dependency-updates)).
+description names ([Dependency updates](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#dependency-updates)).
 
 **What stays by hand:** for any branch that is not protected, everything the project's own runners run - the
 builds, both regression suites, the .NET build and tests with `dotnet format`, and the Linux jobs that apply to
@@ -493,7 +524,7 @@ Run each as `python build/<name>.py` (`python3` on Linux).
 | `check-authz-choke-point.py` | Every folder-access decision goes through `ACLManager` | `--self-test` |
 | `check-catalogues.py` | Control Panel translations keep the server's literal words, the page names and the numbers | |
 | `check-cli.py` | `hmctl` and the PowerShell module against a recorded server | The PowerShell half skips itself when neither `pwsh` nor `powershell` is present |
-| `check-cli-packages.py` | The two clients' packages: `HmailServer.psd1`'s version and function list against `Version.h` and the module, and `hmailserver-cli` built from `hmctl` with no dependency and no install-time code ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/CommandLinePackages.md)) | `--self-test`; `--dist DIR` also checks a built sdist and wheel |
+| `check-cli-packages.py` | The two clients' packages: `HmailServer.psd1`'s version and function list against `Version.h` and the module, and `hmailserver-cli` built from `hmctl` with no dependency and no install-time code ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/CommandLinePackages.md)) | `--self-test`; `--dist DIR` also checks a built sdist and wheel |
 | `check-collection-iteration.py` | Every loop over a shared collection iterates a locked copy (`GetSnapshot()`) | `--self-test` |
 | `check-com-dispids.py` | No two members of one COM interface share a dispatch id | |
 | `check-com-error-info.py` | Every COM class that raises errors answers `ISupportErrorInfo` | `--self-test` |
@@ -504,11 +535,11 @@ Run each as `python build/<name>.py` (`python3` on Linux).
 | `check-deck-parity.py` | A census of the desktop Control Panel's writes against the REST API and the Deck | **Rewrites** `hmailserver/docs/DeckParity.md` by default; `--no-doc` prints only; `--strict` exits 1 when anything is missing. After a change, run it and commit `DeckParity.md` if it moved |
 | `check-deck-script.py` | Runs the Deck's script against a small DOM and a recorded server | Needs `node`; `--extract-only` does without |
 | `check-environment-names.py` | Every `HM_SETTING_` and `HM_PROPERTY_` name in the container files and documents is a real setting | |
-| `check-forge-export.py` | The weekly `forge-export` job runs for the `export` schedule alone, on linix, with its artifact for Developers only and no token in any CI file, and `build/ci/forge-export.py` passes its self-test ([Mirroring.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Mirroring.md)) | Proves its own negative controls on every run |
-| `check-gitleaksignore.py` | Each directory-form line of `.gitleaksignore` (`/builds/hmailserver/hmailserver/<path>:<rule>:<line>`, what a pipeline's scan of the checkout matches) names a finding of its rule at its line, and every finding of a file and rule those lines name has one, so that the change that moves a fixture moves its line; fails while `secret_detection` runs another analyzer than the one its patterns were read from (`RULES_FROM`); and fails on any line of the tree that carries gitleaks' inline allow marker, which that job takes as a waiver shown to no one ([What the secret scans read](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#what-the-secret-scans-read)) | `--self-test` |
+| `check-forge-export.py` | The weekly `forge-export` job runs for the `export` schedule alone, on linix, with its artifact for Developers only and no token in any CI file, and `build/ci/forge-export.py` passes its self-test ([Mirroring.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/Mirroring.md)) | Proves its own negative controls on every run |
+| `check-gitleaksignore.py` | Each directory-form line of `.gitleaksignore` (`/builds/hmailserver/hmailserver/<path>:<rule>:<line>`, what a pipeline's scan of the checkout matches) names a finding of its rule at its line, and every finding of a file and rule those lines name has one, so that the change that moves a fixture moves its line; fails while `secret_detection` runs another analyzer than the one its patterns were read from (`RULES_FROM`); and fails on any line of the tree that carries gitleaks' inline allow marker, which that job takes as a waiver shown to no one ([What the secret scans read](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#what-the-secret-scans-read)) | `--self-test` |
 | `check-help-map.py` | Every page of the three surfaces has help, and every help entry names a real document and heading | `--self-test` |
 | `check-idl-case.py` | `hMailServer.idl` spells every name one way whatever its case, but for the seven that shipped two ways, each with its reason: a type library keeps one spelling, so a new `Helo` renames `Client.HELO` for every early-bound client | `--self-test` |
-| `check-image-pins.py` | Every image the CI files and the build scripts pin by digest is still served by its registry, asked as a runner asks it ([Image pins](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#image-pins)) | Needs the network; `--list` asks nothing; `--self-test` asks a registry it serves on the loopback |
+| `check-image-pins.py` | Every image the CI files and the build scripts pin by digest is still served by its registry, asked as a runner asks it ([Image pins](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#image-pins)) | Needs the network; `--list` asks nothing; `--self-test` asks a registry it serves on the loopback |
 | `check-ini-coverage.py` | Every `[Settings]` key the server reads has a Control Panel editor or a recorded reason for having none, no new `[Settings]` key appears (see [a new setting](#a-new-setting-goes-in-the-database)), and no section beyond the three it records is read around `IniFileSettings` | **Rewrites** `build/ini-settings-baseline.txt` and `IniSettingsBaseline.h` with `--write-baseline`, for a key legitimately removed |
 | `check-installer-scripts.py` | The Windows installer runs each uninstall step once, waits for the server's process before it replaces or deletes a file, marks every file that process loads `uninsrestartdelete`, and starts the service for an upgrade's database step with the argument the server reads; `hMailServer.exe /Unregister` creates nothing and removes the event source | Proves its own negative controls on every run |
 | `check-localisation.py` | The Control Panel's catalogues agree with the translation marks, and the 17 complete languages are complete; a translation keeps the white space its English starts or ends with, where the source joins it to another text, and adds none; no sentence is split around a value with its end left a literal | **Rewrites** `Strings.resx` and every catalogue with `--write`; `--inventory` lists what is untranslated; `--self-test` |
@@ -583,7 +614,7 @@ something which already exists.
 | The Control Panel | Its build and tests, `check-mnemonics.py`, `check-localisation.py`, `check-catalogues.py`, `check-ini-coverage.py`, `check-db-settings-coverage.py`, `check-help-map.py`, `check-spacing.py`, `generate-settings-index.ps1`, `dotnet format` |
 | The Control Deck | `check-deck-script.py`, `check-deck-languages.py`, `check-help-map.py`, `check-deck-parity.py` |
 | The webmail | `generate-portal-page.py --check`, `check-portal-script.py`, `check-portal-languages.py`, `check-help-map.py`; the S/MIME and OpenPGP pairs if those modules changed |
-| The Windows installer | `check-installer-scripts.py`; then an installer build and the installer smoke test ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#the-installer-smoke-test)) |
+| The Windows installer | `check-installer-scripts.py`; then an installer build and the installer smoke test ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#the-installer-smoke-test)) |
 | `hmailserver/docs/` | `generate-help-pages.py --check`, `check-help-map.py`, `check-environment-names.py` |
 | A setting | `check-ini-coverage.py`, `check-db-settings-coverage.py`, `check-settings-rows.py`, `generate-settings-defaults.py --check`, `check-setting-levels.py`, `check-environment-names.py`, `check-test-settings-writes.py` |
 | `Roadmap2.md`, `Roadmap3.md` or `Roadmap.md` | `check-roadmap2.py`, `check-roadmap.ps1` |
@@ -596,7 +627,7 @@ something which already exists.
 * C++: warning level 3 with warnings as errors (`/WX`) in Debug and Release x64. Release adds the
   reproducibility flags `/Brepro`, `/d1trimfile` and `/pdbaltpath`, and two clean Release builds of the same
   tree, and one from a second checkout at another path, must produce the same `hMailServer.exe` (RELEASE.md
-  step 8; [ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ReproducibleBuilds.md)). The Linux build is C++20.
+  step 8; [ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ReproducibleBuilds.md)). The Linux build is C++20.
 * C#: every shipped project is `net10.0-windows` with nullable reference types off. `dotnet format` is the
   formatter for the two targets named above.
 * **Use parameterised SQL exclusively — never build SQL strings manually.** Backend DDL differences go through
@@ -879,7 +910,7 @@ into a commit. Three things stand in the way, as GitLab's push protection is not
   this tree's `build/` among them, which GitLab's own rules leave out: they run GitLab's rules but for the two
   entries of their global allowlist that leave those directories out, as `build/ci/secret-detection-rules.sh`
   derives them from GitLab's own
-  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md#what-the-secret-scans-read)).
+  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md#what-the-secret-scans-read)).
   gitleaks' inline allow marker (the word `gitleaks`, then `:allow`, on the secret's line) waives nothing: the
   hooks and the landing report such a line as any other, and the `checkers` job fails a tree that carries it.
 * **`.gitignore`** leaves out the usual key and credential files (`*.pem`, `*.key`, `*.pfx`, `*.p12`, `*.jks`,
@@ -912,7 +943,7 @@ batch that landed through `build/land-via-mr.py`, `batch41`, on 29 September 202
 the maintainers' commits were exempt, as they were under the GitHub check (the workflow `dco.yml`, in the git
 history at `v6.3.3`), which is why the commits on `master` before it carry none. A direct push to `master`,
 which Maintainers can make until its push rule becomes *No one*, is checked by nothing
-([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md), "Landing on master"). Two things hold
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md), "Landing on master"). Two things hold
 it, and both ask the same question through `build/sign-off.py`:
 
 * **GitLab CI.** The *sign-off* job runs in every merge request's pipeline - a fork's, and a branch of this
@@ -930,6 +961,16 @@ a push. Only sign off what you wrote or may submit: `git rebase --signoff` adds 
 rewrites. To sign off without remembering the flag, `git config alias.cs "commit -s"` and commit with `git cs`.
 
 ## Merge requests
+
+A change lands on `master` only through a GitLab merge request ([[Governance]]). Since 18 October
+2026 a pull request on GitHub, <https://github.com/RainbowWizard-coder/hMailServer/pulls>, is accepted as well: a
+maintainer lands it through GitLab, as a `batch*` branch and a merge request, keeping your authorship and your
+sign-off. The steps below are a merge request's; a pull request is held to the same - one logical change, every
+commit signed off, the checks you ran named in its description, a review, and the gate on the batch - and, as no
+pipeline of the project's runs on GitHub, none of the project's checks runs for it until a maintainer puts it on a
+batch, so run them yourself before you open it. GitHub fills a new pull request's description from
+`.github/PULL_REQUEST_TEMPLATE.md`, which carries the merge-request template's checklist whole and says how a pull
+request is landed.
 
 1. **Fork** the project on GitLab and clone your fork.
 2. **Branch from the current `master`.** There are no version branches: releases are tags such as `v6.3.3`, and
@@ -999,12 +1040,13 @@ the COM interface or the release path, open an issue to discuss it before writin
 
 * [[Governance]] says who decides what. Decisions are made by the maintainers, in the open, on
   the issue tracker, with a reason written down.
-* The [Code of Conduct](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CODE_OF_CONDUCT.md) is the Contributor Covenant 2.1. It applies on the GitLab project -
-  issues, merge requests, code review, commit messages and the wiki - and names how to report a problem.
-* **Licence.** hMailServer is licensed under the [GNU Affero General Public License](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/LICENSE), version 3 or
+* The [Code of Conduct](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/CODE_OF_CONDUCT.md) is the Contributor Covenant 2.1. It applies on the GitLab project -
+  issues, merge requests, code review, commit messages and the wiki - and, since 18 October 2026, on the GitHub
+  repository - pull requests, discussions and code review - and names how to report a problem.
+* **Licence.** hMailServer is licensed under the [GNU Affero General Public License](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/LICENSE), version 3 or
   later (`SPDX-License-Identifier: AGPL-3.0-or-later` in every header). By contributing you agree that your
   contribution is licensed the same way. There is no CLA. Third-party components' licences are in
-  [hmailserver/docs/Licenses](https://gitlab.com/hmailserver/hmailserver/-/tree/v6.3.7/hmailserver/docs/Licenses), and the provenance of every third-party binary the
+  [hmailserver/docs/Licenses](https://gitlab.com/hmailserver/hmailserver/-/tree/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/Licenses), and the provenance of every third-party binary the
   build uses is in [[Third-Party Binaries]].
 
 ## Architecture
