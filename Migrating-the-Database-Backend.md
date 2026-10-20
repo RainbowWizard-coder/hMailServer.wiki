@@ -1,10 +1,10 @@
 Migrating to a different database backend
 =========================================
 
-> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, which the tag v6.3.6 (e3c448aa6) leaves unchanged ([MigratingDatabaseBackend.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/MigratingDatabaseBackend.md), read again on 5 October 2026): an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([MigratingDatabaseBackend.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/MigratingDatabaseBackend.md)), which names the Control Panel's page *Maintenance → Backup, restore & migration*. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's, and the line under it that points to [[Database TLS]] is this wiki's own. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([MigratingDatabaseBackend.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/MigratingDatabaseBackend.md)): step 3 runs `DBSetup.exe` - the wizard's *Create a new hMailServer database*, or `DBSetup.exe /unattended` - which creates the database and its schema, writes the `[Database]` section, the password encrypted, and restarts the server on the new database, the login allowed to create a database and the database not existing yet, where it said to create an empty database, point `hMailServer.ini` at it by hand and run `DBSetupQuick.exe`, which made no usable database there; the short version, the account of who creates the database under *MySQL and MariaDB* and step 4's first open of the new database follow it; the PostgreSQL row says that SQL Server's, PostgreSQL's and SQL Server Compact's DDL is transactional, so that a failed schema upgrade is taken back whole, and that only MySQL and MariaDB commit each step's DDL as it runs, where it called PostgreSQL the only one of the four; and the note after the restore says that the schema is created in no transaction on every backend, where it said so of MySQL and SQL Server Compact alone. This wiki's comparison table and its flowchart of the procedure say the same. The document's links to the repository's other documents point at them as 0c0b6bae7 has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, which the tag v6.3.6 (e3c448aa6) leaves unchanged ([MigratingDatabaseBackend.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/MigratingDatabaseBackend.md), read again on 5 October 2026): an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([MigratingDatabaseBackend.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/MigratingDatabaseBackend.md)), which names the Control Panel's page *Maintenance → Backup, restore & migration*. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's, and the line under it that points to [[Database TLS]] is this wiki's own. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([MigratingDatabaseBackend.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/MigratingDatabaseBackend.md)): step 3 runs `DBSetup.exe` - the wizard's *Create a new hMailServer database*, or `DBSetup.exe /unattended` - which creates the database and its schema, writes the `[Database]` section, the password encrypted, and restarts the server on the new database, the login allowed to create a database and the database not existing yet, where it said to create an empty database, point `hMailServer.ini` at it by hand and run `DBSetupQuick.exe`, which made no usable database there; the short version, the account of who creates the database under *MySQL and MariaDB* and step 4's first open of the new database follow it; the PostgreSQL row says that SQL Server's, PostgreSQL's and SQL Server Compact's DDL is transactional, so that a failed schema upgrade is taken back whole, and that only MySQL and MariaDB commit each step's DDL as it runs, where it called PostgreSQL the only one of the four; and the note after the restore says that the schema is created in no transaction on every backend, where it said so of MySQL and SQL Server Compact alone. This wiki's comparison table and its flowchart of the procedure say the same. The document's links to the repository's other documents point at them as 0c0b6bae7 has them, or at this wiki's copy where there is one. This wiki's own additions are the flowchart of the procedure under *The short version*; the diagram of the ids under *Why this works*; under *Before you start*, the note that a restore refuses an archive taken by a newer version, the table of the `[Database]` keys and the note on the machine-bound password; under step 2, the sentence on the backup's log and its verification, the table of the combinations a restore refuses, which stands in for the document's one example of them, the note on `BackupMessagesDBOnly` on 6.3.3 and the paragraph on why the database-only mode is close to mandatory on a migration; under step 4, the two lines of the script that show what the archive holds, the diagram of what the restore does and the note on the staged directory; the command that counts each domain's accounts, aliases and lists, and its output, under *Verifying it worked*; the sentence on the stored settings under *Rolling back*; the notes on the restore emptying the data directory, on the password on another machine and on InnoDB under *Known sharp edges*; and the pointer to moving to a new machine under *What this does not cover*. The paragraph on where a message file lives is this wiki's wording of the document's, and gives the public-folder directory as the code names it, `#Public` (`IMAPConfiguration::GetPublicFolderDiskName`), where the document at 0c0b6bae7 says `.Public_Folder`.
 
 How to move an existing installation from one of the four supported databases to
-another - in practice, off **SQL Server Compact**, which the installer still
+another — in practice, off **SQL Server Compact**, which the installer still
 chooses by default and which Microsoft stopped maintaining a long time ago.
 
 There is no migration tool, and that is not an omission. Backup and restore are
@@ -47,15 +47,15 @@ Worth understanding before you run it, because it tells you what can and cannot
 go wrong.
 
 **Nothing in the archive is tied to a database.** Neither `BackupExecuter` nor
-`BackupRestorer` looks at the database type - there is no branch on it anywhere in
+`BackupRestorer` looks at the database type — there is no branch on it anywhere in
 either. The archive is XML plus, optionally, the message files.
 
 **The XML carries no identity values.** `Account::XMLStore` writes `Name`,
 `Password`, `MaxAccountSize` and the rest, and no account id; `XMLLoad` sets none.
 On restore, `SaveObject` sees an object whose id is `0`, inserts it, and lets the
-new database assign its own. Relationships are rebuilt through the object graph -
+new database assign its own. Relationships are rebuilt through the object graph —
 accounts under their domain, folders under their account, messages under their
-folder - not by raw id. So the fact that MSSQL and PostgreSQL will hand out
+folder — not by raw id. So the fact that MSSQL and PostgreSQL will hand out
 completely different numbers than SQL CE did is not something the restore has to
 cope with. It never sees the old ones.
 
@@ -122,7 +122,7 @@ this tree; see the SQL Server Compact row in
 [Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/Roadmap.md)
 for the three defects that are specific to it.
 
-The schema is created for you either way - you do not need to run the SQL scripts
+The schema is created for you either way — you do not need to run the SQL scripts
 by hand.
 
 ### MySQL and MariaDB
@@ -198,7 +198,7 @@ if you discover a problem after the old database has been retired. See
 [Rolling back](#rolling-back).
 
 **Check that your messages are all inside the data folder.** Backup refuses to run
-if any message row points at a file outside `DataFolder` - it fails with "All
+if any message row points at a file outside `DataFolder` — it fails with "All
 messages are not located in the data folder". This only happens on installations
 where messages were imported with absolute paths. If it fires, fix those rows
 before going any further; the migration is not the place to discover it.
@@ -264,7 +264,7 @@ Stop-Service hMailServer
 Wait for it to actually stop before continuing. A backup taken while mail is being
 delivered is a backup of a moving target.
 
-Restart it for the backup itself - the backup runs through the running server -
+Restart it for the backup itself — the backup runs through the running server —
 but stop accepting new mail first if you can, either by stopping the SMTP TCP/IP
 port in the administration tool or by holding the traffic upstream. Anything that
 arrives after the backup and before the cutover is delivered into the *old*
@@ -288,7 +288,7 @@ $app.BackupManager.StartBackup()
 ```
 
 The archive lands in the destination folder as `HMBackup <local time>.7z`. That
-one file is the whole backup - the `hMailServerBackup.xml` index you may see
+one file is the whole backup — the `hMailServerBackup.xml` index you may see
 appear next to it during the run is written into the archive and then deleted.
 `$app.Settings.Backup.LogFile` names the backup log, and the run verifies the
 archive before it counts as a backup at all: an archive that fails verification is
@@ -522,7 +522,7 @@ looks like a working server to anyone who only checks that it starts.
 - **Mail is visible.** Log in over IMAP as a real account and check that the
   folder list and the message counts are what they were. This is the one that
   proves the message rows and the files found each other again.
-- **A message opens.** Fetch a whole message body, not just a header - that
+- **A message opens.** Fetch a whole message body, not just a header — that
   proves the row's file path resolves on disk under the new ids.
 - **Settings survived.** SSL certificates, TCP/IP ports, IP ranges, routes,
   global rules and the anti-spam lists. These are the part of the backup that is
@@ -537,7 +537,7 @@ Rolling back
 
 Until you delete the old database, rollback is exact and takes a minute: stop the
 service, put the original `[Database]` section back in `hMailServer.ini`, start
-the service. The old database is untouched by everything above - the migration
+the service. The old database is untouched by everything above — the migration
 only ever read from it. Since 6.3.4 that includes its
 stored settings: the rolled-back server runs on the old database's values and rewrites
 the file's `[Settings]` section to match, so a setting changed on the new database since
@@ -571,7 +571,7 @@ is a large, slow, entirely unnecessary risk. Set the flag.
 
 **Ids change, and anything of yours that stored one will break.** Nothing inside
 the server depends on id continuity, which is the entire basis of this
-document - but if you have external scripts, reporting or an integration that
+document — but if you have external scripts, reporting or an integration that
 recorded `hm_accounts.accountid` or `hm_domains.domainid`, those values will not
 mean the same thing afterwards. Key on the address or the domain name instead.
 
@@ -598,7 +598,7 @@ What this does not cover
 ------------------------
 
 Moving the *data folder* to different storage, which is a separate operation and
-is not coupled to the backend at all - the path is `[Directories] DataFolder`, and
+is not coupled to the backend at all — the path is `[Directories] DataFolder`, and
 the only requirement is that the service account can reach it.
 
 Moving to a **new machine**, which is covered in [[Upgrading Guide]] under Special
