@@ -307,7 +307,7 @@ converting an existing fetch account.
 - MSSQL session isolation: `SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED` (source: Common/SQL/ADOConnection.cpp:213)
 - MySQL: transactions only if every table reports InnoDB at connect (source: Common/SQL/MySQLConnection.cpp:494; DatabaseConnectionManager.cpp:566-578)
 - COM API names used in the doc's PowerShell all exist: `Settings.Backup` (IDL:605), `IInterfaceBackupSettings.Destination/BackupSettings/BackupDomains/BackupMessages` (IDL:2304-2312), `BackupManager` (IDL:1672), `StartBackup()`, `LoadBackup(file)` (IDL:2291-2292), `IInterfaceBackup.RestoreDomains/RestoreSettings` (COM/InterfaceBackup.cpp:85-133), `StartRestore()` (InterfaceBackup.cpp:19) (source: hmailserver/source/Server/hMailServer/hMailServer.idl; COM/InterfaceBackup.cpp)
-- `DBSetupQuick.exe` creates the schema when `Database.DatabaseExists` is false and returns a non-zero exit code on failure (source: Tools/DBSetupQuick/Program.cs:29)
+- `DBSetupQuick.exe` creates the schema when `Database.DatabaseExists` is false and returns a non-zero exit code on failure (source: Tools/DBSetupQuick/Program.cs:29). Since 19 October 2026 the document says what that means: it creates only the built-in SQL Server Compact database, when `[Database]` names no type, and with the section naming any other backend it starts DBUpdater, which cannot build a schema from an empty database
 - `DBSetup.exe` (interactive wizard) exists (source: `ls hmailserver/source/Tools/DBSetup`)
 - `Stop-Service hMailServer` / `Start-Service hMailServer` — service name `hMailServer` (source: build/preflight-tests.ps1 uses `hMailServer`; hMailServerInnoExtension.iss:709 `IsServiceRunning('hMailServer')`)
 - SQL log device writes to table `hm_log`, created at runtime by `SqlLogDevice` (not by CreateTables scripts) — so it is indeed outside the backup (source: Common/Application/SqlLogDevice.cpp:296,731,750; `grep hm_log CreateTablesMSSQL.sql` = none)
@@ -316,7 +316,7 @@ converting an existing fetch account.
 ### Procedure (doc's steps)
 1. `Stop-Service hMailServer`; restart for the backup itself; hold inbound traffic (source: :104-117)
 2. Backup with domains + settings + messages, via Control Panel or the COM script (source: :119-143); optionally `BackupMessagesDBOnly=1` before both backup and restore, remove afterwards (source: :145-159); since 6.3.4, stored rather than edited into the file, and removed with `DELETE /api/v1/settings/ini/BackupMessagesDBOnly`
-3. Create an empty target DB, edit `[Database]`, run `& "C:\Program Files\hMailServer\Bin\DBSetupQuick.exe"` and check `$LASTEXITCODE` (source: :161-197)
+3. Create an empty target DB, edit `[Database]`, run `& "C:\Program Files\hMailServer\Bin\DBSetupQuick.exe"` and check `$LASTEXITCODE` (source: :161-197). Since 19 October 2026 the document's step 3 runs `DBSetup.exe` instead - the wizard's *Create a new hMailServer database*, or `DBSetup.exe /unattended` - which creates the database and its schema, writes `[Database]` through the service and restarts the server on it; the step as written here made no usable database ([[Migrating the Database Backend]], *Not `DBSetupQuick.exe`*)
 4. `Start-Service hMailServer`, `LoadBackup(...)`, set `RestoreDomains/RestoreMessages/RestoreSettings`, `StartRestore()` (source: :199-215)
 5. Verify counts, IMAP visibility, a full message body, settings, send/receive, empty error log (source: :217-236)
 - Rollback: put the old `[Database]` section back; old DB untouched (source: :238-252)

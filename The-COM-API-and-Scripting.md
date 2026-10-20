@@ -436,7 +436,7 @@ button writes a `.bak` first, then does both. Over REST the same are `PUT
 Up to 6.3.3 a Linux server had no script engine at all and refused any script. From
 6.3.4 the Linux builds run event scripts in JavaScript, in Fabrice Bellard's QuickJS
 engine: **the same fifteen events, under the same function names, with the same objects
-under the same names**, and a rule's *Run function* action as on Windows. The Windows
+under the same names**, and a rule's *Run script function* action as on Windows. The Windows
 builds keep VBScript and JScript, untouched, and refuse `JavaScript` at load; the Linux
 builds refuse the other two. The setting is seeded `VBScript` on every platform, since
 the database scripts are shared, so a Linux server switching scripting on sets
@@ -559,12 +559,12 @@ is escaped in both. What that means for you:
 - **Your handlers now receive every value exactly as it was, backslashes included.** A
   handler that undid the old half-escaping by hand - stripping a backslash before an
   apostrophe - must stop doing so.
-- **A rule's *Run function* name must be a plain identifier**: ASCII letters, digits,
+- **A rule's *Run script function* name must be a plain identifier**: ASCII letters, digits,
   `_` and `$`, not starting with a digit, and nothing else - no brackets, no arguments,
   no second statement. The name was written into the call unescaped in either language,
   so whoever may edit a rule, a domain's own administrator included, could run code the
   same way. A name that is not a plain identifier is refused as `HM5018` each time the
-  rule matches, and nothing is run. Check your rules' *Run function* actions after the
+  rule matches, and nothing is run. Check your rules' *Run script function* actions after the
   upgrade and rename any function that does not qualify.
 
 Reporting a security problem goes through a
@@ -741,7 +741,7 @@ Event scripts run **inside the mail flow**, on the thread that is doing the work
 | Top-level code in the file hangs | **HM5021**, and the load is abandoned: "Code outside a function runs when the file is loaded, so it must return promptly. The script has not been loaded." Handler discovery would otherwise run the file another fifteen times |
 | An exception escapes the load | **HM5017**; whatever was loaded before is untouched |
 | The language is one this build does not run (VBScript or JScript on Linux, JavaScript on Windows) | **HM5016** at a start, **HM5710** at a reload with the earlier script kept - once per load, naming the language to use (6.3.4) |
-| A rule's *Run function* name is not a plain identifier | **HM5018** each time the rule matches; the function is not run (6.3.4) |
+| A rule's *Run script function* name is not a plain identifier | **HM5018** each time the rule matches; the function is not run (6.3.4) |
 | A JavaScript handler runs past `ScriptTimeout`, or past its 64 MB | **HM7341**, or **HM7342**; the event goes on with the `Result` the handler had set (Linux, 6.3.4) |
 
 A load is deliberately **all or nothing**. The handler flags gate
@@ -829,7 +829,7 @@ creates no COM object of any kind, so there is nothing for it to allow (23.6).
 | Mail is slow, and the slowness scales with volume | Top-level code in the script file, executed once per event | Move it inside a function |
 | HM5019 in the log | A handler hit `ScriptTimeout` | Make the handler faster, or raise `ScriptTimeout`. An interrupt cannot release a handler blocked inside a COM call |
 | `CreateObject` fails with 429 for a class that exists | `ScriptAllowedObjects` does not list it | Add its ProgID, or set `*`, then restart the service |
-| A rule's *Run function* stopped working after the upgrade to 6.3.4, with HM5018 | The action's name is not a plain identifier (brackets, arguments, a space) | Put the function's bare name in the action |
+| A rule's *Run script function* stopped working after the upgrade to 6.3.4, with HM5018 | The action's name is not a plain identifier (brackets, arguments, a space) | Put the function's bare name in the action |
 | A JScript handler that compared a value with a backslash in it behaves differently after 6.3.4 | Values now arrive exactly as they were; before, a backslash before an apostrophe was mangled | Remove any code that compensated for the old escaping |
 | A property set over COM on a route, relay, DNS black list, SURBL server, remote domain policy, server message, blocked attachment, SSL certificate or group does nothing since 6.3.4 | The change is on the object's own copy until `Save()` (23.3) | Call `Save()`, then read the item again from its collection |
 | No script runs on Linux, and HM5016 or HM5710 names JavaScript | The language is still the seeded `VBScript` | Set the language to `JavaScript` and reload |

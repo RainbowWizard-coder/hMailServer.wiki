@@ -38,7 +38,7 @@ release, never a pre-release, and `/download/` to that release's page; the site 
 since 26 September 2026.
 The releases up to 6.3.3 were first published on GitHub. Since GitHub suspended the project's account on
 18 September 2026, they are re-published on GitLab under their original dates, each file the same, byte for
-byte; 6.3.4 is the first release published on GitLab first. Since 18 October 2026 every release from 6.0.0-B1
+byte, but for 6.2.0 and 6.0.0-B4, which are notes-only there; 6.3.4 is the first release published on GitLab first. Since 18 October 2026 every release from 6.0.0-B1
 to 6.3.7 is also at <https://github.com/RainbowWizard-coder/hMailServer/releases>, copied there from GitLab
 with the same files byte for byte (GitHub writes `.` where a file name has `~`, so the per-distribution
 `.deb` files are renamed there), and each later release is copied there once GitLab has published it.
@@ -155,9 +155,9 @@ certificate - so that a server kept updating after the move.
 > longer refuses this one. **SmartScreen still warns**: it judges a file by reputation, and
 > a new installer every few weeks never accumulates any, so expect *Windows protected your
 > PC* with the publisher's real name on it. Releases before 6.3.1 are unsigned and stay so:
-> every release up to 6.3.3 is re-published on GitLab, and since 18 October 2026 copied
-> to GitHub, with its original files and signatures, byte for byte. Up to 6.3.3, Sigstore is the check that proves
-> provenance for every asset, Linux packages included: `cosign verify-blob` against the
+> every release up to 6.3.3 whose files GitLab has is re-published there, and since 18 October 2026 copied
+> to GitHub, with its original files and signatures, byte for byte (6.2.0 and 6.0.0-B4 are notes-only). From 6.2.19 to 6.3.3, Sigstore is the check that proves
+> provenance for every asset but the two SBOMs of 6.2.22-pre3, Linux packages included: `cosign verify-blob` against the
 > `.cosign.bundle` beside each file (the GitHub workflow `sign-release.yml`, in the git history at `v6.3.3`). 6.3.4 has the
 > Authenticode signature on the Windows installer, and its files - the Linux packages
 > included - are covered by its SHA-256 sums file, signed with the release tags' SSH key

@@ -268,8 +268,8 @@ sudo -u hmailserver hmailserver --create-database
 If the database is not there, this connects to the server the `[Database]`
 section names with no database selected, creates it in the backend's own
 dialect and reconnects; if it is there and empty, it uses it. Either way it
-then runs the create script for the backend's type - what `DBSetupQuick` does
-over COM on Windows. It refuses the two Windows-only backends (SQL Server and SQL
+then runs the create script for the backend's type - what `DBSetup` does
+over COM on Windows (`CreateExternalDatabase`; `DBSetupQuick` creates only the built-in database). It refuses the two Windows-only backends (SQL Server and SQL
 Server Compact) by name.
 
 **A new installation is secured at its first start** *(since 6.3.4)*. A database

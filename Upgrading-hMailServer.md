@@ -813,7 +813,9 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
 
 - **Watch the project** on GitLab to be notified of releases: the notification bell on
   <https://gitlab.com/hmailserver/hmailserver>, **Custom**, then **New release**.
-- Every release lists exactly what changed and why, and carries SBOMs.
+- Every release lists exactly what changed and why, and every release from 6.2.3 carries SPDX and CycloneDX
+  SBOMs; the five earlier releases that carry an installer have a CycloneDX SBOM of it alone, made afterwards
+  ([[Security Policy]], *Supply chain*).
 - Security fixes are called out explicitly in the release notes.
 - **Let the server check for you** *(new in 6.2.28)*. With `UpdateCheckEnabled=1` in
   `hMailServer.INI` the server reads the project's release feed at startup and then every

@@ -230,9 +230,9 @@ for the host, database name and credentials.
 | Database | `[Database] Type` in the INI | Good for | What is bundled | What you must have first |
 |---|---|---|---|---|
 | **Built-in (SQL Server Compact 4.0 SP1)** | `MSSQLCE` | Getting started; small installations | `SSCERuntime_x64-ENU.msi`, installed by setup | Nothing. This is the default |
-| **MySQL / MariaDB** | `MYSQL` | Most production use | MariaDB Connector/C 3.4.9 as `Bin\libmysql.dll`, plus its authentication plugins under `Bin\plugin\` | A reachable server - MySQL 5.7.9 or MariaDB 10.2.2 or later, since every table is `utf8mb4` from 6.3.4 - an empty database, and a user that may create tables |
-| **Microsoft SQL Server** | `MSSQL` | Windows shops that already run it | Nothing — uses the OS's own data stack | The same, including Express edition |
-| **PostgreSQL** | `PostgreSQL` | Larger installations | `libpq` from PostgreSQL 18.6 since 6.3.6 (18.3 up to 6.3.5) | The same |
+| **MySQL / MariaDB** | `MYSQL` | Most production use | MariaDB Connector/C 3.4.9 as `Bin\libmysql.dll`, plus its authentication plugins under `Bin\plugin\` | A reachable server - MySQL 5.7.9 or MariaDB 10.2.2 or later, since every table is `utf8mb4` from 6.3.4 - and a login with every privilege on the database's name; DBSetup creates the database itself and refuses a name that exists |
+| **Microsoft SQL Server** | `MSSQL` | Windows shops that already run it | Nothing — uses the OS's own data stack | A reachable server, Express edition included, and a login allowed to create a database (`dbcreator`); DBSetup creates the database itself and refuses a name that exists |
+| **PostgreSQL** | `PostgreSQL` | Larger installations | `libpq` from PostgreSQL 18.6 since 6.3.6 (18.3 up to 6.3.5) | A reachable server and a login allowed to create a database (`CREATEDB`); DBSetup creates the database itself and refuses a name that exists |
 
 (Type strings from `IniFileSettings.cpp:129-136`; bundled clients from
 `installation/section_files_common.iss` and `section_files_64.iss`. Versions cross-checked
@@ -342,7 +342,8 @@ button that makes a throwaway `example.test` domain to learn on
 - [ ] PTR record requested from your provider
 - [ ] Host name chosen (`mail.yourcompany.com`), and the same name planned for the MX
       record, the PTR record and the TLS certificate
-- [ ] Database chosen; if external, the server is reachable and an empty database exists
+- [ ] Database chosen; if external, the server is reachable and the login may create the database, which DBSetup
+      makes - an empty database made beforehand is refused ([[Migrating the Database Backend]], step 3)
 - [ ] Antivirus exclusions planned for `Data\`, `Database\` and `Temp\`
 - [ ] An administrator password chosen and in your password manager — setup asks for it, it
       must be at least five characters, and it is the master password for the whole server

@@ -213,7 +213,7 @@ attachment type and the recipients still do.
 
 | Action | What it does |
 |---|---|
-| **Add a disclaimer** | Appends the text to the plain and HTML parts when the rule matches, with `X-hMailServer-Disclaimer` naming the rule. The domain's own disclaimer stays the unconditional footer it was |
+| **Add disclaimer** | Appends the text to the plain and HTML parts when the rule matches, with `X-hMailServer-Disclaimer` naming the rule. The domain's own disclaimer stays the unconditional footer it was |
 | **Reject with a text** | The SMTP session answers `550 5.7.1` with the text **before the message is accepted**, while the sender is still there to be told; with no text of its own it names the rule. The webmail's send asks the same rules before it queues. A message that meets the rule only after acceptance is dropped as a delete is, and a sender this server hosts is told it was not sent |
 | **Require TLS** | Every external delivery of the message needs STARTTLS; a destination that offers none is deferred with a reason naming the rule, never sent in the clear |
 | **Quarantine** | Held in the quarantine under `Rule: <name>` for an administrator to release or delete |
@@ -826,7 +826,7 @@ sequenceDiagram
 | Take a filter with you to another mail server | **Sieve**. That is what it is for |
 | *Since 6.3.4:* give a domain's administrator rules for their own domain alone | A **domain rule** (§12.1a) |
 | *Since 6.3.4:* refuse, quarantine or warn about what leaves - a card number, an executable, mail marked internal going outside | A global or domain rule with the **outbound content policy** conditions (§12.1a) |
-| *Since 6.3.4:* put a footer on some mail but not all | A rule with **Add a disclaimer**; the domain's disclaimer is for all of it |
+| *Since 6.3.4:* put a footer on some mail but not all | A rule with **Add disclaimer**; the domain's disclaimer is for all of it |
 
 ---
 

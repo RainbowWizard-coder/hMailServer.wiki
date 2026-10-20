@@ -744,7 +744,7 @@ account may. The server built each call as source text and escaped the apostroph
 the backslash before it. The same shape was open to a remote POP3 server through the UID it
 answers (`OnExternalAccountDownload`), and to a remote mail server through the error text it
 refuses a delivery with and the failed recipient's address (`OnDeliveryFailed`), each on a
-JScript server with that handler; and a rule's *Run function* action wrote its function name
+JScript server with that handler; and a rule's *Run script function* action wrote its function name
 into the call unescaped in either language, so whoever may edit a rule, a domain's own
 administrator included, could do the same. VBScript servers were not open through a password,
 a UID or an error text, and the Linux builds had no script engine.
