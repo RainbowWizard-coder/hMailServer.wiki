@@ -658,8 +658,10 @@ still needs the pepper.
 > value in `hMailServer.INI` is protected with machine-scoped DPAPI
 > (`CRYPTPROTECT_LOCAL_MACHINE`) and `PasswordEncryption` records that. Copied to a
 > different machine it cannot be decrypted, and the server will not connect. Re-enter
-> it there - through `DBSetup.exe`, or by writing the plain value and letting the
-> server re-protect it - rather than expecting a copied ini to work. The same is true
+> it there - through `DBSetup.exe`, which writes the section with the password
+> protected, or by writing the plain value with `PasswordEncryption=0`, which the
+> server reads as it is and does not re-protect - rather than expecting a copied ini
+> to work. The same is true
 > of every other secret the server stores in that envelope.
 
 **Upgrading silently** — see the [unattended install](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/README.md#unattended-install)

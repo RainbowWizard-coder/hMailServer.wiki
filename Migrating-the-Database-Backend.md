@@ -246,8 +246,10 @@ Internal=1
 > writes `Password` through machine-scoped DPAPI (`CRYPTPROTECT_LOCAL_MACHINE`)
 > and records `PasswordEncryption` accordingly. It cannot be decrypted on another
 > machine. If you are also moving hosts, set the new backend's password on the new
-> machine - through `DBSetup.exe`, or by writing the plain value and letting the
-> server re-protect it - rather than copying the encrypted one across.
+> machine - through `DBSetup.exe`, which writes the section with the password
+> protected, or by writing the plain value with `PasswordEncryption=0`, which the
+> server reads as it is and does not re-protect - rather than copying the encrypted
+> one across.
 
 The administrator password lives in this file too, not in the database, so it
 carries over untouched.

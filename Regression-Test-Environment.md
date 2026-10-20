@@ -77,7 +77,7 @@ flowchart LR
 
 | Piece | Where it listens | Set by | If it is missing |
 |---|---|---|---|
-| SMTP | 25 and the submission port | `hm_tcpipports`, seeded | Pre-flight check 11 fails; otherwise connection-refused failures that look like protocol bugs |
+| SMTP | 25 and the submission port | `hm_tcpipports`, seeded | Pre-flight check 8 fails; otherwise connection-refused failures that look like protocol bugs |
 | POP3 | 110 | the same | as above |
 | IMAP | 143 | the same | as above |
 | `clamd` | 127.0.0.1:3310 | `clamd.conf`; the path `C:\clamav\clamd.exe` is hard-coded in `CustomAsserts` | The anti-virus fixtures **fail open** — the server gets no verdict, so nothing is detected and nothing says why |

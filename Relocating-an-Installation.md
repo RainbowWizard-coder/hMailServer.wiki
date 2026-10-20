@@ -189,26 +189,28 @@ the new paths. **Since 6.3.4 it does not.** The
 database is the store for `[Settings]` from schema 6042, and a value edited into the
 file is reported as HM5804 and put back to the stored one at the next start - so
 `ArchiveDir`, `AcmeCertificateDirectory`, the certificate and key files and the
-other `[Settings]` rows of step 1 would come back pointing at the old tree. Edit
-`[Directories]` and `[Database]` in the file as above, and change the `[Settings]`
-paths in one of two ways:
+other `[Settings]` rows of step 1 but the two trust files would come back pointing
+at the old tree. Edit `[Directories]` and `[Database]` in the file as above, and
+change the `[Settings]` paths in one of two ways:
 
-- **Before step 2**, while the old server is still running: store the new values in
-  the Control Panel, with `PUT /api/v1/settings/ini/{name}`, with `hmctl ini set` or
-  with COM `Settings.SetIniSetting`. They take effect at the next start, which is
-  the moved server's first one - so do not restart the old server in between. The
-  store also rewrites the old tree's file, which the copy in step 3 then carries,
-  and it leaves the database holding the new paths: going back to the old tree
-  means storing the old values again.
-- **Or at the first start**, if the service is already stopped: put the new values
-  in a `[SettingsOverride]` section of the new `hMailServer.ini`, which is applied
-  over the store and named in the error log as HM5807; then, with the moved server
-  running, store the same values as above (each is reported as HM5808, stored but
-  shadowed, until the override goes) and remove the section before the next
-  restart.
+- **In step 9**, once the moved server is running: store the new values in the
+  Control Panel, with `PUT /api/v1/settings/ini/{name}`, with `hmctl ini set` or
+  with COM `Settings.SetIniSetting`. Each is applied at once, but for the
+  listeners' certificate paths and the ACME certificate directory, which wait for
+  a reinitialise; until then the server runs on the old paths, which still resolve
+  because step 3 copied the tree. The store also writes the new value into the
+  file's copy, and it leaves the database holding the new paths: going back to the
+  old tree means storing the old values again.
+- **Or at the first start**: put the new values in a `[SettingsOverride]` section
+  of the new `hMailServer.ini`, which is applied over the store and named in the
+  error log as HM5807; then, with the moved server running, store the same values
+  as above (each is reported as HM5808, stored but shadowed, until the override
+  goes) and remove the section before the next restart.
 
-`PasswordPepper` is the exception: it lives in the file only, is not a path, and
-must simply come across with the copied file.
+`PasswordPepper` is one exception: it lives in the file only, is not a path, and
+must simply come across with the copied file. From 6.3.6 the live update's trust
+is read from the file alone too, and of its keys `UpdateTrustRootsFile` and
+`UpdateLogPublicKeyFile` are paths, changed there in step 4.
 
 ---
 
