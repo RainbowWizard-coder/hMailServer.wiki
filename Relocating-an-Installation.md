@@ -1,7 +1,7 @@
 Relocating an installation
 ==========================
 
-*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - steps 1, 4 and 9 - and the DKIM key rotation's paths in steps 1 and 9 are new in 6.3.4. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it, as v6.3.6 left it ([RelocatingAnInstallation.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/RelocatingAnInstallation.md)): from 6.3.6 `UpdateTrustRootsFile` and `UpdateLogPublicKeyFile`, with the other three settings of the live update's trust, are read from the file alone, so the two paths move in step 4.*
+*Moving a configured installation to another directory or drive. The **Installation paths** diagnostic and the relative `[Directories]` values it describes shipped in 6.3.0. What changes when the settings store moves into the database - steps 1, 4 and 9 - and the DKIM key rotation's paths in steps 1 and 9 are new in 6.3.4. This is the wiki copy of [docs/RelocatingAnInstallation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/RelocatingAnInstallation.md), which is the one the line references were checked against; the two are kept the same. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it, as v6.3.6 left it ([RelocatingAnInstallation.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/RelocatingAnInstallation.md)): from 6.3.6 `UpdateTrustRootsFile` and `UpdateLogPublicKeyFile`, with the other three settings of the live update's trust, are read from the file alone, so the two paths move in step 4. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([RelocatingAnInstallation.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/RelocatingAnInstallation.md)): the inventory of step 1 and step 4 name `[Database]` `TlsCaFile` beside `PostgreSQLSslRootCert`, and step 4 says that a path in `[SettingsOverride]` and the two trust files move there too; and *Seeing where the paths are* says that the Diagnostics page's *Installation paths* lists every path-shaped setting the server holds but `TlsCaFile`, where it said every one. Its links to the repository's other documents point at them as 0c0b6bae7 has them, or at this wiki's copy where there is one.*
 
 Moving a configured installation from one directory to another - `C:\Program
 Files (x86)\hMailServer` to `C:\Program Files\hMailServer`, or onto another
@@ -73,6 +73,7 @@ path; step 0 tells you whether yours does.
 | `[Directories]` | `TempFolder` | Message assembly and backup staging |
 | `[Directories]` | `EventFolder` | Event scripts are not found; events stop running |
 | `[Database]` | `PostgreSQLSslRootCert` | PostgreSQL TLS verification fails |
+| `[Database]` | `TlsCaFile` | On MySQL, MariaDB and PostgreSQL, `TlsMode=verify-full` reads it, and refuses to connect once it is gone (HM7531) |
 
 Leave the `[Database]` connection keys alone. They name a server, not a path.
 
@@ -119,7 +120,7 @@ anything, and there is no function that enumerates them.
 |---|---|
 | `hm_sslcertificates.sslcertificatefile`, `.sslprivatekeyfile` | Certificate and key files |
 | `hm_domains.domaindkimprivatekeyfile`, `.domaindkimsecondaryprivatekeyfile` | DKIM signing keys - by default, those the key rotation generated live under the data directory's `DKIM` folder |
-| `hm_dkimrotations.dkrcurrentkeyfile`, `.dkrnextkeyfile`, `.dkrretiringkeyfile`, `.dkrretiredkeyfile` | The DKIM key rotation's copy of the same paths ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/DkimKeyRotation.md)). The rotation follows the domain's own columns at its next pass, so correct those; a retiring key's path is only used to delete it, and a stale one deletes nothing, because the file must be inside the current `DKIM` folder |
+| `hm_dkimrotations.dkrcurrentkeyfile`, `.dkrnextkeyfile`, `.dkrretiringkeyfile`, `.dkrretiredkeyfile` | The DKIM key rotation's copy of the same paths ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/DkimKeyRotation.md)). The rotation follows the domain's own columns at its next pass, so correct those; a retiring key's path is only used to delete it, and a stale one deletes nothing, because the file must be inside the current `DKIM` folder |
 | `hm_tcpipports.portclientcertificatecafile` | The CA bundle for inbound client certificates |
 | `hm_settings` row `backupdestination` | Where backups are written |
 | `hm_settings` rows `avclamwinexec`, `avclamwindb` | ClamWin's scanner and database |
@@ -158,7 +159,9 @@ write its log directory starts and then says nothing.
 
 Edit `<new root>\Bin\hMailServer.ini` and change the keys from step 1's
 `hMailServer.ini` table whose value was under the old root: the `[Directories]`
-folders and `[Database]` `PostgreSQLSslRootCert`. Nothing else.
+folders and `[Database]` `PostgreSQLSslRootCert` and `TlsCaFile`. Nothing else of
+that table; a path in `[SettingsOverride]` and the two trust files named below move
+here too.
 
 **Not the settings-store paths.** Editing one of them in the `[Settings]` section
 changes nothing: at the next start the stored value is used, the edit is named in
@@ -276,7 +279,7 @@ under the old root:
   and applies it - except the listeners' certificate paths and the ACME
   certificate directory, which are bound when the servers start and wait for a
   reinitialise (**Apply now**, or `POST /api/v1/server/reinitialize`;
-  [SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SettingsApply.md) lists them). Until then the server runs on
+  [SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/SettingsApply.md) lists them). Until then the server runs on
   those old paths, which still resolve because step 3 copied the tree rather than
   moving it. Do not make the old tree unreachable (step 12) until that
   reinitialise has picked up the new paths.
@@ -339,10 +342,10 @@ is deleted, the only rollback is the step 0 backup.
 
 The Control Panel's *Monitoring & troubleshooting → Diagnostics* page ([[Monitoring and Health]] §16.8) has an **Installation paths**
 section that lists the registry root, every `[Directories]` key, the derived
-directories, and every path-shaped setting the running server holds, with the
-ones that do not exist marked. It changes nothing; it is there so that the
-inventory in step 1 can be read off a running server rather than assembled by
-hand.
+directories, and every path-shaped setting the running server holds but
+`[Database]` `TlsCaFile`, with the ones that do not exist marked. It changes
+nothing; it is there so that the inventory in step 1 can be read off a running
+server rather than assembled by hand.
 
 ## Why the paths are not one setting
 

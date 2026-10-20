@@ -1,7 +1,7 @@
 Migrating to a different database backend
 =========================================
 
-> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, which the tag v6.3.6 (e3c448aa6) leaves unchanged ([MigratingDatabaseBackend.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/MigratingDatabaseBackend.md), read again on 5 October 2026): an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([MigratingDatabaseBackend.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/MigratingDatabaseBackend.md)), which names the Control Panel's page *Maintenance → Backup, restore & migration*. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's, and the line under it that points to [[Database TLS]] is this wiki's own.
+> Source of truth: [hmailserver/docs/MigratingDatabaseBackend.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/MigratingDatabaseBackend.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0) has it, which the tag v6.3.6 (e3c448aa6) leaves unchanged ([MigratingDatabaseBackend.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/MigratingDatabaseBackend.md), read again on 5 October 2026): an upgrade from 6.3.3 on too old a MySQL or MariaDB stops at step 6041, before anything has changed. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([MigratingDatabaseBackend.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/MigratingDatabaseBackend.md)), which names the Control Panel's page *Maintenance → Backup, restore & migration*. What it says about the settings store (schema 6042), database TLS and `utf8mb4` on MySQL and MariaDB (schema 6102) is new in 6.3.4; where 6.3.3 differs, the page says so. The comparison table under *Choosing a target* is this wiki's arrangement of the repository's, and the line under it that points to [[Database TLS]] is this wiki's own. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([MigratingDatabaseBackend.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/MigratingDatabaseBackend.md)): step 3 runs `DBSetup.exe` - the wizard's *Create a new hMailServer database*, or `DBSetup.exe /unattended` - which creates the database and its schema, writes the `[Database]` section, the password encrypted, and restarts the server on the new database, the login allowed to create a database and the database not existing yet, where it said to create an empty database, point `hMailServer.ini` at it by hand and run `DBSetupQuick.exe`, which made no usable database there; the short version, the account of who creates the database under *MySQL and MariaDB* and step 4's first open of the new database follow it; the PostgreSQL row says that SQL Server's, PostgreSQL's and SQL Server Compact's DDL is transactional, so that a failed schema upgrade is taken back whole, and that only MySQL and MariaDB commit each step's DDL as it runs, where it called PostgreSQL the only one of the four; and the note after the restore says that the schema is created in no transaction on every backend, where it said so of MySQL and SQL Server Compact alone. This wiki's comparison table and its flowchart of the procedure say the same. The document's links to the repository's other documents point at them as 0c0b6bae7 has them, or at this wiki's copy where there is one.
 
 How to move an existing installation from one of the four supported databases to
 another - in practice, off **SQL Server Compact**, which the installer still
@@ -19,7 +19,7 @@ The short version
 
 1. Stop the service.
 2. Take a backup with **domains, settings and messages** selected.
-3. Create an empty database on the new backend and point `hMailServer.ini` at it.
+3. Run `DBSetup.exe`, which creates the database and its schema on the new backend and points `hMailServer.ini` at it.
 4. Start the service and restore the backup.
 
 Your mail files never move. Nothing is exported to an intermediate format you
@@ -31,13 +31,9 @@ flowchart TD
     B --> C["Start it again and take the backup:<br/>domains + settings + messages"]
     C --> D{"Is the mail store large?"}
     D -- yes --> E["Set BackupMessagesDBOnly=1<br/>BEFORE the backup, and leave it set<br/>for the restore. The .eml files stay<br/>where they are and are never touched.<br/>Since 6.3.4: stored, not typed into the ini"]
-    D -- no --> F
-    E --> F["Stop the service"]
-    F --> G["Create an EMPTY database<br/>on the new backend"]
-    G --> H["Edit the Database section<br/>of hMailServer.ini"]
-    H --> I["Run DBSetupQuick.exe:<br/>it creates the schema at<br/>the current version"]
-    I --> J["Start the service"]
-    J --> K["LoadBackup, tick all three<br/>restore options, StartRestore"]
+    D -- no --> G
+    E --> G["Run DBSetup.exe: Create a new<br/>hMailServer database. It makes the<br/>database and its schema, writes the<br/>Database section of hMailServer.ini<br/>and restarts the server on it"]
+    G --> K["LoadBackup, tick all three<br/>restore options, StartRestore"]
     K --> L["The server reinitializes itself"]
     L --> M["Verify: counts, IMAP folders,<br/>one whole message body,<br/>settings, send and receive,<br/>an empty ERROR log"]
     M -- "something is wrong" --> N["Put the old Database section back<br/>and restart. The old database was<br/>only ever READ"]
@@ -112,18 +108,18 @@ Choosing a target
 | `[Database] Type` | `MSSQL` | `PostgreSQL` | `MYSQL` | `MSSQLCE` |
 | `[Database] Internal` | `0` | `0` | `0` | `1` |
 | Runs where | Its own server, or LocalDB | Its own server | Its own server | In-process, one file |
-| DDL in a transaction | Mostly | **Yes** - the only one of the four | **No**, commits as it goes | **No**, commits as it goes |
-| So a failed schema step leaves | Normally nothing applied | Nothing applied | A partly built database | A partly built database |
+| DDL in a transaction | Yes | Yes | **No**, each step's DDL commits as it runs | Yes |
+| So a failed schema upgrade leaves | Nothing applied | Nothing applied | The steps before it applied, and perhaps part of it ([[Upgrading Guide]]) | Nothing applied |
 | Isolation the server uses | READ UNCOMMITTED | its default | its default | its default |
 | Transactions used at all | yes | yes | **only if every table reports InnoDB at connect time** | yes |
-| Encryption in transit | Install the Microsoft OLE DB Driver for SQL Server: through MSOLEDBSQL the whole session is encrypted by default, the certificate unchecked, and `TlsMode=verify-full` under `[Database]` checks it against the Windows certificate store; without it the server falls back to SQLOLEDB, which encrypts only the login unless `TlsMode` asks for more ([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) | `TlsMode=verify-full` with `TlsCaFile=<CA file>` under `[Database]` - or libpq's own `PostgreSQLSslMode` and `PostgreSQLSslRootCert`, which win when set; without them libpq encrypts when offered and verifies nothing | Encrypted whenever the server offers TLS, made without it when the server has none; `TlsMode=verify-full` and `TlsCaFile` require TLS and check the certificate. Until 25 September 2026 it was never encrypted through MariaDB Connector/C - the bundled client on Windows and Ubuntu's on Linux | n/a - no network |
+| Encryption in transit | Install the Microsoft OLE DB Driver for SQL Server: through MSOLEDBSQL the whole session is encrypted by default, the certificate unchecked, and `TlsMode=verify-full` under `[Database]` checks it against the Windows certificate store; without it the server falls back to SQLOLEDB, which encrypts only the login unless `TlsMode` asks for more ([[Database TLS]]) | `TlsMode=verify-full` with `TlsCaFile=<CA file>` under `[Database]` - or libpq's own `PostgreSQLSslMode` and `PostgreSQLSslRootCert`, which win when set; without them libpq encrypts when offered and verifies nothing | Encrypted whenever the server offers TLS, made without it when the server has none; `TlsMode=verify-full` and `TlsCaFile` require TLS and check the certificate. Until 25 September 2026 it was never encrypted through MariaDB Connector/C - the bundled client on Windows and Ubuntu's on Linux | n/a - no network |
 | Choose it when | You already run SQL Server, or you want the strongest transaction support of the four | You want the best-behaved backend in this codebase | You already run it - MySQL 5.7.9 or MariaDB 10.2.2 or later, every table `utf8mb4` (see [MySQL and MariaDB](#mysql-and-mariadb) below) | Only if you are migrating *to* a test rig |
 
 Encryption in transit, backend by backend, is in full on this wiki's copy of DatabaseTls.md, [[Database TLS]].
 
 SQL Server Compact is the default and it is the one real dependency liability in
 this tree; see the SQL Server Compact row in
-[Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/Roadmap.md)
+[Roadmap.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/Roadmap.md)
 for the three defects that are specific to it.
 
 The schema is created for you either way - you do not need to run the SQL scripts
@@ -170,19 +166,28 @@ refused before, when neither could be stored at all. Three columns compare exact
 (`utf8mb4_bin`), as they did in `utf8_bin`: a known sender's address, the address
 an automatic reply went to, and the domain of a day's statistics.
 
-**Creating the database yourself.** Make it `utf8mb4` too, and give the account the
-server connects with every privilege on it:
+**The database and the account.** On Windows, DBSetup makes the database itself,
+`utf8mb4`, in step 3 - and refuses a name that exists, since the backend refuses
+its `CREATE DATABASE` - so what you make beforehand is the account, with every
+privilege on the database's name, which on MySQL and MariaDB also lets it create
+the database:
+
+```sql
+GRANT ALL PRIVILEGES ON hmailserver.* TO 'hmailserver'@'%';
+```
+
+On Linux, `hmailserver --create-database` makes the database the same way, and
+also makes the schema in an empty database that exists already; one you make
+yourself, make `utf8mb4` too:
 
 ```sql
 CREATE DATABASE hmailserver CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-GRANT ALL PRIVILEGES ON hmailserver.* TO 'hmailserver'@'%';
 ```
 
 Every table names its own character set, so a database made with another default
 still works, but the upgrade steps create, alter and index tables, and the 6102
 step also changes the database's own default character set, which needs the ALTER
-privilege on the database. A database the server creates itself (DBSetup, or
-`hmailserver --create-database`) is made `utf8mb4` already.
+privilege on the database.
 
 Before you start
 ----------------
@@ -340,7 +345,8 @@ never at risk" and "the mail existed only in a staging directory for an hour".
 The setting has to be identical for the backup and the restore, and the restore
 runs against the new database, which has a settings store of its own. It comes
 across without being set again, the way every setting does (see step 4): the new
-database's store starts empty, and the first start against it adopts the
+database's store starts empty, and the first open of it - DBSetup's restart of
+the server, in step 3 - adopts the
 `[Settings]` section of `hMailServer.ini`, which is the server's copy of the old
 store and has held `BackupMessagesDBOnly=1` since the moment it was stored. Check it
 on the new database before you restore (`hmctl ini get BackupMessagesDBOnly`, or the
@@ -350,11 +356,49 @@ the same place, so your ordinary scheduled backups go back to including the file
 
 ### 3. Create the new database
 
-Create an **empty** database on the target server, and a login with rights to
-create tables in it. Do not create any tables - the next step does that. On MySQL
-or MariaDB, make it `utf8mb4`, as [MySQL and MariaDB](#mysql-and-mariadb) shows.
+Run the database setup wizard from the installation's `Bin` folder,
+`C:\Program Files\hMailServer\Bin\DBSetup.exe`, and choose **Create a new
+hMailServer database**, then the backend, the server, a name for the database
+and the login. The wizard creates the database on the server, runs the create
+script in it, writes the `[Database]` section of `hMailServer.ini` through the
+service and restarts the server on the new database. So the login must be
+allowed to create a database - `dbcreator` on SQL Server, `CREATEDB` on
+PostgreSQL, every privilege on the database's name on MySQL and MariaDB
+([MySQL and MariaDB](#mysql-and-mariadb)) - and the database must not exist
+yet: the backend refuses the wizard's `CREATE DATABASE` of a name that exists,
+and the wizard's other choice, **Select a new hMailServer default database**,
+creates no schema, so an empty database named that way is refused at the
+restart - the server reads no schema version from it (HM5010, "Database version
+could not be detected") - and `/unattended` with `HM_CREATE_DATABASE=0` stops
+there, saying the database holds no hMailServer schema, without starting
+DBUpdater.
 
-Then edit `hMailServer.ini` to point at it:
+Without a window, the same step is `DBSetup.exe /unattended` - it needs no
+elevation here, since the service writes the file - with the database in the
+variables the installer's `/db` switches set and the administrator password
+in `HM_ADMIN_PASSWORD`
+([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/WindowsOnArm.md), *A new installation without a window*,
+has the table of them and the exit codes). It is a Windows program without a
+console, so the lines it writes go to the files the block names:
+
+```powershell
+$env:HM_DB_TYPE = 'MSSQL'            # MSSQL, PostgreSQL or MySQL (MariaDB too)
+$env:HM_DB_HOST = 'sql01.example.com'
+$env:HM_DB_NAME = 'hMailServer'
+$env:HM_DB_USER = 'hmailserver'
+$env:HM_DB_PASSWORD_FILE = 'C:\secure\hmailserver-db-password.txt'
+$env:HM_ADMIN_PASSWORD = '<administrator password>'
+$setup = Start-Process -FilePath 'C:\Program Files\hMailServer\Bin\DBSetup.exe' -ArgumentList '/unattended' `
+   -Wait -PassThru -RedirectStandardOutput "$env:TEMP\dbsetup.txt" -RedirectStandardError "$env:TEMP\dbsetup-error.txt"
+Remove-Item Env:HM_ADMIN_PASSWORD
+if ($setup.ExitCode -ne 0) { throw "Database setup failed with exit code $($setup.ExitCode): $(Get-Content "$env:TEMP\dbsetup-error.txt")" }
+```
+
+It checks every setting before it contacts the server, and a setting it refuses
+changes nothing; it exits with a non-zero code when the step fails, so it is
+safe to run from a script. Either way, the section it writes has this shape, the
+password encrypted rather than as typed (`PasswordEncryption=6`, the machine's
+secret store; [[Secrets at Rest]]):
 
 ```ini
 [Database]
@@ -362,41 +406,51 @@ Type=MSSQL
 Server=sql01.example.com
 Database=hMailServer
 Username=hmailserver
-Password=<password>
+Password=<the password, encrypted>
+PasswordEncryption=6
 Port=0
 Internal=0
 ```
 
-Now create the schema by running the database setup tool from the installation's
-`Bin` folder:
+`Type` is one of `MSSQL`, `MYSQL`, `PostgreSQL` or `MSSQLCE`, matched
+case-insensitively; `Internal=0` is anything other than the embedded engine;
+`Port=0` is the backend's default. This is the section
+[Rolling back](#rolling-back) puts back by hand.
 
-```powershell
-& "C:\Program Files\hMailServer\Bin\DBSetupQuick.exe"
-if ($LASTEXITCODE -ne 0) { throw "Database setup failed with exit code $LASTEXITCODE" }
-```
+**Not `DBSetupQuick.exe`.** It creates only the built-in SQL Server Compact
+database, when `[Database]` names no type; once the section names any other
+backend it starts DBUpdater, the schema upgrader, which cannot build a schema
+from an empty database: on SQL Server and on MySQL and MariaDB its run stops
+before its first step, at the prerequisite of step 6107, which reads
+`hm_dbversion` - a table an empty database does not have (the error names the
+greylisting triplets' keys) - so nothing is made, and the server goes on
+refusing the database as one whose version it cannot read (HM5010); on
+PostgreSQL the first step's script, 0 to 1100, does not exist, and no path is
+built. Pointing `hMailServer.ini` at an empty database by hand and running
+DBSetupQuick, which this page said to do until 19 October 2026, made no usable
+database. Drop that database before step 3: DBSetup's `CREATE DATABASE`
+refuses a name that exists.
 
-It reads the connection details you just wrote, sees no database, and creates one
-at the current schema version. It returns a non-zero exit code if it fails -
-that is what the installer checks - so it is safe to run from a script.
-
-`DBSetup.exe`, in the same folder, is the interactive wizard and does the same
-job with prompts. Use it if you would rather enter the connection details in a
-dialog than edit the ini file by hand; it writes the same `[Database]` section,
-and it is the right tool when the password has to be DPAPI-protected on this
-machine.
+**A service that runs as `NT SERVICE\hMailServer`** may not write
+`hMailServer.ini`, so either run of DBSetup is refused before anything is made,
+and the refusal says what to do: move the service to LocalSystem for this step
+and back afterwards ([[The Service Account]], *Moving it, and
+going back*).
 
 ### 4. Restore
 
-When the server first starts against the new database it finds the settings store
-empty and adopts every line of the `[Settings]` section of `hMailServer.ini` into
-it - the server's copy of the old store, as of the last time a setting was written
-into the file - and says so in the application log ("setting(s) from the
+When the server first opens the new database - at the restart DBSetup asks for
+at the end of step 3 - it finds the settings store empty and adopts every line
+of the `[Settings]` section of `hMailServer.ini` into it - the server's copy of
+the old store, as of the last time a setting was written into the file - and
+says so in the application log ("setting(s) from the
 [Settings] section of hMailServer.INI are now stored in the database"). A setting
 the old server could not write into the file, which it reported as `HM5806` or
 `HM5803`, is not in that copy. Restoring with **Back up settings**, below, writes
 the archived settings over the adopted ones either way.
 
-Start the service and restore the archive:
+The service has been running on the new database since that restart, so
+`Start-Service` below does nothing on its own; restore the archive:
 
 ```powershell
 Start-Service hMailServer
@@ -530,10 +584,11 @@ SQL (`Logging.Device = hLogDeviceSQL`, the Control Panel's Logging page), histor
 log rows stay in the old database. Export them separately if you need them; they are
 ordinary rows in `hm_log`.
 
-**MySQL and SQL Server Compact commit DDL as it executes.** If the schema
-creation in step 3 fails halfway on those two, the database is left partly built
-rather than rolled back. Drop it and start step 3 again rather than re-running the
-tool over the remains.
+**The schema is created in no transaction, on every backend.** The create script
+runs statement by statement, so a creation in step 3 that fails part-way leaves
+the database partly built, on all four. Drop it and start step 3 again rather than
+re-running the tool over the remains, which it refuses anyway: the backend refuses
+a `CREATE DATABASE` of a name that exists.
 
 **MySQL needs InnoDB throughout.** The server only issues transactions if every
 table reports InnoDB at connect time, and silently does not if any table does not.

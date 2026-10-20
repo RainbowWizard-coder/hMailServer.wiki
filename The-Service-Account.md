@@ -1,7 +1,7 @@
 The service account
 ===================
 
-> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ServiceAccount.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ServiceAccount.md)): the live update under this account and the administrator's install from the Control Panel (`AdminUpdate`, `HM7465` to `HM7469`), the service's login on SQL Server (`hMailServer.exe --grant-database-login`), a new installation whose database step did not complete, what an administrator's command writes and which links it goes through, `/GrantServiceAccess`'s exit code 7, the program folder's folders made private (`hMailServer.exe /ProtectFolders`, with `--report-only` written before the verb), and a command run as root on Linux. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ServiceAccount.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ServiceAccount.md)): `/ProtectFolders`, which setup runs at every installation and upgrade, hardens the program folder, `Bin` and `ControlPanel` too, which until 6.3.7 took their permissions from the folder they are in, so that on an installation at a drive's root any account that could sign in could change the programs - with the steps to take before upgrading such an installation, and what is left for a `CHECK` line to name; a command run as root on Linux writes no report but the stored-secrets code's `HM7496` and `HM7497`, which go to standard error, where v6.3.6's text says every report goes there and this copy has said so since 5 October 2026; and a server on 6.3.4 or 6.3.5 under this account cannot install 6.3.6 or a later release by its live update (*From 6.3.4 and 6.3.5*), as this copy said from 17 October 2026. The document is new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. [[Security Hardening]] §17.3 is the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ServiceAccount.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ServiceAccount.md)): the live update under this account and the administrator's install from the Control Panel (`AdminUpdate`, `HM7465` to `HM7469`), the service's login on SQL Server (`hMailServer.exe --grant-database-login`), a new installation whose database step did not complete, what an administrator's command writes and which links it goes through, `/GrantServiceAccess`'s exit code 7, the program folder's folders made private (`hMailServer.exe /ProtectFolders`, with `--report-only` written before the verb), and a command run as root on Linux. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ServiceAccount.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ServiceAccount.md)): `/ProtectFolders`, which setup runs at every installation and upgrade, hardens the program folder, `Bin` and `ControlPanel` too, which until 6.3.7 took their permissions from the folder they are in, so that on an installation at a drive's root any account that could sign in could change the programs - with the steps to take before upgrading such an installation, and what is left for a `CHECK` line to name; a command run as root on Linux writes no report but the stored-secrets code's `HM7496` and `HM7497`, which go to standard error, where v6.3.6's text says every report goes there and this copy has said so since 5 October 2026; and a server on 6.3.4 or 6.3.5 under this account cannot install 6.3.6 or a later release by its live update (*From 6.3.4 and 6.3.5*), as this copy said from 17 October 2026. The document is new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. [[Security Hardening]] §17.3 is the short version. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([ServiceAccount.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/ServiceAccount.md)): in *Reinstalling into a new folder*, step 2 changes the settings file's other paths into the old installation - `PostgreSQLSslRootCert` and `TlsCaFile` in `[Database]`, `UpdateTrustRootsFile` and `UpdateLogPublicKeyFile` in `[Settings]`, and a path in `[SettingsOverride]` - to copies where nobody but the administrators may change them, and deletes the lines the site did not set in `[Directories]`, among the live update's five trust settings, in `[SettingsOverride]`, in `[LDAP]` and in the sending limits, and step 4 keeps the old folder private to SYSTEM and the Administrators until it is deleted; and the live update's internal tests name the signed installers that must pass the publisher pin there as 6.3.1 and 6.3.3 to 6.3.5, where they said 6.3.1 to 6.3.5. Its links to the repository's other documents point at them as 0c0b6bae7 has them, or at this wiki's copy where there is one.
 
 The Windows service reads mail from anybody on the internet, in C++, and for as
 long as this project has existed it has done that as LocalSystem, the most
@@ -137,7 +137,7 @@ installation:
   after it, so the message after a new installation's failed step names setup.
 * **Run `DBSetup.exe` as an administrator** from the `Bin` folder - its wizard, or
   `/unattended` with the settings in its environment
-  ([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/WindowsOnArm.md)). With the mark there, once the database is
+  ([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/WindowsOnArm.md)). With the mark there, once the database is
   set up it runs the installer's steps itself, in the installer's order, with
   hMailServer.exe's verbs: the service stopped, `--apply-new-install-defaults`,
   the profile (`--apply-profile NAME --once --if-new --confirm`),
@@ -645,11 +645,40 @@ of it):
      `7za.exe` from (`ProgramFolder`) and the event scripts from (`EventFolder`),
      and those of its data, logs and temporary files. Delete each of its lines that
      names a folder in the old installation; setup writes the new folder's instead.
+     Setup keeps every other line but `ProgramFolder`, which it always writes, so
+     delete as well a line that names a folder outside both installations and that
+     you did not set - an `EventFolder` of somebody's own, say, which anybody who
+     could change `Bin` could have written.
    - `AdministratorPassword`, in `[Security]`, is the administrator password's
      hash. Delete it, and setup asks for a new password; a silent setup takes it
      from `HM_ADMIN_PASSWORD`.
    - `[Database]` names the database the server opens, and `AutoBanCommand`, in
      `[Settings]` or `[SettingsOverride]`, a program it runs.
+   - Any other line with a path into the old installation still names it after
+     setup, and the new service goes on reading that file from the old folder:
+     `PostgreSQLSslRootCert` and `TlsCaFile`, in `[Database]`, the CA files the
+     database server's certificate is checked against; `UpdateTrustRootsFile`
+     and `UpdateLogPublicKeyFile`, in `[Settings]`, which are read from this file
+     alone; and a path in `[SettingsOverride]`. Change each as step 4 of
+     [[Relocating an Installation]] changes it, to a
+     copy in the new folder of what it names - read before it is copied, as the
+     event script is below, or taken again from where it came from. The two CA
+     files and the two trust files go where nobody but the administrators may
+     change them, the new `Bin` say, and not in `Data`, which the service may
+     change: an administrator's install of an update refuses a trust file anybody
+     else may change ("The live update", below). The two trust files are the live
+     update's trust with `UpdateSigningIdentity`, `UpdateSigningIssuer` and
+     `UpdateSourceRepository` beside them in `[Settings]`, and decide whose
+     signature an update is installed on: delete any of the five your site did
+     not set, and an update is checked against the project's own signers
+     ([[The Update Feed]], "Where the trust is read from").
+   - Delete as well any other line your site did not set in `[SettingsOverride]`,
+     each of which takes the place of the database's value of its `[Settings]`
+     key at every start, any key but those five; in `[LDAP]`, which the server
+     reads from this file alone, and which decides where and how the password of
+     a directory-linked account is checked; and in `[SendingLimits]` and
+     `[SendingLimitsOverrides]`, read from it alone too, which limit what an
+     account may send.
 
    Read what is in the old `Events` - the event script - as well, and only then
    copy it:
@@ -678,9 +707,48 @@ of it):
    keys again rather than copy `Bin\hMailServerApiKeys.ini`, to which anybody who
    could change `Bin` could have added one. A path the database holds into the old
    folder - a certificate's, a DKIM key's, the backup folder - still names it: step
-   9 of [[Relocating an Installation]] moves each. Then,
-   once nothing names it, delete the old folder - by hand, never with its
-   uninstaller.
+   9 of [[Relocating an Installation]] moves each.
+   Until nothing names it, keep the old folder private to SYSTEM and the
+   Administrators: where 6.3.5 or earlier left its `Data`, `Logs`, `Database` and
+   `Bin\hMailServer.INI` taking the permissions of the folder they are in, every
+   user may still read the mail, the logs, the built-in database and the settings
+   file there, and nothing runs `/ProtectFolders` on a folder no installation is
+   in. As soon as step 1 has copied what it copies - for a service running as
+   `NT SERVICE\hMailServer`, once the paths named at the end of this step are
+   moved too - make the Administrators the old folder's owner and replace what it
+   inherits. The folder alone has its owner changed, and on a large message store
+   the second line takes minutes, as above:
+
+   ```
+   icacls "C:\hMailServer" /setowner *S-1-5-32-544
+   icacls "C:\hMailServer" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F
+   ```
+
+   Then take away each entry of its own but SYSTEM's and the Administrators', as
+   step 2 of *Before upgrading an installation at a drive's root* does. Where
+   those steps, or the `/ProtectFolders` of 6.3.7 or later, were run on the old
+   folder, `Bin` and `ControlPanel` inherit nothing from it and keep any Read &
+   execute the Users were given, and a settings file that 6.3.5 or earlier left
+   taking `Bin`'s permissions takes it from `Bin`: take that entry away from both
+   as well, from `ControlPanel` where the installation has one:
+
+   ```
+   icacls "C:\hMailServer\Bin" /remove:g *S-1-5-32-545
+   icacls "C:\hMailServer\ControlPanel" /remove:g *S-1-5-32-545
+   ```
+
+   Any other entry of its own that a folder in it has stays - the grant's for the
+   service among them, on each folder that was in it when the old installation's
+   grant last ran - so the service still reads what the database names in those,
+   and writes what it names in Data, Logs, Temp and Database.
+   A service running as `NT SERVICE\hMailServer` may have reached what the
+   database names directly in the old folder, or in a folder made in it since
+   then, and a folder it writes in anywhere else in it - a backup or archive
+   folder, which the grant gives no more than Read there ("Never granted,
+   approved or not", above) - only through what the Users and Authenticated
+   Users were given there, which this step takes away: move each first, by step 9 of
+   [[Relocating an Installation]]. Then, once nothing
+   names it, delete the old folder - by hand, never with its uninstaller.
 
 Exit codes: 0 each made private or hardened, or so already (`CHECK` lines do not change
 it); 1 one could not be, and its line says why - a link somebody else controls,
@@ -919,7 +987,7 @@ So, since 6.3.6:
   names, run the Data Directory Synchronizer there (`Addons\DataDirectorySynchronizer`;
   the diagnostic *Test message file locations* says whether any are left), which
   turns each into a name below the data folder, and move the data as
-  [RelocatingAnInstallation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/RelocatingAnInstallation.md) says; or delete the
+  [[Relocating an Installation]] says; or delete the
   message.
 
 What is left: a program that still runs as the service's account after the service
@@ -1187,7 +1255,7 @@ nothing it can write decides what the administrator's side runs.
    password has a second factor it asks for the sign-in instead. The service
    reports the outcome at its start, in the application log and the audit trail
    (object type `update`, interface `Windows`, the Windows account that approved
-   it; [AlertsAndAuditTrail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/AlertsAndAuditTrail.md)).
+   it; [AlertsAndAuditTrail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/AlertsAndAuditTrail.md)).
 
 The whole of the elevated side writes only into the work folder, never into
 `Data`, `Logs` or anything else the service can change, and `hMailServer.exe` loads
@@ -1253,7 +1321,7 @@ administrator installs it with *Install update* in the Control Panel on this ser
 
 ## Where you see it
 
-* **The checklist** (`GET /api/v1/setup/checklist`, [SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SetupChecklist.md)):
+* **The checklist** (`GET /api/v1/setup/checklist`, [SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/SetupChecklist.md)):
   the tenth item, `service_account`. `service_account_local_system` (on Linux
   `service_account_root`) is *action needed* while the server runs as the most
   privileged account - a recommendation, as the missing profile is, never an
@@ -1413,7 +1481,7 @@ puts back, as HM5481 ([[Upgrading Guide]], "If the upgrade fails").
   others' rights and a junction refused; the copy through a junction, a link and a
   stream refused; the architecture marker; the pin alone, a subject with an attribute
   more or less, another chain, no code-signing use; and the real signed installers of
-  6.3.1 to 6.3.5 (fetched onto the bench by `build/fetch-installer-fixtures.ps1`,
+  6.3.1 and 6.3.3 to 6.3.5 (put on the bench by `build/fetch-installer-fixtures.ps1`,
   checked by their SHA-256) passing, with 6.3.0 (unsigned), a byte changed, a file
   cut short or grown, the .NET runtime's installer (another publisher, trusted by
   Windows) and a catalogue-signed system file refused, the site-signer path held to

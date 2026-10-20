@@ -1,6 +1,6 @@
 # Event scripts
 
-> Source of truth: [hmailserver/docs/EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([EventScripts.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/EventScripts.md)): QuickJS 2026-06-04, and the language it runs, ES2025. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([EventScripts.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/EventScripts.md)): a `554` from `OnHELO`, `OnAcceptMessage` or `OnSMTPData` counts towards the session's limit of invalid commands; `OnBackupCompleted` and `OnBackupFailed` are called once the backup has given up its run slot; `OnClientConnect` is given the balancer's address where a PROXY protocol header names the client; a VBScript call joins in CR, LF and NUL from outside its literal; and a rule's "Run function" that names no function, or a name that is not a plain identifier, is refused when the rule is saved. The document, and the JavaScript engine of the Linux builds it describes, are new in 6.3.4, and it covers VBScript and JScript on Windows as well. [[The COM API and Scripting]] §23.6 to §23.10 describe event scripts as an administrator meets them, with the JScript escaping fix of 6.3.4; this page is the contract, member by member. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([EventScripts.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/EventScripts.md)): QuickJS 2026-06-04, and the language it runs, ES2025. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([EventScripts.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/EventScripts.md)): a `554` from `OnHELO`, `OnAcceptMessage` or `OnSMTPData` counts towards the session's limit of invalid commands; `OnBackupCompleted` and `OnBackupFailed` are called once the backup has given up its run slot; `OnClientConnect` is given the balancer's address where a PROXY protocol header names the client; a VBScript call joins in CR, LF and NUL from outside its literal; and a rule's "Run function" that names no function, or a name that is not a plain identifier, is refused when the rule is saved. The document, and the JavaScript engine of the Linux builds it describes, are new in 6.3.4, and it covers VBScript and JScript on Windows as well. [[The COM API and Scripting]] §23.6 to §23.10 describe event scripts as an administrator meets them, with the JScript escaping fix of 6.3.4; this page is the contract, member by member. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([EventScripts.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/EventScripts.md)), which names the rule action that calls a function of the event script "Run script function", as the Control Panel's action dialog lists it, where it said "Run function". Its links to the repository's other documents point at them as 0c0b6bae7 has them, or at this wiki's copy where there is one.
 
 **The server running your code when something happens to mail: VBScript and JScript on Windows, JavaScript on Linux.**
 
@@ -10,7 +10,7 @@ Events directory, holding functions named after the events they handle -
 is switched on, the server calls the function for each event as it happens, hands it
 the objects the event is about - the client, the message, the account - and reads
 back what the function decided through the `Result` object: refuse this message,
-deny this logon, keep that download on the remote server. A rule's "Run function"
+deny this logon, keep that download on the remote server. A rule's "Run script function"
 action calls a function of the same file by name.
 
 No handler is called until you switch scripting on: the switch is off as shipped,
@@ -59,7 +59,7 @@ once per event: the load refuses, nothing of the new file is registered, and no 
 tries it. While scripting is switched off the file is read but not run and nothing is
 reported; a script loaded then registers no handler, and if the load that switches
 scripting on refuses the file, that script stays in force, never compiled: the first
-event that reaches it - a rule's "Run function" action, the one call no handler gates
+event that reaches it - a rule's "Run script function" action, the one call no handler gates
 - is reported (HM5018) and the rest are skipped without a line until the next load.
 
 `GET /api/v1/status` says which languages this build runs, under `build`:
@@ -132,7 +132,7 @@ and `Result` in `OnClientLogon`, `OnRecipientUnknown`, `OnTooManyInvalidCommands
 | `OnBackupCompleted()` | nothing | nothing |
 | `OnBackupFailed(reason)` | the reason | nothing |
 | `OnError(severity, code, source, description)` | the error, as the ERROR log has it | nothing |
-| a rule's "Run function" | the message | nothing; a function the file does not define is a Script Error |
+| a rule's "Run script function" | the message | nothing; a function the file does not define is a Script Error |
 
 A `554` from `OnHELO`, `OnAcceptMessage` or `OnSMTPData` counts towards the session's
 limit of invalid commands (`MaxNumberOfInvalidCommands`), as the server's own refusal
@@ -183,7 +183,7 @@ trimmed of the white space at either end; on VBScript, as before, the trim does 
 reach into a CR LF pair - the hand-quoting joined each pair in before it trimmed - so a
 VBScript handler is handed the CR LF that ends the error's last line, which a JScript
 or JavaScript one is not.
-A rule's "Run function" name is written
+A rule's "Run script function" name is written
 into the call as it is, so a name that is not a plain identifier - ASCII letters,
 digits, `_` and `$`, not starting with a digit, at most 255 characters - is refused
 (HM5018) and nothing is run. On Linux no call text is built, but the handler is
@@ -200,7 +200,7 @@ saved, on both platforms and for a rule of every owner: COM's `RuleAction.Save` 
 `Rule.Save` and the REST API's rule routes answer with the reason
 (`RuleGuard::WhyScriptFunctionMayNotBeStored`, which asks the firing path's own test,
 `ScriptServer::IsPlainProcedureName`) - `Rule.Save` where it changes the action, so
-that over COM a rule holding one stored before is still changed around it ([MailFlowRules.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/MailFlowRules.md)).
+that over COM a rule holding one stored before is still changed around it ([MailFlowRules.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/MailFlowRules.md)).
 What the firing path does is then for a name stored before that, restored from a
 backup or written to the database.
 
@@ -470,11 +470,11 @@ is that the script cannot reach past the objects it is given.
 | A handler stopped at the timeout | HM7341 |
 | A handler stopped at the memory ceiling | HM7342 |
 | The engine could not be started (memory) | HM7340 |
-| An event that reaches a script loaded while scripting was off and never compiled since - the load that switched scripting on refused it, in a language this build does not run or one that does not compile - in practice a rule's "Run function" | HM5018, once per load |
+| An event that reaches a script loaded while scripting was off and never compiled since - the load that switched scripting on refused it, in a language this build does not run or one that does not compile - in practice a rule's "Run script function" | HM5018, once per load |
 | On Windows, an event whose call was built for VBScript while a reload installed JScript, or the reverse | HM5018, once per load; that one event is skipped rather than run in the other language |
-| A rule's "Run function" saved naming no function, or a name that is not a plain identifier | refused by the save, with the reason - a COM error from `RuleAction.Save` or `Rule.Save`, a 400 from the REST API's rule routes; nothing is stored, and nothing is written to the ERROR log |
-| On Windows, a rule's "Run function" whose name is not a plain identifier - stored before the save refused it, restored from a backup or written to the database | HM5018, each time the rule matches; the function is not run |
-| On Linux, a rule's "Run function" whose name is not a plain identifier - stored before the save refused it, restored from a backup or written to the database | a `Script Error: ... ReferenceError - Description: <name> is not a function defined in the event script` line in the ERROR log, each time the rule matches; the name is never evaluated and nothing is run |
+| A rule's "Run script function" saved naming no function, or a name that is not a plain identifier | refused by the save, with the reason - a COM error from `RuleAction.Save` or `Rule.Save`, a 400 from the REST API's rule routes; nothing is stored, and nothing is written to the ERROR log |
+| On Windows, a rule's "Run script function" whose name is not a plain identifier - stored before the save refused it, restored from a backup or written to the database | HM5018, each time the rule matches; the function is not run |
+| On Linux, a rule's "Run script function" whose name is not a plain identifier - stored before the save refused it, restored from a backup or written to the database | a `Script Error: ... ReferenceError - Description: <name> is not a function defined in the event script` line in the ERROR log, each time the rule matches; the name is never evaluated and nothing is run |
 
 The load is all or nothing on every engine: a script that does not compile installs
 nothing, and whatever was loaded before stays in force - so a typo in a reload never
@@ -495,7 +495,7 @@ against Alpine Linux's package of the same release, whose APKBUILD (aports,
 `community/quickjs`, commit `a7a96a01`) records the archive's SHA-512,
 `e02722a82de0d2b7d6c95edc57daccecb5680b8d87f3580424a143a04df197c0df5bcd51d138c5e1e8b0d78b423acfa39169e8c0bfc1ace8387e13fc3bca22e2`:
 the same file. It replaced release 2025-04-26 in 6.3.6, for the memory-safety fixes
-in the engine since then ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/CHANGELOG.md)). The Linux packages install its licence as
+in the engine since then ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/CHANGELOG.md)). The Linux packages install its licence as
 `/usr/share/hmailserver/licenses/QuickJS.txt`, and the SBOM names it
 ([[Third-Party Binaries]]).
 
