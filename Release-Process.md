@@ -1135,8 +1135,8 @@ before publication rather than after somebody notices.
 ### Verifying what was published
 
 Anyone can check both halves without trusting this project's word for either. The
-releases are on [GitLab](https://gitlab.com/hmailserver/hmailserver/-/releases)
-now, carrying the same files, byte for byte, as when they were published on GitHub, so
+releases up to 6.3.3 are on [GitLab](https://gitlab.com/hmailserver/hmailserver/-/releases)
+now, those whose files GitLab has (6.2.0 and 6.0.0-B4 are notes-only there) carrying the same files, byte for byte, as when they were published on GitHub, so
 these checks work exactly as they did; nothing in them contacts GitHub:
 
 ```

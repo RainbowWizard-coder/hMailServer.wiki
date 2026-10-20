@@ -43,14 +43,14 @@ to 6.3.7 is also at <https://github.com/RainbowWizard-coder/hMailServer/releases
 with the same files byte for byte (GitHub writes `.` where a file name has `~`, so the per-distribution
 `.deb` files are renamed there), and each later release is copied there once GitLab has published it.
 
-The releases up to 6.3.3 also carry:
+The releases from 6.2.19 to 6.3.3 also carry (the two SBOMs from 6.2.3; the five earlier releases that carry an installer have a CycloneDX SBOM of it alone, made afterwards - [[Security Policy]], *Supply chain*):
 
 | Asset | What it is | Do you need it? |
 |---|---|---|
 | `hMailServer-<version>-x64.exe` | The installer | Yes |
 | `hmailserver.spdx.json` | SBOM in SPDX format | Only if you audit your supply chain |
 | `hmailserver.cyclonedx.json` | SBOM in CycloneDX format | Only if you audit your supply chain |
-| `<asset>.cosign.bundle` | A Sigstore signature and certificate bundle for *every* asset | Recommended — it is how you prove the file came from this repository's build |
+| `<asset>.cosign.bundle` | A Sigstore signature and certificate bundle for every asset but the two SBOMs of 6.2.22-pre3 | Recommended — it is how you prove the file came from this repository's build |
 
 6.3.4 carries:
 

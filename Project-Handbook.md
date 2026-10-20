@@ -458,8 +458,8 @@ Mechanics that are facts rather than advice:
 ## 10. Verifying a release (what a user can check)
 
 *Now:* the releases are on [GitLab](https://gitlab.com/hmailserver/hmailserver/-/releases). Every
-release up to 6.3.3 was first published on GitHub, and GitLab's releases page carries the same files,
-byte for byte, with the same signatures and Sigstore bundles, so the checks below verify them exactly
+release up to 6.3.3 was first published on GitHub, and for each whose files GitLab has (6.2.0 and 6.0.0-B4 are notes-only there) GitLab's releases page carries the same files,
+byte for byte, with the same signatures and, from 6.2.19, the same Sigstore bundles, so the checks below verify them exactly
 as they did. The signing identity names GitHub's workflow because that is where those files were
 signed; only GitHub Actions can issue it, so no later release can carry it ([[Security Policy]],
 *Verifying a release*, which gives the identities the releases from 6.3.5 carry). 6.3.4 carries
