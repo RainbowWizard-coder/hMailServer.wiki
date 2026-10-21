@@ -6,7 +6,9 @@
 > of `hMailServer.ini`, changed in the file or on the Control Panel page named beside them, and applied
 > at the next service start. **Since 6.3.4**, schema 6042 makes the
 > database the store for them: a value typed into the file for a key the database holds is reported as
-> HM5804 and put back at the next start, so each is changed on its Control Panel page, with
+> HM5804 at the next start and not used, its line put back where the service may write the file
+> (under `NT SERVICE\hMailServer`, to which the file is read-only, the edit stays in the file -
+> [[The Service Account]]), so each is changed on its Control Panel page, with
 > `PUT /api/v1/settings/ini/{name}`, with `hmctl ini set <name> <value>`, or with COM
 > `Settings.SetIniSetting` - and **applies when it is saved** for 211
 > of the 241 keys, the rest waiting for a reinitialise or a restart as the field says. Every

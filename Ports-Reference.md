@@ -237,7 +237,10 @@ and every one is rebuilt when the service restarts — changing the key alone is
 Since 6.3.4 these keys are kept in the database, with the file's `[Settings]` section their
 copy: change them in the Control Panel, over COM (`Settings.SetIniSetting`), over REST (`PUT
 /api/v1/settings/ini/{name}`) or on Linux with `hmailserver --set-setting NAME=VALUE`, not by
-editing the file, whose changed line is put back (`HM5804`). The SNMP agent (4.6) is not in
+editing the file, whose changed line is not used (`HM5804`) and is put back where the service
+may write the file - not under `NT SERVICE\hMailServer`, nor under the Linux packages'
+`hmailserver` user, to either of which the file is read-only ([[The Service Account]]). The
+SNMP agent (4.6) is not in
 this table because its settings are `hm_settings` rows, not `[Settings]` keys.
 
 | Feature | Port key | Default | Bind key | Bind default | TLS | Refuses to start when… |

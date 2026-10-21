@@ -385,7 +385,9 @@ started without one is registered by the save, as a start would register it.
 > `hMailServer.INI` holds a copy. Set them on the Backup, restore & migration page, with
 > `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`. A line added to the file for a key
 > the server has never stored is still taken in at the next start; a change to a key it
-> has stored is put back to the stored value and reported as HM5804 in the error log. A
+> has stored is reported as HM5804 in the error log and the stored value used, the line put
+> back where the service may write the file (under `NT SERVICE\hMailServer`, to which the
+> file is read-only, the edit stays in the file - [[The Service Account]]). A
 > `[SettingsOverride]` section in the same file is the deliberate way to make the file win,
 > and is reported as HM5807 at every start.
 

@@ -79,9 +79,11 @@ The solid arrows always work. The dotted ones only work when the Control Panel i
 > file as a copy. The Control Panel reads those settings over COM, falling back to the file
 > only when there is no session, and **writes them over COM only — even on the server
 > itself** — so a value saved on a page is stored where the server reads it, and a hand edit
-> of a stored key in the file is put back at the next start and reported as HM5804. A
+> of a stored key in the file is reported as HM5804 at the next start and not used, its line
+> put back where the service may write the file (under `NT SERVICE\hMailServer`, to which the
+> file is read-only, the edit stays in the file — [[The Service Account]]). A
 > Control Panel with no connection says it cannot change a setting rather than writing a file
-> that would be undone. `[Database]`, `[Directories]` and `[LDAP]` are still read from the
+> whose edit the server would not use. `[Database]`, `[Directories]` and `[LDAP]` are still read from the
 > file only. Section 5.5 describes 6.3.3 and was not re-checked page by page against this
 > change.
 >

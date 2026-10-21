@@ -308,8 +308,11 @@ C:\Program Files\hMailServer\
 > this one's. The `[Settings]` section *is* mirrored, and is reconciled at every
 > start — see [[Warm Standby]]. Since 6.3.4 the
 > database is the store for `[Settings]` and the section is a copy the server
-> rewrites: a value typed into it for a key the database holds is reported as
-> HM5804 and put back at the next start ([[Settings Overview]]).
+> rewrites where it may write the file: a value typed into it for a key the
+> database holds is reported as HM5804 at the next start and not used, its line
+> put back where the service may write the file — under `NT SERVICE\hMailServer`,
+> to which the file is read-only, the edit stays in the file ([[Settings Overview]];
+> [[The Service Account]]).
 
 ### 19.11 Things that look like faults and are not
 
@@ -322,7 +325,7 @@ C:\Program Files\hMailServer\
 | Counters reset to zero | The service restarted. `hmailserver_start_time_seconds` says when |
 | `hmailserver_messagestore_missing_files` is always 0 | The consistency check is off by default (`MessageStoreConsistencyCheck=0`) |
 | The backup log says "Verified restore skipped" | Either `BackupVerifyRestore=0`, or the temp volume could not hold a second copy of the store. The line says which |
-| *(Since 6.3.4.)* A value typed into `hMailServer.INI` `[Settings]` is back to what it was after a restart, and the ERROR log has HM5804 naming it | The database is the settings store from schema 6042. Change the setting in the Control Panel, with `PUT /api/v1/settings/ini/{name}`, `hmctl ini set` or COM `Settings.SetIniSetting`; the file is rewritten to match. `PasswordPepper` is the one key still set in the file |
+| *(Since 6.3.4.)* A value typed into `hMailServer.INI` `[Settings]` has no effect after a restart - its line back to what it was, or, under `NT SERVICE\hMailServer`, to which the file is read-only, still as typed - and the ERROR log has HM5804 naming it | The database is the settings store from schema 6042. Change the setting in the Control Panel, with `PUT /api/v1/settings/ini/{name}`, `hmctl ini set` or COM `Settings.SetIniSetting`; the file is rewritten to match where the service may write it. `PasswordPepper` is the one key still set in the file |
 | *(Since 6.3.4.)* HM5807 in the ERROR log at every start | A `[SettingsOverride]` section in `hMailServer.INI` is forcing the keys it names over the stored values. It is meant for a database that is unreachable or holds a value the server will not start on; remove it once the stored value is right |
 | The update check says **"The update feed answered HTTP 404."** | On 6.2.28 to 6.3.3 the default feed is GitHub's release API for the repository of the project's former account, `Progressiverobot` (`api.github.com/repos/Progressiverobot/hmailserver/...`), which has answered 404 since GitHub suspended that account on 18 September 2026 and still does; the releases copied to GitHub since 18 October 2026 are under another account, where such a server does not look. Nothing is wrong with the server. Set `UpdateFeedUrl=https://updates.progressiverobot.com/releases.json` under `[Settings]` and restart the service, and the check works again ([UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md)); with `.json` left off it says HTTP 302. 6.3.4 reads that feed, served by GitLab Pages from the project's releases, without being told |
 | The update check finds 6.3.4, and the download says **"Release 6.3.4 carries no Sigstore bundle for its installer, so it cannot be verified."** | 6.3.4 was Authenticode-signed by hand and carries no Sigstore bundle, so no server's live update installs it (`UpdateDownloader.cpp`). Nothing is downloaded and the server runs on. Install 6.3.4 by hand: run the installer, or install the package ([[Upgrading hMailServer]]), after checking it against the release's SHA-256 sums file, signed with the release tags' SSH key ([[Security Policy]], *Verifying a release*). Keep `UpdateAutoDownload` off on 6.2.28 to 6.3.3 until then |

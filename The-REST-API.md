@@ -24,8 +24,12 @@ changes nothing. Their editors are on **Monitoring & troubleshooting → Monitor
 > schema 6042 the `[Settings]` keys are stored in the database and `hMailServer.INI` is a
 > copy. A key the server has **never stored** is taken in from the file at the next start —
 > so on a fresh install, editing the file before the first start works. A key it **has**
-> stored is put back to the stored value at the next start and named in the error log as
-> HM5804. Change a stored `RestApiPort` on the Control Panel page above, over COM with
+> stored is not taken from the file: at the next start the stored value is used, the edit is
+> named in the error log as HM5804, and the line is put back to the stored value where the
+> service may write the file — under `NT SERVICE\hMailServer`, and under the Linux packages'
+> `hmailserver` user, to either of which the file is read-only, the edit stays in the file
+> ([[The Service Account]]). Change a stored `RestApiPort` on the Control Panel page above,
+> over COM with
 > `Settings.SetIniSetting`, or — where neither is available — in a `[SettingsOverride]`
 > section of the same file, which is applied over the store at every start and reported as
 > HM5807 each time.

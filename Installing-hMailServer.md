@@ -603,7 +603,7 @@ Internal=1
 | `[Security] AdministratorPassword` | `hMailServer.exe --set-admin-password`, as PBKDF2 (since 6.3.4; up to 6.3.3 the `[INI]` section wrote an MD5 digest, guarded by `Check: HasAdministratorPassword`) | **Preserved**, and only written at all when a password was actually collected and the file has none |
 | `[Security] StoredSecretsKey` | `hMailServer.exe --create-stored-secrets-key`, on a new installation (since 6.3.4) | **Preserved**; an upgrade makes none |
 | `[Database] *` | `DBSetup` / `DBSetupQuick` through the COM API, not by the `[INI]` section | Preserved |
-| Every `[Settings]` key in the [[Settings Reference]] | You, by hand, or the Control Panel - on 6.3.3 and earlier. Since 6.3.4: stored in the database through the Control Panel, REST, `hmctl` or COM, and copied into the file by the server; a hand edit to a key the database holds is undone at the next start (HM5804) | The installer never touches them |
+| Every `[Settings]` key in the [[Settings Reference]] | You, by hand, or the Control Panel - on 6.3.3 and earlier. Since 6.3.4: stored in the database through the Control Panel, REST, `hmctl` or COM, and copied into the file by the server where it may write the file - not under `NT SERVICE\hMailServer`, above; a hand edit to a key the database holds is not used at the next start (HM5804), and is put back where the service may write the file | The installer never touches them |
 
 > **Writing nothing when no password was collected is load-bearing.** Before the
 > `HasAdministratorPassword` guard (6.3.3 and earlier) and the `--set-admin-password` step

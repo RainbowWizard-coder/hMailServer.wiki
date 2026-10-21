@@ -49,8 +49,10 @@ database** (`hm_inisettings`, from schema 6042), whether the cell says `hMailSer
 `[Settings]` or `INI`. The Control Panel reads such a key over COM and falls back to the file
 only when it has no session, and writes it over COM only: a Control Panel with no session
 cannot change one even on the server itself, and says so rather than writing a line the
-server would undo (`Services/IniFeatureStore.cs`). A value typed into the file is reported as
-HM5804 and put back at the next start. "Restart" in the last column is 6.3.3's answer: since
+server would not use (`Services/IniFeatureStore.cs`). A value typed into the file is reported as
+HM5804 at the next start and the stored value used, the line put back where the service may
+write the file (under `NT SERVICE\hMailServer`, to which the file is read-only, the edit stays
+in the file - [[The Service Account]]). "Restart" in the last column is 6.3.3's answer: since
 6.3.4 a save applies at once for 211 of the 241 keys, and each field
 carries a line saying so - *Applies on save*, *After reinitialize* (28 keys, applied by the
 pending bar's **Apply now**) or *After a restart* (2). `[Database]`, `[Directories]`, `[LDAP]`,

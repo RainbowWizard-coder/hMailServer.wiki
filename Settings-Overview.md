@@ -11,7 +11,9 @@ section `[Settings]`. Values shown are the defaults.
 
 > **Since 6.3.4, the file is no longer the place these are changed.** From schema 6042 the
 > database is the store for every key shown on this page in an `[Settings]` block, and the
-> section in the file is a copy the server keeps current. The `ini` blocks below still show
+> section in the file is a copy the server keeps current where it may write the file - not under
+> `NT SERVICE\hMailServer`, to which the file is read-only ([[The Service Account]]). The `ini`
+> blocks below still show
 > each key under the name it has always had; on 6.3.3 and earlier, editing the file is still
 > how it works. What changes, and how a setting is changed instead, is under
 > [Since 6.3.4: the database is the store](#since-634-the-database-is-the-store).
@@ -82,14 +84,16 @@ flowchart TD
     PEP -- no --> B{"Is there a row for it?"}
     B -- no --> C["Adopted: a row is inserted with the file's value"]
     B -- yes --> D{"Was the line changed since the server last wrote it,<br/>to something other than the stored value?"}
-    D -- yes --> E["HM5804 names the key. The stored value is used<br/>and the line is put back - reported once"]
+    D -- yes --> E["HM5804 names the key. The stored value is used<br/>and the line is put back where the file may be<br/>written - reported once"]
     D -- no --> F{"Does the line hold the stored value?"}
     F -- yes --> G["Nothing to do"]
-    F -- no --> H["The stored value is written into the file:<br/>a restore, or a change made on another node"]
-    E --> W{"Could the file be written?"}
-    H --> W
+    F -- no --> H["The stored value is written into the file where it<br/>may be: a restore, or a change made on another node"]
+    E --> RO{"May the service write the file?"}
+    H --> RO
+    RO -- no --> R["Nothing is written, and the line stays as it is:<br/>the file is read-only to the service's virtual<br/>account on Windows and to the packages' user on<br/>Linux. An edit is still named once, and a reinitialise,<br/>where application logging is on, names the older<br/>lines in the application log"]
+    RO -- yes --> W{"Could the file be written?"}
     W -- no --> X["HM5803. The stored value is still used;<br/>hMailServer.exe /Register and other direct<br/>readers of the file see the old line"]
-    N["For each row whose line is missing from the file"] --> O["Written back into the file. Deleting a line<br/>no longer returns a setting to its default"]
+    N["For each row whose line is missing from the file"] --> O["Written back into the file where the service<br/>may write it. Deleting a line no longer returns<br/>a setting to its default"]
     S["Then the SettingsOverride section"] --> T["Every key in it is applied over the store, even when<br/>the table could not be read. HM5807 at every start"]
 ```
 
@@ -97,13 +101,17 @@ What that means for an administrator:
 
 * **Editing a `[Settings]` value in `hMailServer.ini` does not change a setting the database holds.** The
   next start or reinitialise uses the stored value, names the key in `ERROR_hmailserver_<date>.log` as
-  **HM5804**, and puts the line back. So does a line deleted from the file: it is written back from the
-  stored row. The one thing the file can still do is introduce a key the database has never held, which
+  **HM5804**, and puts the line back where the service may write the file - under `NT SERVICE\hMailServer`,
+  to which the file is read-only, the edit stays in the file, named once ([[The Service Account]]). A line
+  deleted from the file changes nothing either: the stored value is used, and the line written back from
+  the stored row where the file may be written. The one thing the file can still do is introduce a key
+  the database has never held, which
   is adopted once at the next start and is a stored setting from then on - so on a server that has run
   for a while, treat the file as read-only and store the change instead.
-* **A setting is changed in one of these places**, and each one stores it and then rewrites the line:
+* **A setting is changed in one of these places**, and each one stores it and then rewrites the line
+  where the service may write the file (under `NT SERVICE\hMailServer` the file's copy is not refreshed):
   the Windows Control Panel (which now writes over COM even when it runs on the server, and says a
-  connection is needed rather than writing a file that would be undone);
+  connection is needed rather than writing a file whose edit the server would not use);
   `PUT /api/v1/settings/ini/{name}` with `{"value": "..."}`; `hmctl ini set <name> <value>` or
   `Set-HmIniSetting` in the PowerShell module ([[Command Line]]); or COM `Settings.SetIniSetting(name, value)`.
   The REST routes take the administrator password only - an API key of any scope is refused. The Control
@@ -344,7 +352,8 @@ be certain which file you are editing.
 
 Three things write it, and one thing reads it into the running server. This is 6.3.3; since
 6.3.4 the Control Panel writes over COM wherever it runs, a text editor's change to `[Settings]` is
-undone at the next start, and the database row is what `LoadSettings` takes (section above):
+not used at the next start - and its line put back where the service may write the file - and the
+database row is what `LoadSettings` takes (section above):
 
 ```mermaid
 flowchart LR
@@ -383,7 +392,8 @@ Two read mechanics that catch people out, both consequences of the Windows profi
 
 - A key that is present but empty — `LogDeleteDays=` — reads as **0**, not as "absent".
   On 6.3.3, deleting the line is how you return a setting to its default. Since
-  6.3.4 a deleted `[Settings]` line is written back from the stored row, and the default comes
+  6.3.4 a deleted `[Settings]` line changes nothing - the stored row is used, and the line written
+  back from it where the service may write the file - and the default comes
   back through `DeleteIniSetting`, `DELETE /api/v1/settings/ini/{name}` or `hmctl ini delete`.
 - Booleans are `== 1`. Only the literal `1` is true; `2`, `yes` and `true` are all false.
   A value such as `5x` reads as `5`, and `x` reads as `0`.
@@ -738,7 +748,9 @@ then adopted; once they are stored - after anyone has set them, or a first start
 in from the file - set `RestApiPort` and `RestApiBindAddress` on
 the Control Panel's **Monitoring & troubleshooting → Monitoring & alerts** page, or over COM with
 `Settings.SetIniSetting("RestApiPort", "8443")`, because typed into the file they are reported as
-HM5804 and put back to the stored values; on Linux, `hmailserver --set-setting RestApiPort=8443`
+HM5804 and not used, the lines put back to the stored values where the service may write the file
+(under `NT SERVICE\hMailServer`, to which the file is read-only, they stay as typed); on Linux,
+`hmailserver --set-setting RestApiPort=8443`
 stores it with no listener running. (The REST route and `hmctl` cannot switch on the listener
 they would need.) Both keys are marked `reinitialize`, so the Control Panel's **Apply now** brings the
 listener up without a service restart. The `[Security]` half stays in the file either way.

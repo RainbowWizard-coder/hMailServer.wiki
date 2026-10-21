@@ -249,7 +249,7 @@ flowchart LR
 | **REST API** | The HTTP administration API at `/api/v1`, off until given a port | [[The REST API]] |
 | **Portal** | The self-service page at `/portal` on the REST listener, where a *user* signs in with their mailbox password. New in 6.2.28 | Monitoring → API & monitoring |
 | **Control Deck** | The administration page in the browser at `/` on the REST listener, which reads and writes since 6.3.0 | Fifteen views in 6.3.3, forty in 6.3.4; [[APIs Reference]] §5 |
-| **Settings store** | The database table that holds the `[Settings]` keys, with the file's section as its copy | 6.3.4: schema 6042; an edit to the file is put back (HM5804) |
+| **Settings store** | The database table that holds the `[Settings]` keys, with the file's section as its copy | 6.3.4: schema 6042; an edit to the file is not used and is named once (HM5804), its line put back where the service may write the file - not under `NT SERVICE\hMailServer`, to which the file is read-only ([[The Service Account]]) |
 | **Applies mark** | When a saved setting takes effect: `now`, after a reinitialise, or after a restart | 6.3.4: on every `[Settings]` key; the Control Panel's pending bar and **Apply now** |
 | **Setting level** | The server, a domain or an account - each able to hold its own value of the same setting | 6.3.4: 27 settings; `EffectiveSetting` says what is in effect and where it came from (schema 6088) |
 | **Environment name** | `HM_SETTING_<key>` or `HM_PROPERTY_<name>`: a setting set from the container's environment, which then wins | 6.3.4: `hmailserver --apply-environment` at every start |

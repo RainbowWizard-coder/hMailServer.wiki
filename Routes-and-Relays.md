@@ -436,7 +436,9 @@ only from the addresses you list:
 Both are edited in `Bin\hMailServer.INI` and are listed in the [[Settings Reference]] - up to
 6.3.3. Since 6.3.4 that stops being true once the server has stored them:
 from schema 6042 the `[Settings]` keys live in the database, a change made in the file to a
-stored key is put back and reported as HM5804, and the way to change them is the Control
+stored key is reported as HM5804 and not used, its line put back where the service may write
+the file (under `NT SERVICE\hMailServer`, to which the file is read-only, the edit stays in the
+file - [[The Service Account]]), and the way to change them is the Control
 Panel, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set` - and a save applies when it is
 saved, as the field under each says.
 

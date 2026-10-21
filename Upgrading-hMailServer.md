@@ -251,9 +251,11 @@ DBUpdater's exit codes, which is what a scripted install reads:
    upgrade.** The new build's first start adopts the file's values only for keys the
    database has never held; for the rest it keeps the stored value, and a file line that
    differs from what the old server last recorded is treated as an edit - reported as
-   HM5804 and put back. A 6.3.3 server records a change at its next start, and a 6.3.3
+   HM5804 and not used, and put back where the service may write the file (under
+   `NT SERVICE\hMailServer`, to which the file is read-only, it stays as edited -
+   [[The Service Account]]). A 6.3.3 server records a change at its next start, and a 6.3.3
    Control Panel running on the server writes the file directly, so a change made in the
-   file or on that Control Panel and never followed by a restart would be undone. If
+   file or on that Control Panel and never followed by a restart would be lost. If
    HM5804 appears after the upgrade, set the named keys again in the Control Panel.
 
 ### 18.4 Doing it
@@ -399,8 +401,8 @@ Keep `UpdateAutoDownload` off on such a server until it is upgraded by hand, or 
 download a GitLab-signed installer at every check and refuse it. 6.3.4 reads the new feed
 without being told and trusts both signers, so after the upgrade the line can go: clear it
 in the Control Panel, with `DELETE /api/v1/settings/ini/UpdateFeedUrl`, or on Linux with
-`hmailserver --set-setting UpdateFeedUrl=` - not in the file, where a changed line is put
-back (`HM5804`). The whole account is the repository's
+`hmailserver --set-setting UpdateFeedUrl=` - not in the file, where a changed line is not used
+(`HM5804`). The whole account is the repository's
 [UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md).
 This wiki's copy of it is [[The Update Feed]].
 
@@ -789,7 +791,8 @@ version" does not work on its own.
 settings, and an older server reads that file as the truth, so any setting changed after the
 upgrade survives the rollback through the file even though the restored database predates it -
 wherever the server could write that file, which a Linux package installation's unit does not
-allow ([[Installing on Linux]], step 7).
+allow ([[Installing on Linux]], step 7), nor the file's permissions under `NT SERVICE\hMailServer`
+([[The Service Account]]).
 The `[SettingsStore]` section the newer server added is ignored by older builds and can be
 deleted. A `[SettingsOverride]` section is ignored by older builds too, so a value only it
 was supplying is lost - move it into `[Settings]`. **Where the 6.3.4 server had sealed the
@@ -847,7 +850,7 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   from 6.2.28 to 6.3.3 install a GitLab-signed release, trusts that path alone and refuses
   6.3.6 and every release after it, 6.3.7 among them, which are signed at the group's path. Clear the three **before** the update - in the
   Control Panel, with `DELETE /api/v1/settings/ini/<name>`, or on Linux with `hmailserver
-  --set-setting <name>=` - not in the file, which 6.3.4 and 6.3.5 put back. Once 6.3.6 runs,
+  --set-setting <name>=` - not in the file, whose edit 6.3.4 and 6.3.5 do not use (HM5804). Once 6.3.6 runs,
   the five trust keys are read from the file alone (18.4e), and the three are cleared by deleting
   their lines from it (18.4f). No setting relaxes
   the project's id for the group's path. Never point the three at the group's path on a
@@ -870,7 +873,9 @@ what rollback costs, and it is why the cutover is worth doing in a quiet window.
   **Updates** card, `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`. Since 23 September
   2026 such a save **applies when it is saved** - the update check reads its hours, window and
   channel when it runs - and the field says so. A value typed into the file for a key the
-  database already holds is reported as HM5804 and put back at the next start.
+  database already holds is reported as HM5804 at the next start and not used, its line put
+  back where the service may write the file (under `NT SERVICE\hMailServer`, to which the file
+  is read-only, the edit stays in the file - [[The Service Account]]).
 
 For the mechanism behind all of this - what the chain does, why rollback is what
 it is, and how to move to a different machine or a different backend - see

@@ -113,7 +113,9 @@ The settings that govern all of this:
 > 6.3.4 editing the file no longer changes them.** From schema
 > 6042 they are stored in the database and `hMailServer.INI` is a copy. A line added for a
 > key the server has never stored is taken in at the next start; a change to a stored key is
-> put back and reported as HM5804. Change them on the Control Panel page named beside each,
+> reported as HM5804 and the stored value used, the line put back where the service may write
+> the file (under `NT SERVICE\hMailServer`, to which the file is read-only, the edit stays in
+> the file - [[The Service Account]]). Change them on the Control Panel page named beside each,
 > with `PUT /api/v1/settings/ini/{name}`, or with `hmctl ini set`; a `[SettingsOverride]`
 > section is the deliberate way to make the file win (reported as HM5807 at every start).
 > Since 6.3.4 a save takes effect **when it is saved** for most keys;

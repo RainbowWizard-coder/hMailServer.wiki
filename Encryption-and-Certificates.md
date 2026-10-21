@@ -81,8 +81,10 @@ AcmeReuseKey=1
 > **Editing `hMailServer.INI` is how 6.3.3 takes these; since 6.3.4 it is not.**
 > Every `[Settings]` block on this page shows keys that, from schema 6042 (6.3.4), are stored
 > in the database with the file as a copy. A line for a key the server
-> has never stored is still taken in at the next start; a change to a stored key is put back
-> and reported as HM5804. Use the Control Panel page named in each section,
+> has never stored is still taken in at the next start; a change to a stored key is reported
+> as HM5804 and the stored value used, the line put back where the service may write the file
+> (under `NT SERVICE\hMailServer`, to which the file is read-only, the edit stays in the file -
+> [[The Service Account]]). Use the Control Panel page named in each section,
 > `PUT /api/v1/settings/ini/{name}` or `hmctl ini set`, or a `[SettingsOverride]` section when
 > the file genuinely has to win (reported as HM5807 at every start). Since 6.3.4 a
 > save **applies when it is saved** for most keys; of the ones on this page, the
