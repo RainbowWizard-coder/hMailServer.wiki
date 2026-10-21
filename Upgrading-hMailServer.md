@@ -63,7 +63,7 @@ was the only signal and the wizard still reported success.)
 
 ### 18.2 The upgrade path
 
-The database upgrade chain is **continuous from every earlier hMailServer release**, on
+The database upgrade chain is **continuous from every earlier release of this fork, and of the original hMailServer up to 5.6**, on
 MySQL, MS SQL, PostgreSQL and SQL CE. You do **not** need to step through intermediate
 versions:
 
@@ -85,6 +85,11 @@ flowchart LR
     N --> O["6106 - 6108<br/>6.3.6, and 6.3.7, the current release"]
 ```
 
+**Not the original's 5.7 builds of August and September 2026** (5.7.0, 5.7.1 and 5.7.2). The original went on from
+schema 5708 by steps of its own - 5709, 5710 and 5711 - which this fork's chain does not have. DBUpdater stops before it
+changes anything, but setup has replaced the program files by then and the server refuses the database as too old, so
+do not run this fork's installer over one: set this server up beside it and move the mail over IMAP ([[Migration]]).
+
 DBUpdater walks every intermediate step for you, one at a time, in one
 transaction. It builds the whole path first and checks that **every** script file
 on it exists before it runs the first one, so a missing dialect script is named
@@ -104,9 +109,10 @@ and refused rather than discovered halfway.
 | **6.2.19 - 6.2.21** | 6011 | Run the current installer | Ninety-seven steps |
 | **6.2.10 - 6.2.18** | 6005 | Run the current installer | A hundred and three steps |
 | **6.0 / 6.1** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically |
-| **5.6 / 5.7** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically. Read 18.5 - the GUI has changed |
+| **5.6** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically. Read 18.5 - the GUI has changed |
 | **5.3 - 5.5** | read `hm_dbversion` | Run the current installer | As above. Very old installs: back up first and test the restore |
-| **Original hMailServer** | any | Run the current installer | This fork is a drop-in successor. It did not branch the schema; it extended it |
+| **The original's 5.7 development builds** | up to 5708 | Run the current installer | Upgraded as 5.6 is: this fork extended the original's schema from 5708 by steps of its own |
+| **The original's 5.7 builds of August and September 2026** (5.7.0, 5.7.1, 5.7.2) | 5709 - 5711 | **Not the installer:** set this server up beside it and move the mail over IMAP ([[Migration]]) | The original went on from 5708 by steps of its own, which this fork's chain does not have. DBUpdater stops before it changes anything, but setup has replaced the program files by then and the server refuses the database as too old |
 
 > **How far back the chain reaches depends on your backend.** The steps are
 > registered once for all four, but the SQL files are per-dialect and they do not
