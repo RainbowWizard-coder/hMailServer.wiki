@@ -133,7 +133,9 @@ What that means for an administrator:
   and reported as **HM5808**, since that value will not take effect until the override is removed.
 * **`PasswordPepper` is the exception that stays in the file.** It exists to be somewhere the password
   hashes are not, so it is never stored in the database and never written into a backup; it is changed in
-  the file, or over COM or REST, which write only the file. See [[Security Hardening]] §17.2.
+  the file, or over COM or REST, which write only the file and are refused where the service may not
+  write it - under `NT SERVICE\hMailServer` an administrator sets it with an elevated editor and restarts
+  the service ([[The Service Account]]). See [[Security Hardening]] §17.2.
 * **The file keeps what is needed before the database is open**: `[Directories]`, `[Database]`
   (with, since 6.3.4, `UpgradeOnStart`, `TlsMode` and `TlsCaFile`), `[Security]` (the administrator
   password, its second factor and, since 6.3.4, the stored-secrets key) and `[GUILanguages]`, which are read

@@ -184,7 +184,10 @@ PasswordHashTimeCost=0           ; Argon2id passes. 0 = 2. Range 1 to 20
   that includes settings both carry it - beside the hashes it is meant to be kept apart from.
   **Since 6.3.4 it is the one `[Settings]` key kept out of the database**: it stays in `hMailServer.ini` only, is never adopted into the store, and is left out
   of every backup; setting it over COM or `PUT /api/v1/settings/ini/PasswordPepper` writes the
-  file alone, and the first start of 6.3.4 deletes a row a 6.3.3 server stored, once the file
+  file alone, and is refused with a sentence where the service may not write the file - under
+  `NT SERVICE\hMailServer` an administrator sets it with an elevated editor and restarts the
+  service ([[The Service Account]]) - and the first start of 6.3.4 deletes a row a 6.3.3 server
+  stored, once the file
   holds the value in use. The consequence is the one to plan for: **keep a copy of the file, or of
   this one value, with the backups.** A database or an archive restored onto a machine whose
   `hMailServer.ini` has no pepper, or a different one, refuses the password of every account
