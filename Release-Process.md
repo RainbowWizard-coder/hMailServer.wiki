@@ -1,6 +1,6 @@
 # Release Process
 
-> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([RELEASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/RELEASE.md)): *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 sixty-two files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; 6.3.5 was the first release they made, on 29 September 2026; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([RELEASE.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/RELEASE.md)), whose opening, status note and *A security release during the pause*, among other places, had been brought to the same commit on 17 October 2026, before it was tagged: no release is planned by date, and each security release is cut from `master` with the finished work `master` holds then; since 13 October 2026 nobody in the project can approve a batch, so every batch lands on the owner's override; `windows-installer` waits for both halves of the Windows suite, and `release` for `windows-packages-arm64`; the release's notes begin with a Download table made from its files, and are written with the stamp; step 9 asks the security gate before the tag, with `master`'s copy of `.gitlab/security-exceptions.yml`; *Before starting* checks five things, the last batch pipeline's `dependency-scan` and both Windows benches' licences among them; and *A security release during the pause* says that 6.3.7 did not keep the order of its steps for five of its fixes, which were public before it was released, and carries more than fixes, while the steps and their window of about a day stay the rule for every release after it. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)). Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([RELEASE.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/RELEASE.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: the status note says that GitHub was unavailable to the project from 18 September to 18 October 2026, the account `Progressiverobot` staying suspended, and that GitLab is canonical; *The copy on GitHub*, under *The release on GitLab*, says how a release is copied by hand to <https://github.com/RainbowWizard-coder/hMailServer/releases> once it is published, and that the old release workflows ran once there and have been disabled since; step 9 says that GitHub's own CodeQL default setup analyses the code there and that the gate does not read it; step 14 answers the issues on GitLab, the repository on GitHub having no Issues; and step 1 of *On GitLab, from 6.3.5*, with step 4 of *A security release during the pause*, names the app registration a release's federated credential goes on as the one the protected CI/CD variable `AZURE_CLIENT_ID` names. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([RELEASE.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/RELEASE.md)), which changes it in one place: step 10 of *A security release during the pause* says that the GitHub workflow a server from 6.2.28 to 6.3.3 trusts signed the releases from 6.2.19 to 6.3.3, where it said the releases up to 6.3.3. The document's links to the repository's other documents point at them as 0c0b6bae7 has them, or at this wiki's copy where there is one.
+> Source of truth: [RELEASE.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/RELEASE.md), kept in the repository and copied here. The diagrams, the gate table and the publishing section were added to this copy on 8 September 2026, drawn from RELEASE.md itself, `.github/workflows/sbom.yml` and `sign-release.yml`, and the `refs/heads/master` and `refs/tags/v*` rulesets. The release history they describe - which release shipped when, on what schema, behind what gate - is in [Changes Since 6.2.10](Changes-Since-6210). Re-copied from master 92b8f9f63 on 26 September 2026, brought up that day to the tag v6.3.4 (51e2dbda0), the release, brought up on 29 September 2026 to the document as it then stood for 6.3.6, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([RELEASE.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/RELEASE.md)): *A security release during the pause* says how a fix still ships - fixed and tested by hand before anything is pushed, landed through the batch's merge request, and released by the tag's pipeline, with the five steps only the owner can take and the fallback when Authenticode cannot be had; *The release on GitLab*, the release jobs for 6.3.5 onwards, which collect from 6.3.6 sixty-two files (the AArch64 and per-distribution packages, the AppImages, the source tarball and the Helm chart among them), each with its bundle and a `.sigstore.json` copy, and the release's SLSA provenance, and which every `batch*` branch's pipeline rehearses without publishing; 6.3.5 was the first release they made, on 29 September 2026; *A release made by hand*, the SHA-256 sums file 6.3.4 carries, signed with the release tags' SSH key; and steps 11 to 13 kept as the history of how the releases up to 6.3.3 were made on GitHub. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([RELEASE.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/RELEASE.md)), whose opening, status note and *A security release during the pause*, among other places, had been brought to the same commit on 17 October 2026, before it was tagged: no release is planned by date, and each security release is cut from `master` with the finished work `master` holds then; since 13 October 2026 nobody in the project can approve a batch, so every batch lands on the owner's override; `windows-installer` waits for both halves of the Windows suite, and `release` for `windows-packages-arm64`; the release's notes begin with a Download table made from its files, and are written with the stamp; step 9 asks the security gate before the tag, with `master`'s copy of `.gitlab/security-exceptions.yml`; *Before starting* checks five things, the last batch pipeline's `dependency-scan` and both Windows benches' licences among them; and *A security release during the pause* says that 6.3.7 did not keep the order of its steps for five of its fixes, which were public before it was released, and carries more than fixes, while the steps and their window of about a day stay the rule for every release after it. The notes marked *Now* at steps 9, 11, 12 and 13 are this wiki's, saying where a step stands today. 6.3.4 was built and Authenticode-signed by hand, outside either chain, and published as a GitLab release on 27 September 2026 with no Sigstore bundle, so that every server is upgraded to it by hand ([Upgrading Guide](Upgrading-Guide)). Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([RELEASE.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/RELEASE.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: the status note says that GitHub was unavailable to the project from 18 September to 18 October 2026, the account `Progressiverobot` staying suspended, and that GitLab is canonical; *The copy on GitHub*, under *The release on GitLab*, says how a release is copied by hand to <https://github.com/RainbowWizard-coder/hMailServer/releases> once it is published, and that the old release workflows ran once there and have been disabled since; step 9 says that GitHub's own CodeQL default setup analyses the code there and that the gate does not read it; step 14 answers the issues on GitLab, the repository on GitHub having no Issues; and step 1 of *On GitLab, from 6.3.5*, with step 4 of *A security release during the pause*, names the app registration a release's federated credential goes on as the one the protected CI/CD variable `AZURE_CLIENT_ID` names. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([RELEASE.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/RELEASE.md)), which changes it in one place: step 10 of *A security release during the pause* says that the GitHub workflow a server from 6.2.28 to 6.3.3 trusts signed the releases from 6.2.19 to 6.3.3, where it said the releases up to 6.3.3. Re-copied on 21 October 2026 from the document as `master` has it from batch51, 5e49abf06 ([RELEASE.md at 5e49abf06](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/RELEASE.md)), which changes what it says a release carries and what runs on GitHub: under *The release on GitLab*, step 4 says that from the release after 6.3.7 `release-verify` writes `hmailserver-X.Y.Z.intoto.jsonl`, the provenance's DSSE envelope again alone, as one line of JSON, with no second signature, and holds it to the provenance's bundle byte for byte, 161 links in all; step 6 that `release-publish` uploads the 161 files and refuses an `.intoto.jsonl` that is not the provenance's envelope byte for byte; *The copy on GitHub* that the file is among those copied there, the one file OpenSSF Scorecard's Signed-Releases check counts there as the release's provenance, and that GitHub Actions runs two workflows of the project's there, `.github/workflows/scorecard.yml` and `.github/workflows/codeql.yml`, which no release starts and which make nothing a release carries; and *The rehearsal* that `release-rehearsal-verify` writes and checks the file as `release-verify` does, where they said 160 links and files and one workflow; and step 9 of *Order of operations* says that CodeQL analyses the code there, GitHub's default setup at first and then the project's workflow `.github/workflows/codeql.yml` in its place. The note marked *Now* under that step, this wiki's own, stays as it was. The document's links to the repository's other documents point at them as 5e49abf06 has them, or at this wiki's copy where there is one.
 
 
 The order below is not advisory. Each rule exists because violating it has
@@ -205,7 +205,7 @@ merge request whose pipeline passed, the change checks in it (SECURITY.md, "Ever
    means bench150's compiler, Windows SDK or libraries are not the ones step 8
    used, and the notes would name an executable the release does not ship.
    Bring bench150 to that toolchain and retry `windows-installer` first
-   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/ReproducibleBuilds.md)). The
+   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ReproducibleBuilds.md)). The
    verification section `release-verify` adds to the notes names the release's
    files by their SHA-256 - the installer among them - and not the executable
    inside the installer, so the line in the job log is the only place the
@@ -216,7 +216,7 @@ merge request whose pipeline passed, the change checks in it (SECURITY.md, "Ever
    ARM64 one, `windows-packages-arm64`'s, and the PowerShell module's
    `HmailServer.psd1` and `HmailServer.psm1`, which `release` collected from the
    tree, each by its own call; `psgallery-publish` later sends the Gallery those
-   signed files ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/CommandLinePackages.md)).
+   signed files ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/CommandLinePackages.md)).
    `release-sbom` makes each signed installer's own SBOM
    and the statement of the release's SLSA v1 provenance, which names every file
    by its SHA-256; the x86-64 `.deb`'s and `.rpm`'s SBOMs come from `linux-build`,
@@ -239,9 +239,12 @@ merge request whose pipeline passed, the change checks in it (SECURITY.md, "Ever
    the twenty-seven SBOMs of the compiled files and the tarball, and the tree's two.
    Each primary file's bundle goes out a second time as `<file>.sigstore.json`,
    and `hmailserver-X.Y.Z.intoto.sigstore.json` is the provenance, signed as the
-   pipeline with `cosign attest-blob`: 160 links in all. `release-sign` finds every
-   file in the provenance with cosign, and `release-verify` holds the provenance
-   and the copies to the files. Read `release-verify`'s `verification.md`: the identity must
+   pipeline with `cosign attest-blob`; from the release after 6.3.7,
+   `hmailserver-X.Y.Z.intoto.jsonl` is the provenance's DSSE envelope again alone,
+   as one line of JSON, which `release-verify` writes from the bundle (no second
+   signature): 161 links in all. `release-sign` finds every file in the provenance
+   with cosign, and `release-verify` holds the provenance and the copies to the
+   files and the `.intoto.jsonl` to the provenance's bundle byte for byte. Read `release-verify`'s `verification.md`: the identity must
    be `https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/vX.Y.Z`,
    the group's path the project has been at since 29 September 2026 (6.3.5,
    before the move, was signed as `https://gitlab.com/Progressiverobot/hmailserver//...`),
@@ -261,11 +264,12 @@ merge request whose pipeline passed, the change checks in it (SECURITY.md, "Ever
    started it, and the package protection rules let only an Owner push to the
    package `hmailserver`: started by anyone else, its uploads are refused
    (`hmailserver/docs/ContinuousIntegration.md`, "What waits for the owner").
-   It uploads the release's 160 files - the sixty-two, their bundles, the
-   `.sigstore.json` copies and the provenance - to
+   It uploads the release's 161 files - the sixty-two, their bundles, the
+   `.sigstore.json` copies, the provenance and its `.intoto.jsonl` - to
    the package `hmailserver/X.Y.Z` - refusing, before it sends anything, a
    compiled file whose SBOM is missing or describes other bytes, a copy that is
-   not its bundle, a provenance that does not name every file, a link GitLab
+   not its bundle, a provenance that does not name every file, a `.intoto.jsonl`
+   that is not the provenance's envelope byte for byte, a link GitLab
    would refuse, a site Pages or a server would not read whole, and a name
    the package holds with other bytes, and not sending again a file it holds
    with the same bytes - reads every record of each name back and holds it to
@@ -318,7 +322,9 @@ merge request whose pipeline passed, the change checks in it (SECURITY.md, "Ever
 has created it here, is copied by hand to the project's GitHub repository,
 <https://github.com/RainbowWizard-coder/hMailServer/releases>, with the same
 files byte for byte, each checked against the SHA-256 the package
-`hmailserver/X.Y.Z` records for it, and the same notes (6.3.6's and 6.3.7's,
+`hmailserver/X.Y.Z` records for it - from the release after 6.3.7
+`hmailserver-X.Y.Z.intoto.jsonl` among them, the one file OpenSSF Scorecard's
+Signed-Releases check counts there as the release's provenance - and the same notes (6.3.6's and 6.3.7's,
 longer than GitHub's limit of 125,000 characters, are cut at it there and
 attached whole as a file). GitHub writes `.` where a file name has `~`, so the
 per-distribution `.deb` files are renamed there; no server reads that copy,
@@ -327,9 +333,10 @@ a release published there after the copies of 18 October 2026 cannot be
 changed; the copies, published before the switch, can. Its tag reaches GitHub
 as `master` does, by GitLab's push mirror, which has pushed every tag and every
 protected branch there after each push since 18 October 2026
-([Mirroring.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/Mirroring.md)). No pipeline of the project runs
-on GitHub; of its workflows GitHub Actions runs one,
-`.github/workflows/scorecard.yml`, which no release starts. The old release
+([Mirroring.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/Mirroring.md)). No pipeline of the project runs
+on GitHub; of its workflows GitHub Actions runs two,
+`.github/workflows/scorecard.yml` and `.github/workflows/codeql.yml`, which no
+release starts and which make nothing a release carries. The old release
 workflows `sbom.yml` and `sign-release.yml`, in the trees of the tags up to
 `v6.3.3`, ran once there on 18 October 2026, on the copies of the releases up to
 6.2.22-pre6, and have been disabled since ([[Assurance Case]]);
@@ -341,9 +348,10 @@ as `release` does, from the same jobs - the version is `Version.h`'s, and the x6
 installer `windows-packages-x64`'s, built under its commit-stamped name, since
 `windows-installer` runs for a `v*` tag alone - and counts what GitLab and Pages
 would take; `release-rehearsal-sign` signs every file, makes each copy and attests
-the provenance with Sigstore as the branch; `release-rehearsal-verify` holds every
-SBOM, copy and the provenance to the files, and has the server's own verifier read
-each bundle and refuse it at the identity. Servers trust `v*` tags alone, so what a
+the provenance with Sigstore as the branch; `release-rehearsal-verify` writes the
+provenance's `.intoto.jsonl` as `release-verify` does, holds every SBOM, copy and the
+provenance to the files and the `.intoto.jsonl` to the provenance's bundle, and has
+the server's own verifier read each bundle and refuse it at the identity. Servers trust `v*` tags alone, so what a
 rehearsal signs installs nowhere, and it publishes nothing: no job of it uses the
 job token GitLab gives every job, and `release-chain.py` refuses `--rehearse` with
 `publish`. What it does not rehearse is the tag's own checks, the registry and
@@ -396,7 +404,7 @@ blocked: `pages` and `package-repos` wait for `release-publish`, which such a
 release never starts. The update feed then gains the release at the next
 scheduled pipeline on `master`, or at once from a `master` pipeline started by
 hand, which runs `pages` and `package-repos` without waiting
-([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/ContinuousIntegration.md), "The
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ContinuousIntegration.md), "The
 update feed").
 
 ## A security release during the pause
@@ -639,7 +647,7 @@ flowchart TB
      read `Version.h`, so it is written; `build/check-cli-packages.py` fails the
      `checkers` job while it differs. The PyPI package `hmailserver-cli` is not on
      this list: `build/ci/cli-packages.py` takes its version from `Version.h` when
-     it builds it ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/CommandLinePackages.md)).
+     it builds it ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/CommandLinePackages.md)).
    * `hmailserver/source/Tools/Cli/hmctl` - `VERSION`, what `hmctl --version`
      says and its requests' `User-Agent` names. The script runs as it is from
      `/usr/bin` with no `Version.h` beside it, so it is written;
@@ -650,10 +658,10 @@ flowchart TB
    * `hmailserver/source/Server/platform/packaging/alpine/APKBUILD` - `pkgver`,
      the release whose source tarball the Alpine package builds, for the same
      reason: `abuild` parses it as a shell script
-     ([Alpine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/Alpine.md)).
+     ([Alpine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/Alpine.md)).
    * `hmailserver/source/Server/platform/packaging/debian-src/debian/changelog` -
      its one entry, `hmailserver (<version>+ds-1) unstable`, and the date line
-     under it ([SourcePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/SourcePackages.md)).
+     under it ([SourcePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/SourcePackages.md)).
    * `hmailserver/source/Server/platform/packaging/rpm/hmailserver.spec` -
      `Version:` and its one `%changelog` entry, `- <version>-1`.
      `build/check-linux-version-stamp.sh` holds both to `Version.h`, each with a
@@ -740,7 +748,7 @@ flowchart TB
    something has started embedding a timestamp or a path again. Two builds
    in one directory cannot show a path: until 26 September 2026 they were
    identical while a checkout elsewhere built another executable
-   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/ReproducibleBuilds.md)). Put
+   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ReproducibleBuilds.md)). Put
    the hash in the release notes - on GitLab, the version's `CHANGELOG.md`
    section, before the tag, since `release-verify`'s verification section names
    the installer and not the executable in it - so anyone
@@ -780,7 +788,7 @@ flowchart TB
    modes, in another build directory, started under another umask and in
    another time zone, and requires the binary, the `.deb` and
    the `.rpm` to be byte for byte `linux-build`'s
-   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/ReproducibleBuilds.md)). The
+   ([ReproducibleBuilds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ReproducibleBuilds.md)). The
    AArch64 `.deb` and `.rpm` a release carries from 6.3.6 are the package
    jobs', built once and not compared.
 
@@ -830,9 +838,10 @@ flowchart TB
    be `master`'s. A release made by hand runs the scans on linix against the
    release's commit, and the gate over what they wrote in the same way.
    Up to 6.3.3 these were GitHub's Code Scanning and Dependabot alert pages.
-   Since 18 October 2026 GitHub's own CodeQL default setup, no workflow of the
-   project's, analyses the code there on each push to `master`, on each pull
-   request and weekly; the maintainers read its findings, and the gate does not.
+   Since 18 October 2026 CodeQL analyses the code there on each push to
+   `master`, on each pull request and weekly - GitHub's default setup at first,
+   and then the project's workflow `.github/workflows/codeql.yml` in its place;
+   the maintainers read its findings, and the gate does not.
 
    *Now:* the first pipeline of 26 September 2026, on master `40c7d3e0c`, ran
    *dependency-scan*, *static-analysis* and *semgrep* on the project's own runners, and all three

@@ -1,7 +1,7 @@
 The update feed
 ===============
 
-> Source of truth: [hmailserver/docs/UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([UpdateFeed.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/UpdateFeed.md)): the five trust settings read from `hMailServer.ini` alone, the group's path and the project's id, 6.3.6's routes for each kind of server, the outcome kept, a failed check tried again once, and the verified installer kept. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([UpdateFeed.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/UpdateFeed.md)): a server on 6.3.4 or 6.3.5 whose service runs as `NT SERVICE\hMailServer` reaches 6.3.6 or a later release by hand, once, as this copy said from 17 October 2026; from 6.3.7 the Control Panel's update check, its *Install update* and the feed's URL are on its Updates page; a release's summary is still the first paragraph of its version's `CHANGELOG.md` section, past the Download table its notes begin with; and the `pages` job runs on the project's own runners, where it ran on GitLab's shared runners until 9 October 2026. The feed is new in 6.3.4, whose servers read it without being told. [[Upgrading hMailServer]] 18.4c to 18.4f and 18.7 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one. Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([UpdateFeed.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/UpdateFeed.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: no server reads a feed on GitHub: the address compiled into 6.2.28 to 6.3.3 is the suspended account's, `Progressiverobot`, which still answers 404, and the releases copied to <https://github.com/RainbowWizard-coder/hMailServer> are under another account; the signer those servers trust, the suspended account's workflow, can sign nothing again; and the repository on GitHub ran the old release workflows of the copied tags once on 18 October 2026, has had them disabled since, and runs one workflow of the project's, OpenSSF Scorecard's, which signs no release file. The document's links to the repository's other documents point at them as f14412d39 has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([UpdateFeed.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/UpdateFeed.md)): the five trust settings read from `hMailServer.ini` alone, the group's path and the project's id, 6.3.6's routes for each kind of server, the outcome kept, a failed check tried again once, and the verified installer kept. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([UpdateFeed.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/UpdateFeed.md)): a server on 6.3.4 or 6.3.5 whose service runs as `NT SERVICE\hMailServer` reaches 6.3.6 or a later release by hand, once, as this copy said from 17 October 2026; from 6.3.7 the Control Panel's update check, its *Install update* and the feed's URL are on its Updates page; a release's summary is still the first paragraph of its version's `CHANGELOG.md` section, past the Download table its notes begin with; and the `pages` job runs on the project's own runners, where it ran on GitLab's shared runners until 9 October 2026. The feed is new in 6.3.4, whose servers read it without being told. [[Upgrading hMailServer]] 18.4c to 18.4f and 18.7 are the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one. Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([UpdateFeed.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/UpdateFeed.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: no server reads a feed on GitHub: the address compiled into 6.2.28 to 6.3.3 is the suspended account's, `Progressiverobot`, which still answers 404, and the releases copied to <https://github.com/RainbowWizard-coder/hMailServer> are under another account; the signer those servers trust, the suspended account's workflow, can sign nothing again; and the repository on GitHub ran the old release workflows of the copied tags once on 18 October 2026, has had them disabled since, and runs one workflow of the project's, OpenSSF Scorecard's, which signs no release file. Re-copied on 21 October 2026 from the document as `master` has it from batch51, 5e49abf06 ([UpdateFeed.md at 5e49abf06](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/UpdateFeed.md)), which batch50 left as batch49 had it, and which changes it in two places: under *Having the live update make that upgrade anyway*, the two workflows of the project's that run on the repository on GitHub, OpenSSF Scorecard's and CodeQL's, sign no release file, where it named Scorecard's alone; and *How much the site holds* says that from the release after 6.3.7 a release has 161 links, `hmailserver-<version>.intoto.jsonl` adding 308 bytes to `releases.json` and 302 to `releases/latest`, measured on 20 October 2026, and no rule to `_redirects`, which the table does not yet count. The document's links to the repository's other documents point at them as 5e49abf06 has them, or at this wiki's copy where there is one.
 
 An installed server finds out whether a newer release exists by reading a
 release feed (`UpdateCheckEnabled`, the Control Panel's Updates page, `POST
@@ -328,7 +328,7 @@ The Linux test found three more, which 6.3.6 changes as well:
   for `/var/lib/hmailserver` and case and separators on Windows do not matter -
   and the backup log names each one. A restore replaces the data directory around
   them and around the archive it is restoring from. See
-  [Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/Backup.md), "A destination inside the data directory".
+  [Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/Backup.md), "A destination inside the data directory".
 - **Every backup carried the `Updates` folder**, so the backup taken before an
   apply held the package the apply was about to install: 15 MB of the Ubuntu
   server's 15.4 MB archive, beside 353 bytes of mail; on Windows it is the
@@ -383,8 +383,9 @@ project's to keep, and because the feed is not the project's word either:
   and all record the id `1267388815`. The project's repository on GitHub since
   18 October 2026, `RainbowWizard-coder/hMailServer`, ran the old release
   workflows of the copied tags once that day and has had them disabled since
-  ([[Assurance Case]]), and the one workflow of the
-  project's that runs there, OpenSSF Scorecard's, signs no release file; a
+  ([[Assurance Case]]), and the two workflows of the
+  project's that run there, OpenSSF Scorecard's and CodeQL's, sign no release
+  file; a
   certificate for a workflow there names another identity and another repository
   id, which no server trusts, so it changes nothing here.
 - **The GitLab signer is held to the project, not the path.** The project
@@ -638,7 +639,7 @@ What the signing job produces
 
 The signing is the `release-sign` job of `.gitlab-ci.yml`, with
 `build/ci/release-sign.sh`, written on 26 September 2026 for 6.3.5 onwards
-([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md), "The release"). It first
+([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ContinuousIntegration.md), "The release"). It first
 ran for 6.3.5, on 29 September 2026; 6.3.4 was released by hand, with an
 Authenticode signature and no bundle. Every server built after 6.3.3 refuses a
 bundle that is not exactly what this verifier reads, so the job is held to all of
@@ -763,7 +764,7 @@ them, and a server installed from any of them finds its file in the feed by the
 name its update check asks for (`hmailserver_<v>_arm64.deb`,
 `hmailserver-<v>-1.aarch64.rpm`, `hMailServer-<v>-<arch>.AppImage`). The ARM64
 Windows installer's name answered 404 until 6.3.6, the first release to carry it,
-as a preview that has never run on ARM64 hardware ([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/WindowsOnArm.md)).
+as a preview that has never run on ARM64 hardware ([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/WindowsOnArm.md)).
 `--serve-check` fails a stable release that
 carries any server's file without its bundle, unless it is unsigned by design.
 
@@ -777,7 +778,7 @@ release's own permanent links on GitLab name each one, their paths
 (`direct_asset_path`) the file's name with the version taken out, as for the
 files above: `hmailserver_debian12_amd64.deb`, `hmailserver.el9.x86_64.rpm`,
 `hmailserver.tar.gz`, `hmailserver-chart.tgz`. They are what the apt and
-dnf repositories serve once those are published ([PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/PackageManagers.md)).
+dnf repositories serve once those are published ([PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/PackageManagers.md)).
 
 **GitLab's own permanent links.** Every file of a release is also at
 `https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/<name>`
@@ -792,7 +793,7 @@ same names as here, and no path holds a version or the `~` of a `.deb`'s, which
 GitLab refuses in a path. 6.3.5's bundles keep the version in their paths
 (`hMailServer-6.3.5-x64.exe.cosign.bundle`), and 6.3.4's SBOMs theirs. A link's
 name is always the file's own, with the version; that is what a server and this
-feed read ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md), "The links' names
+feed read ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ContinuousIntegration.md), "The links' names
 and paths").
 
 A server installed from one of those distribution releases' packages is, to its
@@ -809,7 +810,7 @@ refused it on AlmaLinux 9 (PackageManagers.md). Nothing is installed when they
 refuse; the server says why. Update such a server with its own release's file of
 the next version, or through the apt and dnf repositories once they exist. Building those packages without the live
 update, so that their update check names the package manager's command instead
-(`-DHM_LIVE_UPDATE=OFF` and `HM_UPDATE_COMMAND`, [LiveUpdateKinds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/LiveUpdateKinds.md)),
+(`-DHM_LIVE_UPDATE=OFF` and `HM_UPDATE_COMMAND`, [LiveUpdateKinds.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/LiveUpdateKinds.md)),
 waits for the repositories: until they exist, that command would find nothing.
 
 ### How much the site holds
@@ -824,7 +825,7 @@ is uploaded, both refusing past a limit, with the apt and dnf repositories kept 
 |---|---|---|---|
 | `releases.json` | 52,334 bytes | 52,331 bytes | 4 MiB, the largest feed a server reads (`MAX_FEED_BYTES`, `UpdateChecker.cpp`): about eighty releases of this shape |
 | `releases/latest` | 51,396 bytes | nothing: it is the one release | 4 MiB |
-| `_redirects` | 33 rules in 5,700 bytes: the feed's 17 (the download page and eight files with their bundles) and the apt and dnf repositories' 16 | 16 rules, 2,942 bytes | 1,000 rules and 64 KiB, which Pages reads: twenty-one releases of this shape fit, and the twenty-second needs `--keep` ([PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/PackageManagers.md), "What the repositories hold") |
+| `_redirects` | 33 rules in 5,700 bytes: the feed's 17 (the download page and eight files with their bundles) and the apt and dnf repositories' 16 | 16 rules, 2,942 bytes | 1,000 rules and 64 KiB, which Pages reads: twenty-one releases of this shape fit, and the twenty-second needs `--keep` ([PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/PackageManagers.md), "What the repositories hold") |
 
 GitLab sets no limit on the number of a release's links; each link's permanent
 path must be at most 128 characters of letters, digits and `_ . - /`, and its
@@ -838,7 +839,11 @@ measured with that file and without it; and the same day the ARM64 installer,
 its SBOM, their bundles and the installer's `.sigstore.json` copy added 1,630
 bytes to `releases.json` and 1,600 to `releases/latest` in the same way, and two
 rules, 314 bytes, to `_redirects` (`/download/hMailServer-arm64.exe` and its
-bundle); the table counts them.
+bundle); the table counts them. From the release after 6.3.7 a release has 161
+links: the provenance's envelope as one line, `hmailserver-<version>.intoto.jsonl`
+(SECURITY.md, "Build provenance"), adds 308 bytes to `releases.json` and 302 to
+`releases/latest`, measured by `check_budget` on 20 October 2026 with that file and
+without it, and no rule to `_redirects`, which the table does not yet count.
 
 GitLab's own `/-/releases/permalink/latest` is the release with the latest
 `released_at` date. GitLab has no pre-release flag, so a pre-release, or the
@@ -909,7 +914,7 @@ same order, newest first:
   cut at 1,000 characters. The note a release re-hosted from GitHub opens with,
   and any heading, table or code, is skipped: the Download table a release's
   notes begin with (6.3.6's put there by hand, and the release chain's from
-  the release after it; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md),
+  the release after it; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ContinuousIntegration.md),
   "The release's notes and the order of its links") among them, so the summary
   of a release the pipeline made is still the first paragraph of its version's
   `CHANGELOG.md` section.
@@ -953,14 +958,14 @@ through GitLab's public API, with no token, and writes the site into `public/`.
 The `pages` job in `.gitlab-ci.yml` runs it on the project's own runners (the
 tag `linix`: linix, server2 or s1-linux; GitLab's shared runners until 9 October 2026).
 The `package-repos` job then adds the signed apt and dnf repositories to the
-same site, when their signing key is set ([PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/PackageManagers.md),
+same site, when their signing key is set ([PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/PackageManagers.md),
 "apt and dnf"), and GitLab Pages deploys the result. The two jobs run for a push
 to `master`, for a `v*` tag, and for a pipeline schedule on `master`, which runs
 those two alone.
 The schedule picks up a release made or edited after its tag's pipeline ran.
 What the job publishes depends on the releases at that moment and not on the
 commit, apart from the script itself. A merge request never runs it.
-[ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ContinuousIntegration.md) says how the schedule is
+[ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ContinuousIntegration.md) says how the schedule is
 made. The `checkers` job runs the script's self-test in every other pipeline,
 so a change that breaks a compiled feed address fails before it lands.
 
