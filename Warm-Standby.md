@@ -521,8 +521,8 @@ foreach ($p in 25,110,143,465,587,993,995) {
 # 6. Is the message store there, and do the rows agree with it? Set
 #    MessageStoreConsistencyCheck=1 and restart to have this answered hourly
 #    (since 6.3.4, store it - Control Panel, PUT /api/v1/settings/ini,
-#    hmctl ini set - rather than typing it into the INI, which is undone once the
-#    key has a stored value).
+#    hmctl ini set - rather than typing it into the INI, where an edit is not
+#    used once the key has a stored value).
 (Invoke-RestMethod http://127.0.0.1:9100/metrics) -split "`n" |
   Select-String '^hmailserver_messagestore_missing_files'
 ```

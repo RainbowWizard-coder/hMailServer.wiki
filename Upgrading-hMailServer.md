@@ -798,7 +798,7 @@ deleted. A `[SettingsOverride]` section is ignored by older builds too, so a val
 was supplying is lost - move it into `[Settings]`. **Where the 6.3.4 server had sealed the
 stored secrets** (a stored-secrets key made, 18.4c), restore the pre-upgrade
 `hMailServer.ini` with the database: the newer server writes the `[Settings]` secrets into
-the file as `HMK1:` envelopes, which an older server reads as they are - its `/Register`
+the file as `HMK1:` envelopes where it may write the file, which an older server reads as they are - its `/Register`
 would hand `ServiceAccountPassword`'s envelope to Windows as the service's password, and
 the service would not start. Where you have no such copy, set those secrets again with the
 older version's Control Panel once it runs, and run `hMailServer.exe /Register` again

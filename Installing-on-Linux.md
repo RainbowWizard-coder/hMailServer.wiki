@@ -371,12 +371,14 @@ sudo systemctl reload hmailserver
 
 `hmctl` asks for the administrator password (or reads `HMAIL_PASSWORD`); `curl -X PUT`
 with `{"value":"8045"}` on `/api/v1/settings/ini/RestApiPort` does the same. One more
-thing will show in the error log of a **package** installation: the packaged file is
+thing differs on a **package** installation: the packaged file is
 `0640 root:hmailserver` and the unit's `ProtectSystem=strict` leaves `/etc` read-only to
-the service, so the server cannot write its copy of a stored value back into the file.
-A value stored over the API is in effect, but it is reported as HM5806 when it is stored
-and as HM5803 at every start until the key's line in the file is changed by hand to the
-same value.
+the service, so the server does not write its copy of a stored value back into the file.
+A value stored over the API, such as these two, is in effect, and the line left as it was
+is not an error: the application log says, where application logging is on, that the file
+is read-only to the account the server runs as and that its `[Settings]` copy is not
+refreshed, and the key's line keeps its old value until it is changed by hand to the same
+value ([[The Service Account]]).
 
 **8. Your first domain.** Open the Control Deck - `http://<host>:8045/` in a
 browser, in any of its twenty languages - sign in as `Administrator` with the

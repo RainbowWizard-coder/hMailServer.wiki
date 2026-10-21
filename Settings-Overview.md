@@ -119,8 +119,11 @@ What that means for an administrator:
   which carry four of them (`SmtpTarpitCount`, `SmtpTarpitDelaySeconds`, `UseLanguage` and
   `RewriteEnvelopeFromWhenForwarding`).
 * **Returning a setting to its default** is `DELETE /api/v1/settings/ini/{name}`, `hmctl ini delete <name>`
-  or COM `Settings.DeleteIniSetting(name)`, each of which removes the line and the row together. The
-  Control Panel does not do this: clearing a box stores an empty value, which for a number reads as `0`
+  or COM `Settings.DeleteIniSetting(name)`, each of which removes the line and the row together where the
+  service may write the file; where it may not and the file has the line, the line stays and the row is kept
+  holding the key's default, which the server treats the same, or the removal is refused for `PasswordPepper`
+  and a key this build does not read ([[The Service Account]]).
+  The Control Panel does not do this: clearing a box stores an empty value, which for a number reads as `0`
   rather than as the default.
 * **A stored value is in effect when the save returns**, for 211 of the keys; the other 30 wait for a
   reinitialise or a restart and say so. That came a week after the store, and the next section is the
@@ -140,9 +143,9 @@ What that means for an administrator:
   (with, since 6.3.4, `UpgradeOnStart`, `TlsMode` and `TlsCaFile`), `[Security]` (the administrator
   password, its second factor and, since 6.3.4, the stored-secrets key) and `[GUILanguages]`, which are read
   from the file and nowhere else. `[LDAP]`, `[SendingLimits]` and `[SendingLimitsOverrides]` also stay in
-  the file for now, read by their own code and not through the store. The server adds a
-  `[SettingsStore]` section of two keys, `Store=database` and a `ReadMe` sentence saying all of this, so
-  that somebody opening the file learns it before editing a value.
+  the file for now, read by their own code and not through the store. Where it may write the file, the
+  server adds a `[SettingsStore]` section of two keys, `Store=database` and a `ReadMe` sentence saying all
+  of this, so that somebody opening the file learns it before editing a value.
 * **Values are stored trimmed**, as the file reads them back, so a value with spaces at either end cannot be
   mistaken for an edit at every start.
 * **The rule is held by a checker.** `build/check-ini-coverage.py` compares the keys the server reads with

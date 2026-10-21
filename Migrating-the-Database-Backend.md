@@ -542,8 +542,9 @@ service, put the original `[Database]` section back in `hMailServer.ini`, start
 the service. The old database is untouched by everything above — the migration
 only ever read from it. Since 6.3.4 that includes its
 stored settings: the rolled-back server runs on the old database's values and rewrites
-the file's `[Settings]` section to match, so a setting changed on the new database since
-the cutover is undone, and may be named in the error log as HM5804 on that start.
+the file's `[Settings]` section to match where the service may write the file, so a
+setting changed on the new database since the cutover is undone, and may be named in the
+error log as HM5804 on that start.
 
 The settings come back with it. The file's `[Settings]` section now holds what
 the new server stored, so at that start each setting changed since the cutover is
