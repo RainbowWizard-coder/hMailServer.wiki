@@ -9,7 +9,8 @@
 How to bring existing **mailboxes** into this server. Moving an **installation** of hMailServer is
 elsewhere: [[Upgrading hMailServer]] for a release-to-release upgrade and the move from the
 original project, [[Migrating the Database Backend]] for a change of database, and
-[[Relocating an Installation]] for a new machine or disk.
+[[Relocating an Installation]] for another folder or drive, and [[Backup and Restore]] for a new
+machine.
 
 Which route
 -----------

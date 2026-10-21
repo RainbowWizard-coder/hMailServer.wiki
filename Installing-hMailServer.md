@@ -557,9 +557,11 @@ the `[Settings]` keys from schema 6042; the file keeps `[Directories]`, `[Databa
 `[Security]` and `[GUILanguages]` - everything the installer writes - and the server writes
 each stored setting into a `[Settings]` section as a copy, adds a two-key `[SettingsStore]`
 note saying so, and keeps `PasswordPepper` there, if one is set, as the one setting the
-database never holds. Under `NT SERVICE\hMailServer` the file is **read-only to the
-service**: it works on with the database's values, says once a start that the copy is not
-refreshed, and refuses with a sentence what would write the file - a change of the
+database never holds, and from 6.3.6 the live update's trust, which is read from the file
+alone. Under `NT SERVICE\hMailServer` the file is **read-only to the
+service**: it works on with the database's values, says in the application log at a
+reinitialise, where application logging is on, that the copy is not refreshed, and
+refuses with a sentence what would write the file - a change of the
 administrator password over COM among them, which is then made with
 `hMailServer.exe /SetAdministratorPassword` from an elevated prompt
 ([ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md)). The file also holds

@@ -255,7 +255,7 @@ have been out of the tree: they are in the git history at `v6.3.3`. Two of them,
 in the trees of the old tags, ran once on 18 October 2026 on the copies of the releases up to 6.2.22-pre6 in the
 project's repository on GitHub, GitLab's mirror since that day, and have been disabled there since
 ([[Assurance Case]]); from batch49 `.github/` holds the pull-request template and a new
-`workflows/scorecard.yml`, OpenSSF Scorecard over that copy, the one workflow of the project's that GitHub Actions runs. Since 25 September 2026 `.gitlab-ci.yml` ports
+`workflows/scorecard.yml`, OpenSSF Scorecard over that copy, and from batch51 `CODEOWNERS`, which names the code owner a pull request there asks for review, and `workflows/codeql.yml`, CodeQL over that copy in the place of GitHub's default setup: the two workflows of the project's that GitHub Actions runs. Since 25 September 2026 `.gitlab-ci.yml` ports
 what they checked to GitLab CI - the checkers listed in [[Contributing]] under *The checkers*, on the
 project's own runners for `master`, a `batch*` branch and a `v*` tag and on GitLab's hosted runners for a
 merge request and any other branch ([[Contributing]], *What GitLab CI runs*), and the Linux build, both regression suites, the packages, the SBOMs and the
