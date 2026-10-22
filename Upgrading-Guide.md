@@ -1,7 +1,7 @@
 Upgrading
 =========
 
-> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. Re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([Upgrading.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Upgrading.md)): the schema steps 6106, 6107 and 6108 and what an upgrade from 6.3.5 needs; the installer's exit codes 10 and 11, and the rule that the earlier version is put back only onto a database as it left it, on Windows and on Linux (`hmailserver --schema-version`); the token the live update hands a 6.3.6 installer in its environment; and the live update's five trust settings, read from the file alone. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([Upgrading.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Upgrading.md)): a server on 6.3.4 or 6.3.5 under `NT SERVICE\hMailServer` is brought to the newest release from the release page, once, and on Windows and on Linux an update from 6.3.5 or earlier, to 6.3.6 or a later release, is made as before, the rules for an update holding for one from 6.3.6 on, as this copy said in those three places from 17 October 2026; the route from one database backend to another is a backup, a new database on the new backend and a restore into it, as [[Migrating the Database Backend]] describes, where v6.3.6's text said there was no first-class tool for it and this copy pointed there; and setup does not update a .NET 10 Desktop Runtime the machine already has, which Microsoft Update services. The pointer to [[Upgrading hMailServer]] after the opening, the section *What one run looks like*, with its flowchart and the exit codes, the bullet *Not `hMailServer.ini`* under *What the upgrade touches*, the section *How a backend's own behaviour changes the failure mode* and its backends table, the note that *An upgrade without a window* is new in 6.3.4, the installer's two refusals and the notes on the two numbers `HM5011` carries and on `HM5010` under *If the upgrade fails*, the paragraph on rolling back across schema 6042 under *Rolling back*, the notes under *Special cases* on where the `[Settings]` values come from on a new machine, on the database password and on an installation from before hMailServer 5, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions. Since 20 October 2026 the backends table says what a failed step leaves on each backend as the document says it, as `master` has it from batch50, 0c0b6bae7, where it had SQL Server Compact commit DDL as it executes. Since 21 October 2026 three of them say what a file the service may not write changes, as [[The Service Account]] has it, where they said it whatever the account: the bullet *Not `hMailServer.ini`* that an edit to the section is not used, its line put back only where the service may write the file, where it said that the edit was undone; the paragraph on rolling back across schema 6042 that the file the newer server left holds a full copy of the stored settings only where the service could write it; and the note on a new machine that the restored values are written into the new file at the first start only where the service may write it. Re-copied on 22 October 2026 from the document as `master` has it from batch52, 72be22b4e, on `master` since 21 October 2026 ([Upgrading.md at 72be22b4e](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/Upgrading.md)), which changes it in one place: *Where you can upgrade from* says that the chain includes the databases of the original hMailServer up to schema 5708 - every 5.6 release's, 5601, and those of its development builds of 5.7 - from which this fork extended the schema by its own steps, and that the original's published 5.7 builds are not on it: in August 2026 the original went on from 5708 by steps of its own, 5709 to 5711, which DBUpdater has no step from, so this fork's installer is not run over an installation of the original's 5.7, whose mail moves to this server over IMAP instead; and it points at ForkAndOriginal.md for what else differs between the two projects, where it said that this fork did not branch the schema and that its version was a superset. The document's links to the repository's other documents point at them as 72be22b4e has them, where they pointed at them as the tag v6.3.7 has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/Upgrading.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Upgrading.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and brought up the same day to the document as the tag v6.3.4 (51e2dbda0), the release, has it: the installer's `HM_ADMIN_PASSWORD`, the named lock that serialises the schema steps on MySQL and MariaDB, and the probe that stops an upgrade from 6.3.3 at step 6041 on too old a MySQL or MariaDB, with the repair of a database an earlier build left half done. Re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([Upgrading.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Upgrading.md)): the schema steps 6106, 6107 and 6108 and what an upgrade from 6.3.5 needs; the installer's exit codes 10 and 11, and the rule that the earlier version is put back only onto a database as it left it, on Windows and on Linux (`hmailserver --schema-version`); the token the live update hands a 6.3.6 installer in its environment; and the live update's five trust settings, read from the file alone. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([Upgrading.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Upgrading.md)): a server on 6.3.4 or 6.3.5 under `NT SERVICE\hMailServer` is brought to the newest release from the release page, once, and on Windows and on Linux an update from 6.3.5 or earlier, to 6.3.6 or a later release, is made as before, the rules for an update holding for one from 6.3.6 on, as this copy said in those three places from 17 October 2026; the route from one database backend to another is a backup, a new database on the new backend and a restore into it, as [[Migrating the Database Backend]] describes, where v6.3.6's text said there was no first-class tool for it and this copy pointed there; and setup does not update a .NET 10 Desktop Runtime the machine already has, which Microsoft Update services. The pointer to [[Upgrading hMailServer]] after the opening, the section *What one run looks like*, with its flowchart and the exit codes, the bullet *Not `hMailServer.ini`* under *What the upgrade touches*, the section *How a backend's own behaviour changes the failure mode* and its backends table, the note that *An upgrade without a window* is new in 6.3.4, the installer's refusals and the notes on the two numbers `HM5011` carries and on `HM5010` under *If the upgrade fails*, the paragraph on rolling back across schema 6042 under *Rolling back*, the notes under *Special cases* on where the `[Settings]` values come from on a new machine, on the database password and on an installation from before hMailServer 5, the notes for contributors and the corrections under *Verified against the code* are this wiki's own additions. Since 20 October 2026 the backends table says what a failed step leaves on each backend as the document says it, as `master` has it from batch50, 0c0b6bae7, where it had SQL Server Compact commit DDL as it executes. Since 21 October 2026 three of them say what a file the service may not write changes, as [[The Service Account]] has it, where they said it whatever the account: the bullet *Not `hMailServer.ini`* that an edit to the section is not used, its line put back only where the service may write the file, where it said that the edit was undone; the paragraph on rolling back across schema 6042 that the file the newer server left holds a full copy of the stored settings only where the service could write it; and the note on a new machine that the restored values are written into the new file at the first start only where the service may write it. Re-copied on 22 October 2026 from the document as `master` has it from batch52, 72be22b4e, on `master` since 21 October 2026 ([Upgrading.md at 72be22b4e](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/Upgrading.md)), which changes it in one place: *Where you can upgrade from* says that the chain includes the databases of the original hMailServer up to schema 5708 - every 5.6 release's, 5601, and those of its development builds of 5.7 - from which this fork extended the schema by its own steps, and that the original's published 5.7 builds are not on it: in August 2026 the original went on from 5708 by steps of its own, 5709 to 5711, which DBUpdater has no step from, so this fork's installer is not run over an installation of the original's 5.7, whose mail moves to this server over IMAP instead; and it points at ForkAndOriginal.md for what else differs between the two projects, where it said that this fork did not branch the schema and that its version was a superset. Re-copied on 23 October 2026 from the document as `master` has it from batch53, 6fb8164c6, on `master` since 22 October 2026 ([Upgrading.md at 6fb8164c6](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/Upgrading.md)), which changes it in one place: *Where you can upgrade from* says what setup up to 6.3.7 did over an installation of the original hMailServer's 5.7 - over one whose settings are in its `Bin` folder it ran DBUpdater only after it had replaced the program files, and this server then refused the database as too old (HM5011); over one that the original's 5.7.0 build 3013 or later made new, which keeps its settings and data in `C:\ProgramData\hMailServer`, it found no settings file, took it for a new installation and set up a new, empty database beside the original's - and that from the release after 6.3.7 the installer refuses an installation of the original's 5.7 before it changes anything, the installers of 6.3.7 and earlier not looking, so that they must not be run over one; how setup decides, from the version of the earlier installation's `hMailServer.exe`, the database's version as the running service answers it, the settings file the installed server reads and the original's upgrade scripts past `5708` in its `DBScripts` folder; what the refusal says and where it is written; and that the decision is `hmailserver/installation/OriginalHMailServer.iss`, whose self-test the Windows package jobs run before they build the installer, where it said that setup ran DBUpdater after it had replaced the program files and that this fork's installer was not to be run over an installation of the original's 5.7. The list under *If the upgrade fails* of what else the installer refuses, this wiki's own, has a third point, that from the release after 6.3.7 it will not run over an installation of the original's 5.7, where it had two. The document's links to the repository's other documents point at them as 6fb8164c6 has them, or at this wiki's copy where there is one.
 
 How to move an existing hMailServer installation to this fork, or from one release
 of it to the next, and what the database upgrade actually does. Written because the
@@ -70,12 +70,76 @@ original went on from `5708` by steps of its own: `5709` (special-use folders),
 builds of 5.7.0 of August 2026, 2788 and 2843, require `5709`, and 5.7.0 build
 3013, 5.7.1 and 5.7.2 require `5711`. DBUpdater has no step from any of the
 three, and stops before it changes anything: "Upgrade path not found. No upgrade
-script is registered for database version 5711". But setup runs it after it has
-replaced the program files, and this server then refuses the database as too old.
-So do not run this fork's installer over an installation of the original's 5.7.
+script is registered for database version 5711". Over an installation whose
+settings are in its `Bin` folder - the builds 2788 and 2843, which have no other
+layout, or a later 5.7 installed over one of them or over a release up to 5.6,
+whose layout its installer keeps - setup ran it only after it had replaced the
+program files, and this server then refused the database as too old (HM5011).
+Over one that the original's 5.7.0 build 3013 or later made new, which keeps its
+settings and data in `C:\ProgramData\hMailServer` - read first by the original's
+server, and not at all by this fork's setup up to 6.3.7 - setup found no
+settings file, took it for a new installation, and set up a new, empty database
+beside the original's.
+
+**So the installer refuses an installation of the original's 5.7, before it
+changes anything** - from the release after 6.3.7; the installers of 6.3.7 and
+earlier do not look, and must not be run over one. Setup's first step, before a
+page is shown, reads the version of the earlier installation's `hMailServer.exe`.
+Before 6 - that is, not this fork's - it asks the running hMailServer service for
+the database's version: a version past `5708` and before `6001`, this fork's first
+after it, is refused, and `5708` or older - a release of the original up to 5.6,
+or one of its 5.7 development builds - is upgraded as any other. Where the service
+is not running, or does not answer, the settings file the installed server reads
+is read first: for the original's 5.7.0 build 3013 and later,
+`C:\ProgramData\hMailServer\hMailServer.ini` when it exists - they keep a new
+installation's there and read it before the one in `Bin`, and this fork never
+writes it - and otherwise, and for the original's earlier builds (2788, 2843, its
+releases up to 5.6 and its 5.7 development builds), which read the one in `Bin`
+alone, the `hMailServer.ini` in the installation's `Bin` folder. The original's
+CI builds 5.7.0.2948, 2951 and 2957, of the branch that brought that layout, and
+5.7.0.2958 to 3012 read the ProgramData file first as well, but setup takes them
+as its earlier builds. So a file in ProgramData that the original's uninstaller
+left behind does not decide for a
+build that never reads it. A `[Database]`
+`PasswordEncryption` of `6`, the database's password kept with DPAPI, is this
+fork's alone. This fork writes it, from 6.2.0 on and unless
+`ProtectStoredSecretsWithDPAPI` is off, whenever its database setup makes a
+database or connects to one, the built-in one among them; the original writes `1`.
+Such a database is this fork's own, at `6001` or later, as the original's 5.7
+installer leaves it when it is run over an installation of this fork. The
+original's service cannot decrypt that password, so it does not answer the
+version (with an empty password, which this fork keeps as `6` too, it connects and
+answers `6001` or later, which is not refused either), and setup does not refuse
+it: it puts this fork's programs back, and this fork's server upgrades its own
+database. Otherwise the original's own upgrade scripts past `5708` in the
+installation's `DBScripts` folder (`Upgrade5708to5709*.sql`) decide, and the
+refusal then says that an installation whose database is at `5708` or older, or is
+this fork's own at `6001` or later, is upgraded once its service runs and setup is
+run again. This fork's own reaches that refusal only where the settings file the
+installed server reads keeps the password as the original can read it -
+`PasswordEncryption` `1` (or `0`), as this fork's own keeps it for an
+installation upgraded from the original, one set up before 6.2.0, or one with
+`ProtectStoredSecretsWithDPAPI` off - and the original's service, started, then
+connects, does not start its servers on a database too new for it, and still
+answers the version, which is not refused. The version is
+not held to 5.7, because a build of the original's 5.7 made from its source
+without its build script reports itself as 1.0.0: every 5.7 tag of the original
+commits that placeholder. The refusal says what it found and that nothing has been
+changed; a silent setup ends with exit code 1, its log (`/LOG`) has the refusal on
+a line that begins "Refused:", and with or without a log setup writes it to
+`hMailServer-setup-refused.txt` in the temporary folder (`%TEMP%`) of the account
+it runs as, which a later setup that is not refused deletes. The Chocolatey
+package passes `/LOG` and shows that file's words when the install fails, and
+winget writes the log where `winget install --log <file>` says
+(PackageManagers.md). Installations of this fork, whose programs are 6 and later,
+are not looked at past their `hMailServer.exe`'s version. The decision is
+`hmailserver/installation/OriginalHMailServer.iss`, and the Windows package jobs
+run its self-test before they build the installer
+([PackagesWindows.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/PackagesWindows.md)).
+
 A server of the original's 5.7 moves its mail to this one over IMAP instead
-([Migration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/Migration.md), "From the original hMailServer").
-[ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/ForkAndOriginal.md) says what else differs between the two
+([Migration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/Migration.md), "From the original hMailServer").
+[ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/ForkAndOriginal.md) says what else differs between the two
 projects.
 
 **How far back the chain reaches depends on your backend, and this is the one
@@ -386,7 +450,7 @@ ends maintenance mode**: SIGHUP, the Control Panel's Reinitialize, `POST
 and restart the servers in place, and the restarted servers accept again; the
 server records the `left` event itself (actor `server`), so the trail pairs your
 `entered` with what ended it. **Apply now**, on the Control Panel's pending bar
-and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/SettingsApply.md)), is a
+and the Deck's Settings view ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/SettingsApply.md)), is a
 reinitialise too: while the server is draining its question says the drain ends,
 and `POST /api/v1/server/reinitialize` answers `drained: true` when it did.
 
@@ -448,7 +512,7 @@ or PostgreSQL that fails moves nothing, since DBUpdater runs the whole chain in 
 transaction there, which takes the schema's changes back with the rest on all three -
 except a chain from a database older than 6072 that crosses 6107 on SQL Server Compact,
 where DBUpdater commits the steps before 6107 so that 6107's greylisting keying runs
-outside the transaction, whose temporary file Compact limits in size ([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/Greylisting.md#the-triplet-key-281),
+outside the transaction, whose temporary file Compact limits in size ([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/Greylisting.md#the-triplet-key-281),
 "The triplet key"), so that a failure from 6107 on leaves the database at 6106 and setup ends
 with 11; on MySQL and
 MariaDB each step's DDL commits as it goes, so a chain of steps can stop part-way, and
@@ -549,7 +613,7 @@ update from 6.3.6 on.
 `sudo /usr/lib/hmailserver/hmailserver-update check` says whether the database's
 version can be read on a machine.
 
-Two other things the installer refuses to do, both of which produce a failed
+Three other things the installer refuses to do, all of which produce a failed
 install rather than a broken one:
 
 * **It will not proceed if the service did not stop.** The wait is bounded by
@@ -564,6 +628,11 @@ install rather than a broken one:
   probe is re-run rather than the exit code being interpreted - the only question
   that matters is whether the runtime is present now. A failure here is reported and
   named, and it matters because the database tools are themselves .NET applications.
+* **From the release after 6.3.7, it will not run over an installation of the
+  original hMailServer's 5.7.** It refuses one before it changes anything, with exit
+  code 1 and the reason in its log and in `%TEMP%\hMailServer-setup-refused.txt`
+  (*Where you can upgrade from*, above). The installers of 6.3.7 and earlier do not
+  look, and must not be run over one.
 
 If it does fail, the service may be installed but the schema only partly upgraded.
 The server does not paper over that: on startup it compares the database's version
@@ -646,7 +715,7 @@ something goes wrong you know which of the two changes caused it.
 
 Two values that are not in the database go with it by hand, before the new machine's
 service first starts on the restored database: `PasswordPepper`, whose value is copied
-into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/Backup.md)), and - from schema
+into the new machine's `hMailServer.ini` ([Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/Backup.md)), and - from schema
 6103, where the installation has one - the **stored-secrets key** every account's second
 factor and the `[Settings]` secrets are sealed under. Export it on the old machine
 (`hMailServer.exe --export-stored-secrets-key FILE`, elevated, or `sudo hmailserver
@@ -687,7 +756,7 @@ still needs the pepper.
 > to work. The same is true
 > of every other secret the server stores in that envelope.
 
-**Upgrading silently** — see the [unattended install](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/README.md#unattended-install)
+**Upgrading silently** — see the [unattended install](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/README.md#unattended-install)
 notes. Until 6.2.23 a silent upgrade of an installation with an administrator password
 set hung: `DBSetupQuick.exe` forwarded only `/SilentIfOk` and `/silent` to
 `DBUpdater.exe`, not the password, and DBUpdater then opened a modal password dialog
@@ -738,7 +807,7 @@ Windows](https://learn.microsoft.com/dotnet/core/install/windows), "Microsoft
 Update"). So keep it current there, or install Microsoft's newer release
 yourself: `dotnet --list-runtimes` lists the releases a machine has, and the one
 the installer carries is the release
-[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/third-party-binaries.json) pins.
+[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/third-party-binaries.json) pins.
 
 If you are changing an upgrade script
 -------------------------------------
@@ -854,7 +923,7 @@ says why each of the three. What it means for the upgrade:
 written before schema 6072 its key - in the server, since no database can compute it -
 deletes the ones in which an address had been cut to the old columns' 200 characters and
 the second row of any triplet, and then makes the key `NOT NULL` and unique
-([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/Greylisting.md#the-triplet-key-281) says why each). A sender whose row
+([Greylisting.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/Greylisting.md#the-triplet-key-281) says why each). A sender whose row
 was deleted is greylisted once more; the output of `--upgrade-database`, or with
 DBUpdater and `UpgradeOnStart` the application log when application logging is on, says how
 many rows were keyed and deleted. What it means for the upgrade:
