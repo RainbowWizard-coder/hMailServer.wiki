@@ -334,14 +334,14 @@ converting an existing fetch account.
 ## 6a. Migration.md (6.2.27)
 
 ### What it covers
-- Bringing existing mailboxes into this server: from another IMAP server, from mbox files, from a Maildir, from Outlook, and from the upstream hMailServer in place; what each route keeps and what it does not; why PST is not parsed (source: Migration.md:1-8, 129). Points to Upgrading.md for release-to-release moves and MigratingDatabaseBackend.md for a change of database (:9-12)
+- Bringing existing mailboxes into this server: from another IMAP server, from mbox files, from a Maildir, from Outlook, and from the original hMailServer, in place up to 5.6 (its 5.7 releases by a migration of kind `imap`, as the document says since 21 October 2026); what each route keeps and what it does not; why PST is not parsed (source: Migration.md:1-8, 129). Points to Upgrading.md for release-to-release moves and MigratingDatabaseBackend.md for a change of database (:9-12)
 
 ### Routes (verified)
 - Another IMAP server: an external account with **Mirror every folder** on — `FetchAccount.ServerType` 1 (IMAP) plus `FetchAccount.MirrorFolders` (schema 6031, `hm_fetchaccounts.famirrorfolders`); `LIST "" "*"`, then per selectable mailbox `SELECT`, `UID SEARCH ALL`, `UID FETCH (FLAGS INTERNALDATE BODY.PEEK[])` for every UID not on record; keeps folders and hierarchy (delimiter mapped), every message byte for byte, `\Seen \Flagged \Answered \Draft \Deleted`, the internal date; does not keep subscriptions, custom keywords, ACLs; nothing is delivered, so no rule, anti-spam or anti-virus touches a copy and `OnExternalAccountDownload` does not fire; *days to keep messages* -1 makes it a move (0 before 6.3.6); use a new external account for the mirror (source: Migration.md:26-87; hMailServer.idl:1854,1889; DBScripts/Upgrade6030to6031MSSQL.sql; v6.2.27 body)
 - mbox: the Import Tool, one IMAP folder per file, via `Utilities.ImportMessageFromFileToIMAPFolder` (IDL id 13); no flags (source: Migration.md:18-20, 88-100; hMailServer.idl:1209)
 - Maildir: the Import Tool's **Select Maildir** button reads `cur`/`new`/`tmp` and every Maildir++ folder beside it, flags from `:2,` / `;2,` / `!2,` file names, line endings made CRLF (source: Migration.md:101-127; Tools/ImportTool/formChooser.Designer.cs:65; v6.2.27 body)
 - Outlook: through IMAP (add this server as an IMAP account, drag folders) — PST is deliberately not parsed (source: Migration.md:129-139)
-- Upstream hMailServer: in place, per Upgrading.md; accounts in bulk: the Import Tool's account import from a comma-separated text file (address, password, optional quota) (source: Migration.md:141-157)
+- The original hMailServer up to 5.6: in place, per Upgrading.md; its 5.7 releases: not in place, a migration of kind `imap` from it with the domains and accounts made here first (Migration.md's "From the original hMailServer", since 21 October 2026; the table above); accounts in bulk: the Import Tool's account import from a comma-separated text file (address, password, optional quota) (source: Migration.md:141-157)
 
 ### Stale or wrong in the doc
 - None found; the doc is newer than every other runbook.

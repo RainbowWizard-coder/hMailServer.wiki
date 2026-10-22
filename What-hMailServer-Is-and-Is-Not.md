@@ -147,7 +147,7 @@ flowchart TD
 ### About this fork
 
 This is Progressive Robot's fork of hMailServer, not the original hMailServer by Martin
-Knafve. The original project went quiet for years; Progressive Robot Ltd forked it in
+Knafve. Progressive Robot Ltd forked it in
 2026 and released 6.0.0 on 12 June 2026, and the original project has since resumed
 development separately: it released 5.7.0 on 28 September 2026, and 5.7.1 and a 5.7.2
 pre-release on 29 September. This fork is not made by Martin Knafve or by the original
