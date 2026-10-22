@@ -150,6 +150,19 @@ The first must say `Good "file" signature for christopher.j.holloway@outlook.com
 not cosmetic: a Linux server's update checker builds the name its own package manager and
 architecture would install and looks for exactly that on the release page.
 
+**From a build service.** Three carry 6.3.7, each built from the release's source tarball
+and the Debian and RPM packaging inside it, as
+[Channels.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Channels.md) gives them, read on
+21 October 2026: OBS's home project `home:progressiverobot` publishes it for openSUSE Leap
+16.0 (x86_64 and aarch64) and Tumbleweed (x86_64), in repositories OBS signs (`sudo zypper
+addrepo https://download.opensuse.org/repositories/home:/progressiverobot/16.0/home:progressiverobot.repo`,
+`openSUSE_Tumbleweed` in place of `16.0` for Tumbleweed, then `sudo zypper install
+hmailserver`); Copr's `progressiverobot/hmailserver` built it for Fedora 44 and 43 and EPEL
+10, each on x86_64 and aarch64 (`sudo dnf copr enable progressiverobot/hmailserver && sudo
+dnf install hmailserver`); and the PPA `ppa:hmailserver/hmailserver` publishes it for Ubuntu
+24.04 and 26.04, amd64 and arm64 (`sudo add-apt-repository ppa:hmailserver/hmailserver &&
+sudo apt install hmailserver`). The AUR and the Snap Store have nothing yet.
+
 One more thing exists and is **not** a release asset: a `PKGBUILD` for Arch in the
 tree (`hmailserver/source/Server/platform/packaging/PKGBUILD`), which builds from the
 tag on your own machine, which is what Arch asks for. Its `source` line clones the tag
@@ -689,9 +702,11 @@ In a container
 > each release's pipeline pushes and signs its image since 6.3.6 - 6.3.7's is
 > `registry.gitlab.com/hmailserver/hmailserver:6.3.7`, also tagged `6.3` and `latest`
 > ([[Running in a Container]]). On 18 October 2026 the image was copied to
-> `ghcr.io/rainbowwizard-coder/hmailserver`, for the project's repository on GitHub, GitLab's mirror;
-> that copy is private on 18 October 2026, and the owner is making it public; until then it cannot be
-> pulled without his GitHub account, and nothing here is to be pulled from it.
+> `ghcr.io/rainbowwizard-coder/hmailserver`, for the project's repository on GitHub, GitLab's mirror,
+> which the owner made public on 20 October 2026, and on 21 October 2026 to Docker Hub, as
+> `docker.io/progressiverobot/hmailserver`, by its digest; each pulls without signing in, and
+> `cosign verify` of it passes with the identity and issuer
+> [ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md) gives. Nothing here pulls from either copy.
 
 The same package as a container image, with the database, the REST listener and the
 administrator password written from the environment on start - and, since 6.3.4,

@@ -8,9 +8,13 @@ Running in a Container
 > on 18 September 2026, and it has answered 404 since. On 18 October 2026 the image was
 > copied to `ghcr.io/rainbowwizard-coder/hmailserver`, for the project's repository on GitHub,
 > GitLab's mirror, with its cosign signatures and attestations: the tags `6.3.7`, `6.3`,
-> `latest` and `6.3.6`, each with the digest GitLab's registry gives it. That copy is private
-> on 18 October 2026, and the owner is making it public; until then it cannot be pulled
-> without his GitHub account, and nothing here is to be pulled from it. The Compose file and the chart in the tree now name
+> `latest` and `6.3.6`, each with the digest GitLab's registry gives it. The owner made that
+> copy public on 20 October 2026, so it can be pulled without signing in. On 21 October 2026
+> the image was copied by hand to Docker Hub, as `docker.io/progressiverobot/hmailserver`
+> (`docker pull progressiverobot/hmailserver:<version>`), by its digest: the tags `6.3.7`, `6.3`
+> and `latest`, with both platforms' images and their signatures and SBOM attestations; the
+> `registry-mirror` job is what copies a release there. Nothing here pulls from either copy
+> ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md)). The Compose file and the chart in the tree now name
 > `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container
 > registry, to which a release's own pipeline pushes its image once the release is published,
 > since 6.3.6: 6.3.7's is `registry.gitlab.com/hmailserver/hmailserver:6.3.7`, also tagged `6.3`

@@ -101,7 +101,8 @@ its own. What a route *does not* keep is the part worth reading before starting.
 | From mbox files | The Import Tool, one IMAP folder per file, via `Utilities.ImportMessageFromFileToIMAPFolder` | The messages | Flags |
 | From a Maildir | The Import Tool's **Select Maildir** button — reads `cur`/`new`/`tmp` and every Maildir++ folder beside it | Flags from the `:2,` / `;2,` / `!2,` file-name suffixes; line endings made CRLF | — |
 | From Outlook | Through IMAP: add this server as an IMAP account and drag folders across | Whatever the client copies | PST is deliberately not parsed |
-| From upstream hMailServer | In place, per `Upgrading.md`; accounts in bulk through the Import Tool's comma-separated account import | Everything, including the data directory | — |
+| From the original hMailServer up to 5.6 | In place, per `Upgrading.md`; accounts in bulk through the Import Tool's comma-separated account import | Everything, including the data directory | — |
+| From the original hMailServer 5.7 | Not in place: setup cannot upgrade a 5.7 database. A migration of kind `imap` from it, with the domains and accounts made here first (`Migration.md`, "From the original hMailServer") | What a migration from another IMAP server keeps | The settings, rules and the rest of its configuration |
 
 Two things about the mirror route that surprise people, both deliberate:
 **nothing is delivered**, so no rule, anti-spam or anti-virus check touches a copy and

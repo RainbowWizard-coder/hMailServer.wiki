@@ -146,9 +146,13 @@ flowchart TD
 
 ### About this fork
 
-The original hMailServer project went quiet for years; Progressive Robot Ltd forked it in
+This is Progressive Robot's fork of hMailServer, not the original hMailServer by Martin
+Knafve. The original project went quiet for years; Progressive Robot Ltd forked it in
 2026 and released 6.0.0 on 12 June 2026, and the original project has since resumed
-development separately. This fork brings it up to current standards:
+development separately: it released 5.7.0 on 28 September 2026, and 5.7.1 and a 5.7.2
+pre-release on 29 September. This fork is not made by Martin Knafve or by the original
+project, and it is not a successor to it. [ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ForkAndOriginal.md) says what each has published and what
+differs between them. This fork brings it up to current standards:
 
 - Built with **Visual Studio 2026**, **OpenSSL 4.0**, **Boost 1.92**, 64-bit only - and, since 6.3.0, with clang or GCC on **Linux** for x86-64 and AArch64
 - **TLS 1.2/1.3**, modern password hashing (**PBKDF2-HMAC-SHA256**, optional **Argon2id** or **scrypt**)
@@ -158,8 +162,10 @@ development separately. This fork brings it up to current standards:
 - A **REST API**, a browser administration page (the **Control Deck**, [[The Control Deck]]) and **Prometheus metrics** for monitoring
 - **3,811 automated regression tests** in 6.3.4 (2,302 in 6.3.3), the whole suite run against the binary before every release
 
-Almost everything new is **additive and off by default**, so an existing hMailServer
-installation upgrades without behaving differently until you turn something on. The
+Almost everything new is **additive and off by default**, so an installation it upgrades -
+one of this fork's, or of the original hMailServer up to 5.6; the original's 5.7 releases
+are not on its upgrade chain ([[Upgrading Guide]]) - behaves no differently until you turn
+something on. The
 exceptions, on from the first start because they are what a mail server should do in 2026,
 are outbound transport security — honouring recipients' MTA-STS policies and DANE records
 with DNSSEC validation (`MtaStsEnabled`, `DaneEnforcementEnabled`,
@@ -169,8 +175,8 @@ switched off; see the [[Settings Reference]].
 
 ### What "additive and off by default" means in practice
 
-The fork's design rule is that an existing hMailServer installation upgrades without
-behaving differently until you turn something on. That is a claim worth being able to
+The fork's design rule is that an installation it upgrades behaves no differently until
+you turn something on. That is a claim worth being able to
 check, so here is the exact shape of it:
 
 | Category | Examples | State on a fresh install |

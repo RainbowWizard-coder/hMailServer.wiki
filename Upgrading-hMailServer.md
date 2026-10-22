@@ -89,6 +89,7 @@ flowchart LR
 schema 5708 by steps of its own - 5709, 5710 and 5711 - which this fork's chain does not have. DBUpdater stops before it
 changes anything, but setup has replaced the program files by then and the server refuses the database as too old, so
 do not run this fork's installer over one: set this server up beside it and move the mail over IMAP ([[Migration]]).
+[ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ForkAndOriginal.md) says what else differs between the two projects.
 
 DBUpdater walks every intermediate step for you, one at a time, in one
 transaction. It builds the whole path first and checks that **every** script file

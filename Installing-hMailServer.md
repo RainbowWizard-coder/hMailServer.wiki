@@ -163,20 +163,28 @@ certificate - so that a server kept updating after the move.
 > included - are covered by its SHA-256 sums file, signed with the release tags' SSH key
 > (above).
 
-**`winget` and `choco` — the manifests are in 6.3.4's tree, and not usable yet.**
-The repository builds a winget manifest set (`ProgressiveRobot.hMailServer`) and a
-Chocolatey package (`hmailserver`) on every release, rendered from templates by
-`build/make-package-manifests.ps1` and hashed from **the asset the release actually
-published** — downloaded, its Authenticode signature required, and the SHA-256 taken from
-those bytes, because signing changes the bytes and a hash copied by hand between two
-windows is eventually wrong. Neither identifier is in the public repositories yet:
-`winget install hMailServer` and `choco install hmailserver` will not work until a person
-at Microsoft and a person at Chocolatey have reviewed a first submission, which is by hand.
-Until then, download the installer. The manifests name the installer by its file in the
-project's package registry on GitLab (`build/make-package-manifests.ps1`), and the
-workflow that rendered and submitted them was a GitHub Actions workflow, which has not run
-since GitHub became unavailable to the project on 18 September 2026 and was not ported to
-GitLab, so they are rendered and submitted by hand. The full account is in
+**`winget` and `choco` — not usable yet.** The repository renders a winget manifest set
+(`ProgressiveRobot.hMailServer`) and a Chocolatey package (`hmailserver-progressiverobot`)
+for a release, from templates, by `build/make-package-manifests.ps1`, hashed from **the
+asset the release actually published** — downloaded, its Authenticode signature required,
+and the SHA-256 taken from those bytes, because signing changes the bytes and a hash copied
+by hand between two windows is eventually wrong. Each package says in its title or name and
+in its description that it is Progressive Robot's fork of hMailServer, and never takes an
+identifier that is the original's. **Chocolatey:** the `chocolatey-publish` job pushed
+`hmailserver-progressiverobot` 6.3.7 on 20 October 2026, and it waits for moderation (the
+community repository's feed listed it as `Submitted` on 21 October 2026); it installs with
+`choco install hmailserver-progressiverobot` once Chocolatey's automatic checks and a human
+moderator have passed it. The id `hmailserver` is the original's, an unlisted package of its
+5.6.8: `choco install hmailserver` finds nothing, and does not install this project.
+**winget:** not submitted. Its community repository takes pull requests on GitHub alone, and
+the project's submissions there are paused, so `winget install ProgressiveRobot.hMailServer`
+does not work yet; and a community packager's pull request adds the original as
+`hMailServer.hMailServer`, so once it is merged `winget install hMailServer` installs the
+original hMailServer, not this project. Until then, download the installer. The manifests
+name the installer by its file in the project's package registry on GitLab
+(`build/make-package-manifests.ps1`), and the winget manifests are rendered and submitted by
+hand. Both installers register under the same uninstall entry, `hMailServer_is1`, so a
+Windows machine holds one of the two ([ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ForkAndOriginal.md)). The full account is in
 [PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
 note that an unattended install through either **deliberately leaves the administrator
 password unset**, and you must set one before the server is reachable from anywhere but the
