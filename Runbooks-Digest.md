@@ -90,7 +90,7 @@ At master `540347500` (24 September 2026) `hmailserver/docs/` held 85 Markdown d
 | Scripting, monitoring and performance (6.3.4) | [EventScripts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/EventScripts.md), [Snmp.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Snmp.md), [Performance.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Performance.md), [PublishedNumbers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PublishedNumbers.md) | [[Event Scripts]] and [[The SNMP Agent]] are copies; [[The COM API and Scripting]] 23.6, [[Ports Reference]] 4.6, [[Monitoring and Health]] |
 | The project's own CI and test lab (6.3.4) | [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), [TestLab.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/TestLab.md) | [[Contributing]], [[Regression Test Environment]] |
 
-### The five migration routes, and what each keeps
+### The migration routes, and what each keeps
 
 From `Migration.md`, which is the newest runbook and the one with no wiki page of
 its own. What a route *does not* keep is the part worth reading before starting.
