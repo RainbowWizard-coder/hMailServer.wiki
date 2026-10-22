@@ -227,7 +227,7 @@ before any of them: it names the log to open first, which is the step people ski
 | Send everything through a smart host | [[Routes and Relays]] |
 | Work out why a message is stuck in the queue | [[Diagnosing Stalled Mail]] |
 | Move a configured installation to another directory or drive | [[Relocating an Installation]] |
-| Run hMailServer on Linux, on x86-64 (and on AArch64 with 6.3.3's packages) | [[Installing on Linux]] |
+| Run hMailServer on Linux, on x86-64 or AArch64 | [[Installing on Linux]] |
 | Run it as a container | [[Running in a Container]] |
 | Look up an hMailServer.INI key and its default | [[Settings Reference]] |
 | Find the Control Panel page behind a setting | [[Control Panel Reference]] |
@@ -262,7 +262,7 @@ The other 71 pages of this wiki, grouped exactly as the sidebar groups them.
 | [[Before You Install]] | The pre-flight list: hardware, a fixed address and its reverse DNS, the host name, the database choice and the certificate plan — decided before the installer runs, because two of them are awkward to change afterwards |
 | [[Installing hMailServer]] | The installer wizard screen by screen, the silent install, the administrator password, and what the first start creates |
 | [[The Control Panel]] | hMailCP: connecting to the service, the navigation tree of 55 pages in eight groups (65 in 6.3.4), the Ctrl+K search over every page and setting, the Welcome and Dashboard pages, and the first-run tour of the tree |
-| [[Installing on Linux]] | The `.deb` and the `.rpm` for x86-64, and up to 6.3.3 for AArch64 and as an AppImage, building from source, and exactly what is packaged and proven on Linux |
+| [[Installing on Linux]] | The `.deb` and the `.rpm` for x86-64 and AArch64, each supported distribution release's own package and both AppImages (6.3.4 and 6.3.5 carried the x86-64 `.deb` and `.rpm` only), the build services that carry 6.3.7, building from source, and exactly what is packaged and proven on Linux |
 | [[Running in a Container]] | The Linux server as a container image: what is in it and what is not, the environment variables that configure it, Compose and the Helm chart, volumes, upgrades and backups |
 | [[Profiles and Environment]] | New in 6.3.4: when a saved setting takes effect, the settings a domain or an account may hold a value of its own, every setting's name in the environment, and the four setting profiles |
 | [[The Control Deck]] | The administration page in the browser at `/` on the REST listener: signing in, its fifteen views in 6.3.3 and forty in 6.3.4, and how near it comes to the Control Panel |

@@ -74,7 +74,7 @@ flowchart LR
 
 | You provide | hMailServer provides |
 |---|---|
-| A machine reachable from the internet: 64-bit Windows 10 1607 / Server 2016 or later, or - since 6.3.0 - Linux on x86-64 or AArch64 ([[Installing on Linux]]; 6.3.4's packages are x86-64 only, and the AArch64 packages are 6.3.3's), or a container ([[Running in a Container]]) | The SMTP, IMAP and POP3 servers, and the whole delivery pipeline |
+| A machine reachable from the internet: 64-bit Windows 10 1607 / Server 2016 or later, or - since 6.3.0 - Linux on x86-64 or AArch64 ([[Installing on Linux]]; 6.3.4 and 6.3.5 carried x86-64 packages only, and 6.3.6 and 6.3.7 carry the AArch64 ones again), or a container ([[Running in a Container]]) | The SMTP, IMAP and POP3 servers, and the whole delivery pipeline |
 | A host name with an A record, and an MX record pointing at it | The MTA-STS policy derived from that MX, and a live check of every record on Monitoring → DNS records |
 | A **PTR** record — and only your ISP can set this one | Nothing can substitute for it. Google and Microsoft refuse or spam-folder outbound mail without one |
 | SPF, DKIM and DMARC records in your zone | The DKIM key generation with a copyable record, the signing, and the inbound evaluation of everyone else's |
