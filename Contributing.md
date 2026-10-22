@@ -1046,7 +1046,7 @@ the COM interface or the release path, open an issue to discuss it before writin
 * **Licence.** hMailServer is licensed under the [GNU Affero General Public License](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/LICENSE), version 3 or
   later (`SPDX-License-Identifier: AGPL-3.0-or-later` in every header). By contributing you agree that your
   contribution is licensed the same way. There is no CLA. Third-party components' licences are in
-  [hmailserver/docs/Licenses](https://gitlab.com/hmailserver/hmailserver/-/tree/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/Licenses), and the provenance of every third-party binary the
+  [hmailserver/docs/Licenses](https://gitlab.com/hmailserver/hmailserver/-/tree/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/Licenses), and the provenance of every third-party binary the
   build uses is in [[Third-Party Binaries]].
 
 ## Architecture
