@@ -86,9 +86,13 @@ flowchart LR
 ```
 
 **Not the original's 5.7 builds of August and September 2026** (5.7.0, 5.7.1 and 5.7.2). The original went on from
-schema 5708 by steps of its own - 5709, 5710 and 5711 - which this fork's chain does not have. DBUpdater stops before it
-changes anything, but setup has replaced the program files by then and the server refuses the database as too old, so
-do not run this fork's installer over one: install this server on another machine, make the domains and accounts there
+schema 5708 by steps of its own - 5709, 5710 and 5711 - which this fork's chain does not have. From the release after
+6.3.7 the installer refuses such an installation before it changes anything ([[Upgrading Guide]], *Where you can upgrade
+from*); the installers of 6.3.7 and earlier do not look, and must not be run over one. Over an installation whose
+settings are in its `Bin` folder their DBUpdater stops before it changes anything, but setup has replaced the program
+files by then and the server refuses the database as too old; over one that the original's 5.7.0 build 3013 or later
+made new, with its settings and data in `C:\ProgramData\hMailServer`, setup takes it for a new installation and sets
+up a new, empty database beside the original's. Install this server on another machine instead, make the domains and accounts there
 first, and move each mailbox's mail with a migration of kind `imap` from the original server ([[Migration]]) - a Windows
 machine holds one of the two, since both installers register as `hMailServer_is1`.
 [ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ForkAndOriginal.md) says what else differs between the two projects.
@@ -115,7 +119,7 @@ and refused rather than discovered halfway.
 | **5.6** | read `hm_dbversion` | Run the current installer | Schema upgraded automatically. Read 18.5 - the GUI has changed |
 | **5.3 - 5.5** | read `hm_dbversion` | Run the current installer | As above. Very old installs: back up first and test the restore |
 | **The original's 5.7 development builds** | up to 5708 | Run the current installer | Upgraded as 5.6 is: this fork extended the original's schema from 5708 by steps of its own |
-| **The original's 5.7 builds of August and September 2026** (5.7.0, 5.7.1, 5.7.2) | 5709 - 5711 | **Not the installer:** install this server on another machine, make the domains and accounts there first, and move each mailbox's mail with a migration of kind `imap` from the original server ([[Migration]]) - a Windows machine holds one of the two, since both installers register as `hMailServer_is1` | The original went on from 5708 by steps of its own, which this fork's chain does not have. DBUpdater stops before it changes anything, but setup has replaced the program files by then and the server refuses the database as too old |
+| **The original's 5.7 builds of August and September 2026** (5.7.0, 5.7.1, 5.7.2) | 5709 - 5711 | **Not the installer:** install this server on another machine, make the domains and accounts there first, and move each mailbox's mail with a migration of kind `imap` from the original server ([[Migration]]) - a Windows machine holds one of the two, since both installers register as `hMailServer_is1` | The original went on from 5708 by steps of its own, which this fork's chain does not have. From the release after 6.3.7 the installer refuses such an installation before it changes anything. The installers of 6.3.7 and earlier do not look, and must not be run over one: they replace the program files, and the server then refuses the database as too old or, over an installation that the original's 5.7.0 build 3013 or later made new, a new, empty database is set up beside the original's |
 
 > **How far back the chain reaches depends on your backend.** The steps are
 > registered once for all four, but the SQL files are per-dialect and they do not

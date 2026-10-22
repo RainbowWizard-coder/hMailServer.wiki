@@ -171,10 +171,12 @@ and the SHA-256 taken from those bytes, because signing changes the bytes and a 
 by hand between two windows is eventually wrong. Each package says in its title or name and
 in its description that it is Progressive Robot's fork of hMailServer, and never takes an
 identifier that is the original's. **Chocolatey:** the `chocolatey-publish` job pushed
-`hmailserver-progressiverobot` 6.3.7 on 20 October 2026, and it waits for moderation (the
-community repository's feed listed it as `Submitted` on 21 October 2026); it installs with
-`choco install hmailserver-progressiverobot` once Chocolatey's automatic checks and a human
-moderator have passed it. The id `hmailserver` is the original's, an unlisted package of its
+`hmailserver-progressiverobot` 6.3.7 on 20 October 2026; on 21 October 2026 a moderator
+returned it, asking that its authors also credit the original hMailServer's author, Martin
+Knafve, and on 22 October 2026 the job sent 6.3.7 again in its place, saying that it is the
+fork but not yet crediting him. The community repository's feed lists it as `Submitted`, not
+approved; it installs with `choco install hmailserver-progressiverobot` once a moderator has
+passed it. The id `hmailserver` is the original's, an unlisted package of its
 5.6.8: `choco install hmailserver` finds nothing, and does not install this project.
 **winget:** not submitted. Its community repository takes pull requests on GitHub alone, and
 the project's submissions there are paused, so `winget install ProgressiveRobot.hMailServer`
@@ -184,7 +186,9 @@ original hMailServer, not this project. Until then, download the installer. The 
 name the installer by its file in the project's package registry on GitLab
 (`build/make-package-manifests.ps1`), and the winget manifests are rendered and submitted by
 hand. Both installers register under the same uninstall entry, `hMailServer_is1`, so a
-Windows machine holds one of the two ([ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ForkAndOriginal.md)). The full account is in
+Windows machine holds one of the two ([ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ForkAndOriginal.md)). From the release after
+6.3.7 the installer refuses an installation of the original's 5.7 before it changes anything
+(*What it checks before it shows you anything*, below); the installers of 6.3.7 and earlier do not look, and must not be run over one. The full account is in
 [PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
 note that an unattended install through either **deliberately leaves the administrator
 password unset**, and you must set one before the server is reachable from anywhere but the
@@ -208,6 +212,7 @@ puzzled five minutes:
 | A window titled **hMailServer Database Setup**, **hMailServer Database Upgrader** or **DBSetup** is open | the same message | **Setup stops** |
 | Ports 25, 110 or 143 already in use while the hMailServer service is *not* running | *"…one or several of the TCP/IP ports 25, 110 and 143 are already in use. This indicates that there already is an email server running on this computer."* | **Warning only** — setup continues, and you will have two servers fighting over port 25 |
 | Windows older than build 14393, or 32-bit | *"hMailServer requires Windows 10 version 1607 (build 14393) / Windows Server 2016 or later, 64-bit."* | **Setup stops** |
+| *From the release after 6.3.7:* an installation of the original hMailServer's 5.7 - the earlier installation's `hMailServer.exe` before 6, and a database past schema 5708 and before 6001, as the running service answers it or, with that unread, as the installed server's settings file and the original's upgrade scripts in `DBScripts` show ([[Upgrading Guide]], *Where you can upgrade from*) | what it found, and that nothing has been changed; a silent setup's log (`/LOG`) has it on a line that begins `Refused:`, and with or without a log it is written to `hMailServer-setup-refused.txt` in `%TEMP%` | **Setup stops** before it changes anything, with exit code 1. The installers of 6.3.7 and earlier do not look, and must not be run over one |
 
 Every one of those dialogs is a `SuppressibleMsgBox`, so under `/SUPPRESSMSGBOXES` they take
 their default button instead of waiting for a keyboard that is not there. That is deliberate:

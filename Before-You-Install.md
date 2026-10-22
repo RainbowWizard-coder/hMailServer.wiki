@@ -17,7 +17,8 @@
 > ([[Installing on Linux]] has the links). Everything on this page about DNS, the IP address,
 > port 25, the PTR record and the host name applies unchanged; section 3.1 and the
 > built-in database do not. A Linux server keeps its data in **PostgreSQL or MariaDB**
-> (there is no built-in database there), has no Control Panel and no COM, and is
+> (there is no built-in database there; a container image reaches MariaDB from the release after
+> 6.3.7, 6.3.7's and earlier carrying PostgreSQL's client alone), has no Control Panel and no COM, and is
 > administered through the REST API, the browser Control Deck and `hmctl`. Read
 > [[Installing on Linux]] or [[Running in a Container]] after this page instead of
 > [[Installing hMailServer]].

@@ -67,7 +67,14 @@ are bound through `cap_net_bind_service` on the binary, not through root.
 Not in: **the database**. It never will be. Point the image at a PostgreSQL or
 MariaDB server, in another container or anywhere else; on first start the
 entrypoint creates the schema there, and on every later start upgrades it if it
-is behind. Also not in: `curl`, an editor, or a shell of any consequence beyond
+is behind. The image carries the client the server needs for each: libpq, which
+the server is linked against and which comes with the `.deb`, and, from the
+release after 6.3.7, MariaDB Connector/C (Ubuntu's `libmariadb3`), which the
+server opens at run time when `HM_DB_TYPE` is `MySQL`, the type a MariaDB server
+is given. 6.3.7's image and the ones before it carry libpq alone: they reach
+PostgreSQL only, and told `HM_DB_TYPE=MySQL` they stop at the entrypoint's
+`--create-database` with "The MySQL client library could not be loaded"
+([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md)). Also not in: `curl`, an editor, or a shell of any consequence beyond
 `bash`; the image is the server and nothing else.
 
 The environment is the configuration
@@ -143,7 +150,7 @@ than written into the file, and two more write the `[Database]` section:
 
 | Variable | Writes | Notes |
 |---|---|---|
-| `HM_DB_TYPE` | `[Database] Type` | `PostgreSQL` or `MySQL` (MariaDB is `MySQL`). Setting this is what makes the section be written at all |
+| `HM_DB_TYPE` | `[Database] Type` | `PostgreSQL` or `MySQL` (MariaDB is `MySQL`, which an image reaches from the release after 6.3.7: 6.3.7's and earlier carry PostgreSQL's client alone). Setting this is what makes the section be written at all |
 | `HM_DB_HOST`, `HM_DB_PORT` | `Server`, `Port` | Defaults `db`, and the type's port (5432 or 3306) |
 | `HM_DB_NAME`, `HM_DB_USER`, `HM_DB_PASSWORD` | `Database`, `Username`, `Password` | Defaults `hmailserver`, `hmailserver`, empty. The user needs the right to create the database on first start |
 | `HM_DB_TLS_MODE`, `HM_DB_TLS_CA` | `TlsMode`, `TlsCaFile` | *Since 6.3.4.* TLS to the database: `disable`, `prefer` (empty, the default: TLS whenever the database offers it, the certificate unchecked), `require` or `verify-full`, and the path of a PEM file of CA certificates mounted into the container ([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) |
@@ -328,7 +335,7 @@ What the values do, in the order they matter:
 
 | Value | What it is |
 |---|---|
-| `database.host`, `.type`, `.name`, `.user` | The PostgreSQL or MariaDB the server uses. Required; there is no bundled database. `database.create` and `database.upgrade` make the schema on first start and move it forward on an upgrade, both no-ops once current. |
+| `database.host`, `.type`, `.name`, `.user` | The PostgreSQL or MariaDB the server uses. Required; there is no bundled database. MariaDB (`MySQL`) needs an image that carries its client, from the release after 6.3.7 (above). The chart from the release after 6.3.7 passes `database.port` only when it is set, the type's own port (5432, or 3306 for `MySQL`) otherwise; the chart of 6.3.7 and earlier passes 5432 whatever `database.type` is. `database.create` and `database.upgrade` make the schema on first start and move it forward on an upgrade, both no-ops once current. |
 | `database.password`, `administrator.password` | Go into a Secret the chart makes. Point `existingSecret` at a Secret you made instead and the chart writes none; its two keys are named by `existingSecretKeys`. The administrator password is never stored as itself - the entrypoint hands it to the server's own `--set-admin-password`, which keeps a PBKDF2 hash. |
 | `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. They reach the server as the `HM_REST_*` variables, which a 6.3.4 image stores at every start like any other environment setting. |
 | `settings`, `properties`, `settingsFrom` | Since 6.3.4: any `[Settings]` key (`settings:`, rendered as `HM_SETTING_<key>`), any database setting (`properties:`, as `HM_PROPERTY_<name>`), and a key of a Secret you made, mounted as a file and named through `_FILE` (`settingsFrom:`), so a secret value is in no environment variable, rendered manifest or log line. A wrong value keeps the pod from starting, and `kubectl logs` says why. |
@@ -432,7 +439,12 @@ has run it since GitHub became unavailable to the project on 18 September 2026. 
 September 2026 GitLab CI has a `linux-image` job, written to build the image from the `.deb`
 with kaniko on the project's own runner and inspect it, for `master`, `batch*` branches and
 release tags; it passed in master's first full pipeline, 2886389460, on 27 September 2026. It neither
-pushes nor runs the image, so the smoke test above has no replacement yet.
+pushes nor runs the image. The image jobs of a `v*` tag's pipeline do, started by a maintainer once
+the release is published: they made 6.3.6's and 6.3.7's images, and `container-image-start` and
+`container-image-start-arm64` start each platform's pushed image by its digest and ask it for SMTP
+and the REST API - beside PostgreSQL alone up to 6.3.7, and from the next release's tag pipeline
+twice, once beside PostgreSQL and once beside MariaDB, so that an image without the MariaDB client
+fails the second start ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md), *The start test*).
 
 Building the image yourself
 ---------------------------

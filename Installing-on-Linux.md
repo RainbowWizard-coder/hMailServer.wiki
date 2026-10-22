@@ -190,7 +190,9 @@ The packages declare their library dependencies automatically (`dpkg-shlibdeps` 
 going to use **MySQL or MariaDB**, install its client library yourself: the
 server opens `libmariadb.so.3` at run time rather than linking it, so no
 package manager will do it for you - `libmariadb3` on Debian and Ubuntu,
-`mariadb-connector-c` on Fedora and RHEL, `mariadb-libs` on Arch.
+`mariadb-connector-c` on Fedora and RHEL, `mariadb-libs` on Arch. The container
+image installs `libmariadb3` itself from the release after 6.3.7
+([[Running in a Container]]).
 
 The package installs the server **enabled and stopped, on purpose.** It has no
 database yet, and a mail server that cannot reach one writes an error to the log
