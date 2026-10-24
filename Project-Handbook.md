@@ -597,7 +597,7 @@ Backing, as claimed and as checked in code:
 - `generate-settings-index.ps1` - regenerate the Control Panel's Ctrl+K settings search index `SettingsSearchIndex.g.cs` (CI verifies it is up to date)
 - `get-dotnet-runtime.ps1` - download the .NET Desktop Runtime installer the hMailServer installer bundles (`-Channel 10.0`)
 - `hmconfig.ps1` - export/diff/apply hMailServer configuration as JSON over the COM API; `apply` is a dry run without `-Force`, deletions need `-AllowDelete` too; passwords never exported
-- `make-app-icon.ps1` - generate the Control Panel .ico (256/64/32/16 px)
+- `make-app-icon.ps1` - generate the Control Panel .ico (256/64/32/16 px) and, since 24 October 2026 (batch54), its 256 px image as `hmailserver/source/Server/platform/packaging/hmailserver.png`, the packages' icon
 - `make-hmailserver-writable.ps1` - grant Everyone Modify on the hMailServer install folders (elevates; test machines only)
 - `make-installer-art.ps1` - generate the Inno Setup wizard bitmaps (164x314 and 55x55)
 - `merge-native-dependencies-into-sbom.ps1` - add OpenSSL/Boost/libpq to a Syft SBOM (SPDX 2.3 or CycloneDX) in place, idempotent by PURL

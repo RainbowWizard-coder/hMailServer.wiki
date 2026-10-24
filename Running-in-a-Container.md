@@ -315,8 +315,15 @@ Kubernetes, with the chart
 > Since 6.3.4 (in the repository since 15 September 2026): the chart is at
 > `hmailserver/source/Server/platform/packaging/helm/hmailserver`, and was linted and
 > rendered by a workflow on every change until GitHub became unavailable on 18 September
-> 2026; since 25 September GitLab CI has a `chart-and-compose` job for the same, which passed in master's first full pipeline on 27 September 2026. It is not
-> published to a chart repository; install it from a checkout.
+> 2026; since 25 September GitLab CI has a `chart-and-compose` job for the same, which passed in master's first full pipeline on 27 September 2026. Since 6.3.6
+> each release carries it as `hmailserver-chart-<version>.tgz`, with its Sigstore bundle, and the
+> project's chart repository, `https://updates.progressiverobot.com/helm/`, serves it
+> (`helm repo add hmailserver https://updates.progressiverobot.com/helm/`, then
+> `helm install mail hmailserver/hmailserver` with the values below), which Artifact Hub lists,
+> at 6.3.7 ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md),
+> *The Helm chart* and *Artifact Hub*). The chart of 6.3.7 and earlier has no icon; the next
+> release's names the fork's own, the Control Panel's, which Artifact Hub shows on the listing.
+> The example below installs it from a checkout.
 
 A **StatefulSet of one**, because a message store is not something two pods may share:
 the three volumes the image declares become claim templates, and the database is pointed
