@@ -736,8 +736,8 @@ catch a configuration that looks enabled and is inert.
 ### 17.11 Event scripts: the JScript escaping fix
 
 **Fixed in 6.3.4; present in every release from 6.0.0 to 6.3.3.** It is **CVE-2026-100741**
-(CVSS 3.1 base score 9.8), assigned by GitLab as CVE Numbering Authority and marked for
-publication; the project's [issue #43](https://gitlab.com/hmailserver/hmailserver/-/issues/43)
+(CVSS 3.1 base score 9.8), assigned by GitLab as CVE Numbering Authority and published on
+27 September 2026; the project's [issue #43](https://gitlab.com/hmailserver/hmailserver/-/issues/43)
 is its public record. On Windows, with event
 scripting on, the script language JScript and an `OnClientValidatePassword` handler in
 `EventHandlers.js`, any client that could reach a sign-in - SMTP AUTH, POP3, IMAP or anything
