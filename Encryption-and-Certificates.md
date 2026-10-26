@@ -49,7 +49,10 @@ on.
 
 hMailServer has an **ACME v2** client built in (RFC 8555, `http-01` challenge). It obtains
 a free certificate, installs it, assigns it to your TLS ports, renews it before expiry and
-reloads it — with no restart and no scheduled task.
+loads it by a reinitialise of the server — the listeners restart for a few seconds, and the
+sessions in flight are cut unless `ShutdownDrainSeconds` gives them a window, while the
+service itself does not restart — with no scheduled task
+([Acme.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Acme.md)).
 
 Open **Certificates & encryption → Automatic certificates (ACME)**:
 

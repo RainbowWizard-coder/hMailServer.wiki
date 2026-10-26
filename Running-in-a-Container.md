@@ -335,8 +335,8 @@ Kubernetes, with the chart
 > 2026; since 25 September GitLab CI has a `chart-and-compose` job for the same, which passed in master's first full pipeline on 27 September 2026. Since 6.3.6
 > each release carries it as `hmailserver-chart-<version>.tgz`, with its Sigstore bundle, and the
 > project's chart repository, `https://updates.progressiverobot.com/helm/`, serves it
-> (`helm repo add hmailserver https://updates.progressiverobot.com/helm/`, then
-> `helm install mail hmailserver/hmailserver` with the values below), which Artifact Hub lists,
+> (`helm repo add hmailserver https://updates.progressiverobot.com/helm/`; from the release after
+> 6.3.7, `helm install mail hmailserver/hmailserver` with the values below), which Artifact Hub lists,
 > at 6.3.7 ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md),
 > *The Helm chart* and *Artifact Hub*). The chart of 6.3.7 and earlier has no icon; the next
 > release's names the fork's own, the Control Panel's, which Artifact Hub shows on the listing.
@@ -387,14 +387,21 @@ What the values do, in the order they matter:
 | Probes | Port 25, as the image's own health check is - or the metrics listener's `/livez` and `/readyz` when that listener is on. |
 
 Neither Helm nor Docker is on the bench that gates this server's code, so the chart was
-proven in CI instead: a workflow linted it, rendered it with the values a real install
-needs, checked that it refuses to render without a database host and that it writes no
-Secret of its own beside an `existingSecret`, and resolved the Compose file - on every
-change to either, until GitHub became unavailable on 18 September 2026. Since 25 September
-2026 GitLab CI has a `chart-and-compose` job, on GitLab's shared runners, written to lint
-and render the chart and resolve the Compose file on a change to either; it passed in master's
-first full pipeline, 2886389460, on 27 September 2026
+checked in CI instead, linted and rendered but never installed: a workflow linted it,
+rendered it with the values a real install needs, checked that it refuses to render without
+a database host and that it writes no Secret of its own beside an `existingSecret`, and
+resolved the Compose file - on every change to either, until GitHub became unavailable on
+18 September 2026. Since 25 September 2026 GitLab CI has a `chart-and-compose` job, on
+GitLab's shared runners, written to lint and render the chart and resolve the Compose file
+on a change to either; it passed in master's first full pipeline, 2886389460, on
+27 September 2026
 ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md)).
+Since 26 October 2026, on `master`, the job also reads the rendered StatefulSet and holds it
+to the pod's user and group, 999:999, to the init container and to the server's container
+securing the new installation first, and the resolved Compose file to its command and to the
+REST listener's pair ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CHANGELOG.md)). The first
+installs into a cluster, by hand on 23 October 2026, found that the charts of 6.3.6 and 6.3.7
+start no server (the note above).
 
 Volumes, ports and the health check
 -----------------------------------

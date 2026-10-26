@@ -397,7 +397,7 @@ nothing. So:
 **A server from 6.2.28 to 6.3.3 still looks at GitHub for updates**, at the Releases API
 for the suspended account's repository, github.com/Progressiverobot/hmailserver, which has
 answered 404 since 18 September 2026 and still does - the releases published on GitHub again
-since 18 October 2026 are under another account, where such a server does not look. To have its update check work again - and see 6.3.4 - put
+since 18 October 2026 are under another account, where such a server does not look. To have its update check work again - and see the newest release - put
 exactly this line in the `[Settings]` section of its `hMailServer.ini`, then restart the
 service:
 
@@ -407,9 +407,12 @@ UpdateFeedUrl=https://updates.progressiverobot.com/releases.json
 ```
 
 The address without `.json` is a directory, and the server, which follows no redirect,
-reports `The update feed answered HTTP 302.` Its live update can then install the
-re-hosted releases up to 6.3.3, which carry the bundles GitHub Actions made; it cannot
-install 6.3.4 (above), nor the first release signed on GitLab, which it does not trust.
+reports `The update feed answered HTTP 302.` Its live update still installs nothing: the
+feed offers it only the newest release, which it cannot install (6.3.4 carries no Sigstore
+bundle, and every release after it is signed on GitLab, which it does not trust), and it
+downloads only the installer its check found, so even the re-hosted releases up to 6.3.3,
+which carry the bundles GitHub Actions made and verify against its signer, are installed
+by hand ([[The Update Feed]], *What those servers can install through it*).
 Keep `UpdateAutoDownload` off on such a server until it is upgraded by hand, or it will
 download a GitLab-signed installer at every check and refuse it. 6.3.4 reads the new feed
 without being told and trusts both signers, so after the upgrade the line can go: clear it
@@ -419,8 +422,9 @@ in the Control Panel, with `DELETE /api/v1/settings/ini/UpdateFeedUrl`, or on Li
 [UpdateFeed.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/UpdateFeed.md).
 This wiki's copy of it is [[The Update Feed]].
 
-**The releases after 6.3.4 are to be signed by the project's own GitLab CI**, for their `v*`
-tag, and a 6.3.4 server's live update is to install them; none has been signed there yet.
+**The releases after 6.3.4 are signed by the project's own GitLab CI**, for their `v*`
+tag, and a 6.3.4 server's live update trusts them; every release from 6.3.5 has been signed
+there.
 A Windows service that runs as the virtual account `NT SERVICE\hMailServer` checks for
 updates but cannot apply one: an administrator downloads the installer from the release page,
 checks its Authenticode signature and runs it (the copy the server downloaded is not offered).

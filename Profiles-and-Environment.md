@@ -92,9 +92,14 @@ domain's or an account's value is never an environment setting, and `_FILE` is r
 setting with levels, whose value in effect is shown to domain administrators. The two
 `[SendingLimits]` keys have no environment name. The database connection's TLS has two variables
 of the container's own, `HM_DB_TLS_MODE` and `HM_DB_TLS_CA`, which the entrypoint writes into
-`[Database]`. **Not yet run in a container**: the verb has run on
-Windows, its Linux half compiles, and the entrypoint, the chart and the Compose file have been read
-and not executed.
+`[Database]`. **Not run in a container at 6.3.4**: the verb had run on Windows and its Linux
+half compiled, and the entrypoint, the chart and the Compose file had been read and not executed.
+The tag pipelines of 6.3.6 and 6.3.7 have run it in a container since, each starting its pushed
+images through the entrypoint with the REST listener given through the environment, and on
+23 October 2026 `docker compose up` with the tree's Compose file and `helm install` of the chart
+were run as a user runs them, against 6.3.7's published image
+([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md),
+*The start test* and *What was run by hand*; [[Running in a Container]]).
 
 ### 4. Profiles
 
