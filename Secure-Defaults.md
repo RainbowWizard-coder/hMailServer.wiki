@@ -1,6 +1,6 @@
 # A new installation is secure before anyone configures it
 
-> Source of truth: [hmailserver/docs/SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([SecureDefaults.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SecureDefaults.md)): port 25 is a Honeypot on a new installation, which takes no password there and bans an address that offers one; and on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([SecureDefaults.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SecureDefaults.md)): the Control Panel's caption for the setting is *Require TLS before authentication*, in the range's dialog too. The document is new in 6.3.4. [[Security Hardening]] §17.1 and [[Encryption and Certificates]] give the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([SecureDefaults.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/SecureDefaults.md)): port 25 is a Honeypot on a new installation, which takes no password there and bans an address that offers one; and on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([SecureDefaults.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SecureDefaults.md)): the Control Panel's caption for the setting is *Require TLS before authentication*, in the range's dialog too. The document is new in 6.3.4. [[Security Hardening]] §17.1 and [[Encryption and Certificates]] give the short version. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one. Re-copied on 26 October 2026 from the document as `master` has it from batch55, 36bd59faa, on `master` since 26 October 2026 ([SecureDefaults.md at 36bd59faa](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/SecureDefaults.md)), the document being the same at batch54, 9336fdd59, as at the tag v6.3.7, which changes it in two places: *The certificate* says that a host added to `AcmeDomains` later is issued for at once; and *Where it runs* says that from the release after 6.3.7 the Compose file and the Helm chart run `--apply-new-install-defaults --if-marked` before the server, so that their first start secures the database the image's entrypoint has just created, that the Compose file also gives the REST listener the pair this makes, and that the charts of 6.3.6 and 6.3.7 do not run it, a container started otherwise being one of those secured by hand. Its links to the repository's other documents point at them as 36bd59faa has them, where they pointed at the tag, or at this wiki's copy where there is one.
 
 Until 25 September 2026 a new installation listened on ports 25, 587, 110 and
 143 with no TLS at all, and neither IP range it shipped with required TLS for
@@ -16,7 +16,7 @@ from anywhere but this computer waits for TLS.
 
 | | Before | A new installation now | An upgraded server |
 |---|---|---|---|
-| Port 25, SMTP | no TLS | STARTTLS offered, optional; **SMTP authentication Honeypot**: `AUTH` offered, refused without the password being looked at, the address banned ([SmtpAuthOnDeliveryPorts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SmtpAuthOnDeliveryPorts.md)) | as it was, AUTH On; the checklist flags it |
+| Port 25, SMTP | no TLS | STARTTLS offered, optional; **SMTP authentication Honeypot**: `AUTH` offered, refused without the password being looked at, the address banned ([SmtpAuthOnDeliveryPorts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/SmtpAuthOnDeliveryPorts.md)) | as it was, AUTH On; the checklist flags it |
 | Port 587, SMTP submission | no TLS | STARTTLS offered, optional | as it was |
 | Port 110, POP3 | no TLS | STARTTLS (STLS) offered, optional | as it was |
 | Port 143, IMAP | no TLS | STARTTLS offered, optional | as it was |
@@ -87,7 +87,8 @@ click through the one an attacker's certificate raises. Replace it:
   `AcmeContactEmail` and `AcmeDomains`, publish the names and let the challenge port be reached. When
   the first certificate arrives the ACME client **gives it to every listener that
   holds the self-signed one**, as it gives it to a TLS listener with none - and
-  leaves alone any listener holding a certificate somebody chose.
+  leaves alone any listener holding a certificate somebody chose. A host added to
+  `AcmeDomains` later is issued for at once ([Acme.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Acme.md)).
 * **With your own**: add it on the certificates page (Control Panel: *SSL
   certificates*; Deck: *Certificates*) and set it on each port.
 
@@ -231,13 +232,27 @@ command there, so its first start does the same; it needs no maintainer script
 for it.
 
 **The Alpine package's OpenRC service** (`/etc/init.d/hmailserver`,
-[Alpine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Alpine.md)) runs the same `--apply-new-install-defaults --if-marked`
+[Alpine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Alpine.md)) runs the same `--apply-new-install-defaults --if-marked`
 as the service's account before every start, so its next start does the same
 within the same day. `--create-database` says so where `openrc-run` and that
 service are installed and the configuration is the packaged one; OpenRC has no
 `ReadWritePaths` to add a moved `DataFolder` to.
 
-**By hand**, for anything else - the AppImage, the container, a server started
+**The Compose file and the Helm chart**
+([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/ContainerImage.md)) run the same verb, from the release
+after 6.3.7: their container's command is `hmailserver --config
+/etc/hmailserver/hMailServer.ini --apply-new-install-defaults --if-marked; exec
+hmailserver --config /etc/hmailserver/hMailServer.ini --foreground`, after the
+image's entrypoint has created the database and stored the environment's
+settings, as the image's user. The `;` forgives a failure, as the unit's `-`
+does. So their first start secures the database the entrypoint's
+`--create-database` made a moment before, although that step says nothing will:
+the image alone does not, and the step cannot tell what runs it. The Compose file
+also gives the REST listener the pair this makes. The charts of 6.3.6 and 6.3.7 do
+not run it.
+
+**By hand**, for anything else - the AppImage, a container started otherwise than
+by the Compose file or the chart, a server started
 by hand rather than by the unit, or a database whose defaults were left for
 later - with the service stopped, and on Linux as the service's user: the verb
 refuses to run as root, whose key the service could not read. With a
@@ -281,7 +296,7 @@ in to at all. The line says which, and the checklist shows what is left.
 
 ## The checklist, for every server
 
-The setup checklist ([SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SetupChecklist.md)) judges every server
+The setup checklist ([SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/SetupChecklist.md)) judges every server
 the same way, new or upgraded:
 
 * **Passwords only over TLS** (`sign_in_tls`): for every IP range that lets a
@@ -306,7 +321,7 @@ the same way, new or upgraded:
   action needed and with no fix, while an SMTP listener on 25 takes AUTH - an
   upgraded server's does until it is changed, because changing it is what arms
   the ban. A new installation's port 25 is a honeypot, and the item is done
-  ([SmtpAuthOnDeliveryPorts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SmtpAuthOnDeliveryPorts.md)).
+  ([SmtpAuthOnDeliveryPorts.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/SmtpAuthOnDeliveryPorts.md)).
 
 ## The regression benches
 
@@ -340,7 +355,7 @@ The regression fixtures drive the verb without the installer. The proof that the
 installer does it is an installation on a clean machine: the installer smoke
 test, `build/ci/installer-smoke.ps1`, which `build/ci/installer-smoke-run.sh` runs
 on a throwaway Windows Server VM, reverted to a clean snapshot before the run and
-after it ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md), "The installer
+after it ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/ContinuousIntegration.md), "The installer
 smoke test"). It makes the checks below, each named in its output as this list
 names the property. A new installation and an upgrade are two runs, each from the
 clean snapshot: the new installer on its own, and the previous release's

@@ -1,7 +1,7 @@
 Third-party binaries
 ====================
 
-> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (51e2dbda0), the release, whose container image installs `7zip` and `python3` with the package; and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ThirdPartyBinaries.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ThirdPartyBinaries.md)): OpenSSL 4.0.3, PostgreSQL 18.6's libpq and QuickJS 2026-06-04. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ThirdPartyBinaries.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ThirdPartyBinaries.md)): MariaDB Connector/C 3.4.11, with seven plugins where 3.4.9 had nine, built from MariaDB's source by `libraries/build-mariadb-connector-c.ps1` and fetched from the project's `build-inputs-2` release, with why it is 3.4.11 and how the fix it carries is shown; the manifest's thirty-one entries for the x64 build, and the counts that follow from them; and how the .NET runtime pin moves. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone. Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([ThirdPartyBinaries.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ThirdPartyBinaries.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: a `build-inputs` release's files come from GitLab alone - both are copied to GitHub with the other releases, and the build never reads them there - by the rule that no build step downloads from GitHub, kept since the project's return there; and what the old binary-provenance workflow did is done on GitLab alone, nothing doing it on the repository on GitHub, where the one workflow of the project's is OpenSSF Scorecard's and a pull request is checked when a maintainer lands it through GitLab. Re-copied on 21 October 2026 from the document as `master` has it from batch51, 5e49abf06 ([ThirdPartyBinaries.md at 5e49abf06](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ThirdPartyBinaries.md)), which batch50 left as batch49 had it, and which changes it in one place: under *What checks it*, the workflows of the project's that GitHub Actions runs on the repository on GitHub are OpenSSF Scorecard's and CodeQL's, where it named Scorecard's alone. Re-copied on 23 October 2026 from the document as `master` has it from batch53, 6fb8164c6, on `master` since 22 October 2026 ([ThirdPartyBinaries.md at 6fb8164c6](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/ThirdPartyBinaries.md)), which batch52 left as batch51 had it, and which changes it in one place: under *Every build input, and its pin*, the container image's packages, which the Dockerfile installs from the archive at whatever version it has that day, are `ca-certificates`, `libcap2-bin`, `7zip`, `python3` and, from the release after 6.3.7, `libmariadb3` (MariaDB Connector/C, which brings `mariadb-common` and `mysql-common`), where they were the first four. The document's links to the repository's other documents point at them as 6fb8164c6 has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/ThirdPartyBinaries.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ThirdPartyBinaries.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, after the repository document was rewritten for a tree that commits no executable binary: it now describes where the build gets each of its inputs and how it checks them, 7-Zip 26.03 fetched from 7-zip.org, and every build input with its pin; and brought up the same day to the repository document as batch40 changes it: the `build-inputs-1` files come from the project's package registry on GitLab, OpenSSL's release archive from Debian's archive, and linuxdeploy is no longer downloaded; and to the tag v6.3.4 (51e2dbda0), the release, whose container image installs `7zip` and `python3` with the package; and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ThirdPartyBinaries.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ThirdPartyBinaries.md)): OpenSSL 4.0.3, PostgreSQL 18.6's libpq and QuickJS 2026-06-04. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ThirdPartyBinaries.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ThirdPartyBinaries.md)): MariaDB Connector/C 3.4.11, with seven plugins where 3.4.9 had nine, built from MariaDB's source by `libraries/build-mariadb-connector-c.ps1` and fetched from the project's `build-inputs-2` release, with why it is 3.4.11 and how the fix it carries is shown; the manifest's thirty-one entries for the x64 build, and the counts that follow from them; and how the .NET runtime pin moves. The sections this copy added on where the forty committed binaries lived, their dispositions and the review of a change to one described the tree before 11 September 2026, and are gone. Re-copied on 19 October 2026 from the document as `master` has it from batch49, f14412d39 ([ThirdPartyBinaries.md at f14412d39](https://gitlab.com/hmailserver/hmailserver/-/blob/f14412d39899322d7f31bd5ce4e56107806834bb/hmailserver/docs/ThirdPartyBinaries.md)), in which 6.3.7, the latest release, is reflected as at the tag; what it changes since the tag, most of it on the project's copy on GitHub since 18 October 2026: a `build-inputs` release's files come from GitLab alone - both are copied to GitHub with the other releases, and the build never reads them there - by the rule that no build step downloads from GitHub, kept since the project's return there; and what the old binary-provenance workflow did is done on GitLab alone, nothing doing it on the repository on GitHub, where the one workflow of the project's is OpenSSF Scorecard's and a pull request is checked when a maintainer lands it through GitLab. Re-copied on 21 October 2026 from the document as `master` has it from batch51, 5e49abf06 ([ThirdPartyBinaries.md at 5e49abf06](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ThirdPartyBinaries.md)), which batch50 left as batch49 had it, and which changes it in one place: under *What checks it*, the workflows of the project's that GitHub Actions runs on the repository on GitHub are OpenSSF Scorecard's and CodeQL's, where it named Scorecard's alone. Re-copied on 23 October 2026 from the document as `master` has it from batch53, 6fb8164c6, on `master` since 22 October 2026 ([ThirdPartyBinaries.md at 6fb8164c6](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/ThirdPartyBinaries.md)), which batch52 left as batch51 had it, and which changes it in one place: under *Every build input, and its pin*, the container image's packages, which the Dockerfile installs from the archive at whatever version it has that day, are `ca-certificates`, `libcap2-bin`, `7zip`, `python3` and, from the release after 6.3.7, `libmariadb3` (MariaDB Connector/C, which brings `mariadb-common` and `mysql-common`), where they were the first four. The document's links to the repository's other documents point at them as 6fb8164c6 has them, or at this wiki's copy where there is one. Re-copied on 26 October 2026 from the document as `master` has it from batch55, 36bd59faa, on `master` since 26 October 2026 ([ThirdPartyBinaries.md at 36bd59faa](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/ThirdPartyBinaries.md)), the document being the same at batch54, 9336fdd59, as at 6fb8164c6, which changes it in two places: its opening says that what the tree still carries that git shows as binary is images - the Fat Cow icon library's 2,800 `.ico` images, the archive of PNGs they were made from having left the tree on 23 October 2026, the four tools' own icons, the installer's two bitmaps and the documents' images -, licence texts in RTF, `Licenses/License list.md` being a table in Markdown since that day, where it was an OpenDocument spreadsheet, the two UTF-16 translations, and test fixtures, none of them an executable or an archive, where it named the icon library with its archive and the OpenPGP fixtures alone; and under *Not pinned, and why*, the three SQL Server Compact OLE DB headers under `libraries/mssqlce3.5` are 4.0's, where it called them 3.5's. The document's links to the repository's other documents point at them as 36bd59faa has them, or at this wiki's copy where there is one.
 
 This repository commits no executable binary. Until 11 September 2026 it held
 forty - DLLs, two MSIs, an EXE and two type libraries - and a committed binary
@@ -12,7 +12,7 @@ nothing needed were deleted.
 
 This document is the record of each of those build inputs: what it is, where it
 comes from, how the build gets it and checks it, and why the build needs it. The
-machine-readable half is [third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/third-party-binaries.json),
+machine-readable half is [third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/third-party-binaries.json),
 and `build/get-installer-binaries.ps1` is the script that reads it and puts the
 files in place.
 
@@ -36,12 +36,22 @@ The short version
 The thirty-one are the manifest's entries for the x64 build, apart from the .NET
 runtime the installer downloads (see "Moving the .NET runtime pin") and the ARM64
 installer's own (WindowsOnArm.md); every one is marked as not in git,
-and git ignores every path they are placed at. What the tree still carries is
-binary only in the plain sense and is not code: the Fat Cow icon library under
-`libraries/fat_cow_icons` (its images and the archive they came in), the images
-beside these documents, and the OpenPGP fixtures under `build/fixtures/openpgp`.
-None has an executable's extension or a PE, ELF or OLE header, so none is a
-binary to the check described below, and none is in the manifest.
+and git ignores every path they are placed at. What the tree still carries that
+git shows as binary is binary only in the plain sense and is not code: images -
+the Fat Cow icon library under `libraries/fat_cow_icons` (its 2,800 `.ico`
+images; the archive of PNGs they were made from, as FatCow published it, left the
+tree on 23 October 2026, since nothing read it, and is in the git history from
+`fe45f43c3`), the four tools' own icons, the installer's two bitmaps and the
+images beside these documents; licence texts in RTF under `hmailserver/docs/Licenses`
+and `libraries` (their list, `Licenses/License list.md`, was an OpenDocument
+spreadsheet until the same day, and is a table in Markdown now); the two
+translations under `hmailserver/source/Translations`, which are UTF-16 text; and
+test fixtures - the PST and OST files under `build/fixtures/pst`, the OpenPGP
+fixtures under `build/fixtures/openpgp`, the certificates under
+`hmailserver/test/SSL examples` and the fuzzers' regression inputs under
+`fuzz/regression`. None has an executable's extension or a PE, ELF or OLE header,
+and none is an archive, so none is a binary to the check described below, and
+none is in the manifest.
 
 Where the build gets them
 -------------------------
@@ -100,7 +110,7 @@ What the build already does right
 The three largest and most security-relevant native dependencies - OpenSSL,
 Boost and PostgreSQL's libpq - have never been in this repository. They live
 outside the tree under `%hMailServerLibs%`, and
-[post-build.bat](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
+[post-build.bat](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/source/Server/hMailServer/post-build.bat) copies the built
 DLLs into the output directory. Since 11 September 2026 every other binary the
 build uses has followed the same model.
 
@@ -201,7 +211,7 @@ The inventory
 -------------
 
 Grouped by component. Per-file hashes are in
-[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/third-party-binaries.json).
+[third-party-binaries.json](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/third-party-binaries.json).
 
 ### Fetched from a `build-inputs-<n>` release
 
@@ -227,7 +237,7 @@ Grouped by component. Per-file hashes are in
 
 | Component | Files | Note |
 |---|---|---|
-| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL. It stays in the manifest as `generated` so that it is refused if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/source/Tools/Interop/README.md). |
+| `source/Tools/Interop/Interop.hMailServer.dll` | 1 | TlbImp output from *this project's* own `hMailServer.idl`. `build/generate-com-wrapper.ps1` makes it from the server build's type library, or from the IDL alone with MIDL. It stays in the manifest as `generated` so that it is refused if it is ever committed again; it has no hash there because TlbImp output is not byte-reproducible (a fresh module id per run). [Interop/README.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/source/Tools/Interop/README.md). |
 
 ### Deleted on 11 September 2026
 
@@ -382,7 +392,7 @@ Not pinned, and why:
   pinned by digest and linked statically against Alpine's squashfuse, libfuse3
   and decompressor packages; the script packs the AppDir with ldd, patchelf and
   mksquashfs from the Ubuntu 24.04 image's archive
-  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/PackagesAppImage.md)). Those packages are not pinned
+  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/PackagesAppImage.md)). Those packages are not pinned
   by version: `apk add` and `apt-get install` take what the release's archive
   holds that day. `runtime-<arch>.txt`, kept beside each runtime, records each
   Alpine package it was linked from with its version, and the runtime's
@@ -393,7 +403,7 @@ Not pinned, and why:
   from Alpine's distfiles mirror and Alpine's build script and patches from
   aports, each held to the SHA-512 the build script gives - and the release
   carries it, so an unpinned version is still one whose source goes out with it
-  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/PackagesAppImage.md), "Licences"). So with the Ubuntu
+  ([PackagesAppImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/PackagesAppImage.md), "Licences"). So with the Ubuntu
   libraries the image carries in `usr/lib`: each image's `bundled.txt` records
   each one's package, version and source package and version, and the
   `appimage-bundled-sources` job fetches each source package at exactly that
@@ -429,7 +439,7 @@ Not pinned, and why:
   `windows-packages-arm64` runs on bench150: Python 3.14.7 from nuget.org,
   Meson 1.11.1 and Ninja 1.13.2 from PyPI and winflexbison 2.5.24 from
   SourceForge, each held to the SHA-256 the script pins
-  ([PackagesWindows.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/PackagesWindows.md), "The ARM64 libraries"). None of them
+  ([PackagesWindows.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/PackagesWindows.md), "The ARM64 libraries"). None of them
   is in anything the build ships.
 * **What the GitHub workflows fetched.** They have not run since
   18 September 2026, and are in the git history at `faca023d4`. The two inputs they left unpinned were the SLSA generator,
@@ -440,15 +450,16 @@ Not pinned, and why:
   installer to record its hash in the winget and Chocolatey manifests, and
   `build/check-package-manifests.py` fetches the winget schema to validate them;
   neither goes into anything the build makes. Windows' own ADO type library
-  (`system` above) and the three SQL Server Compact 3.5 OLE DB headers committed
-  under `libraries/mssqlce3.5` are compiled against as the Windows SDK's headers
+  (`system` above) and the three SQL Server Compact 4.0 OLE DB headers committed
+  under `libraries/mssqlce3.5` (a folder named for 3.5; each header opens with
+  "Microsoft SQL Server Compact (Version 4.0)") are compiled against as the Windows SDK's headers
   are and are never redistributed, so they are not in the SBOM; the runtime the
   headers describe is, as SQL Server Compact.
 
 ### The ARM64 installer's entries
 
 The entries marked `"platform": "arm64"` are the ARM64 installer's
-([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/6fb8164c6ff34a39699ffaf33170219166ec8688/hmailserver/docs/WindowsOnArm.md)): the ARM64 C++ runtime, 7-Zip's ARM64
+([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/WindowsOnArm.md)): the ARM64 C++ runtime, 7-Zip's ARM64
 console (the `arm64/7za.exe` member of the same pinned 7-Zip Extra archive) and
 the `win-arm64` .NET Desktop Runtime of the same release as the x64 one, all
 under `hmailserver/installation/ARM64`. `get-installer-binaries.ps1` and
