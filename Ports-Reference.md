@@ -103,7 +103,8 @@ you have a certificate. Changing the security of 587, 143 and 110 from *None* to
 
 **A new installation of 6.3.4 or later does not stay like that.** The create scripts still
 make exactly those four rows, but the Windows installer, after its database step, and the
-Linux unit's first start (the AppImage and the container by hand, with
+Linux unit's first start (from the release after 6.3.7 the Compose file's and the Helm
+chart's too; the AppImage and any other container by hand, with
 `--apply-new-install-defaults`) then give a database *that installation created* a
 self-signed certificate for the machine (RSA 2048, 825 days, recorded as *Self-signed (made
 at installation)*), set all four listeners to **STARTTLS optional** with it, and make the

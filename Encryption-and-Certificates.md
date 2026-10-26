@@ -149,6 +149,22 @@ The renewal task runs **once an hour**, plus once at startup
 (`Application.cpp`, where `AcmeRenewalTask` is scheduled). Each run asks one question:
 should this certificate be renewed now?
 
+> **From the release after 6.3.7** ([Acme.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Acme.md), GitLab work item 98)
+> the check asks first whether the certificate names every host `AcmeDomains` lists, and one that
+> does not is due at once, whatever its dates - a name it carries that starts with `*.` covering
+> one label - where up to 6.3.7 a host added to the list waited until the certificate in use was
+> due for renewal, about sixty days for a ninety-day certificate. A save of `AcmeDomains` with such
+> a host through the Control Panel, COM or REST starts the check at once; `hmailserver
+> --set-setting` on Linux stores the value from a process of its own, which the server reads at
+> its next reinitialise (`systemctl reload hmailserver`) or start. A check can also be asked for -
+> `POST /api/v1/acme/run`, COM `Utilities.RunAcmeCheck`, or *Check now* on the Control Deck's
+> *Certificates* page - and `GET /api/v1/acme` (COM `Utilities.GetAcmeStatus`) says what the server
+> knows of the certificate and of its last checks without asking the CA. Every check, whatever
+> started it, runs one at a time, orders nothing within twenty minutes of an attempt that failed,
+> and nothing before the time a CA's rate limit gave; a name no certificate can carry - a wildcard,
+> an IP address, a name past ASCII - is left out of the check and of the order, and named in the
+> status's `unusable_domains`.
+
 ```mermaid
 flowchart TD
     A["Hourly renewal task"] --> B{"AcmeEnabled?"}

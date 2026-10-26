@@ -156,12 +156,21 @@ and the Debian and RPM packaging inside it, as
 21 October 2026: OBS's home project `home:progressiverobot` publishes it for openSUSE Leap
 16.0 (x86_64 and aarch64) and Tumbleweed (x86_64), in repositories OBS signs (`sudo zypper
 addrepo https://download.opensuse.org/repositories/home:/progressiverobot/16.0/home:progressiverobot.repo`,
-`openSUSE_Tumbleweed` in place of `16.0` for Tumbleweed, then `sudo zypper install
-hmailserver`); Copr's `progressiverobot/hmailserver` built it for Fedora 44 and 43 and EPEL
+`openSUSE_Tumbleweed` in place of `16.0` for Tumbleweed; then fetch the repository's key,
+`repodata/repomd.xml.key` under the same address, and import it with `sudo rpm --import` only
+if `gpg --show-keys` shows the fingerprint `BA0868309CFBD36498CE41D22F0B9419E67EE770`, OBS's
+key for the project, so that zypper trusts the repository without asking; then `sudo zypper
+install hmailserver`); Copr's `progressiverobot/hmailserver` built it for Fedora 44 and 43 and EPEL
 10, each on x86_64 and aarch64 (`sudo dnf copr enable progressiverobot/hmailserver && sudo
 dnf install hmailserver`); and the PPA `ppa:hmailserver/hmailserver` publishes it for Ubuntu
 24.04 and 26.04, amd64 and arm64 (`sudo add-apt-repository ppa:hmailserver/hmailserver &&
-sudo apt install hmailserver`). The AUR and the Snap Store have nothing yet.
+sudo apt install hmailserver`). On 23 October 2026 6.3.7 was installed from each of the three
+as a user installs it - on Ubuntu 24.04 and 26.04, Fedora 44 and AlmaLinux 10, amd64 and arm64
+each, and on Leap 16.0, both, and Tumbleweed, x86_64 - and the server it installed started and
+answered SMTP and the REST API over TLS
+([Channels.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Channels.md), *What was tried*;
+[PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md)). The AUR and the Snap Store have
+nothing yet.
 
 One more thing exists and is **not** a release asset: a `PKGBUILD` for Arch in the
 tree (`hmailserver/source/Server/platform/packaging/PKGBUILD`), which builds from the

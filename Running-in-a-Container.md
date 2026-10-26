@@ -136,12 +136,18 @@ without regard to case. What follows from that:
   `HM_PROFILE_CONFIRM=yes`, and without it the container does not start. See
   [[Profiles and Environment]].
 
-> **Not yet run in a container.** The repository's own account says so at 6.3.4: the verb
-> has been run as `hMailServer.exe --apply-environment` on Windows, its Linux half has been
-> compiled, and the entrypoint as a whole, the chart and the Compose file have been read and
-> not executed. Since 25 September 2026 GitLab CI has a `linux-image` job, written to build
-> the image from the `.deb` and inspect it without running it; it passed in master's first full
-> pipeline, 2886389460 on 27 September 2026, without running the image. Try it on a scratch database first.
+> **Run in a container as a user runs it on 23 October 2026.** At 6.3.4 the repository's own
+> account said that the verb had been run as `hMailServer.exe --apply-environment` on Windows,
+> that its Linux half had been compiled, and that the entrypoint as a whole, the chart and the
+> Compose file had been read and not executed. Since 25 September 2026 GitLab CI has a
+> `linux-image` job, written to build the image from the `.deb` and inspect it without running it;
+> it passed in master's first full pipeline, 2886389460 on 27 September 2026, without running the
+> image. On 23 October 2026 `docker compose up` with the tree's Compose file and `helm install` of
+> the chart were run as a user runs them, against 6.3.7's published image
+> ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md), *What was run by hand*): the
+> Compose file as it is now started a server that offered STARTTLS on 25 and answered the REST API
+> over TLS, the published charts of 6.3.6 and 6.3.7 started none, and the chart as it is now did
+> (*Kubernetes, with the chart*, below). Try it on a scratch database first.
 
 The sixteen variables the image has always taken keep their names and meanings in
 both generations. Since 6.3.4 the four `HM_REST_*` ones are aliases of
@@ -203,10 +209,16 @@ First start, with Compose
 > workflow resolved it with `docker compose config` on every change until GitHub became
 > unavailable on 18 September 2026, so it is a file that is known to parse rather than an
 > example in a document. It differs from the
-> one below in two deliberate ways: the two passwords are Compose **secrets** read
-> from files rather than environment variables, and the REST certificate and key are
-> mounted in. Use it; the version below is kept because it is the shortest thing that
-> starts. Since 6.3.6 the packaging file's database is **PostgreSQL 18**, with the data volume
+> one below in three deliberate ways: the two passwords are Compose **secrets** read
+> from files rather than environment variables; its command runs `hmailserver
+> --apply-new-install-defaults --if-marked` before the server, so that the first start secures the
+> new installation (on `master` since 26 October 2026, from the release after 6.3.7; see *The
+> secure defaults of a new installation*, below); and its REST listener has the self-signed pair
+> that step makes, where the one below mounts a certificate and key of your own from `./certs`,
+> whose key the image's user, 999, must be able to read (`sudo chown 999 certs/rest.key`): a key
+> `openssl req -nodes` writes is its owner's alone, 0600, and the server then logs HM5113
+> ("Permission denied") and the REST API does not listen. Use it; the version below is kept
+> because it is the shortest thing that starts. Since 6.3.6 the packaging file's database is **PostgreSQL 18**, with the data volume
 > mounted at `/var/lib/postgresql` (not `/var/lib/postgresql/data`), as below; PostgreSQL 18
 > does not open 16's data, so a deployment made from an earlier copy moves it once with a dump
 > and a load ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContainerImage.md),
@@ -286,11 +298,16 @@ The schema version in that excerpt is from a build at 6031 (6.3.0 to 6.3.1); a 6
 `HM_SETTING_`/`HM_PROPERTY_` variable it stored, the profile's lines when `HM_PROFILE` is
 set, and what `--create-database` did about the stored-secrets key.
 
-**The secure defaults of a new installation are not applied in a container by
-itself.** On a package installation the systemd unit's first start gives a database
+**The secure defaults of a new installation are not applied by the image
+alone.** On a package installation the systemd unit's first start gives a database
 `--create-database` made a self-signed certificate, STARTTLS on 25, 587, 110 and 143 and
-TLS required for authentication on the Internet IP range; the image has no unit, so that
-step is run by hand, as the service's user, with the server stopped:
+TLS required for authentication on the Internet IP range; the image has no unit. From the
+release after 6.3.7 the Compose file and the Helm chart run that step,
+`hmailserver --apply-new-install-defaults --if-marked`, before the server, so that their
+first start secures the database the entrypoint has just created, and the Compose file
+gives the REST listener the self-signed pair it makes; the charts of 6.3.6 and 6.3.7 do not.
+For anything else - the example above, or a container started otherwise - the step is run
+by hand, as the service's user, with the server stopped:
 `hmailserver --apply-new-install-defaults`
 ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), *By hand*). Until then
 the setup checklist's *Passwords only over TLS* item says what is left.
@@ -323,7 +340,26 @@ Kubernetes, with the chart
 > at 6.3.7 ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md),
 > *The Helm chart* and *Artifact Hub*). The chart of 6.3.7 and earlier has no icon; the next
 > release's names the fork's own, the Control Panel's, which Artifact Hub shows on the listing.
-> The example below installs it from a checkout.
+> **The charts the Helm repository serves, 6.3.6's and 6.3.7's, start no server.** Installed into a
+> cluster, their pod stops at `CreateContainerConfigError` ("container has runAsNonRoot and image
+> has non-numeric user (hmailserver), cannot verify user is non-root"), and, given the user by
+> number, at "/etc/hmailserver/hMailServer.ini is not writable by hmailserver", since Kubernetes
+> copies nothing of an image's into a new volume; nor do they secure a new installation. The
+> chart in the tree, on `master` since 26 October 2026, runs the pod as the image's user and
+> group, 999:999, fills the new volumes in an init container and runs `hmailserver
+> --apply-new-install-defaults --if-marked` before the server. The release after 6.3.7 is the
+> first to serve it; until then the chart of a checkout, installed with `--set image.tag=` the
+> published release's version, is the one that starts the published image. Both were installed
+> so on 23 October 2026, into a one-node k3s
+> ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md), *What was run by hand*). A
+> release installed from 6.3.6's or 6.3.7's chart is moved with `helm upgrade
+> --reset-then-reuse-values` (Helm 3.14 or later) and then `kubectl delete pod mail-hmailserver-0`
+> (the pod of a release named `mail`): under `podManagementPolicy: OrderedReady`, Kubernetes'
+> default, the StatefulSet replaces no pod while one is not Running and Ready, so it never
+> replaces the stuck one itself. `--reset-then-reuse-values` is the update for every new chart;
+> `--reuse-values` keeps the defaults of the chart the release was installed with, those charts'
+> `fsGroup` 1000 and `database.port` 5432 among them.
+> The example below installs the chart from a checkout.
 
 A **StatefulSet of one**, because a message store is not something two pods may share:
 the three volumes the image declares become claim templates, and the database is pointed
@@ -451,7 +487,10 @@ the release is published: they made 6.3.6's and 6.3.7's images, and `container-i
 `container-image-start-arm64` start each platform's pushed image by its digest and ask it for SMTP
 and the REST API - beside PostgreSQL alone up to 6.3.7, and from the next release's tag pipeline
 twice, once beside PostgreSQL and once beside MariaDB, so that an image without the MariaDB client
-fails the second start ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md), *The start test*).
+fails the second start, and ask each also whether its update check knows it runs in a container:
+`GET /api/v1/update` must say `installKind` `container`, which the image's
+`HM_INSTALL_KIND=container` tells the server, `liveUpdate` false and a `docker pull` of the image
+as its command ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md), *The start test*).
 
 Building the image yourself
 ---------------------------
