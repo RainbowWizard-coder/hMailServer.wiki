@@ -13,11 +13,12 @@ Running in a Container
 > the image was copied by hand to Docker Hub, as `docker.io/progressiverobot/hmailserver`
 > (`docker pull progressiverobot/hmailserver:<version>`), by its digest: the tags `6.3.7`, `6.3`
 > and `latest`, with both platforms' images and their signatures and SBOM attestations; the
-> `registry-mirror` job is what copies a release there. Nothing here pulls from either copy
+> `registry-mirror` job is what copies a release there, and it copied 6.3.8's tags `6.3.8`, `6.3`
+> and `latest` on 2 November 2026. Nothing here pulls from either copy
 > ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md)). The Compose file and the chart in the tree now name
 > `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container
 > registry, to which a release's own pipeline pushes its image once the release is published,
-> since 6.3.6: 6.3.7's is `registry.gitlab.com/hmailserver/hmailserver:6.3.7`, also tagged `6.3`
+> since 6.3.6: 6.3.8's is `registry.gitlab.com/hmailserver/hmailserver:6.3.8`, also tagged `6.3`
 > and `latest`, for linux/amd64 and linux/arm64 (below). To build it yourself instead, from the
 > x86-64 `.deb` on every GitLab release
 > ([latest](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/hmailserver_amd64.deb);
@@ -25,8 +26,10 @@ Running in a Container
 > the newest stable release's), see
 > [Building the image yourself](#building-the-image-yourself), and put your own tag
 > wherever this page, the Compose file and the chart say `registry.gitlab.com/...` or `ghcr.io/...`.
-> The image's tags and its pull were brought up on 18 October 2026 to 6.3.7, the latest release
-> (17 October 2026, schema 6108); what else 6.3.7 changes is not yet reflected here.
+> The image's tags and its pull were brought up on 18 October 2026 to 6.3.7 (17 October 2026,
+> schema 6108), and on 2 November 2026 to 6.3.8, the latest release (2 November 2026, schema
+> 6108), with its MariaDB client, its entrypoint that secures a new installation and its Helm chart,
+> which starts a server; what else 6.3.7 and 6.3.8 change is not yet reflected here.
 
 The Linux server ([[Installing on Linux]]) as a container image:
 `registry.gitlab.com/hmailserver/hmailserver:<version>` as the Compose file and the chart
@@ -68,8 +71,8 @@ Not in: **the database**. It never will be. Point the image at a PostgreSQL or
 MariaDB server, in another container or anywhere else; on first start the
 entrypoint creates the schema there, and on every later start upgrades it if it
 is behind. The image carries the client the server needs for each: libpq, which
-the server is linked against and which comes with the `.deb`, and, from the
-release after 6.3.7, MariaDB Connector/C (Ubuntu's `libmariadb3`), which the
+the server is linked against and which comes with the `.deb`, and, from
+6.3.8, MariaDB Connector/C (Ubuntu's `libmariadb3`), which the
 server opens at run time when `HM_DB_TYPE` is `MySQL`, the type a MariaDB server
 is given. 6.3.7's image and the ones before it carry libpq alone: they reach
 PostgreSQL only, and told `HM_DB_TYPE=MySQL` they stop at the entrypoint's
@@ -156,7 +159,7 @@ than written into the file, and two more write the `[Database]` section:
 
 | Variable | Writes | Notes |
 |---|---|---|
-| `HM_DB_TYPE` | `[Database] Type` | `PostgreSQL` or `MySQL` (MariaDB is `MySQL`, which an image reaches from the release after 6.3.7: 6.3.7's and earlier carry PostgreSQL's client alone). Setting this is what makes the section be written at all |
+| `HM_DB_TYPE` | `[Database] Type` | `PostgreSQL` or `MySQL` (MariaDB is `MySQL`, which an image reaches from 6.3.8: 6.3.7's and earlier carry PostgreSQL's client alone). Setting this is what makes the section be written at all |
 | `HM_DB_HOST`, `HM_DB_PORT` | `Server`, `Port` | Defaults `db`, and the type's port (5432 or 3306) |
 | `HM_DB_NAME`, `HM_DB_USER`, `HM_DB_PASSWORD` | `Database`, `Username`, `Password` | Defaults `hmailserver`, `hmailserver`, empty. The user needs the right to create the database on first start |
 | `HM_DB_TLS_MODE`, `HM_DB_TLS_CA` | `TlsMode`, `TlsCaFile` | *Since 6.3.4.* TLS to the database: `disable`, `prefer` (empty, the default: TLS whenever the database offers it, the certificate unchecked), `require` or `verify-full`, and the path of a PEM file of CA certificates mounted into the container ([DatabaseTls.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DatabaseTls.md)) |
@@ -212,7 +215,7 @@ First start, with Compose
 > one below in three deliberate ways: the two passwords are Compose **secrets** read
 > from files rather than environment variables; its command runs `hmailserver
 > --apply-new-install-defaults --if-marked` before the server, so that the first start secures the
-> new installation (on `master` since 26 October 2026, from the release after 6.3.7; see *The
+> new installation (on `master` since 26 October 2026, from 6.3.8; see *The
 > secure defaults of a new installation*, below); and its REST listener has the self-signed pair
 > that step makes, where the one below mounts a certificate and key of your own from `./certs`,
 > whose key the image's user, 999, must be able to read (`sudo chown 999 certs/rest.key`): a key
@@ -223,10 +226,10 @@ First start, with Compose
 > does not open 16's data, so a deployment made from an earlier copy moves it once with a dump
 > and a load ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContainerImage.md),
 > *PostgreSQL 16 to 18, in the Compose file*); one that keeps its own copy of the file keeps
-> PostgreSQL 16. The image is published at `registry.gitlab.com/hmailserver/hmailserver:6.3.7`
+> PostgreSQL 16. The image is published at `registry.gitlab.com/hmailserver/hmailserver:6.3.8`
 > (also `6.3` and `latest`), one index over linux/amd64 and linux/arm64, signed with cosign as the
 > tag's pipeline (`cosign verify --certificate-identity
-> https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.7
+> https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.8
 > --certificate-oidc-issuer https://gitlab.com ...`, ContainerImage.md, *Checking an image*). In
 > the container the update check names the image to pull and installs nothing
 > (`HM_INSTALL_KIND=container`); `HM_DB_WAIT_SECONDS` (0 to 999999, default 0) waits for the
@@ -246,7 +249,7 @@ services:
     restart: unless-stopped
 
   mail:
-    image: registry.gitlab.com/hmailserver/hmailserver:6.3.7
+    image: registry.gitlab.com/hmailserver/hmailserver:6.3.8
     depends_on:
       - db
     environment:
@@ -298,15 +301,18 @@ The schema version in that excerpt is from a build at 6031 (6.3.0 to 6.3.1); a 6
 `HM_SETTING_`/`HM_PROPERTY_` variable it stored, the profile's lines when `HM_PROFILE` is
 set, and what `--create-database` did about the stored-secrets key.
 
-**The secure defaults of a new installation are not applied by the image
-alone.** On a package installation the systemd unit's first start gives a database
+**The secure defaults of a new installation are applied by the image itself from
+6.3.8.** On a package installation the systemd unit's first start gives a database
 `--create-database` made a self-signed certificate, STARTTLS on 25, 587, 110 and 143 and
-TLS required for authentication on the Internet IP range; the image has no unit. From the
-release after 6.3.7 the Compose file and the Helm chart run that step,
-`hmailserver --apply-new-install-defaults --if-marked`, before the server, so that their
-first start secures the database the entrypoint has just created, and the Compose file
-gives the REST listener the self-signed pair it makes; the charts of 6.3.6 and 6.3.7 do not.
-For anything else - the example above, or a container started otherwise - the step is run
+TLS required for authentication on the Internet IP range; the image has no unit. From
+6.3.8 the image's entrypoint runs that step, `hmailserver --apply-new-install-defaults
+--if-marked`, itself, after it has created the database and before the container's command,
+whatever that command is, so that the first start of any container of the image secures a
+new installation, the example above among them; the Compose file and the Helm chart run it
+before the server as well, which with 6.3.8's image finds nothing left to do, and the
+Compose file gives the REST listener the self-signed pair it makes; the charts of 6.3.6 and
+6.3.7 do not run it. For a container of an image of 6.3.7 or before started otherwise than
+by the Compose file or the chart, the step is run
 by hand, as the service's user, with the server stopped:
 `hmailserver --apply-new-install-defaults`
 ([SecureDefaults.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/SecureDefaults.md), *By hand*). Until then
@@ -335,21 +341,24 @@ Kubernetes, with the chart
 > 2026; since 25 September GitLab CI has a `chart-and-compose` job for the same, which passed in master's first full pipeline on 27 September 2026. Since 6.3.6
 > each release carries it as `hmailserver-chart-<version>.tgz`, with its Sigstore bundle, and the
 > project's chart repository, `https://updates.progressiverobot.com/helm/`, serves it
-> (`helm repo add hmailserver https://updates.progressiverobot.com/helm/`; from the release after
-> 6.3.7, `helm install mail hmailserver/hmailserver` with the values below), which Artifact Hub lists,
-> at 6.3.7 ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md),
-> *The Helm chart* and *Artifact Hub*). The chart of 6.3.7 and earlier has no icon; the next
-> release's names the fork's own, the Control Panel's, which Artifact Hub shows on the listing.
-> **The charts the Helm repository serves, 6.3.6's and 6.3.7's, start no server.** Installed into a
+> (`helm repo add hmailserver https://updates.progressiverobot.com/helm/`; from
+> 6.3.8, `helm install mail hmailserver/hmailserver` with the values below), which Artifact Hub lists,
+> at 6.3.8 ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md),
+> *The Helm chart* and *Artifact Hub*). The chart of 6.3.7 and earlier has no icon; 6.3.8's
+> names the fork's own, the Control Panel's.
+> **The charts of 6.3.6 and 6.3.7, which the Helm repository serves too, start no server.** Installed into a
 > cluster, their pod stops at `CreateContainerConfigError` ("container has runAsNonRoot and image
 > has non-numeric user (hmailserver), cannot verify user is non-root"), and, given the user by
 > number, at "/etc/hmailserver/hMailServer.ini is not writable by hmailserver", since Kubernetes
 > copies nothing of an image's into a new volume; nor do they secure a new installation. The
 > chart in the tree, on `master` since 26 October 2026, runs the pod as the image's user and
 > group, 999:999, fills the new volumes in an init container and runs `hmailserver
-> --apply-new-install-defaults --if-marked` before the server. The release after 6.3.7 is the
-> first to serve it; until then the chart of a checkout, installed with `--set image.tag=` the
-> published release's version, is the one that starts the published image. Both were installed
+> --apply-new-install-defaults --if-marked` before the server. 6.3.8 is the
+> first release to serve it: on 2 November 2026 6.3.8's chart, installed from the Helm repository
+> into a one-node k3s, started its pod with 6.3.8's image and answered SMTP with STARTTLS and the
+> REST API over TLS, and a release of 6.3.7's chart, stopped at `CreateContainerConfigError`, was
+> Ready after the move below. Before it, the chart of a checkout, installed with `--set image.tag=`
+> the published release's version, was the one that started the published image. Both were installed
 > so on 23 October 2026, into a one-node k3s
 > ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md), *What was run by hand*). A
 > release installed from 6.3.6's or 6.3.7's chart is moved with `helm upgrade
@@ -378,7 +387,7 @@ What the values do, in the order they matter:
 
 | Value | What it is |
 |---|---|
-| `database.host`, `.type`, `.name`, `.user` | The PostgreSQL or MariaDB the server uses. Required; there is no bundled database. MariaDB (`MySQL`) needs an image that carries its client, from the release after 6.3.7 (above). The chart from the release after 6.3.7 passes `database.port` only when it is set, the type's own port (5432, or 3306 for `MySQL`) otherwise; the chart of 6.3.7 and earlier passes `database.port`, whose default is 5432, whatever `database.type` is, so that, told `MySQL`, it needs `database.port: 3306`. `database.create` and `database.upgrade` make the schema on first start and move it forward on an upgrade, both no-ops once current. |
+| `database.host`, `.type`, `.name`, `.user` | The PostgreSQL or MariaDB the server uses. Required; there is no bundled database. MariaDB (`MySQL`) needs an image that carries its client, from 6.3.8 (above). The chart from 6.3.8 passes `database.port` only when it is set, the type's own port (5432, or 3306 for `MySQL`) otherwise; the chart of 6.3.7 and earlier passes `database.port`, whose default is 5432, whatever `database.type` is, so that, told `MySQL`, it needs `database.port: 3306`. `database.create` and `database.upgrade` make the schema on first start and move it forward on an upgrade, both no-ops once current. |
 | `database.password`, `administrator.password` | Go into a Secret the chart makes. Point `existingSecret` at a Secret you made instead and the chart writes none; its two keys are named by `existingSecretKeys`. The administrator password is never stored as itself - the entrypoint hands it to the server's own `--set-admin-password`, which keeps a PBKDF2 hash. |
 | `rest.enabled`, `.port`, `.tlsSecretName` | The one listener that serves the REST API, the Control Deck and the webmail. Off loopback the server **requires** TLS, so without a `kubernetes.io/tls` Secret named here the listener will not start - the chart's notes say so on install rather than leaving it to be discovered. They reach the server as the `HM_REST_*` variables, which a 6.3.4 image stores at every start like any other environment setting. |
 | `settings`, `properties`, `settingsFrom` | Since 6.3.4: any `[Settings]` key (`settings:`, rendered as `HM_SETTING_<key>`), any database setting (`properties:`, as `HM_PROPERTY_<name>`), and a key of a Secret you made, mounted as a file and named through `_FILE` (`settingsFrom:`), so a secret value is in no environment variable, rendered manifest or log line. A wrong value keeps the pod from starting, and `kubectl logs` says why. |
@@ -401,7 +410,8 @@ to the pod's user and group, 999:999, to the init container and to the server's 
 securing the new installation first, and the resolved Compose file to its command and to the
 REST listener's pair ([CHANGELOG.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/CHANGELOG.md)). The first
 installs into a cluster, by hand on 23 October 2026, found that the charts of 6.3.6 and 6.3.7
-start no server (the note above).
+start no server, and the install of 6.3.8's published chart on 2 November 2026 that it does (the
+note above).
 
 Volumes, ports and the health check
 -----------------------------------
@@ -490,11 +500,12 @@ September 2026 GitLab CI has a `linux-image` job, written to build the image fro
 with kaniko on the project's own runner and inspect it, for `master`, `batch*` branches and
 release tags; it passed in master's first full pipeline, 2886389460, on 27 September 2026. It neither
 pushes nor runs the image. The image jobs of a `v*` tag's pipeline do, started by a maintainer once
-the release is published: they made 6.3.6's and 6.3.7's images, and `container-image-start` and
+the release is published: they made 6.3.6's, 6.3.7's and 6.3.8's images, and `container-image-start` and
 `container-image-start-arm64` start each platform's pushed image by its digest and ask it for SMTP
-and the REST API - beside PostgreSQL alone up to 6.3.7, and from the next release's tag pipeline
+and the REST API - beside PostgreSQL alone up to 6.3.7, and from 6.3.8's tag pipeline
 twice, once beside PostgreSQL and once beside MariaDB, so that an image without the MariaDB client
-fails the second start, and ask each also whether its update check knows it runs in a container:
+fails the second start - for 6.3.8 each platform's image started beside both and laid out schema
+6108 - and ask each also whether its update check knows it runs in a container:
 `GET /api/v1/update` must say `installKind` `container`, which the image's
 `HM_INSTALL_KIND=container` tells the server, `liveUpdate` false and a `docker pull` of the image
 as its command ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContainerImage.md), *The start test*).

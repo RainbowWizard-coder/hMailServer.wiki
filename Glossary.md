@@ -1,6 +1,6 @@
 # Glossary
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then completed on 8 September 2026 for 6.2.28: every entry now says where in hMailServer you meet the thing, and the acronyms the newer pages use are here too. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected in the entries; the stamp at the foot of the page names it.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then completed on 8 September 2026 for 6.2.28: every entry now says where in hMailServer you meet the thing, and the acronyms the newer pages use are here too. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. 6.3.7 (17 October 2026, schema 6108) and 6.3.8, the latest release (2 November 2026, schema 6108), are not yet reflected in the entries; the stamp at the foot of the page names the latest.
 
 
 A glossary is only useful if it tells you where the word lives. Each entry below has
@@ -281,7 +281,7 @@ flowchart LR
 
 ---
 
-*hMailServer 6.3.7, the latest release (17 October 2026) — maintained by Christopher Holloway / Progressive Robot Ltd.
+*hMailServer 6.3.8, the latest release (2 November 2026) — maintained by Christopher Holloway / Progressive Robot Ltd.
 Licensed under AGPL-3.0-or-later. Source and issue tracker, the one place the project is worked on:
 <https://gitlab.com/hmailserver/hmailserver>; its mirror on GitHub since 18 October 2026, with no Issues:
 <https://github.com/RainbowWizard-coder/hMailServer>*

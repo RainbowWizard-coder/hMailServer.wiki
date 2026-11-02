@@ -4,16 +4,16 @@ Installing on Linux
 > **Released in 6.3.0, on 10 September 2026** - the first release in this server's history
 > to carry Linux packages, and the reason that number is 6.3 and not 6.2.29. From 6.3.0 to
 > 6.3.3 every release carried a `.deb`, an `.rpm` and an AppImage for x86-64
-> and AArch64, built by the tag's own GitHub workflow. **6.3.7, the
+> and AArch64, built by the tag's own GitHub workflow. **6.3.8, the
 > [latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest)
-> (17 October 2026, schema 6108), carries, as 6.3.6 did, the generic `.deb` and `.rpm` for x86-64 and AArch64,
+> (2 November 2026, schema 6108), carries, as 6.3.6 and 6.3.7 did, the generic `.deb` and `.rpm` for x86-64 and AArch64,
 > a `.deb` for Debian 12 and 13 and Ubuntu 24.04 and an `.rpm` for Fedora 44 and 43, EL 10 and
 > 9, openSUSE Leap 16.0 and Tumbleweed, each for both architectures, and both AppImages**,
 > built by the tag's GitLab pipeline; the AArch64 files are cross-compiled and tested under
 > emulation. 6.3.4 and 6.3.5 carried the x86-64 `.deb` and `.rpm` only - 6.3.4 built by hand
 > after GitHub's suspension, with no ARM machine to build on, and 6.3.5 by its tag's pipeline,
 > which kept its AArch64 packages and AppImages as CI artifacts, out of the release - so an AArch64 or AppImage
-> installation's last release before 6.3.6 is 6.3.3, and it upgrades to the newest release by hand, once. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page, and on 18 October 2026 to 6.3.7, the latest release (17 October 2026, schema 6108), for the files it carries, its schema and how a server reaches it.
+> installation's last release before 6.3.6 is 6.3.3, and it upgrades to the newest release by hand, once. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page, on 18 October 2026 to 6.3.7 (17 October 2026, schema 6108), and on 2 November 2026 to 6.3.8, the latest release (2 November 2026, schema 6108), for the files each carries, its schema and how a server reaches it.
 >
 > hMailServer runs on Linux, on x86-64 and AArch64, since the work of 8 September 2026.
 > This page says exactly how far that goes: what is packaged, what is proven, what is not
@@ -83,9 +83,9 @@ On 8 September 2026, against a live PostgreSQL 18:
 | IMAP `SELECT INBOX` / `FETCH` | The same message, subject intact |
 
 The schema version in the first row is the one the binary of 8 September carried: 6.3.0
-and 6.3.1 shipped 6031, 6.3.2 6038, 6.3.3 6040, 6.3.4 6104, 6.3.5 6105, and 6.3.6 and 6.3.7 -
-the latest release, which adds no step - 6108 ([Changes Since 6.2.10](Changes-Since-6210)
-section 2), so a database created by 6.3.6 or 6.3.7 is stamped 6108.
+and 6.3.1 shipped 6031, 6.3.2 6038, 6.3.3 6040, 6.3.4 6104, 6.3.5 6105, and 6.3.6, 6.3.7 and 6.3.8 -
+the latest release, which, as 6.3.7, adds no step - 6108 ([Changes Since 6.2.10](Changes-Since-6210)
+section 2), so a database created by 6.3.6, 6.3.7 or 6.3.8 is stamped 6108.
 
 Both architectures compile every one of the 496 core translation units (x86-64
 natively, AArch64 cross-compiled); the `.deb` was installed on a machine, created
@@ -106,14 +106,14 @@ For a tag `vX.Y.Z` the release page holds, beside the Windows installer, the art
 below - every one of them for 6.3.0 to 6.3.3 and from 6.3.6, and **only the two
 x86-64 packages for 6.3.4 and 6.3.5**:
 
-| Artefact | For | Name | In 6.3.7 (as in 6.3.6) |
+| Artefact | For | Name | In 6.3.8 (as in 6.3.6 and 6.3.7) |
 |---|---|---|---|
-| Debian package | Debian, Ubuntu and derivatives, x86-64 | `hmailserver_X.Y.Z_amd64.deb` | Yes: `hmailserver_6.3.7_amd64.deb` (and in 6.3.4 and 6.3.5) |
-| Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | Yes: `hmailserver_6.3.7_arm64.deb` (6.3.4 and 6.3.5 had none; 6.3.3's was the last before 6.3.6) |
-| RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` | Yes: `hmailserver-6.3.7-1.x86_64.rpm` (and in 6.3.4 and 6.3.5) |
-| RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | Yes: `hmailserver-6.3.7-1.aarch64.rpm` (6.3.4 and 6.3.5 had none) |
+| Debian package | Debian, Ubuntu and derivatives, x86-64 | `hmailserver_X.Y.Z_amd64.deb` | Yes: `hmailserver_6.3.8_amd64.deb` (and in 6.3.4 and 6.3.5) |
+| Debian package | the same, AArch64 | `hmailserver_X.Y.Z_arm64.deb` | Yes: `hmailserver_6.3.8_arm64.deb` (6.3.4 and 6.3.5 had none; 6.3.3's was the last before 6.3.6) |
+| RPM | Fedora, RHEL, openSUSE and derivatives, x86-64 | `hmailserver-X.Y.Z-1.x86_64.rpm` | Yes: `hmailserver-6.3.8-1.x86_64.rpm` (and in 6.3.4 and 6.3.5) |
+| RPM | the same, AArch64 | `hmailserver-X.Y.Z-1.aarch64.rpm` | Yes: `hmailserver-6.3.8-1.aarch64.rpm` (6.3.4 and 6.3.5 had none) |
 | Distribution packages *(6.3.6)* | a `.deb` for Debian 12 and 13 and Ubuntu 24.04, an `.rpm` for Fedora 44 and 43, EL 10 and 9, openSUSE Leap 16.0 and Tumbleweed, each for x86-64 and AArch64 | the release page names each | Yes: eighteen, new in 6.3.6 |
-| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | Yes: `hMailServer-6.3.7-x86_64.AppImage` and `hMailServer-6.3.7-aarch64.AppImage` (6.3.4 and 6.3.5 had none; 6.3.3's were the last before 6.3.6) |
+| AppImage | any x86-64 or AArch64 distribution | `hMailServer-X.Y.Z-x86_64.AppImage`, `hMailServer-X.Y.Z-aarch64.AppImage` | Yes: `hMailServer-6.3.8-x86_64.AppImage` and `hMailServer-6.3.8-aarch64.AppImage` (6.3.4 and 6.3.5 had none; 6.3.3's were the last before 6.3.6) |
 
 On GitLab the two x86-64 packages also have a version-less address that always fetches the
 latest release's file, `https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/`
@@ -200,7 +200,7 @@ going to use **MySQL or MariaDB**, install its client library yourself: the
 server opens `libmariadb.so.3` at run time rather than linking it, so no
 package manager will do it for you - `libmariadb3` on Debian and Ubuntu,
 `mariadb-connector-c` on Fedora and RHEL, `mariadb-libs` on Arch. The container
-image installs `libmariadb3` itself from the release after 6.3.7
+image installs `libmariadb3` itself from 6.3.8
 ([[Running in a Container]]).
 
 The package installs the server **enabled and stopped, on purpose.** It has no
@@ -675,14 +675,14 @@ service account through the open files before it starts the server, writes them
 through those files alone, and renames each into place through the open directory,
 which replaces a symbolic link and never follows it; 6.3.4 and 6.3.5 wrote, `chown`ed
 and renamed them by name after the restart. **An update is applied by the helper of the
-version it replaces**, so 6.3.6's own helper applies 6.3.7, for the generic `.deb` and
+version it replaces**, so 6.3.6's or 6.3.7's own helper applies 6.3.8, for the generic `.deb` and
 `.rpm` of either architecture and both AppImages, each finding its own file in the feed by
-name. On 6.3.4 or 6.3.5 install 6.3.7 with the package manager rather than by the live
+name. On 6.3.4 or 6.3.5 install 6.3.8 with the package manager rather than by the live
 update, whose apply step there is the one 6.3.6 fixed, or `systemctl disable --now
 hmailserver-update.path` until then (item 24 of 6.3.6's "What changes on upgrade"). A
-server installed from one of 6.3.6's per-distribution packages is offered the generic
+server installed from one of 6.3.6's or 6.3.7's per-distribution packages is offered the generic
 package, which apt refuses on Debian 12 and dnf on Enterprise Linux 9: upgrade it with its
-package manager and its own release's package of 6.3.7 ([[Upgrading hMailServer]] 18.4f).
+package manager and its own release's package of 6.3.8 ([[Upgrading hMailServer]] 18.4g).
 
 A request the helper refuses before it stops anything - an AppImage under the path
 unit with no `--image`, a line that fails a check - no longer leaves the server
@@ -710,8 +710,8 @@ In a container
 > `ghcr.io/progressiverobot/hmailserver` from 6.3.2, which has answered 404 since GitHub suspended
 > the project's account on 18 September 2026. The Compose file and the chart now name
 > `registry.gitlab.com/hmailserver/hmailserver`, the project's GitLab container registry, where
-> each release's pipeline pushes and signs its image since 6.3.6 - 6.3.7's is
-> `registry.gitlab.com/hmailserver/hmailserver:6.3.7`, also tagged `6.3` and `latest`
+> each release's pipeline pushes and signs its image since 6.3.6 - 6.3.8's is
+> `registry.gitlab.com/hmailserver/hmailserver:6.3.8`, also tagged `6.3` and `latest`
 > ([[Running in a Container]]). On 18 October 2026 the image was copied to
 > `ghcr.io/rainbowwizard-coder/hmailserver`, for the project's repository on GitHub, GitLab's mirror,
 > which the owner made public on 20 October 2026, and on 21 October 2026 to Docker Hub, as
@@ -793,7 +793,7 @@ section, which is where the current state lives.
 | Gap | What it means for you |
 |---|---|
 | **The regression suite, in part** | `hmailserver/test/LinuxRegressionTests` compiles the suite's files in place - not copies of them, the same text the Windows gate runs - and puts a subset of its tests against a Linux server. Last measured on the tree of 17 September 2026 (`7ef5fba2e`): **1,725 results, 1,439 passed, 286 skipped, 0 failed**. From 17 September it ran in CI as two halves on every push, with no `continue-on-error`, on GitHub Actions until GitHub became unavailable to the project on 18 September 2026; since 25 September 2026 `.gitlab-ci.yml` gives it a job, `linux-suite`, written to run it whole on the project's own runner for `master`, `batch*` branches and release tags, which had not yet run when ContinuousIntegration.md was written. What skips is what cannot be asked over HTTP or has no route yet - the public folders, a stored message's MIME as a COM object, the COM logon - and every skip names its reason. The Windows suite, which gates every change, has 3,811 tests in 6.3.4 (2,302 in 6.3.3) |
-| **AArch64 on hardware** | CI built and installed the packages on an ARM runner until GitHub became unavailable on 18 September 2026; 6.3.4 and 6.3.5 had no AArch64 package or AppImage at all; 6.3.6 and 6.3.7 carry them again, cross-compiled and tested under emulation on the project's own runners, and nobody has installed one on ARM hardware by hand yet |
+| **AArch64 on hardware** | CI built and installed the packages on an ARM runner until GitHub became unavailable on 18 September 2026; 6.3.4 and 6.3.5 had no AArch64 package or AppImage at all; 6.3.6, 6.3.7 and 6.3.8 carry them again, cross-compiled and tested under emulation on the project's own runners, and nobody has installed one on ARM hardware by hand yet |
 | **Directory authentication is a simple bind over LDAPS or StartTLS, and only that** | `[LDAP] BindMethod=1` (Negotiate) is Windows SSPI; on Linux it is refused (HM6420) as a directory failure, not a wrong password. The directory's certificate must chain to the system trust store, and `Server` must match the name in that certificate |
 | **No re-keying command** | The stored-secret key file is made once and never rotated; replacing it means re-entering every stored password |
 

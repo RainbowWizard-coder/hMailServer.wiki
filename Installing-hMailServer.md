@@ -14,10 +14,14 @@
 > with no window - in 6.3.4's installer script at
 > master 92b8f9f63, and the administrator password's hand-off, the download links and the
 > checks of a download against the tag v6.3.4 (51e2dbda0), the release. Brought up on 18 October
-> 2026 to 6.3.7, the latest release (17 October 2026, schema 6108), from the tag v6.3.7
+> 2026 to 6.3.7 (17 October 2026, schema 6108), from the tag v6.3.7
 > (`31d656c0c`) and its release: the download, its check and the program folder `/ProtectFolders`
 > now hardens as well; what else 6.3.7 changes for an installation is in [[Upgrading hMailServer]]
-> 18.4f.
+> 18.4f. Brought up on 2 November 2026 to 6.3.8, the latest release (2 November 2026, schema
+> 6108), from the tag v6.3.8 (`3a2fc29b7`) and its release: the download, its check and the
+> installer's refusal of the original's 5.7; what else 6.3.8 changes for an installation - setup
+> making or hardening the program folder, `Bin` and `ControlPanel` before the files among it - is
+> in [[Upgrading hMailServer]] 18.4g and [[The Service Account]].
 
 Everything on this page is drawn from the installer script itself — `hmailserver/installation/`,
 an Inno Setup project whose logic lives in `hMailServerInnoExtension.iss`. Where a claim
@@ -28,9 +32,9 @@ Work through [[Before You Install]] first.
 
 ### 4.1 Download
 
-Get `hMailServer-6.3.7-x64.exe` from the
-[latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest) - 6.3.7, published on
-17 October 2026 - or by the link that always fetches the latest installer:
+Get `hMailServer-6.3.8-x64.exe` from the
+[latest release](https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest) - 6.3.8, published on
+2 November 2026 - or by the link that always fetches the latest installer:
 <https://gitlab.com/hmailserver/hmailserver/-/releases/permalink/latest/downloads/hMailServer-x64.exe>.
 GitLab picks that release by date and has no pre-release flag, so the project's own download link,
 <https://updates.progressiverobot.com/download/hMailServer-x64.exe>, always leads to the newest stable
@@ -82,7 +86,7 @@ reason **no server's live update installs 6.3.4** - a server offered it says it 
 verified and downloads nothing - so every server is upgraded to it by hand, by running the
 installer ([[Upgrading hMailServer]]). The releases after it are signed by the project's
 GitLab CI, a signer every server from 6.3.4 on has compiled in; [[Upgrading hMailServer]]
-18.4f says which servers install 6.3.7 by their live update.
+18.4g says which servers install 6.3.8 by their live update.
 
 ```powershell
 Get-AuthenticodeSignature .\hMailServer-6.3.4-x64.exe | Format-List Status, SignerCertificate
@@ -90,28 +94,28 @@ Get-AuthenticodeSignature .\hMailServer-6.3.4-x64.exe | Format-List Status, Sign
 
 `Status` must be `Valid`, and the signer's subject names *Progressive Robot Ltd*.
 
-**Checking 6.3.7.** 6.3.7 was made, as every release since 6.3.5 has been, by its tag's GitLab
+**Checking 6.3.8.** 6.3.8 was made, as every release since 6.3.5 has been, by its tag's GitLab
 pipeline. Each of its sixty-two files - among them the two Windows installers,
-`hMailServer-6.3.7-x64.exe` and the ARM64 preview `hMailServer-6.3.7-arm64.exe`, each with its
+`hMailServer-6.3.8-x64.exe` and the ARM64 preview `hMailServer-6.3.8-arm64.exe`, each with its
 own CycloneDX SBOM (`<installer>.cdx.json`), and the source tree's two SBOMs - is signed with
-Sigstore, its bundle beside it as `<file>.cosign.bundle`, and `hmailserver-6.3.7.intoto.sigstore.json` is the
-release's SLSA build provenance. It carries no `.sig`: the pipeline cannot hold the release
+Sigstore, its bundle beside it as `<file>.cosign.bundle`, and `hmailserver-6.3.8.intoto.sigstore.json` is the
+release's SLSA build provenance, and `hmailserver-6.3.8.intoto.jsonl` the same as one line of JSON. It carries no `.sig`: the pipeline cannot hold the release
 tags' SSH key. Check the installer against the SHA-256 that the Download table at the head of
-the release's notes gives it - `dcae96bd75d6cae8e5a910d15940567067539ed99db5aeed40a815added4d85f`
-for `hMailServer-6.3.7-x64.exe` - or against its bundle, with the identity the notes'
+the release's notes gives it - `4b9b9c3102cbed743f6c826289c54cec25c395d02208e55cdd3219187fbf8654`
+for `hMailServer-6.3.8-x64.exe` - or against its bundle, with the identity the notes'
 *Verification* names:
 
 ```bash
 cosign verify-blob \
-  --bundle hMailServer-6.3.7-x64.exe.cosign.bundle \
-  --certificate-identity https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.7 \
+  --bundle hMailServer-6.3.8-x64.exe.cosign.bundle \
+  --certificate-identity https://gitlab.com/hmailserver/hmailserver//.gitlab-ci.yml@refs/tags/v6.3.8 \
   --certificate-oidc-issuer https://gitlab.com \
-  hMailServer-6.3.7-x64.exe
+  hMailServer-6.3.8-x64.exe
 ```
 
 It must say `Verified OK`, and the certificate must carry the project's id, `86730559`
 ([[Security Policy]], *Verifying a release*, reads it with OpenSSL). Then the installer's
-Authenticode signature, as above: `Get-AuthenticodeSignature .\hMailServer-6.3.7-x64.exe` must
+Authenticode signature, as above: `Get-AuthenticodeSignature .\hMailServer-6.3.8-x64.exe` must
 answer `Valid`, signed by *Progressive Robot Ltd*.
 
 **Verifying a release up to 6.3.3.** Signing was keyless Sigstore: the signature is bound
@@ -188,12 +192,12 @@ Chocolatey. The manifests
 name the installer by its file in the project's package registry on GitLab
 (`build/make-package-manifests.ps1`), and the winget manifests are rendered and submitted by
 hand. Both installers register under the same uninstall entry, `hMailServer_is1`, so a
-Windows machine holds one of the two ([ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ForkAndOriginal.md)). From the release after
-6.3.7 the installer refuses an installation of the original's 5.7 before it changes anything
+Windows machine holds one of the two ([ForkAndOriginal.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ForkAndOriginal.md)). From
+6.3.8 the installer refuses an installation of the original's 5.7 before it changes anything
 (*What it checks before it shows you anything*, below); the installers of 6.3.7 and earlier do not look, and must not be run over one. The Chocolatey
 package passes `/LOG`, and Chocolatey's CLI makes setup's `TEMP` its cache folder, by default the
 `chocolatey` folder in the temporary folder of the account that ran `choco`, so that is where the
-log is, and the file with the refusal's words that setup from the release after 6.3.7 writes.
+log is, and the file with the refusal's words that setup from 6.3.8 writes.
 The full account is in
 [PackageManagers.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/PackageManagers.md);
 note that an unattended install through either **deliberately leaves the administrator
@@ -218,7 +222,7 @@ puzzled five minutes:
 | A window titled **hMailServer Database Setup**, **hMailServer Database Upgrader** or **DBSetup** is open | the same message | **Setup stops** |
 | Ports 25, 110 or 143 already in use while the hMailServer service is *not* running | *"…one or several of the TCP/IP ports 25, 110 and 143 are already in use. This indicates that there already is an email server running on this computer."* | **Warning only** — setup continues, and you will have two servers fighting over port 25 |
 | Windows older than build 14393, or 32-bit | *"hMailServer requires Windows 10 version 1607 (build 14393) / Windows Server 2016 or later, 64-bit."* | **Setup stops** |
-| *From the release after 6.3.7:* an installation of the original hMailServer's 5.7 - the earlier installation's `hMailServer.exe` before 6, and either a database past schema 5708 and before 6001, as the running service answers it, or, where the service is not running or does not answer, the original's own upgrade scripts past 5708 (`Upgrade5708to5709*.sql`) in its `DBScripts` folder, unless the settings file the installed server reads keeps the database's password as only this fork does (`PasswordEncryption` 6): such a database is this fork's own, and setup does not refuse it ([[Upgrading Guide]], *Where you can upgrade from*) | what it found, and that nothing has been changed; refused by the scripts, also that the database's version could not be read, and that a database at 5708 or older, or this fork's own, is upgraded once the service runs and setup is run again; a silent setup's log (`/LOG`) has it on a line that begins `Refused:`, and with or without a log it is written to `hMailServer-setup-refused.txt` in `%TEMP%` | **Setup stops** before it changes anything, with exit code 1. The installers of 6.3.7 and earlier do not look, and must not be run over one |
+| *From 6.3.8:* an installation of the original hMailServer's 5.7 - the earlier installation's `hMailServer.exe` before 6, and either a database past schema 5708 and before 6001, as the running service answers it, or, where the service is not running or does not answer, the original's own upgrade scripts past 5708 (`Upgrade5708to5709*.sql`) in its `DBScripts` folder, unless the settings file the installed server reads keeps the database's password as only this fork does (`PasswordEncryption` 6): such a database is this fork's own, and setup does not refuse it ([[Upgrading Guide]], *Where you can upgrade from*) | what it found, and that nothing has been changed; refused by the scripts, also that the database's version could not be read, and that a database at 5708 or older, or this fork's own, is upgraded once the service runs and setup is run again; a silent setup's log (`/LOG`) has it on a line that begins `Refused:`, and with or without a log it is written to `hMailServer-setup-refused.txt` in `%TEMP%` | **Setup stops** before it changes anything, with exit code 1. The installers of 6.3.7 and earlier do not look, and must not be run over one |
 
 Every one of those dialogs is a `SuppressibleMsgBox`, so under `/SUPPRESSMSGBOXES` they take
 their default button instead of waiting for a keyboard that is not there. That is deliberate:

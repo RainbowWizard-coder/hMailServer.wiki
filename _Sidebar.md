@@ -88,7 +88,7 @@
 ---
 
 **About this wiki**
-- hMailServer 6.3.7 is the latest release (17 October 2026, schema 6108)
+- hMailServer 6.3.8 is the latest release (2 November 2026, schema 6108)
 - Pages say *since 6.3.4* where a feature is new in it
 - AGPL-3.0-or-later
 - [Repository](https://gitlab.com/hmailserver/hmailserver), the one place the project is worked on
