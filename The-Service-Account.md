@@ -1,7 +1,7 @@
 The service account
 ===================
 
-> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ServiceAccount.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ServiceAccount.md)): the live update under this account and the administrator's install from the Control Panel (`AdminUpdate`, `HM7465` to `HM7469`), the service's login on SQL Server (`hMailServer.exe --grant-database-login`), a new installation whose database step did not complete, what an administrator's command writes and which links it goes through, `/GrantServiceAccess`'s exit code 7, the program folder's folders made private (`hMailServer.exe /ProtectFolders`, with `--report-only` written before the verb), and a command run as root on Linux. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ServiceAccount.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ServiceAccount.md)): `/ProtectFolders`, which setup runs at every installation and upgrade, hardens the program folder, `Bin` and `ControlPanel` too, which until 6.3.7 took their permissions from the folder they are in, so that on an installation at a drive's root any account that could sign in could change the programs - with the steps to take before upgrading such an installation, and what is left for a `CHECK` line to name; a command run as root on Linux writes no report but the stored-secrets code's `HM7496` and `HM7497`, which go to standard error, where v6.3.6's text says every report goes there and this copy has said so since 5 October 2026; and a server on 6.3.4 or 6.3.5 under this account cannot install 6.3.6 or a later release by its live update (*From 6.3.4 and 6.3.5*), as this copy said from 17 October 2026. The document is new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. [[Security Hardening]] §17.3 is the short version. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([ServiceAccount.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/ServiceAccount.md)): in *Reinstalling into a new folder*, step 2 changes the settings file's other paths into the old installation - `PostgreSQLSslRootCert` and `TlsCaFile` in `[Database]`, `UpdateTrustRootsFile` and `UpdateLogPublicKeyFile` in `[Settings]`, and a path in `[SettingsOverride]` - to copies where nobody but the administrators may change them, and deletes the lines the site did not set in `[Directories]`, among the live update's five trust settings, in `[SettingsOverride]`, in `[LDAP]` and in the sending limits, and step 4 keeps the old folder private to SYSTEM and the Administrators until it is deleted; and the live update's internal tests name the signed installers that must pass the publisher pin there as 6.3.1 and 6.3.3 to 6.3.5, where they said 6.3.1 to 6.3.5. Re-copied on 21 October 2026 from the document as `master` has it from batch51, 5e49abf06 ([ServiceAccount.md at 5e49abf06](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ServiceAccount.md)), which changes it in two places: *Reinstalling into a new folder* says that where nobody but the administrators could have changed the old folder's programs, [[Relocating an Installation]] moves the whole installation instead, its programs copied with it, its step 6 running `/ProtectFolders` on the copy and its step 11 running setup at the new folder; and the table of what writes `hMailServer.INI` under the virtual account says that the application log's line on the file read-only to the service is written at a reinitialise where application logging is on, with the settings whose line there is older than the stored value counted and named, and dropped at the service's start, which reconciles the settings store before the server has read its logging settings, and that an edit is reported once, as `HM5804`, where it said that the line was written once per start and an edit named once. Its links to the repository's other documents point at them as 5e49abf06 has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/ServiceAccount.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ServiceAccount.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, and again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([ServiceAccount.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/ServiceAccount.md)): the live update under this account and the administrator's install from the Control Panel (`AdminUpdate`, `HM7465` to `HM7469`), the service's login on SQL Server (`hMailServer.exe --grant-database-login`), a new installation whose database step did not complete, what an administrator's command writes and which links it goes through, `/GrantServiceAccess`'s exit code 7, the program folder's folders made private (`hMailServer.exe /ProtectFolders`, with `--report-only` written before the verb), and a command run as root on Linux. Copied again on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([ServiceAccount.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ServiceAccount.md)): `/ProtectFolders`, which setup runs at every installation and upgrade, hardens the program folder, `Bin` and `ControlPanel` too, which until 6.3.7 took their permissions from the folder they are in, so that on an installation at a drive's root any account that could sign in could change the programs - with the steps to take before upgrading such an installation, and what is left for a `CHECK` line to name; a command run as root on Linux writes no report but the stored-secrets code's `HM7496` and `HM7497`, which go to standard error, where v6.3.6's text says every report goes there and this copy has said so since 5 October 2026; and a server on 6.3.4 or 6.3.5 under this account cannot install 6.3.6 or a later release by its live update (*From 6.3.4 and 6.3.5*), as this copy said from 17 October 2026. The document is new in 6.3.4, and for Windows: the Linux packages have always run the server as a user of its own. [[Security Hardening]] §17.3 is the short version. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([ServiceAccount.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/ServiceAccount.md)): in *Reinstalling into a new folder*, step 2 changes the settings file's other paths into the old installation - `PostgreSQLSslRootCert` and `TlsCaFile` in `[Database]`, `UpdateTrustRootsFile` and `UpdateLogPublicKeyFile` in `[Settings]`, and a path in `[SettingsOverride]` - to copies where nobody but the administrators may change them, and deletes the lines the site did not set in `[Directories]`, among the live update's five trust settings, in `[SettingsOverride]`, in `[LDAP]` and in the sending limits, and step 4 keeps the old folder private to SYSTEM and the Administrators until it is deleted; and the live update's internal tests name the signed installers that must pass the publisher pin there as 6.3.1 and 6.3.3 to 6.3.5, where they said 6.3.1 to 6.3.5. Re-copied on 21 October 2026 from the document as `master` has it from batch51, 5e49abf06 ([ServiceAccount.md at 5e49abf06](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/ServiceAccount.md)), which changes it in two places: *Reinstalling into a new folder* says that where nobody but the administrators could have changed the old folder's programs, [[Relocating an Installation]] moves the whole installation instead, its programs copied with it, its step 6 running `/ProtectFolders` on the copy and its step 11 running setup at the new folder; and the table of what writes `hMailServer.INI` under the virtual account says that the application log's line on the file read-only to the service is written at a reinitialise where application logging is on, with the settings whose line there is older than the stored value counted and named, and dropped at the service's start, which reconciles the settings store before the server has read its logging settings, and that an edit is reported once, as `HM5804`, where it said that the line was written once per start and an edit named once. Its links to the repository's other documents point at them as 5e49abf06 has them, or at this wiki's copy where there is one. Re-copied on 2 November 2026 from the document as the tag v6.3.8 (3a2fc29b7), the release, tagged and published on 2 November 2026, has it ([ServiceAccount.md at v6.3.8](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/ServiceAccount.md)), which brings to it what setup does from 6.3.8 for the four narrower cases of work item 78 that 6.3.7 left open, and what follows from them: *Setup* says that setup makes the program folder, or hardens it, `Bin` and `ControlPanel` with it, before Inno Setup makes a folder or copies a file and before it runs any program of the installation - at a new installation, an upgrade, a repair, a silent one and one of the Control Panel alone - first changing nothing, before the service is stopped, then in `PrepareToInstall`; that it refuses, a silent installation ending with exit code 7, what it cannot make or harden, a folder or a link on the way to them that another account controls, and a program, library or script in them that another account controls; that after the files, before it runs any program of the installation, it reads the folders again, and ends with exit code 12, running nothing, when they are not as it left them; and, under *In 6.3.7*, what setup did before. Step 7 of *What happens after the click* says that the Updater never runs the held rollback image over folders the installer found changed (exit code 12, or a refusal whose log says so), the outcome being `failed`; *Where it acts, and where it only says*, under `/ProtectFolders`, gives the `CHECK` line for a key or certificate file a group of every user may read to one the configuration names in a folder of the program's own too, and for one it may read by an entry inherited from a folder's own entry, the `icacls /remove:g` that takes that entry away; *A link the administrators alone control is gone through*, under `/GrantServiceAccess`, says that setup does not install through a link in `Events`; and *Tests* gains what setup does before the files, a test each, and what `build/check-installer-scripts.py` holds of it. Its links to the repository's other documents point at them as v6.3.8 has them, or at this wiki's copy where there is one.
 
 The Windows service reads mail from anybody on the internet, in C++, and for as
 long as this project has existed it has done that as LocalSystem, the most
@@ -137,7 +137,7 @@ installation:
   after it, so the message after a new installation's failed step names setup.
 * **Run `DBSetup.exe` as an administrator** from the `Bin` folder - its wizard, or
   `/unattended` with the settings in its environment
-  ([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/WindowsOnArm.md)). With the mark there, once the database is
+  ([WindowsOnArm.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/WindowsOnArm.md)). With the mark there, once the database is
   set up it runs the installer's steps itself, in the installer's order, with
   hMailServer.exe's verbs: the service stopped, `--apply-new-install-defaults`,
   the profile (`--apply-profile NAME --once --if-new --confirm`),
@@ -265,9 +265,12 @@ these can be named another way.
 commands follow ("What an administrator's command writes", below): keeping `Data`,
 `Logs`, a folder above them or a folder of the program such as `Events` on another
 drive behind a junction or a volume mount point an administrator made is an
-ordinary layout. Such a link - owned by `BUILTIN\Administrators`, `SYSTEM` or
-`TrustedInstaller`, which nobody else may change or remove from the folder it is
-in (`OnlyAdministratorsControl`) - is followed, and the path it holds is held from
+ordinary layout for the grant (setup, which installs into `Events`, does not install
+through a link there, and the event scripts of a folder elsewhere are named by
+`EventFolder` instead: "Setup", below). Such a link - owned by
+`BUILTIN\Administrators`, `SYSTEM` or `TrustedInstaller`, which nobody else may
+change or remove from the folder it is in (`OnlyAdministratorsControl`) - is
+followed, and the path it holds is held from
 that volume's root in the same way - every link on it, the folder it ends at
 included, asked about in its turn, so a junction the service's account put where
 an administrator's link leads is refused - must be on a fixed local drive, and is
@@ -396,10 +399,16 @@ takes no path to change from the configuration.
   the key and certificate files the database names: a `CHECK` line when Users,
   Authenticated Users, Everyone, INTERACTIVE or another group of ordinary accounts may
   read it, with the two `icacls` that close it.
-* A key or certificate file in `Data\Certificates`, `Data\DKIM` or `Data\ACME` with
-  permissions of its own that such a group may read - a file *moved* there keeps the
-  permissions it had where it was: a `CHECK` line, and `icacls "<file>" /reset`, which
-  gives it the data folder's.
+* A key or certificate file in `Data\Certificates`, `Data\DKIM` or `Data\ACME`, or one
+  the configuration names in a folder of the program's own, that such a group may
+  read: by an entry of its own - a file *moved* there keeps the permissions it had
+  where it was - a `CHECK` line, and `icacls "<file>" /reset`, which gives it the
+  folder's; by an entry it inherits from a folder's own entry, a `CHECK` line naming
+  that folder and the `icacls /remove:g` that takes the entry away there, which
+  `/reset` of the file would not. `--report-only` says such a file by an entry of its
+  own as `/ProtectFolders` does, since `/ProtectFolders` keeps that entry, and what it
+  inherits by its folder's line alone - who may read the folder now - never as a file
+  outside the program's own folders.
 * An entry of one of the six's own that lets such a group read it, which only an
   administrator can have given: kept, and a `CHECK` line with the `icacls /remove:g`
   that takes it away.
@@ -471,37 +480,406 @@ rename (an installation in `C:\Apps\hMailServer`, where `C:\Apps` inherits
 `icacls` that removes it, the first the rule finds, and is never changed here: a folder
 above the program folder may hold other programs that rely on what it allows.
 
-**Setup.** Before it copies anything, setup reads the permissions of the folder chosen
-on its folder page - or, when that is not there yet, of the nearest folder above it
-that is - and when `Everyone`, `Authenticated Users`, `Users`, `INTERACTIVE` or
-another group of every user may change what an installation there would hold, it says
-so, in a box and in the setup log (the log alone for a silent installation, and for an
-upgrade, whose folder page is not shown). It never refuses the folder: one made for
-the purpose off a drive's root is an administrator's choice, and the hardening is what
-closes it. A program folder setup makes is given SYSTEM's and the Administrators' full
-control and - where every user could read it as it was made - the Users' Read &
-execute, inheriting nothing, by `icacls` on the SIDs,
-before any other folder is made in it or any file copied - so the programs are never
-there, even for the seconds before `/ProtectFolders`, with a weaker list.
+**Setup.** When the folder page is left, setup reads the permissions of the folder
+chosen - or, when that is not there yet, of the nearest folder above it that is - and
+when `Everyone`, `Authenticated Users`, `Users`, `INTERACTIVE` or another group of
+every user may change what an installation there would hold, it says so, in a box and
+in the setup log (the log alone for a silent installation, and for an upgrade, whose
+folder page is not shown). It does not refuse the folder for that alone: one made for
+the purpose off a drive's root is an administrator's choice, and for the program
+folder, `Bin` and `ControlPanel` the hardening before the files is what closes it. A
+folder *above* the program folder is another matter: one that lets such a group, or
+any account but SYSTEM, the Administrators and TrustedInstaller, rename it, remove what
+is in it or change who may - `C:\Apps` inheriting `Authenticated Users` Modify from a
+client's drive root, for `C:\Apps\hMailServer` - is not one setup installs below,
+since nothing done to the program folder changes what such an account may do there:
+setup refuses it when the installation starts ("A folder on the way", below), as the
+live update refuses such an installation.
 
-**The Control Panel alone.** An installation of the Control Panel without the server
-(the remote administration support with it or not) runs no `/ProtectFolders`: it has
-no server. Into a folder setup makes, that changes nothing - the folder is given its
-permissions before the files, as above. Into a folder that was there - one an
-administrator made at a drive's root, or an earlier installation's - setup hardens it
-in place before it copies anything: the program folder, then `ControlPanel` and `Bin`
-where they are there, each as `/ProtectFolders` hardens a server's - SYSTEM and the
-Administrators full control, the Users' Read & execute where every user could read it,
-nothing inherited, the entries of its own kept while SYSTEM, the Administrators or
-TrustedInstaller owns it, and otherwise the Administrators made its owner and no entry
-of its own left. It leaves alone, and says in the setup log, a drive's root; a folder
-that holds a server installation (`Data` or `Bin\hMailServer.INI` there), which that
-installation's own `/ProtectFolders` hardens once its data folders are private; and a
-folder that is a link - a junction, a symbolic link, a mount point - or is in one,
-whose permissions would be written wherever it leads. Every folder from below the
-drive's root down to the one it changes is held open, with nobody else allowed to
-delete or rename it, from before it is looked at until after it is changed, so that no
-user can put a link in its place in between.
+**Before the files.** From the release after 6.3.7 ([work item
+78](https://gitlab.com/hmailserver/hmailserver/-/work_items/78)), setup makes the
+program folder, or hardens it, `Bin` and `ControlPanel` with it, before Inno Setup
+makes a folder or copies a file and before setup runs any program of the
+installation, so that none of the three lets anybody but SYSTEM and the
+Administrators change it - but for an entry of a folder's own that gives a named
+account or group that right, which setup keeps and says (below). What setup cannot
+make or harden it does not install into: it refuses, and a silent installation ends
+with exit code 7. The same happens for every installation: a new one, an upgrade, a
+repair, a silent one, and the Control Panel alone. It is done in two steps.
+
+**First, changing nothing**, when Next is clicked on the page before the installation
+starts (a silent installation clicks it too), and before setup stops the service, so
+that a refusal here leaves a running server running:
+
+- **Held from the drive's root.** The program folder, `Bin` and `ControlPanel`, and
+  every folder from the root of their volume down to each, are opened and held - as
+  themselves, a link not followed, with nobody else allowed to delete or rename them -
+  each before the one below it is looked at, and kept so until setup ends. A name
+  found missing is not held, and somebody else may make it, or put a link there, the
+  moment after: setup never decides what is there by its path again, but makes it
+  itself in the second step, which fails when the name has been taken; and the three
+  walks are held to agree with one another, so that a folder or a link made while
+  setup looked is refused, with nothing changed. The hold shares writing, which the
+  files setup copies need; what setup makes, and what it hardens, it reads again
+  through its own handles (below).
+- **A link on the way.** A junction, a symbolic link or a mount point among those
+  folders is gone through only when SYSTEM, the Administrators and TrustedInstaller
+  alone control it - its owner, the rights on it that change it or what it leads to,
+  and who may remove it from the folder it is in, read through the handle that holds
+  it: the rule `/ProtectFolders` and the live update hold a link to - and the path is
+  then walked again, the same way, from where the link says it leads. A relative
+  symbolic link is taken as Windows takes it, as the server's `ProtectedFile` does:
+  from the root of its volume when its name starts with a separator (`mklink /D <link>
+  \<folder>`), from the folder it is in otherwise, and one whose name goes above the
+  root of its volume is refused. Any other link is
+  refused. So is a link an administrator made when the rights on it, those it inherits
+  among them, let another account change it - such a link is not the administrators'
+  alone. The
+  refusal names the link and what to do: an administrator who means it to be there
+  makes it theirs alone,
+
+  ```
+  icacls "C:\hMailServer" /L /setowner *S-1-5-32-544
+  icacls "C:\hMailServer" /L /inheritance:r /grant:r *S-1-5-18:F *S-1-5-32-544:F *S-1-5-32-545:RX
+  ```
+
+  with the link's own path, restarts Windows, so that nothing opened while another
+  account could change the link stays open, and runs setup again.
+- **A folder on the way.** Every other folder on the way to the three - the root of
+  its volume included, and the folders a link the administrators control leads
+  through - is held to the rule the live update holds the folders above the program
+  folder to (`AdminUpdateChecks`' `CheckAncestors_`), read through the handle that
+  holds it: its owner is SYSTEM, the Administrators or TrustedInstaller, and no other
+  account may rename or remove it, remove what is in it, or change who may
+  (`FILE_DELETE_CHILD`, `DELETE`, `WRITE_DAC`, `WRITE_OWNER`): what such an account may
+  do there, nothing setup does to the program folder changes. The refusal names the
+  folder and the account, and
+  the `icacls` that deals with it: `/setowner *S-1-5-32-544` for an owner,
+  `/inheritance:d` then `/remove:g` with the account's SID for an entry - and a restart
+  of Windows before setup runs again, since a program that account started may hold the
+  folder open with that right, which no change of the permissions takes away. The root
+  of a Windows client's system drive, of Windows Server's, Program Files and ProgramData
+  pass it as Windows makes them.
+- **Not on a share, and not on FAT.** A program folder on a share of another computer
+  or on a network drive, whose permissions that computer sets, is refused; so is a
+  program folder, a `Bin` or a `ControlPanel` - each asked of its own volume, since a
+  link the administrators control may lead to another - on a volume that keeps no
+  permissions at all (FAT, exFAT), where every account may change every file, or on
+  one whose kind cannot be told.
+- **Who owns the three.** A program folder, `Bin` or `ControlPanel` that is there and
+  whose owner is not SYSTEM, the Administrators or TrustedInstaller is refused, unless
+  it is the earlier installation's (the folder `HKEY_LOCAL_MACHINE\SOFTWARE\hMailServer`
+  records), whose folders an administrator's own account may own: an owner may change
+  the permissions whatever they say, and may hold the folder open with that right,
+  which a handle keeps whoever owns the folder after. The refusal says to remove or
+  rename the folder and run setup again, which makes a new one with permissions of its
+  own, or to install into another folder.
+- **What is in `Bin` and `ControlPanel`, and the program folder's other folders.**
+  Everything in `Bin` and `ControlPanel` at any depth - what the live update's check of
+  an installation looks at - everything on the program folder's own level, and
+  everything in `Addons`, `Events`, `DBScripts`, `WebAdmin` and `Languages` at any
+  depth, where the service runs the event script, the administrators the tools and
+  DBSetup the SQL, and in `MySQL`, which holds the bundled MySQL's programs (an
+  installation upgraded from hMailServer 4
+  may still use it), is looked at; each item but a link, which is known by what the
+  folder's listing says of it, is read through a handle opened on it as itself. Setup
+  does not install where the service and the administrators would run what another
+  account controls: a link there (a junction, a symbolic link, a mount point, any
+  reparse point), but for `Data`, `Logs`, `Temp` or `Database` on the program folder's
+  own level behind a link that only the administrators control - a data folder behind
+  an administrator's junction is an ordinary layout - whose way is then held to the
+  rules of the program folder's own: where it leads walked from that volume's root,
+  every link on the way to the rule of a link and every folder above it to the rule of
+  a folder on the way, a share, a network drive, a volume that keeps no permissions and
+  a folder that is not there refused, and the folder it leads to held to the rule of a
+  data folder (below). Refused too, where
+  the grant after the files would refuse it ("Never granted, approved or not", above): a
+  drive's root - a volume mounted with no letter of its own is gone through - what is,
+  holds or is in the Windows folder, a Program Files folder, the profiles folder or
+  `ProgramData\Microsoft`, what is or holds `ProgramData`, and what is or holds the
+  program folder, or is in it outside its own `Data`, `Logs`, `Temp` and `Database`, each
+  asked by the final paths of the two folders. What the folder a link leads to inherits
+  is not asked, as the server's own store commands do not ask it, but for a `Database`
+  link: the built-in database there names, among its settings, the program the service
+  runs to scan for viruses, so the folder it leads to, and every file in it, is held to
+  the rule of a settings file - its owner SYSTEM, the Administrators, TrustedInstaller or
+  the service, no group of every user able to change it, no link. Any other link on
+  the program folder's own level is refused whoever controls it, with the `rmdir` or the
+  `del` that removes it: at `Addons`, `Events`, `DBScripts`, `WebAdmin` or `Languages`
+  setup installs into it, and the service and the administrators would run what is
+  there from a folder setup does not prepare (event scripts kept elsewhere are named by
+  `EventFolder` in `Bin\hMailServer.INI`, as
+  [[Relocating an Installation]] says); and at another name
+  there - `MySQL`, or the uninstaller's record `unins000.dat` - what is reached by that
+  name would be wherever the link leads. Refused too: a
+  program, a library (`.exe`, `.dll`), a script (`.vbs`, `.js`, `.sql`, `.php`, `.ps1`,
+  `.cmd`, `.bat`, in those five folders, `MySQL` and on the program folder's own level), a file
+  that says what they run or where - `Bin\hMailServer.INI`, whose `[Directories]` name
+  the event scripts' folder, `Bin\hMailServerApiKeys.ini`, the REST API's key store, a
+  `.config` or a `.json` beside a program, and the uninstaller's `unins000.dat` - or a
+  folder whose owner is not SYSTEM, the Administrators or TrustedInstaller, or cannot
+  be read, or an entry of whose own lets another account change it; the key store may
+  also be the service's own, with the Modify `/GrantServiceAccess` gives it there.
+  `Data`, `Logs`, `Temp` and `Database` on the program folder's own level, and the
+  folder a data folder's link leads to, are held to a rule of their own, since
+  `/ProtectFolders` makes a data folder private after the files but keeps every entry
+  of its own and its owner: the owner SYSTEM, the Administrators, TrustedInstaller or
+  the service, which makes what is in them, and no entry of their own that lets
+  another account but the service write them; one that is not is refused - but for the
+  earlier installation's that another account owns, which is noted, as below, and taken
+  before a restart - and so is a file of the `Database`, the built-in database's, whose
+  owner is not one of those four or an entry of whose own lets another account but the
+  service write it. Otherwise the data folders are not looked inside. The refusal names
+  each, with what to do - `icacls ... /setowner *S-1-5-32-544` for an owner,
+  `icacls ... /reset` for an entry of a file's, `icacls ... /remove:g` for a data
+  folder's, `rmdir` or `del` for a link, `takeown ... /A` for what cannot be read - once
+  an administrator has checked that it is meant to be there, and a restart of Windows
+  before setup runs again. An empty folder in `MySQL` is not removed in the last look,
+  as one in the other folders is: setup installs nothing there, and an empty folder
+  there is the bundled MySQL's, an empty database among them.
+- **Not the root of a volume.** A program folder that is the root of a volume - one a
+  mount point, or a junction to a volume's root, leads to, `\\?\Volume{...}\`; Inno
+  Setup itself refuses a drive's root - is refused, since its permissions are the
+  volume's and are handed down to what is made there, the uninstaller and its record
+  among it, which setup cannot then keep the administrators' alone: the refusal says to
+  install into a folder on that volume. A `Bin` or a `ControlPanel` that is a link to
+  the root of a volume is refused too, with the `rmdir` that removes the link.
+- **A path Windows reads as another.** A program folder typed on the directory page
+  with a name that ends in a dot or a space, which Windows drops from a path, or with
+  `.` or `..` in it - `C:\hMailServer.`, which Windows reads as `C:\hMailServer` - is
+  refused before anything is looked at, with the path Windows reads: Inno Setup takes
+  such a path as typed and installs by the path Windows reads, so that setup would
+  prepare one folder and Inno Setup install into another. `/DIR=`, the earlier
+  installation's folder and the default are expanded by Inno Setup already. Setup never
+  makes a folder whose name ends in a dot or a space.
+- **Whether `Bin` and `ControlPanel` are made again** is decided here, before anything
+  changes: one that is there and holds nothing is removed and made again in the next
+  step, whoever could write it, since the program folder's hardening hands its
+  permissions down to it, after which who could write it before can no longer be read.
+- **What another account could change.** Of the program folder, a `Bin` and a
+  `ControlPanel` that are there and not made again, and `Addons`, `Events`, `DBScripts`,
+  `WebAdmin`, `Languages` and `MySQL`, each is noted, read through a handle opened on it as
+  itself, when another account could change it before this installation: its owner is
+  not SYSTEM, the Administrators or TrustedInstaller (the earlier installation's,
+  above), an entry - its own or one it inherits - lets another account change its
+  permissions or its owner (`WRITE_DAC`, `WRITE_OWNER`, or `GENERIC_ALL`: `Everyone`'s
+  Full control on a folder made beforehand, say), or it holds anything but empty folders
+  and an entry lets another account write it (a folder at a Windows client's drive root,
+  which hands `Authenticated Users` Modify down, holding an earlier installation) - an
+  entry the hardening takes away, that is: an inherited one, or a group of every user's
+  own. The earlier installation's program folder that the next step leaves unhardened
+  before the files, its data folders still inheriting from it, is noted for an entry that
+  lets another account write it whatever it holds, one emptied of all but empty folders
+  among them, since Inno Setup then makes in it the folders the last look removed and
+  copies what they hold. An entry of its own for a named account or group, which setup
+  keeps and says, as `/ProtectFolders` keeps it, is not counted: that account may change
+  the folder after a restart as before it, and counting it would refuse every run. Noted too: a folder that
+  holds a program, a library, a script or a settings file whose inherited entry - one it
+  kept from where it was made, since a file moved into a folder keeps the entries it
+  inherited there - lets another account write it where the folder hands that account no
+  such right down; `Bin`, `ControlPanel` or a folder that holds what is run that holds a
+  folder so moved in, at any depth, since the folder keeps its entries as a file does and
+  every file in it then has them, handed down by the folder it is in (an entry that
+  applies to the folder held to what the folder above hands down to folders, one that
+  only hands down to what is in it to what that folder hands down at all); and the
+  earlier installation's data folder another account owns. A
+  program such an account started then may hold the folder, or a file in it, open with
+  that right, which a handle keeps whatever the permissions say after: the hardening
+  alone does not take it away - a restart does.
+- **Not again before a restart.** An installation into a program folder that setup has
+  recorded, since Windows last started, not to install into before a restart (below) is
+  refused, with nothing changed.
+
+**Then, still before the service is stopped, what another account could change.**
+Each folder the first step noted is hardened, as the next step hardens one - the
+earlier installation's folder another account owns given to the Administrators with
+their privilege (`takeown /A`) and its permissions rebuilt, the entries of its own that
+give no right to write kept, the service's Read & execute on `Bin` among them; a folder
+whose permissions or owner another account could change rebuilt the same way, since
+through that right the account could have written an entry of the folder's own for
+itself, which setup cannot tell from one an administrator gave - every entry of its own
+that lets an account other than SYSTEM, the Administrators or TrustedInstaller write
+dropped and named in the setup log, so that none of them may change it after the
+restart; and the
+program folder hardened whatever its data folders inherit, as `/ProtectFolders` hands
+its permissions down through them after the files, and a data folder another account
+owned given to the Administrators and rebuilt with the service's entries kept and none
+for Users - and the installation is refused, exit code 7, until Windows has restarted,
+which closes every such handle. Setup records that in a volatile key of
+`HKEY_LOCAL_MACHINE`, `SOFTWARE\hMailServerSetupRestart`, by the program folder's name
+and by where the program folder, `Bin` and `ControlPanel` are, as the handles that hold
+them give it (`\\?\Volume{...}\...`), which only an administrator may write and
+Windows does not keep past a restart; setup run again before then is refused by the
+record - also by another name for the same folder, a junction or a mount point to it, a
+short name or a second drive letter, which it looks up once its walks are done - and run
+after it finds the folders hardened and installs. A refusal whose remedy ends in a
+restart - a folder on the way, a link, an owner or an entry in the folders that hold
+what is run, a folder found changed - is recorded the same way. The service keeps
+running until the restart.
+
+**Then, in `PrepareToInstall`** - after the service has stopped, the last thing setup
+does before the files:
+
+- **A new program folder.** Setup makes it itself, and every folder above it that is
+  not there either - exactly the names below the deepest folder the first step held,
+  each by its one name relative to the handle of the folder above it (`NtCreateFile`),
+  so that no path is gone by and no link put on the way since is followed -
+  each with permissions of its own from the moment it exists: SYSTEM and the
+  Administrators full control, the Users' Read & execute where every user could read
+  a folder made there, nothing inherited, the Administrators the owner - and not Inno
+  Setup, which made it with what the folder above hands down. Whether every user could
+  read it is read from the entries the folder above hands down to folders, a generic
+  right counted as what it means for a folder, as the server counts it: Program Files
+  hands `Users` `(GR,GE)` down, so `C:\Program Files\hMailServer` gets the Users' Read
+  & execute. A name somebody else has taken by then, a folder or a link, is not taken:
+  setup stops, and running it again looks at what is there. What Inno Setup then makes
+  in the folder inherits those permissions. Before it makes anything, setup reads the
+  folder the walk held again through the handle that holds it, and refuses it when it
+  has been made a link since; one made a link after that refuses the folder made in it
+  relative to its handle, and nothing is made where the link leads; and it holds each
+  folder as it is made and reads, through the handles, where it is, refusing one that
+  is not in the folder held above it with its name. Only a folder found where it was named is recorded, with where
+  that is, for the uninstaller and for its removal when the installation stops before
+  its files; that removal opens its path as itself, a link not followed, removes it only
+  when it is still that folder, empty, and does so while the folders above it are still
+  held.
+  `Bin`, and `ControlPanel` when the Control Panel is installed, are made in it the same
+  way and recorded with it, so that a cancel or a failure during the copy removes them,
+  `Bin` first, with the folders setup made. The program folder stays only when Inno
+  Setup's rollback leaves in it the files it never uninstalls - those of `Addons` and
+  `Events` that it installs only when they are not there - the Administrators', with
+  the permissions setup made it with, and nothing else in it. An empty `Bin` or
+  `ControlPanel` that was there, which setup removes and makes again, is removed too
+  when the installation stops before its files: a cancelled or failed installation does
+  not put back the empty `Bin` or `ControlPanel` that was there. An empty folder on the
+  program folder's own level that was there, which the last look removes, is made again
+  by setup at once, and a cancel or a failure leaves it in place.
+- **A program folder that is there** is hardened, as `/ProtectFolders` hardens it,
+  before the files, whatever it holds; only the earlier installation's is left, when
+  its `Data`, `Logs`, `Temp`, `Database` or `Events` still inherit from it - an
+  installation from before 6.3.6, whose `/ProtectFolders` made them private - since
+  its change would then be handed down through the message store: `/ProtectFolders`
+  makes those private and hardens it after the files, as at every installation (for
+  the Control Panel alone, which runs no `/ProtectFolders`, the setup log says to run
+  it) - and nobody else may change it, or the step before would have hardened it and
+  asked for a restart, however little it holds; an entry of its own for a named
+  account is said, as for a folder hardened. Whether the program folder is left so is
+  decided once, when the step before looks, before anything changes, and the restart
+  rule goes by the same answer; asked again before the files, after the service stop,
+  an answer that differs - a data folder made, renamed or removed in the meantime - is
+  refused as a folder changed while setup prepared it, exit code 7, and setup is not run
+  again before Windows has restarted. A folder hardened in place is given a file of setup's,
+  `hMailServer-setup-in-progress.tmp`, held open, not shared for deleting, and gone the
+  moment setup lets it go, at the files' end or when setup ends however it ends, so
+  that it holds something - and cannot be made a junction - until the files are in. Then
+  `Bin` and `ControlPanel` are hardened before their files are copied; or,
+  when one is not there, setup makes it with the same permissions its own (Bin always,
+  ControlPanel when the Control Panel is installed), and not Inno Setup with what the
+  program folder hands down; and one that held nothing when the first step looked is
+  removed and made again in the same way, so that nothing opened while another account
+  could write it stays on the way to the files - a folder another program holds open
+  cannot be removed, nor one something was put in since, or cannot be made again until
+  that program closes it, and each is a refusal. One that holds something is read
+  through the handle that holds it before it is hardened, and refused when it has been
+  made a link since. Each folder setup hardens is read through
+  the handle that holds it and read again once it is done:
+  - owned by SYSTEM, the Administrators or TrustedInstaller, it keeps the entries of
+    its own, as `/ProtectFolders` keeps them, but for those that let a group of every
+    user change it - each group the server counts as one, `Everyone`, `Authenticated
+    Users`, `Users`, `INTERACTIVE`, `NETWORK`, `SERVICE`, the groups of application
+    packages, `This Organization`, `Local account`, `Authentication authority asserted
+    identity`, `ALL SERVICES`, a domain's `Domain Users` and `Domain Guests` and the
+    rest of `ServiceAccount.cpp`'s list -
+    which setup takes away (`icacls ... /remove:g`) - an entry handed down
+    from a drive's root becomes the folder's own when its inheritance is turned off
+    with what it had - and the Users' Read & execute is given again where they could
+    read it; an entry that lets another account or group change it is said, in the
+    setup log and, for an attended installation, in one box, with the `icacls ...
+    /remove:g` that takes it away, as `/ProtectFolders`' `CHECK` and the live update's
+    check name it;
+  - one owned by anybody else is not taken here: the earlier installation's was taken
+    before the stop, and the installation refused until a restart (above);
+  - a folder setup could not harden, or that is not as setup means to leave it when
+    read again, ends the installation: the refusal says what, and that an
+    administrator takes the folder (`takeown /F ... /A`) and runs setup again, or
+    installs into a folder setup makes.
+
+  Last, the program folder, `Bin` and `ControlPanel` are read again through the
+  handles that hold them, and one that has been made a link since is refused - the look
+  that follows goes by their paths; then what is in `Bin`, `ControlPanel` and the
+  program folder's other folders is looked at again, as in the first step, now that
+  only the administrators can add to it, each folder walked only when it is opened as
+  itself, no link, where the folder above it says it is; an empty folder there before
+  the installation in `Bin`, `ControlPanel` and the five folders that hold what is
+  run, and on the program folder's own level, one of those five or a data folder when
+  the server is installed, is removed, through a handle read as that folder, never by a
+  path that may lead elsewhere since, and - one on the program folder's own level -
+  made again at once by setup in the program folder it holds, by its one name
+  relative to that handle, and owned by the account setup runs as: a new folder no
+  handle opened before reaches, which a cancel or a failure leaves in place. One whose
+  list inherited nothing, read through a handle on it before it was removed, is made
+  with that list, as private as it was (an earlier installation's `Logs` and `Temp`
+  keep what `/ProtectFolders` and `/GrantServiceAccess` gave them, where Inno Setup
+  made them again with what the program folder hands down until those ran after the
+  files); one whose list inherited is made with what the program folder hands down
+  now, and the entries of its own it had - the service's grant among them - are
+  written on it through a handle opened on it as itself and found to be the folder
+  setup made, then read again: an entry it had still marked inherited, which a folder
+  moved in from another on the same volume keeps from there, is not carried over onto
+  it and the files Inno Setup copies into it; another empty folder on the program folder's own
+  level, which nothing installs into or runs from, is left as it is, and said;
+  what this look refuses was not there, or not so, when the first step looked, and is
+  taken for a folder changed; and another file whose owner is not SYSTEM, the Administrators or
+  TrustedInstaller - a note - is said in the setup log and the box, with the `icacls
+  ... /setowner *S-1-5-32-544` that gives it to the Administrators. Setup replaces the
+  files it installs; one it does not install stays as it is.
+
+A refusal in `PrepareToInstall` comes after setup stopped the service for an upgrade:
+the refusal then says so, and that it is started again with `net start hMailServer`
+once what it names has been seen to; setup does not start it, since it has just found
+the installation not as it should be. One that found a folder changed since setup
+looked - made a link, a name taken, a folder it could not remove, something new in the
+last look - sets the service not to start, as after the files (below), and says so.
+
+**After the files**, before setup runs any program of the installation, it reads the
+program folder, `Bin` and `ControlPanel` it made or hardened again through the handles
+that hold them: none may be a link now; `Bin` in the program folder,
+`Bin\hMailServer.INI` and `ControlPanel\hMailCP.exe` reached by their paths, as the
+files were copied, must be in the folders it holds; their permissions must be as setup
+left them, and one setup made must have no entry for any account but SYSTEM, the
+Administrators and the Users' Read; and `Bin`, `ControlPanel` and the five folders
+above must hold no link and no empty folder that setup did not leave - each walked
+only when it was found as setup left it, from where its handle says it is, and each
+folder in it opened as itself where the one above says it is - which is named and not
+removed. Anything not as setup left it ends the installation with exit code 12 and what
+was found: setup runs nothing of the installation - the last page does not offer to
+run the Control Panel either - sets an installed service not to start
+(`sc config hMailServer start= disabled`), records that it is not to install there again
+before a restart, and an administrator looks at what is named, restarts Windows and
+runs setup again; when that run finds the folders as it left them, it sets the service
+to start again as it did before (`sc config hMailServer start=` `auto`, `delayed-auto` or
+`demand`: the start type setup read, and recorded in `SetupKeptServiceFromStarting`
+under `HKLM\SOFTWARE\hMailServer`, before it set the service not to start), which
+`/Register` does not. A service that was Disabled already - a standby kept from starting
+([ActiveActive.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/ActiveActive.md), [[High Availability Runbook]]) -
+is left so and nothing is recorded, so that no run of setup sets it to start; one an
+administrator has set to start otherwise since is left as they set it. The
+files setup kept in the folders it hardened in place go once the folders have been
+read.
+
+`/ProtectFolders` still runs after the files at every installation and upgrade of the
+server, and hardens the three again; for a folder setup made, or hardened before the
+files, it finds them `already hardened`.
+
+**In 6.3.7.** Setup made a new program folder through Inno Setup and gave it its
+permissions with `icacls` just after, hardened a folder that was there before its files
+only for an installation of the Control Panel alone - for the server, and at every
+upgrade, `/ProtectFolders` hardened the three at the end of setup - left a `Bin` and a
+`ControlPanel` that were not there to Inno Setup, which made them with what the
+program folder handed down, installed through a link on the way and said so in its log,
+and did not look before the files at who owned what was in `Bin` and `ControlPanel`,
+which `/ProtectFolders` held to the live update's rule after them, saying the first it
+found.
 
 **Before upgrading an installation at a drive's root.** From an elevated Command
 Prompt, with the installation's own folder in place of `C:\hMailServer`, first see
@@ -1244,7 +1622,11 @@ nothing it can write decides what the administrator's side runs.
    folder, waits for the service to come back, runs the held rollback image if it
    does not, or if the installer ends with 10, but never once the installer's
    database step has changed the database (exit code 11, `upgraded-incomplete`;
-   [[Upgrading Guide]], "If the upgrade fails"), and asks Windows to hold
+   [[Upgrading Guide]], "If the upgrade fails"), and never over folders the
+   installer found changed - exit code 12, or a refusal whose log says so (work item
+   78): the earlier version's installer would install through them and start the
+   service again, so the outcome is `failed`, with the service as the installer left
+   it, set not to start, and what to do - and asks Windows to hold
    off a sign-out or a shutdown while it works
    (the reason shows on the sign-out screen). It writes the
    outcome into the work folder, which only administrators can write, puts an
@@ -1259,7 +1641,7 @@ nothing it can write decides what the administrator's side runs.
    password has a second factor it asks for the sign-in instead. The service
    reports the outcome at its start, in the application log and the audit trail
    (object type `update`, interface `Windows`, the Windows account that approved
-   it; [AlertsAndAuditTrail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/AlertsAndAuditTrail.md)).
+   it; [AlertsAndAuditTrail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/AlertsAndAuditTrail.md)).
 
 The whole of the elevated side writes only into the work folder, never into
 `Data`, `Logs` or anything else the service can change, and `hMailServer.exe` loads
@@ -1325,7 +1707,7 @@ administrator installs it with *Install update* in the Control Panel on this ser
 
 ## Where you see it
 
-* **The checklist** (`GET /api/v1/setup/checklist`, [SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/5e49abf068f89c95b842a94eb1455a832855b22e/hmailserver/docs/SetupChecklist.md)):
+* **The checklist** (`GET /api/v1/setup/checklist`, [SetupChecklist.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/SetupChecklist.md)):
   the tenth item, `service_account`. `service_account_local_system` (on Linux
   `service_account_root`) is *action needed* while the server runs as the most
   privileged account - a recommendation, as the missing profile is, never an
@@ -1469,10 +1851,79 @@ puts back, as HM5481 ([[Upgrading Guide]], "If the upgrade fails").
   folder not while one of the six failed, with a fresh Read & execute for Users
   where every user could read before, nothing inherited and the Administrators as
   owner, then holding the installation to
-  the rule of an administrator's install; setup's message naming them, the program
-  folder the first `[Dirs]` makes and given its permissions by SID before anything
-  else, and the folder page saying, in a suppressible box and the log, and never
-  refusing, when the chosen folder lets every user change what is in it.
+  the rule of an administrator's install; setup's message naming them, and the folder
+  page saying, in a suppressible box and the log, and never refusing, when the chosen
+  folder lets every user change what is in it; and what setup does before the files
+  (work item 78), a test each: a new program folder, and the folders above it, made by
+  `NtCreateFile`, each by its name relative to the folder above it, with a protected
+  descriptor in `PrepareToInstall`'s last step, and no folder made by its path,
+  the folder it is made in read again and each folder made read where it is through
+  the handles, recorded for the uninstaller and removed again when the files were not
+  installed; `Bin`, `ControlPanel` and the program folder that are there hardened
+  before the files at every installation - an empty `Bin` or `ControlPanel` made again,
+  one made a link since the walk refused - the earlier installation's folder another account
+  owns given to the Administrators and rebuilt with the entries that give no right to
+  write kept, the service's among them, any other refused; every folder held from the
+  drive's root through a handle with `READ_CONTROL`, a link gone through only when the
+  administrators alone control it - every right the server's
+  `OnlyAdministratorsControl` counts - and walked again from where it leads, and
+  refused otherwise, and a folder on the way held to the live update's rule of a
+  folder above the program folder; a share, a network drive and a volume without
+  permissions refused, and so is the root of a volume; a link, or a program, a library,
+  a script, a settings file or a folder another account controls, in `Bin` and
+  `ControlPanel` at any depth, on the program folder's own level and in the five
+  folders that hold what is run, refused, a link at those five refused whoever controls
+  it and a data folder's link held to where it leads and to what the grant refuses, a
+  data folder and where its link leads to the rule of a data folder and the
+  `Database`'s files to theirs, and the entries kept said; the groups of every user
+  held to `ServiceAccount.cpp`'s; what another account could change - by the entries
+  the hardening takes away, and a program's inherited entry kept from where it was
+  made - hardened and refused until a restart, recorded in the volatile key by
+  `{app}` and by where the walks ended and looked up by both, in one place reached
+  only before the stop;
+  the file setup keeps in a folder hardened in place; an empty folder removed only
+  through a handle read as that folder; and the folders read again after the files
+  before anything of the installation runs, walking only what was found as setup left
+  it and removing nothing, exit code 12 and the last page running nothing when they are
+  not as setup left them. What Inno Setup does outside the `[Code]` is held too: no
+  `Permissions:` under `{app}`; no `[Run]` entry before `ssPostInstall` but the .NET
+  runtime's from `{tmp}`, with nothing of `{app}` or of a `{code:}` in it; no
+  `BeforeInstall` or `AfterInstall` on an entry of any section; the functions entries
+  name for Inno Setup to call during the install (`Check:`, `{code:...}`) the seven they
+  are; what lets go of setup's holds and of the files it keeps called where it is now
+  alone; no `CurInstallProgressChanged`, `NeedRestart`, `RegisterPreviousData` or
+  `RegisterExtraCloseApplicationsResources`, which Inno Setup calls between
+  `PrepareToInstall` and `ssPostInstall` (the last when it uses the Restart Manager,
+  before the files), and a `CurPageChanged`, a `ShouldSkipPage`, an `UpdateReadyMemo`,
+  a `CancelButtonClick` (which it calls on the installing page during the copy) and
+  functions of the entries and of the `[Setup]` section (a `{code:...}` in a directive,
+  a function in a directive Inno Setup evaluates as an expression) that run no program
+  and let nothing go, by any routine they call; every entry of the last page, in any
+  script, held to `Check: FoldersWereAsPrepared`; no
+  registration during the copy; nothing at `ssInstall` but the state's reads and the
+  settings file's move. `API/UpdateApply.cs` holds `hMailServer.Updater` to putting
+  nothing back on 12, nor on a 7 whose log says the folders were found changed. Each decision is
+  held to its statement, and so are the helpers the third review named - the
+  uninstaller's records, the walk's start, names and way on after a link, where a link
+  leads, what is a folder in `Bin`, Users' Read on a folder setup makes. And R1 to R4
+  are held whole: every constant setup's `[Code]` tests with to its value, the
+  TrustedInstaller SID to the live update's; every Windows function and record it
+  reads and changes folders with to its declaration; and every routine of R1 to R4 -
+  those the entry points reach but the two the rest of setup shares - to a digest of
+  its code, so that no change of one, however small, passes until it has been
+  reviewed and its digest written again (`python build/check-installer-scripts.py
+  --digests` prints them as the tree is). Since ISCC compiles what the Inno Setup
+  preprocessor makes of the scripts, every line it reads - one that begins with `#`,
+  and every inline directive, `{#...}`, which it expands in a comment or a string too -
+  is held to where it is now, by its script, the routine or the section it is in, the
+  lines that are not blank before and after it, and how many times (`--preprocessor`
+  prints the table), and a digest reads an inline directive as code. Both read a
+  script as ISCC does, a carriage return alone ending a line as one before a line
+  feed does.
+  `build/check-installer-scripts.py` holds
+  the same, with a negative control each, and the installer smoke test's watch and cases
+  ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/ContinuousIntegration.md), "The installer smoke test")
+  hold what the installer does on a machine.
 * `API/RestApiSetupChecklist.cs`: the tenth item, judged from the server's own
   token and, beside a running service, checked against the account `sc.exe qc`
   reports.

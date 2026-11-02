@@ -8,7 +8,7 @@ the shape of the whole thing. Everything here was verified against the code on
 against the code* section at the end says where. This wiki copy of
 [hmailserver/docs/WarmStandby.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/WarmStandby.md)
 adds the diagrams, the worked commands and the recovery-window table; everything
-else is the repository document verbatim. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it, as v6.3.6 left it ([WarmStandby.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/WarmStandby.md)): from 6.3.6 the live update's trust is each machine's own, in its INI, and what two nodes serving one database at once would need is designed in `ActiveActive.md` and not built. The settings store it
+else is the repository document verbatim. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0), the release; re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it, as v6.3.6 left it ([WarmStandby.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/WarmStandby.md)): from 6.3.6 the live update's trust is each machine's own, in its INI, and what two nodes serving one database at once would need is designed in `ActiveActive.md` and not built. The document is the same at the tag v6.3.8 (3a2fc29b7), the release, tagged and published on 2 November 2026, read again on 2 November 2026 ([WarmStandby.md at v6.3.8](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/WarmStandby.md)), and its links to the repository's other documents point at them as that tag has them, or at this wiki's copy where there is one. The settings store it
 describes is schema 6042, new in 6.3.4, and where 6.3.3 differs the page says so.
 
 The one-sentence version: **share the database, replicate the data directory,
@@ -77,7 +77,7 @@ only defence is the operational rule above.
 
 What two nodes serving one database at once would need - leases on the queue,
 locks that hold across nodes, sessions on any node - is designed in
-[ActiveActive.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ActiveActive.md). None of it is built, and until it is, all of
+[ActiveActive.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/ActiveActive.md). None of it is built, and until it is, all of
 this section stands.
 
 What is where
@@ -179,7 +179,7 @@ standby whose paths differ from the primary's rows serves no TLS the moment it
 matters most.
 
 **A rotated DKIM key is a file the standby must have before the switch.** The
-key rotation ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/DkimKeyRotation.md)) writes each new key into
+key rotation ([DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/DkimKeyRotation.md)) writes each new key into
 `<DataDirectory>\DKIM` and records its path in the shared database. A node whose
 copy of that folder has not caught up reports the next key as unreadable and does
 not switch to it; a standby promoted with an out-of-date copy signs with a key file

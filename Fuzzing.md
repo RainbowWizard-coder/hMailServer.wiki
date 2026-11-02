@@ -1,6 +1,6 @@
 # Fuzzing
 
-> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`; brought up the same day to the repository document as batch40 changes it (the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history) and to the tag v6.3.4 (51e2dbda0), the release, which names CalDAV as 6.3.4's; brought up on 29 September 2026 to the document as it then stood for 6.3.6, which names the commit the old workflow is in the history at, `faca023d4`, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([Fuzzing.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Fuzzing.md)), which changes nothing else. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([Fuzzing.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Fuzzing.md)), which adds *UTS 46 against ada*: a differential fuzz, run by hand on server2 and not a CI job, of the server's reading of a link's host - UTS 46, from 6.3.7 - against that of ada, the URL parser of Node.js, with the departures of ada's it sets aside and what it found. The note marked *Now* under *The nightly job* is this wiki's, saying what starts it and when it has run.
+> Source of truth: [hmailserver/docs/Fuzzing.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Fuzzing.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, when the nightly job moved from a GitHub Actions workflow, which has not run since 18 September 2026, to GitLab CI's `linux-fuzz`; brought up the same day to the repository document as batch40 changes it (the portable LLVM is for a copy already at hand, since the project fetches nothing from GitHub, and the old workflow is in the git history) and to the tag v6.3.4 (51e2dbda0), the release, which names CalDAV as 6.3.4's; brought up on 29 September 2026 to the document as it then stood for 6.3.6, which names the commit the old workflow is in the history at, `faca023d4`, and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([Fuzzing.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Fuzzing.md)), which changes nothing else. Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([Fuzzing.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Fuzzing.md)), which adds *UTS 46 against ada*: a differential fuzz, run by hand on server2 and not a CI job, of the server's reading of a link's host - UTS 46, from 6.3.7 - against that of ada, the URL parser of Node.js, with the departures of ada's it sets aside and what it found. The note marked *Now* under *The nightly job* is this wiki's, saying what starts it and when it has run. The document is the same at the tag v6.3.8 (3a2fc29b7), the release, tagged and published on 2 November 2026, read again on 2 November 2026 ([Fuzzing.md at v6.3.8](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Fuzzing.md)), and its links to the repository's other documents point at them as that tag has them, or at this wiki's copy where there is one.
 
 
 Fuzzing the parsers
@@ -19,7 +19,7 @@ parser story. It also covers a differential fuzz of another kind: the server's
 reading of a link's host against a browser's ([UTS 46 against
 ada](#uts-46-against-ada)).
 
-The harness lives in [`fuzz\`](https://gitlab.com/hmailserver/hmailserver/-/tree/v6.3.7/fuzz) at the repository root.
+The harness lives in [`fuzz\`](https://gitlab.com/hmailserver/hmailserver/-/tree/v6.3.8/fuzz) at the repository root.
 
 Why this waited on the crash oracle
 -----------------------------------
@@ -341,7 +341,7 @@ the fuzzer does not.
 **5. Keep the input forever.** Move the artifact into
 `fuzz\regression\<target>\` with a name that says what it was, and commit it.
 Every run — including the seconds-long `-Replay` — re-executes it from then on.
-The rules are in [`fuzz\regression\README.md`](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/fuzz/regression/README.md);
+The rules are in [`fuzz\regression\README.md`](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/fuzz/regression/README.md);
 the important one is that these files are byte-exact and marked binary in
 `fuzz\.gitattributes`, because a reproducer whose line endings got normalised
 still looks like a reproducer and no longer reproduces anything.
@@ -403,7 +403,7 @@ and reproducer replayed first, then twenty minutes a harness with two workers,
 on a corpus the runner's cache carries from night to night. A finding fails the
 job and its input is the job's artifact for thirty days; reproduce it with one
 execution of `fuzz/bin/<target> <file>` on Linux, or `run-fuzz.ps1 -Reproduce` on
-Windows. A GitLab pipeline schedule starts it; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/ContinuousIntegration.md),
+Windows. A GitLab pipeline schedule starts it; [ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/ContinuousIntegration.md),
 "The fuzz schedule", says how the owner creates it. `run-fuzz.ps1` by hand and
 the release checklist's timed run on the release tree stay as they were.
 

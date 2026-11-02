@@ -8,7 +8,7 @@
 > ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/CommandLinePackages.md)).
 > Both can also be taken from the repository (`hmailserver/source/Tools/Cli/`).
 
-> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, the same at the tag v6.3.4 (51e2dbda0), and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([CommandLine.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/CommandLine.md)): the live update's five trust settings, which `config export`, `diff` and `apply` leave out, the module's manifest, and `hmctl` as the PyPI package `hmailserver-cli`. The document is the same at the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, read again on 18 October 2026 ([CommandLine.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/CommandLine.md)). The note above this one and one note under *What it does not carry* are this wiki's own additions. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([CommandLine.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/CommandLine.md)), which changes it in two places: the queue examples, one for `hmctl` and one for the PowerShell module, filter on `tries`, the field a queue item has, where they filtered on `retry_count`, which no item carries. Its links point at the documents as 0c0b6bae7 has them, or at this wiki's copy where there is one. The document is the same as `master` has it from batch52, 72be22b4e, on `master` since 21 October 2026 ([CommandLine.md at 72be22b4e](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/CommandLine.md)). Since 22 October 2026 the note above this one says that both clients have been published since 21 October 2026, at 6.3.7 - `hmailserver-cli` on PyPI and the `HmailServer` module on the PowerShell Gallery - and how each is installed, as `hmailserver/docs/CommandLinePackages.md` says with batch52, where it said to take them from the repository on Windows. Re-copied on 26 October 2026 from the document as `master` has it from batch55, 36bd59faa, on `master` since 26 October 2026 ([CommandLine.md at 36bd59faa](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/CommandLine.md)), which changes it in one place: under *Credentials*, a new passage, *A server's self-signed certificate, trusted on the machine you administer from*, says how a REST listener another machine connects to is given the self-signed pair a new installation makes, `RestApiCertificateFile` and `RestApiPrivateKeyFile` (`HM_REST_CERTIFICATE_FILE` and `HM_REST_PRIVATE_KEY_FILE` in the container image, `rest.tlsSecretName` in the Helm chart), how a container applies the new installation's defaults at its first start with `/etc/hmailserver` in a named volume, and how the certificate is trusted on the administering machine, on Debian and Ubuntu and on Windows, and reached by the name it carries; and that both clients were installed from PyPI and the PowerShell Gallery and run this way on 23 October 2026. The document was the same at batch54, 9336fdd59, as at 0c0b6bae7, from which this copy was last made. Its links point at the documents as 36bd59faa has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/CommandLine.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/CommandLine.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, the same at the tag v6.3.4 (51e2dbda0), and re-copied on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([CommandLine.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/CommandLine.md)): the live update's five trust settings, which `config export`, `diff` and `apply` leave out, the module's manifest, and `hmctl` as the PyPI package `hmailserver-cli`. The document is the same at the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, read again on 18 October 2026 ([CommandLine.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/CommandLine.md)). The note above this one and one note under *What it does not carry* are this wiki's own additions. Re-copied on 20 October 2026 from the document as `master` has it from batch50, 0c0b6bae7 ([CommandLine.md at 0c0b6bae7](https://gitlab.com/hmailserver/hmailserver/-/blob/0c0b6bae72fe1d59967c18c0fe83030f487c3deb/hmailserver/docs/CommandLine.md)), which changes it in two places: the queue examples, one for `hmctl` and one for the PowerShell module, filter on `tries`, the field a queue item has, where they filtered on `retry_count`, which no item carries. Its links point at the documents as 0c0b6bae7 has them, or at this wiki's copy where there is one. The document is the same as `master` has it from batch52, 72be22b4e, on `master` since 21 October 2026 ([CommandLine.md at 72be22b4e](https://gitlab.com/hmailserver/hmailserver/-/blob/72be22b4e8a114b7605d3b4469bad4c196a67f8f/hmailserver/docs/CommandLine.md)). Since 22 October 2026 the note above this one says that both clients have been published since 21 October 2026, at 6.3.7 - `hmailserver-cli` on PyPI and the `HmailServer` module on the PowerShell Gallery - and how each is installed, as `hmailserver/docs/CommandLinePackages.md` says with batch52, where it said to take them from the repository on Windows. Re-copied on 26 October 2026 from the document as `master` has it from batch55, 36bd59faa, on `master` since 26 October 2026 ([CommandLine.md at 36bd59faa](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/CommandLine.md)), which changes it in one place: under *Credentials*, a new passage, *A server's self-signed certificate, trusted on the machine you administer from*, says how a REST listener another machine connects to is given the self-signed pair a new installation makes, `RestApiCertificateFile` and `RestApiPrivateKeyFile` (`HM_REST_CERTIFICATE_FILE` and `HM_REST_PRIVATE_KEY_FILE` in the container image, `rest.tlsSecretName` in the Helm chart), how a container applies the new installation's defaults at its first start with `/etc/hmailserver` in a named volume, and how the certificate is trusted on the administering machine, on Debian and Ubuntu and on Windows, and reached by the name it carries; and that both clients were installed from PyPI and the PowerShell Gallery and run this way on 23 October 2026. The document was the same at batch54, 9336fdd59, as at 0c0b6bae7, from which this copy was last made. Its links point at the documents as 36bd59faa has them, or at this wiki's copy where there is one. Re-copied on 2 November 2026 from the document as the tag v6.3.8 (3a2fc29b7), the release, tagged and published on 2 November 2026, has it ([CommandLine.md at v6.3.8](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/CommandLine.md)), which changes it in three places, all in *A server's self-signed certificate, trusted on the machine you administer from*: from 6.3.8 - "the release after 6.3.7", as the document calls it - the image's entrypoint makes the pair at a new installation's first start, running `--apply-new-install-defaults --if-marked` before the container's command, whatever it is, where it said that a container was not given the pair by itself; the command it gives the server's container, with `/etc/hmailserver` in a named volume, is for an image of 6.3.7 or before; and the start test ran the verb before the server, joined by `&&`, up to 6.3.7, and from 6.3.8 starts the image on its own command. Its links to the repository's other documents point at them as v6.3.8 has them, or at this wiki's copy where there is one.
 
 Administering the server from a command line
 ============================================
@@ -31,7 +31,7 @@ the same thing to twenty servers.
 | `hmailserver/source/Tools/Cli/HmailServer.psm1` | The PowerShell module: `Get-HmDomain`, `New-HmAccount`, `Set-HmSetting` and the rest, answering objects rather than text. |
 | `build/check-cli.py` | Runs both against a recorded server and asserts what each one sent, so the two cannot drift apart in what they ask for. In CI: `hmctl`'s half in the `checkers` job of every pipeline, the module's in `cli-powershell` when the clients change. |
 | `hmailserver/source/Tools/Cli/HmailServer.psd1` | The module's manifest: its version (the server's) and the functions it exports. |
-| `hmailserver/source/Tools/Cli/python/` | `hmctl` as the PyPI package `hmailserver-cli`, built from the same file ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/CommandLinePackages.md)). |
+| `hmailserver/source/Tools/Cli/python/` | `hmctl` as the PyPI package `hmailserver-cli`, built from the same file ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/CommandLinePackages.md)). |
 
 `build/hmconfig.ps1` is a different tool and stays: it exports the whole
 configuration as one reviewable JSON document and applies it to another machine,
@@ -79,18 +79,21 @@ takes the ACME client's certificate when there is one. A new installation sets
 neither - the certificate it makes ([[Secure Defaults]], "The
 certificate") is its mail listeners' - but until an ACME certificate or one of
 your own is there, that pair can be named in the two settings, as the container
-image's start test names it ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/ContainerImage.md), "The start
+image's start test names it ([ContainerImage.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/ContainerImage.md), "The start
 test"): `self-signed-certificate.pem` and `self-signed-key.pem` in the data
 directory's `Certificates` folder, `/var/lib/hmailserver/Certificates` from the
-Linux packages and in the container image. A container is not given the pair by
-itself, and the verb that gives it must run with the server's own
-`/etc/hmailserver`: the entrypoint's `--create-database` writes the
+Linux packages and in the container image. From the release after 6.3.7 the
+image's entrypoint makes the pair at a new installation's first start, running
+`--apply-new-install-defaults --if-marked` before the container's command, whatever
+it is ([[Secure Defaults]], "The container image"). An image of
+6.3.7 or before does not, and the verb that gives the pair must run with the
+server's own `/etc/hmailserver`: the entrypoint's `--create-database` writes the
 installation's stored-secrets key there ([[Secrets at Rest]],
 "Who makes it"), and a container that keeps it in an anonymous volume of its own -
 a one-off `docker run --rm` given the data volume alone - takes the key away with
 it, after which the server seals nothing and says so at every start (`HM7495`).
 Keep `/etc/hmailserver` in a named volume, as `hm-etc` is in the image's
-`docker-compose.yml`, and give the server's container the command
+`docker-compose.yml`, and give such an image's container the command
 
 ```bash
 bash -c 'hmailserver --config /etc/hmailserver/hMailServer.ini --apply-new-install-defaults --if-marked; exec hmailserver --config /etc/hmailserver/hMailServer.ini --foreground'
@@ -108,10 +111,11 @@ volume>:/var/lib/hmailserver -v <its configuration volume>:/etc/hmailserver
 --apply-new-install-defaults`, which exits 0 - and then start the server on the
 image's own command with the same volumes: without the network the one-off
 cannot reach a database container by its name, and without the host name it
-makes the certificate for its own. The start test runs the verb before the
-server, joined by `&&`, only because it starts each container once: the verb
-decides a database once and exits 5 at every later start, so a container started
-that way would not start again after a restart. The two settings are set as
+makes the certificate for its own. The start test of 6.3.7 and before ran the
+verb before the server, joined by `&&`, only because it started each container
+once: the verb decides a database once and exits 5 at every later start, so a
+container started that way would not start again after a restart; from the release
+after 6.3.7 it starts the image on its own command. The two settings are set as
 `RestApiPort` is set ("What neither client does", below) and taken when the
 listener next starts; empty them again once the ACME client has a certificate,
 which the listener takes only while they are empty. The certificate names the
@@ -143,7 +147,7 @@ trusted, "self-signed certificate" until then.
 A certificate from a public authority, which the ACME
 client gets ([[Secure Defaults]]), needs none of this. Both
 clients were installed from PyPI and the PowerShell Gallery and run this way on
-23 October 2026 ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/CommandLinePackages.md), "Installed from
+23 October 2026 ([CommandLinePackages.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/CommandLinePackages.md), "Installed from
 PyPI and the Gallery").
 
 hmctl
@@ -169,25 +173,25 @@ hmctl [--url URL] [--api-key KEY | --password PASSWORD | --password-file FILE]
 | `bounces` | classify, expire | How the server would read a status or a reply, and the list's hourly sweep run now. |
 | `complaint` | list | The abuse reports a domain's mail has drawn, under `--domain`, with `--search` over the complained-of address, the sender, the subject and the provider. |
 | `complaints` | rates, expire | Every domain's complaint rate over the last seven days, and the feedback loops' hourly sweep run now. |
-| `dmarc` | summary, reports, report, tls, expire | The reports a domain receives, read ([DmarcReports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/DmarcReports.md)): who sends as the domain and with what result over `--days`, the aggregate reports a page at a time with what carried each (`message_from`, `message_dmarc`), one report's records by id, the TLS-RPT reports, and the retention sweep run now (`--older-than-days 0` removes every report; it says when a hundred passes of 5,000 left rows for another run). |
-| `openpgp` | list, show, store, remove, publish | The OpenPGP PUBLIC keys this server publishes ([OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/OpenPGP.md)): a domain's whole listing, one account's document, a key stored from a file or from standard input, one removed by fingerprint, and an account's own publishing switched on or off. |
+| `dmarc` | summary, reports, report, tls, expire | The reports a domain receives, read ([DmarcReports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/DmarcReports.md)): who sends as the domain and with what result over `--days`, the aggregate reports a page at a time with what carried each (`message_from`, `message_dmarc`), one report's records by id, the TLS-RPT reports, and the retention sweep run now (`--older-than-days 0` removes every report; it says when a hundred passes of 5,000 left rows for another run). |
+| `openpgp` | list, show, store, remove, publish | The OpenPGP PUBLIC keys this server publishes ([OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/OpenPGP.md)): a domain's whole listing, one account's document, a key stored from a file or from standard input, one removed by fingerprint, and an account's own publishing switched on or off. |
 | `queue` | list, retry, delete | |
 | `spamtrap` | list, create, delete | A domain's spam traps: addresses of it that were never real. Made under the domain, taken back at the address itself. |
 | `traphits` | list, clear | What has addressed a spam trap - the trap, the connecting address, the sender and what was done - and the clearing of that record. |
-| `journalrule` | list, create, update, delete | Journaling and dual delivery ([Journaling.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Journaling.md)): a copy of a domain's mail, or of one account's, sent to an address - as the Exchange envelope report with the original attached, or as the message itself. Server-wide; nothing is copied until a rule exists. |
-| `reputation` | status, check | This server's own outbound addresses against the DNS block lists ([ReputationWatch.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/ReputationWatch.md)). Exits 1 when an address is listed, and when a list could not be asked - an unanswered check is not a clean one - so a monitoring job reads the exit code rather than the table. A pair no check has covered yet also exits 1 while the watch is on; with the watch off it does not, because then nothing is being checked and the output says so. |
-| `webhook` | list, get, create, update, delete | The outbound webhook subscriptions: where this server's mail events go, signed with what, and confined to which domains and addresses. The secret is write-only and never read back ([Webhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Webhooks.md)). |
+| `journalrule` | list, create, update, delete | Journaling and dual delivery ([Journaling.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Journaling.md)): a copy of a domain's mail, or of one account's, sent to an address - as the Exchange envelope report with the original attached, or as the message itself. Server-wide; nothing is copied until a rule exists. |
+| `reputation` | status, check | This server's own outbound addresses against the DNS block lists ([ReputationWatch.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/ReputationWatch.md)). Exits 1 when an address is listed, and when a list could not be asked - an unanswered check is not a clean one - so a monitoring job reads the exit code rather than the table. A pair no check has covered yet also exits 1 while the watch is on; with the watch off it does not, because then nothing is being checked and the output says so. |
+| `webhook` | list, get, create, update, delete | The outbound webhook subscriptions: where this server's mail events go, signed with what, and confined to which domains and addresses. The secret is write-only and never read back ([Webhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Webhooks.md)). |
 | `webhooks` | deliveries, run, test | The delivery queue with `--webhook`, `--state` and `--limit`; one delivery pass now; and one event raised through the path a real one takes, to see whether it arrives. |
 | `quarantine` | list, release, delete | |
-| `settings` | get, set, breach-test | A group whole, or one setting: `settings`, `antispam`, `antivirus`, `logging`, `backup`, `cache`, `indexing`, `scripting`, `bounces`, `complaints`, `directories`, `openpgp`. `breach-test [--endpoint URL]` asks the password breach check's endpoint for a range and exits 1 when it could not be used ([PasswordBreachCheck.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/PasswordBreachCheck.md)). |
+| `settings` | get, set, breach-test | A group whole, or one setting: `settings`, `antispam`, `antivirus`, `logging`, `backup`, `cache`, `indexing`, `scripting`, `bounces`, `complaints`, `directories`, `openpgp`. `breach-test [--endpoint URL]` asks the password breach check's endpoint for a range and exits 1 when it could not be used ([PasswordBreachCheck.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/PasswordBreachCheck.md)). |
 | `ini` | list, get, set, delete | The server settings that were the `[Settings]` section of `hMailServer.ini` - stored in the database since schema 6042, under the names they have always had. `list` shows a secret as `(set)`; `get` reads it. |
-| `sample-domain` | status, create, remove | A throwaway `example.test` with three mailboxes, a distribution list, a rule and eight delivered messages, so that every page has something in it while somebody is learning - and its removal, which says how many mailboxes, lists, rules and messages went. Never creates over, and never removes, an `example.test` this server did not make. Exit 2 for a refusal, which is an answer rather than a failure. The one password is minted by the server and printed once by `create`; `status` cannot answer it, because nothing stores it. Remove the sample before the server takes real mail ([SampleDomain.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/SampleDomain.md)). |
+| `sample-domain` | status, create, remove | A throwaway `example.test` with three mailboxes, a distribution list, a rule and eight delivered messages, so that every page has something in it while somebody is learning - and its removal, which says how many mailboxes, lists, rules and messages went. Never creates over, and never removes, an `example.test` this server did not make. Exit 2 for a refusal, which is an answer rather than a failure. The one password is minted by the server and printed once by `create`; `status` cannot answer it, because nothing stores it. Remove the sample before the server takes real mail ([SampleDomain.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/SampleDomain.md)). |
 | `log` | list, tail | |
-| `backup` | status, start, restore, passphrase | The server's own backup, and putting one back. `restore FILE --domains --messages` replaces what it restores and is refused before anything is touched when the archive cannot be opened; `passphrase set` and `passphrase clear` are the passphrase its archives are encrypted with. A passphrase is read from `--passphrase-file FILE` (or `-` for standard input) or asked for with `--ask`, never taken as an argument - the process list is public. See [Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Backup.md). |
+| `backup` | status, start, restore, passphrase | The server's own backup, and putting one back. `restore FILE --domains --messages` replaces what it restores and is refused before anything is touched when the archive cannot be opened; `passphrase set` and `passphrase clear` are the passphrase its archives are encrypted with. A passphrase is read from `--passphrase-file FILE` (or `-` for standard input) or asked for with `--ask`, never taken as an argument - the process list is public. See [Backup.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Backup.md). |
 | `dkim` | status, rotate, check, switch, retire, cancel, run | A domain's DKIM key rotation and the records it needs published. The schedule is five keys of the domain: `domain update`. |
-| `mailbox` | status, move | Renaming a mailbox, or moving it to another domain on this server. `status` says whether anything is holding it and what it has been through; `move` takes the address it is to have. [MailboxMove.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/MailboxMove.md). |
+| `mailbox` | status, move | Renaming a mailbox, or moving it to another domain on this server. `status` says whether anything is holding it and what it has been through; `move` takes the address it is to have. [MailboxMove.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/MailboxMove.md). |
 | `app-password` | list, create, delete | Under an account's address. |
-| `device` | list, revoke | The clients that have signed in to an account - protocol, address, program, which credential, first and last seen - under its address. `revoke ID` ends what one holds now (its browser session, its live IMAP, POP3 and SMTP connections); `--credential` also turns off the app password it signed in with, `--forget` removes the entry ([DevicesAndSessions.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/DevicesAndSessions.md)). |
+| `device` | list, revoke | The clients that have signed in to an account - protocol, address, program, which credential, first and last seen - under its address. `revoke ID` ends what one holds now (its browser session, its live IMAP, POP3 and SMTP connections); `--credential` also turns off the app password it signed in with, `--forget` removes the entry ([DevicesAndSessions.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/DevicesAndSessions.md)). |
 | `match` | *(a criterion and a value)* | What a rule criterion would decide, without a rule. |
 | `accounts` | import, export | A CSV file, with a dry run. |
 | `report` | *(a section)* | What happened on this server, per domain and per day. `sections` first: it says what can be reported and what cannot. |
@@ -253,7 +257,7 @@ off - which is the default - and "the message trace is switched off" is not the
 same statement as "nothing happened". `hmctl report sections` says which sources
 are recording, how long each is kept, and the two questions this server cannot
 answer at all: spam and virus counts per domain, and storage growth per domain.
-[Reports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Reports.md) is why.
+[Reports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Reports.md) is why.
 
 DKIM keys that rotate
 ---------------------
@@ -318,7 +322,7 @@ days; it needs the administrator password or a server-wide key. **It is a test's
 tool, not for a production server**: a switch or retire the pass makes happens at
 once, early, and the times it records are the moved clock's and stay recorded, so
 the server's own passes afterwards wait that much longer.
-[DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/DkimKeyRotation.md) is the whole walk.
+[DkimKeyRotation.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/DkimKeyRotation.md) is the whole walk.
 
 In the PowerShell module the same verbs are `Get-HmDkimRotation` (with
 `-Records`, one object per record), `Start-HmDkimRotation`, `Test-HmDkimRotation`,
@@ -344,7 +348,7 @@ hmctl bounces expire
 rule that matters is the server's: a code a remote did not send itself - a bare
 `550` - is never read as a dead mailbox, and the answer says so when it is not
 trusted. Deleting an entry sends the next message to the address and starts its
-run of hard bounces again. [BounceSuppression.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/BounceSuppression.md) is the
+run of hard bounces again. [BounceSuppression.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/BounceSuppression.md) is the
 whole of it.
 
 OpenPGP keys
@@ -370,7 +374,7 @@ is thousands of characters and a command line is not where it belongs. Only the
 PUBLIC half is ever accepted: a secret key is refused with a sentence saying so,
 here and at every other door. A domain listing that is not being served says
 which of the three switches is in the way before it prints the table.
-[OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/OpenPGP.md) is the whole of it.
+[OpenPGP.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/OpenPGP.md) is the whole of it.
 
 Outbound webhooks
 -----------------
@@ -393,7 +397,7 @@ now rather than within the minute, which is what an administrator wants
 immediately after configuring an endpoint. A subscription's shared secret is
 never returned by any read, so it is not in `webhook list` and not in a
 configuration export; keep it wherever you keep the rest of your secrets.
-[Webhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Webhooks.md) is the whole of it.
+[Webhooks.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Webhooks.md) is the whole of it.
 
 Complaints and the feedback loops
 ---------------------------------
@@ -417,7 +421,7 @@ listing, because the window, the volume below which a rate is not judged and the
 denominator are the server's, and a second implementation of them would drift
 from the one the `complaints.rate.high` alert fires on. A domain that has sent too
 little is said to be so rather than given a rate.
-[Complaints.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Complaints.md) is the whole of it.
+[Complaints.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Complaints.md) is the whole of it.
 
 The reports a domain receives: DMARC and TLS-RPT
 ------------------------------------------------
@@ -446,7 +450,7 @@ aligned DKIM or an aligned SPF, judged once in `DomainReports::SummaryJson`, and
 the sources are the addresses that sent as the domain, most messages first. With
 no report mailbox named on the domain the command says so, because an empty
 summary and one nobody is filling look the same otherwise.
-[DmarcReports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/DmarcReports.md) is the whole of it.
+[DmarcReports.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/DmarcReports.md) is the whole of it.
 
 Renaming a mailbox, and moving one to another domain
 ----------------------------------------------------
@@ -472,7 +476,7 @@ POP3 or IMAP session is holding cannot be moved, and it says which.
 In PowerShell, `Get-HmMailboxMove` and `Move-HmMailbox`. `Move-HmMailbox` asks
 before it moves anything and `-WhatIf` sends nothing at all.
 
-[MailboxMove.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/MailboxMove.md) says what moves, what deliberately does not, and
+[MailboxMove.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/MailboxMove.md) says what moves, what deliberately does not, and
 what an interrupted move leaves behind.
 
 Accounts from a spreadsheet
@@ -496,7 +500,7 @@ columns. These are the columns, and there are no others:
 | Column | Required | Sent as | Notes |
 |---|---|---|---|
 | `address` | yes | text | Created under the address's own domain. |
-| `password` | yes | text | Digits alone are still a password: `20260915` is sent as the text it is. Never trimmed: white space at either end is refused. Judged by the server's password policy and, when it is switched on, the breach check ([PasswordBreachCheck.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/PasswordBreachCheck.md)), then stored under its configured hash. |
+| `password` | yes | text | Digits alone are still a password: `20260915` is sent as the text it is. Never trimmed: white space at either end is refused. Judged by the server's password policy and, when it is switched on, the breach check ([PasswordBreachCheck.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/PasswordBreachCheck.md)), then stored under its configured hash. |
 | `first_name` | | text | At most 60 characters, counted as UTF-16 code units, so a character outside the Basic Multilingual Plane (an emoji) counts two. |
 | `last_name` | | text | As `first_name`. |
 | `active` | | true or false | `true`, `yes`, `on` or `1`; `false`, `no`, `off` or `0`. Default true. |
@@ -588,7 +592,7 @@ What it does not carry, and why:
   own disk, and the directories are that machine's paths; copying either between
   machines would describe a server that does not exist.
 * **The journaling rules.** A journal rule copies somebody's mail to an address
-  ([Journaling.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Journaling.md)), and an address chosen for one server is
+  ([Journaling.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Journaling.md)), and an address chosen for one server is
   almost never the right one for another. A document exported here and applied
   to a second server would quietly start sending that server's mail somewhere the
   person applying it had not thought about. `hmctl journalrule` edits them, one
@@ -757,7 +761,7 @@ What neither client does
   environment - `HM_SETTING_<key>`, `HM_PROPERTY_<name>`, and `_FILE` after either
   for a Secret - stored by `hmailserver --apply-environment`, which the image's
   entrypoint runs whenever there is anything to apply
-  ([EnvironmentConfiguration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/EnvironmentConfiguration.md)). The server
+  ([EnvironmentConfiguration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/EnvironmentConfiguration.md)). The server
   refuses a change to such a setting (409) until a start without the variable;
   `hmctl config changed` prints `(set by the environment)` beside it, and
   `hmctl config export` and `Export-HmConfiguration` leave every such setting out
@@ -765,7 +769,7 @@ What neither client does
   `[Settings]` key the ini list's `environment` map names - since the value is
   the deployment's and not the configuration's.
 * **A profile is applied from either, and from the server's own verb.** `hmctl
-  settings profiles` lists the four setting profiles ([Profiles.md](https://gitlab.com/hmailserver/hmailserver/-/blob/36bd59faa0ec18eb0d8fde35aa9f7a657f8229cc/hmailserver/docs/Profiles.md))
+  settings profiles` lists the four setting profiles ([Profiles.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Profiles.md))
   with how many of each one's settings would change here; `hmctl settings profile
   office` is the diff, every setting beside the value the server holds, and prints
   the diff's token; `hmctl settings apply-profile office` applies it, with

@@ -1,7 +1,7 @@
 SNMP
 ====
 
-> Source of truth: [hmailserver/docs/Snmp.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Snmp.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([Snmp.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Snmp.md)): what error 7422 covers; and on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([Snmp.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Snmp.md)): the Control Panel's SNMP tab is under Monitoring & troubleshooting > Monitoring & alerts, where it was under Logging. The agent is new in 6.3.4, and off as shipped. [[Monitoring and Health]] §16.7c is the short version, beside the metrics listener whose counters the agent answers from. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one.
+> Source of truth: [hmailserver/docs/Snmp.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Snmp.md), kept in the repository and copied here. Copied on 27 September 2026 from the document as the tag v6.3.4 (51e2dbda0) has it, again on 5 October 2026 from the document as the tag v6.3.6 (e3c448aa6) has it ([Snmp.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/Snmp.md)): what error 7422 covers; and on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([Snmp.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Snmp.md)): the Control Panel's SNMP tab is under Monitoring & troubleshooting > Monitoring & alerts, where it was under Logging. The agent is new in 6.3.4, and off as shipped. [[Monitoring and Health]] §16.7c is the short version, beside the metrics listener whose counters the agent answers from. Its links to the repository's other documents point at them as the tag has them, or at this wiki's copy where there is one. The document is the same at the tag v6.3.8 (3a2fc29b7), the release, tagged and published on 2 November 2026, read again on 2 November 2026 ([Snmp.md at v6.3.8](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Snmp.md)), and its links to the repository's other documents point at them as that tag has them, or at this wiki's copy where there is one.
 
 The metrics are Prometheus (`/metrics`) and OpenTelemetry (OTLP), which is right
 for anything built this decade and wrong for the monitoring system a bank already
@@ -74,7 +74,7 @@ the SNMP tab, which reads and writes them over the REST API - so the tab shows t
 while the REST API is on, and otherwise says why. The environment layer names
 them as it names every `hm_settings` row (`HM_PROPERTY_SnmpEnabled` and so on,
 with `_FILE` for the three secrets;
-[EnvironmentConfiguration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/EnvironmentConfiguration.md)).
+[EnvironmentConfiguration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/EnvironmentConfiguration.md)).
 
 ### An example
 
@@ -384,7 +384,7 @@ GetNext and GetBulk step over all of them.
 documentation and examples. It is **not registered to this project with IANA**;
 this project has no enterprise number of its own yet, and the agent uses this
 one as a placeholder, as the syslog sink's structured data does
-([Syslog.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Syslog.md)). When a number is registered, `sysObjectID`, the
+([Syslog.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Syslog.md)). When a number is registered, `sysObjectID`, the
 objects below and the engine ID's prefix move to it in one release, and a
 manager configured for these OIDs will need them changed. There is no MIB module
 file for them yet, for the same reason.

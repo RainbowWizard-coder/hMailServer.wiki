@@ -1,7 +1,7 @@
 Diagnosing slow or stalled mail
 ===============================
 
-> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0) and at the tag v6.3.6 (e3c448aa6), read again on 5 October 2026 ([DiagnosingStalledMail.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/DiagnosingStalledMail.md)). Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([DiagnosingStalledMail.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/DiagnosingStalledMail.md)): what a spam test does when it cannot look a name up - from 6.3.7 an address lookup that found nothing has failed when its A or its AAAA query failed, not only when both did; a deferral that names DNSSEC with no host attempted, the resolver's reason the application log line ends with from 6.3.7, and what each reason means, among them the one every signed domain whose MX answer came compressed was given until 6.3.7; where the Control Panel has the timeouts; and which queries `DNSQueryTimeout` bounds. The additions this copy makes are listed at the end.
+> Source of truth: [hmailserver/docs/DiagnosingStalledMail.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/DiagnosingStalledMail.md), kept in the repository and copied here. Re-copied from master 92b8f9f63 on 26 September 2026, and the same at the tag v6.3.4 (51e2dbda0) and at the tag v6.3.6 (e3c448aa6), read again on 5 October 2026 ([DiagnosingStalledMail.md at v6.3.6](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.6/hmailserver/docs/DiagnosingStalledMail.md)). Re-copied on 18 October 2026 from the document as the tag v6.3.7 (31d656c0c), the release, tagged and published on 17 October 2026, has it ([DiagnosingStalledMail.md at v6.3.7](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/DiagnosingStalledMail.md)): what a spam test does when it cannot look a name up - from 6.3.7 an address lookup that found nothing has failed when its A or its AAAA query failed, not only when both did; a deferral that names DNSSEC with no host attempted, the resolver's reason the application log line ends with from 6.3.7, and what each reason means, among them the one every signed domain whose MX answer came compressed was given until 6.3.7; where the Control Panel has the timeouts; and which queries `DNSQueryTimeout` bounds. The additions this copy makes are listed at the end. The document is the same at the tag v6.3.8 (3a2fc29b7), the release, tagged and published on 2 November 2026, read again on 2 November 2026 ([DiagnosingStalledMail.md at v6.3.8](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/DiagnosingStalledMail.md)), and its links to the repository's other documents point at them as that tag has them, or at this wiki's copy where there is one.
 
 This guide covers the case where mail is not moving and the server appears
 healthy: no crash, no error, the service is running, and the logs seem to stop
@@ -408,7 +408,7 @@ thread:
   `held` column of `hmctl queue list`), and in the Deck's queue page under
   *Held for a sandbox*, where it can be delivered without the verdict or
   discarded. The application log says when it was submitted and what the sandbox
-  answered. See [Sandbox.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/Sandbox.md).
+  answered. See [Sandbox.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/Sandbox.md).
 * **A deferral that names DNSSEC, with no host attempted.** With
   `DaneEnforcementEnabled` and `DnssecValidationEnabled` on (both are by
   default), the server validates the recipient domain's MX RRset, and each
@@ -550,7 +550,7 @@ Settings that bound each stage
 On 6.3.3 and earlier all are in `hMailServer.ini` under `[Settings]`, and all are in seconds.
 Since 6.3.4 all are stored in the database: change one in the Control
 Panel, over the REST API at `/api/v1/settings/ini/<name>`, or with `hmctl`; the
-save applies it, because each is read where it is used ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/hmailserver/docs/SettingsApply.md)).
+save applies it, because each is read where it is used ([SettingsApply.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/hmailserver/docs/SettingsApply.md)).
 They also appear in the `[Settings]`
 section of `hMailServer.ini`, which since schema 6042 is a copy the server keeps
 current rather than the place they are set — editing one there is named in
@@ -600,7 +600,7 @@ If the above does not identify it, open an issue with:
 3. Which scanners and event scripts are enabled.
 4. Whether the message eventually arrives, arrives twice, or never arrives.
 
-See [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.7/SUPPORT.md).
+See [SUPPORT.md](https://gitlab.com/hmailserver/hmailserver/-/blob/v6.3.8/SUPPORT.md).
 
 Verified against the code
 -------------------------
