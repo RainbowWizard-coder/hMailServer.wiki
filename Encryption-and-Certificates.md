@@ -1,6 +1,6 @@
 # Encryption and Certificates
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4 (27 September 2026, schema 6104), against master 92b8f9f63 (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e): the secure defaults of a new installation, gateway encryption, apply-on-save, the database connection (§9.11), certificates for IP addresses (§9.12) and encryption at rest (§9.13). Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
+> This page began as a chapter of the 6.2.10 manual and has been corrected against the code of 6.2.28. The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [Changes Since 6.2.10](Changes-Since-6210). Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up to 6.3.4 (27 September 2026, schema 6104), against master 92b8f9f63 (the release is the tag v6.3.4, `51e2dbda0`, which adds a last batch to that tree; [[Changes-Since-6210]] section 4e): the secure defaults of a new installation, gateway encryption, apply-on-save, the database connection (§9.11), certificates for IP addresses (§9.12) and encryption at rest (§9.13). Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7 (17 October 2026, schema 6108) and 6.3.8, the latest release (2 November 2026, schema 6108), are not yet reflected here, but for the note in *When it renews* on a host added to `AcmeDomains`.
 
 > **This page is mostly about transport** - TLS between servers, between a client and this
 > server, and since 6.3.4 between this server and its database - with what this server keeps
@@ -152,7 +152,7 @@ The renewal task runs **once an hour**, plus once at startup
 (`Application.cpp`, where `AcmeRenewalTask` is scheduled). Each run asks one question:
 should this certificate be renewed now?
 
-> **From the release after 6.3.7** ([Acme.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Acme.md), GitLab work item 98)
+> **From 6.3.8** ([Acme.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/Acme.md), GitLab work item 98)
 > the check asks first whether the certificate names every host `AcmeDomains` lists, and one that
 > does not is due at once, whatever its dates - a name it carries that starts with `*.` covering
 > one label - where up to 6.3.7 a host added to the list waited until the certificate in use was

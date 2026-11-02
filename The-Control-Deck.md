@@ -2,7 +2,7 @@
 
 > Written on 24 September 2026 from the root README's *Administration* section,
 > `hmailserver/docs/DeckParity.md` (the census a checker regenerates from the sources) and the
-> operator documents it names, and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026. What is marked *since 6.3.4* is in 6.3.4 and not in 6.3.3. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here. 6.3.5's quarantine view - the HELO column, the grouping and its own Yes or No - is not yet written in.
+> operator documents it names, and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026. What is marked *since 6.3.4* is in 6.3.4 and not in 6.3.3. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7 (17 October 2026, schema 6108) and 6.3.8, the latest release (2 November 2026, schema 6108), are not yet reflected here. 6.3.5's quarantine view - the HELO column, the grouping and its own Yes or No - is not yet written in.
 
 The **Control Deck** is the browser administration page: the front end of the REST API, served
 at `/` by the same listener as the webmail. On Linux, where there is no Control Panel and no

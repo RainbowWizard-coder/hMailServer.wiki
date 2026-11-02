@@ -20,12 +20,15 @@ Verified 2026-09-04 against the working tree at f13ac06fc (branch server-fixes-w
 > override until somebody can ([[Governance]], *Review*). From 6.3.5 a release is made by the tag's
 > pipeline. 6.3.6 was the last release planned by date; security releases, each cut from
 > `master` with the finished work it holds then, go on until 30 September 2027 ([[Security Policy]],
-> *While releases pause*), and 6.3.7, published on 17 October 2026, was the first. The
+> *While releases pause*): 6.3.7, published on 17 October 2026, was the first, and 6.3.8, published on 2
+> November 2026, the second. The
 > process now is in [[Contributing]], [[Security Policy]], [[Governance]] and [[Release Process]],
 > which copy the repository's own documents, and sections 7 to 12 below say what has changed. This
 > note, and what sections 7, 8, 9 and 11 say of how a change lands, who can approve it, which runners
-> run what and which releases the release jobs have made, are brought up to the tree at 6.3.7, the
-> latest release (17 October 2026, schema 6108); the rest of the page is not yet brought to 6.3.7.
+> run what and which releases the release jobs have made, are brought up to the tree at 6.3.7 (17
+> October 2026, schema 6108), and the releases the release jobs have made, and the release this note
+> names, to 6.3.8, the latest release (2 November 2026, schema 6108); the rest of the page is not yet
+> brought to 6.3.7 or 6.3.8.
 
 ## 1. Identity and versions
 
@@ -260,8 +263,7 @@ what they checked to GitLab CI - the checkers listed in [[Contributing]] under *
 project's own runners for `master`, a `batch*` branch and a `v*` tag and on GitLab's hosted runners for a
 merge request and any other branch ([[Contributing]], *What GitLab CI runs*), and the Linux build, both regression suites, the packages, the SBOMs and the
 security scans on the project's own runners - and since 26 September 2026 the release chain too, as the `release`
-jobs for 6.3.5 onwards, which made 6.3.5 on 29 September 2026, 6.3.6 on 6 October 2026 and 6.3.7 on
-17 October 2026
+jobs for 6.3.5 onwards, which made 6.3.5 on 29 September 2026, 6.3.6 on 6 October 2026, 6.3.7 on 17 October 2026 and 6.3.8 on 2 November 2026
 ([ContinuousIntegration.md](https://gitlab.com/hmailserver/hmailserver/-/blob/master/hmailserver/docs/ContinuousIntegration.md), which says which workflow became which job). The rulesets and required checks below were the
 GitHub repository's. On GitLab `master` is protected and merges by fast-forward only, a merge request
 merges only when its pipeline has passed, and from the first landing after 6.3.4 a batch needs, by the
@@ -415,8 +417,7 @@ Two structural facts about that table:
 the package managers were GitHub Releases and GitHub Actions. Since 26 September 2026 the installer's fetched
 inputs come from the project's package registry on GitLab - the `build-inputs-1` files, and from 6.3.7 the
 `build-inputs-2` files as well, the MariaDB client the project builds from MariaDB's source - and from 6.3.5
-a release is made by the tag's GitLab pipeline, whose release jobs made 6.3.5 on 29 September 2026,
-6.3.6 on 6 October 2026 and 6.3.7 on 17 October 2026
+a release is made by the tag's GitLab pipeline, whose release jobs made 6.3.5 on 29 September 2026, 6.3.6 on 6 October 2026, 6.3.7 on 17 October 2026 and 6.3.8 on 2 November 2026
 ([[Release Process]], *The release on GitLab*); steps 11 and 12 below are how the releases up to 6.3.3
 were made. 6.3.4 was built and Authenticode-signed by hand outside either chain, and published as a GitLab release on
 27 September 2026 with no Sigstore bundle. Since 24 September 2026 commits are made as Christopher

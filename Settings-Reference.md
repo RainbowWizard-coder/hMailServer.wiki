@@ -1,6 +1,6 @@
 # Settings Reference
 
-Every key of hMailServer.INI as the server reads it today: section, default, what it does, which code consumes it and whether it is read at startup or live. Generated from IniFileSettings.cpp and the other readers of the file, with the source line for each fact. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here: the keys were last re-checked at v6.3.6 (below).
+Every key of hMailServer.INI as the server reads it today: section, default, what it does, which code consumes it and whether it is read at startup or live. Generated from IniFileSettings.cpp and the other readers of the file, with the source line for each fact. File and line references point into the repository at the commit this page was written from (6.2.24, master of 4 September 2026). Sections headed Unconfirmed or Contradictions record what could not be verified or where documents disagreed, and are left in on purpose. 6.3.7 (17 October 2026, schema 6108) and 6.3.8, the latest release (2 November 2026, schema 6108), are not yet reflected here: the keys were last re-checked at v6.3.6 (below).
 
 
 Every fact below was checked against the code on disk today. Paths are relative to
@@ -22,8 +22,7 @@ been added since 6.3.3 - and, by a rule adopted on the same day, none will be. T
 says that **a new setting goes in the database**, in `hm_settings` through the COM `Settings`
 object, with a Control Panel editor, and that no new key is added to the `[Settings]` section of
 `hMailServer.ini`; `build/check-ini-coverage.py` fails on one (in GitHub's CI until 18 September 2026, by hand since, and now in the `checkers` job of the project's `.gitlab-ci.yml`). **In 6.3.3
-every key in section 9 is read from the file**, with the database mirror of section 4. **From 6.3.4 - and in 6.3.7, the current
-release - schema 6042 makes the database the store** for those keys: they are
+every key in section 9 is read from the file**, with the database mirror of section 4. **From 6.3.4 - and in 6.3.8, the current release - schema 6042 makes the database the store** for those keys: they are
 read from and written to `hm_inisettings`, the `[Settings]` section of the file is a copy the server
 rewrites where it may write the file, and an edit to a key the database holds is not used at the next
 start and is reported as HM5804, its line put back where the service may write the file - not under

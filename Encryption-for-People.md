@@ -3,7 +3,7 @@
 > Written on 24 September 2026 from `hmailserver/docs/OpenPGP.md`, `ZeroAccess.md`,
 > `SmimeAuthority.md`, `SealedMail.md`, `RemoteDomains.md` (*Gateway encryption*) and
 > `ConfidentialMessages.md`, and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026. S/MIME in the webmail has been there since 6.3.2, and
-> **everything else on this page is new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
+> **everything else on this page is new in 6.3.4.** Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7 (17 October 2026, schema 6108) and 6.3.8, the latest release (2 November 2026, schema 6108), are not yet reflected here.
 
 [[Encryption and Certificates]] is about **transport**: TLS between servers and between a client
 and this server, which protects a message on the wire and ends at the next server. This page is

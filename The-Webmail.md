@@ -2,7 +2,7 @@
 
 > Written on 24 September 2026 and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026, from the root README's *Self-service portal and
 > webmail* and the operator documents under `hmailserver/docs` that each section links. What
-> is marked *6.3.4* is in 6.3.4 and not in 6.3.3. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here. 6.3.5's own changes to the webmail - the keyboard, and an Outlook-style invitation shown as one - are not yet written in.
+> is marked *6.3.4* is in 6.3.4 and not in 6.3.3. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7 (17 October 2026, schema 6108) and 6.3.8, the latest release (2 November 2026, schema 6108), are not yet reflected here. 6.3.5's own changes to the webmail - the keyboard, and an Outlook-style invitation shown as one - are not yet written in.
 
 The webmail is a mail client in the browser, served by the server itself at `/portal` on the
 REST listener. A person signs in with their mailbox address and password and gets their mail,

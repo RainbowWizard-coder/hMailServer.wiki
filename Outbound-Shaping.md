@@ -4,7 +4,7 @@
 > `BounceSuppression.md`, `Complaints.md` and `ReputationWatch.md`, and brought up to **6.3.4 (27 September 2026, schema 6104)**, on 26 September 2026. **Everything on this
 > page is new in 6.3.4**, except `MaxOutboundPerDestinationPerMinute`, a fixed per-destination rate
 > that 6.3.3 already has. The remote domain policies are schema 6045, the back-off and the ceilings
-> have no schema step, and the IP warm-up is schema 6093. 6.3.5 (29 September 2026, schema 6105), 6.3.6 (6 October 2026, schema 6108) and 6.3.7, the latest release (17 October 2026, schema 6108), are not yet reflected here.
+> have no schema step, and the IP warm-up is schema 6093. 6.3.5 (29 September 2026, schema 6105), 6.3.6 (6 October 2026, schema 6108), 6.3.7 (17 October 2026, schema 6108) and 6.3.8, the latest release (2 November 2026, schema 6108), are not yet reflected here.
 
 How this server slows itself down for a destination that asked, keeps one sender from using every
 delivery thread, and warms a new outbound address up the way the large providers expect - without

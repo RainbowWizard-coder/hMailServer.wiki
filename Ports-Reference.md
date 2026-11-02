@@ -1,6 +1,6 @@
 # Ports Reference
 
-> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. It was brought up to 6.3.4 (27 September 2026, schema 6104), from `92b8f9f63`, before the last batch the release carries: the SNMP agent, the one listener 6.3.4 adds (section 4.6); the four listeners a new installation now gets with STARTTLS (section 3.1); and the outbound connections of the features 6.3.4 adds (section 6). The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7, the latest release (17 October 2026, schema 6108), is not yet reflected here.
+> This page began as a chapter of the 6.2.10 manual and has been corrected for 6.2.24, then rewritten against the 6.2.28 source on 8 September 2026. It was brought up to 6.3.4 (27 September 2026, schema 6104), from `92b8f9f63`, before the last batch the release carries: the SNMP agent, the one listener 6.3.4 adds (section 4.6); the four listeners a new installation now gets with STARTTLS (section 3.1); and the outbound connections of the features 6.3.4 adds (section 6). The Control Panel's pages are grouped differently now, so the paths below use today's groups; the TLS ports 465, 993 and 995 exist only after you create them on the TCP/IP ports page (a fresh install seeds 25, 587, 110 and 143); and everything added since 6.2.10 is in [[Changes-Since-6210|Changes-Since-6210]]. Where a value here disagrees with the [[Settings Reference]], which is generated from the code, the reference is right. Brought up on 5 October 2026 to 6.3.6 (6 October 2026, schema 6108), for what 6.3.6 changes on this page. 6.3.7 (17 October 2026, schema 6108) and 6.3.8, the latest release (2 November 2026, schema 6108), are not yet reflected here, but for what applies a new installation's secure defaults in a container.
 
 
 Every socket hMailServer can open, and every socket it can open *towards* something else.
@@ -103,9 +103,7 @@ you have a certificate. Changing the security of 587, 143 and 110 from *None* to
 
 **A new installation of 6.3.4 or later does not stay like that.** The create scripts still
 make exactly those four rows, but the Windows installer, after its database step, and the
-Linux unit's first start (from the release after 6.3.7 the Compose file's and the Helm
-chart's too; the AppImage and any other container by hand, with
-`--apply-new-install-defaults`) then give a database *that installation created* a
+Linux unit's first start (from 6.3.8 the container image's entrypoint's too, whatever the container's command, and the Compose file's and the Helm chart's; the AppImage, and a container of an earlier image started otherwise, by hand, with `--apply-new-install-defaults`) then give a database *that installation created* a
 self-signed certificate for the machine (RSA 2048, 825 days, recorded as *Self-signed (made
 at installation)*), set all four listeners to **STARTTLS optional** with it, and make the
 *Internet* IP range require TLS for authentication, so that a password from another machine
